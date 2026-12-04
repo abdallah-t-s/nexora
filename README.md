@@ -23,13 +23,17 @@ space in one connected interface, in Arabic and English, with data stored on the
 - Operations Research centre, computed in the browser: linear programming (simplex + shadow
   prices by re-solve), transportation (LP), assignment (Hungarian), EOQ / reorder point,
   critical path (forward and backward pass), forecasting (trend + seasonality, MAPE), M/M/1 queueing.
+- Automation (limited): three local rules (overdue invoice → collection task, low stock → reorder
+  task, overdue task → urgent) with an on/off switch, a run log and no duplicates on re-run. They run
+  only when you press Run now.
 - Personal Life space on a separate store, isolated from business data.
 - Global search, notifications computed from data, dark/light theme.
 
 ## Not built (and shown as such)
 
-Accounts, a shared database, real AI calls, workflow automation and integrations. They need a
-server. The AI and Automation screens say so instead of faking a feature.
+Accounts, a shared database, real AI calls, scheduled or background automation, webhooks, email
+and outside integrations. They need a server. The AI screen says so instead of faking a feature,
+and the Automation screen lists what stays server-only.
 
 ## Architecture — where the seams are
 
@@ -109,7 +113,7 @@ Two layers, neither of them deployed with the site.
    monthly cash flow, task stats, project progress, personal budget and goals, computed
    alerts). Each expected value is computed independently inside the test, not copied from
    the code under test.
-2. `dist/tests.html` — 63 assertions driving the real pages in an iframe: CRUD on every
+2. `dist/tests.html` — 71 assertions driving the real pages in an iframe: CRUD on every
    module, pipeline moves, invoice payment, OR results rendered, personal-space isolation,
    backup round-trip and rejection of a malformed file, language and theme switching, global
    search, alerts, and the tenancy/permission model.
@@ -132,7 +136,7 @@ There are no keys or tokens in the repo; the counter uses a public hit endpoint 
 
 ## Verified behaviour
 
-- 53 unit assertions (node) and 63 UI assertions (headless browser), all passing. They cover CRM, pipeline, tasks, finance, HR,
+- 53 unit assertions (node) and 71 UI assertions (headless browser), all passing. They cover CRM, pipeline, tasks, finance, HR,
   inventory, all seven OR models against known answers, personal-space isolation,
   export/import round-trip and rejection of a malformed backup, language switch, theme,
   search and alerts.
