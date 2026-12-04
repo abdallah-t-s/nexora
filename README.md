@@ -1,3 +1,86 @@
-# NEXORA
+# NEXORA — Intelligent Business & Life OS (v1)
 
-Initial commit.
+A working browser version of NEXORA: business management, operations research and a personal
+space in one connected interface, in Arabic and English, with data stored on the device.
+
+- Landing page: `index.html`
+- The platform: `app.html`
+- Arabic / English: language switch in the header (full RTL / LTR)
+- Data: `IndexedDB` on the visitor's own device (sized for real data volume), with a one-time
+  migration from the v0.1 `localStorage` store and a `localStorage` fallback only where
+  IndexedDB is unavailable. Not shared across devices or users. Export and import a JSON
+  backup from Settings.
+
+## What actually works in v1
+
+- Command Center with charts computed from the data (revenue vs expenses, pipeline, task mix, project progress, cash flow).
+- CRM: customers and leads with a staged pipeline (create / edit / delete / move stage).
+- Projects: list, per-project overview, Gantt from task dates, task table.
+- Tasks: full CRUD, filters, search, inline status.
+- Finance: invoices (mark paid), expenses, month-by-month cash flow.
+- HR: employees, departments, payroll, performance.
+- Inventory: items, reorder points, stock value, per-item EOQ.
+- Operations Research centre, computed in the browser: linear programming (simplex + shadow
+  prices by re-solve), transportation (LP), assignment (Hungarian), EOQ / reorder point,
+  critical path (forward and backward pass), forecasting (trend + seasonality, MAPE), M/M/1 queueing.
+- Personal Life space on a separate store, isolated from business data.
+- Global search, notifications computed from data, dark/light theme.
+
+## Not built (and shown as such)
+
+Accounts, a shared database, real AI calls, workflow automation and integrations. They need a
+server. The AI and Automation screens say so instead of faking a feature.
+
+## Architecture — where the seams are
+
+```
+index.html / app.html        built from src/ by build.py (CSS + JS inlined)
+src/js/store.js    Store     the data layer: init (IndexedDB open + migration)/list/get/add/
+                              update/remove/export/import/on, and the localStorage fallback
+src/js/domain.js             calculations over stored data (KPIs, progress, alerts, personal stats)
+src/js/api.js      API       adapter for anything that needs a server (AI, integrations, search)
+src/js/i18n.js               all copy, Arabic and English
+src/js/app*.js               views and wiring (render only)
+src/js/or.js                 the maths: simplex, Hungarian, transportation, EOQ, CPM, forecast, queue
+```
+
+To move to a server:
+
+1. Replace `Store`'s IndexedDB driver (`idbOpen`/`idbGet`/`idbPut`, `init`, `persistNow`)
+   with HTTP calls to the same method names. Nothing above the store changes.
+2. Point `API.aiChat` and `API.listIntegrations` at real endpoints; the UI already handles
+   "not available" states.
+3. Personal collections stay a separate, permission-scoped resource.
+
+## Build
+
+```
+python3 build.py     # writes dist/index.html and dist/app.html
+```
+
+Both files are self-contained apart from the Google Fonts stylesheet.
+
+## Tests
+
+`dist/tests.html` (not deployed) drives the real UI in an iframe and asserts 45 behaviours:
+CRUD on every module, pipeline moves, invoice payment, OR results against known answers,
+personal-space isolation, backup round-trip, language and theme switching, search, alerts.
+
+## Deploy (GitHub Pages)
+
+Live: https://abdallah-t-s.github.io/nexora/ and https://abdallah-t-s.github.io/nexora/app.html
+Repo: https://github.com/abdallah-t-s/nexora — Pages serves `main` / root.
+
+To update a file, use the GitHub web editor (`/new/main?filename=NAME`, paste, Commit changes).
+The drag-and-drop upload page commits with HTTP 400 in this account, so it is not used.
+
+## Verified behaviour
+
+- 45 automated assertions, 45 pass / 0 fail, covering CRM, pipeline, tasks, finance, HR,
+  inventory, all seven OR models against known answers, personal-space isolation,
+  export/import round-trip and rejection of a malformed backup, language switch, theme,
+  search and alerts.
+- IndexedDB round-trip checked in a headless browser over http: write in one load, read back
+  after a full reload (`storage: "indexeddb"`, marker present).
+- Visit counter: real, from abacus.jasoncameron.dev; the live page read 13 then 14 after a
+  reload, and the service API returned the same value.
