@@ -34,23 +34,37 @@ server. The AI and Automation screens say so instead of faking a feature.
 ## Architecture — where the seams are
 
 ```
-index.html / app.html        built from src/ by build.py (CSS + JS inlined)
+dist/app.html            the platform shell: one stylesheet link and one script tag (1.5 KB)
+dist/assets/app.css      all platform CSS (hashed URL, cached by the browser)
+dist/assets/app.core.js  everything the first screen needs
+dist/assets/app.or.js    the OR screens, fetched only when the OR route is opened
+dist/index.html          the landing page, self-contained
+
 src/js/store.js    Store     the data layer: init (IndexedDB open + migration)/list/get/add/
                               update/remove/export/import/on, and the localStorage fallback
+src/js/tenancy.js  Tenancy   company / user / role and the permission check every view asks
 src/js/domain.js             calculations over stored data (KPIs, progress, alerts, personal stats)
 src/js/api.js      API       adapter for anything that needs a server (AI, integrations, search)
-src/js/i18n.js               all copy, Arabic and English
+src/js/i18n.js               all copy, Arabic and English, plus per-module completeness notes
 src/js/app*.js               views and wiring (render only)
 src/js/or.js                 the maths: simplex, Hungarian, transportation, EOQ, CPM, forecast, queue
+src/js/app3.js               the OR screens (lazy bundle)
 ```
+
+Loading strategy: the first paint loads the shell, the stylesheet and the core bundle, then the
+app renders. The OR screens are a separate file fetched the first time the OR route is opened
+(`LAZY_BUNDLES` in `src/js/app4.js`), so the dashboard never pays for them. Asset URLs carry a
+content hash, so a new build is never served from a stale cache. `or.js` stays in the core
+bundle because the inventory screen computes EOQ as well.
 
 To move to a server:
 
 1. Replace `Store`'s IndexedDB driver (`idbOpen`/`idbGet`/`idbPut`, `init`, `persistNow`)
    with HTTP calls to the same method names. Nothing above the store changes.
-2. Point `API.aiChat` and `API.listIntegrations` at real endpoints; the UI already handles
+2. Fill `Tenancy` from the signed-in session; `Tenancy.can()` already gates every write.
+3. Point `API.aiChat` and `API.listIntegrations` at real endpoints; the UI already handles
    "not available" states.
-3. Personal collections stay a separate, permission-scoped resource.
+4. Personal collections stay a separate, permission-scoped resource.
 
 ## Build
 
