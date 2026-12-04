@@ -69,10 +69,33 @@ To move to a server:
 ## Build
 
 ```
-python3 build.py     # writes dist/index.html and dist/app.html
+python3 build.py     # writes dist/index.html, dist/app.html and dist/assets/{app.css,app.core.js,app.or.js}
 ```
 
-Both files are self-contained apart from the Google Fonts stylesheet.
+`app.html` is a small shell. The CSS, the core bundle and the lazy operations-research bundle
+are separate files with a content hash in the URL, so a change busts the cache. The OR bundle
+loads only when the OR route opens.
+
+## How to run locally
+
+Needs Python 3 only (no packages). Run `python3 build.py`, then serve `dist/` over http:
+`cd dist && python3 -m http.server 8080` and open `http://localhost:8080/app.html`.
+IndexedDB needs http or https; over `file://` the app falls back to localStorage.
+
+## How to update
+
+1. Edit files in `src/js/` (logic in `domain.js` / `or.js`, storage in `store.js`, copy in
+   `i18n.js`, pages in `app*.js`). Keep strings in `i18n.js` in both languages.
+2. `python3 build.py`, then run both test layers (below). Do not ship on a red run.
+3. Deploy only the changed files in `dist/`.
+
+## Recovery
+
+The data lives only in the browser. Settings > Export JSON writes a full backup (business and
+personal data, schema version, storage engine). Settings > Import restores it after a wipe or
+on another browser; a malformed file is rejected without touching current data. The test
+suite runs this: export, reset, import, then every collection count and tenant field matches.
+The source and history are in the GitHub repo, so the project itself can be rebuilt from `main`.
 
 ## Tests
 
@@ -86,7 +109,7 @@ Two layers, neither of them deployed with the site.
    monthly cash flow, task stats, project progress, personal budget and goals, computed
    alerts). Each expected value is computed independently inside the test, not copied from
    the code under test.
-2. `dist/tests.html` — 50 assertions driving the real pages in an iframe: CRUD on every
+2. `dist/tests.html` — 63 assertions driving the real pages in an iframe: CRUD on every
    module, pipeline moves, invoice payment, OR results rendered, personal-space isolation,
    backup round-trip and rejection of a malformed file, language and theme switching, global
    search, alerts, and the tenancy/permission model.
@@ -101,12 +124,15 @@ google-chrome --headless --dump-dom file://$PWD/dist/tests.html | grep -o 'TESTS
 Live: https://abdallah-t-s.github.io/nexora/ and https://abdallah-t-s.github.io/nexora/app.html
 Repo: https://github.com/abdallah-t-s/nexora — Pages serves `main` / root.
 
-To update a file, use the GitHub web editor (`/new/main?filename=NAME`, paste, Commit changes).
-The drag-and-drop upload page commits with HTTP 400 in this account, so it is not used.
+Publish the contents of `dist/` (plus README) to the repo root on `main`. With git:
+`git add -A && git commit -m update && git push`. Pages then rebuilds in about a minute.
+After deploying, open the live URL and compare it with the local build (for example
+`curl -s URL | cmp - dist/app.html`) and confirm the visit counter still renders.
+There are no keys or tokens in the repo; the counter uses a public hit endpoint only.
 
 ## Verified behaviour
 
-- 53 unit assertions (node) and 50 UI assertions (headless browser), all passing. They cover CRM, pipeline, tasks, finance, HR,
+- 53 unit assertions (node) and 63 UI assertions (headless browser), all passing. They cover CRM, pipeline, tasks, finance, HR,
   inventory, all seven OR models against known answers, personal-space isolation,
   export/import round-trip and rejection of a malformed backup, language switch, theme,
   search and alerts.
