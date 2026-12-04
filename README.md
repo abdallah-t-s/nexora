@@ -62,9 +62,25 @@ Both files are self-contained apart from the Google Fonts stylesheet.
 
 ## Tests
 
-`dist/tests.html` (not deployed) drives the real UI in an iframe and asserts 45 behaviours:
-CRUD on every module, pipeline moves, invoice payment, OR results against known answers,
-personal-space isolation, backup round-trip, language and theme switching, search, alerts.
+Two layers, neither of them deployed with the site.
+
+1. `node tests/run.js` — 53 assertions, no DOM. The OR engine (simplex, shadow prices by
+   re-solve, Hungarian checked against brute force over every assignment, transportation
+   checked against an enumeration optimum, EOQ/ROP from the closed form, CPM duration and
+   critical path, forecast on a clean trend, M/M/1 queueing) and the finance and domain
+   calculations (revenue, expenses, profit, receivable, weighted pipeline, stock value,
+   monthly cash flow, task stats, project progress, personal budget and goals, computed
+   alerts). Each expected value is computed independently inside the test, not copied from
+   the code under test.
+2. `dist/tests.html` — 50 assertions driving the real pages in an iframe: CRUD on every
+   module, pipeline moves, invoice payment, OR results rendered, personal-space isolation,
+   backup round-trip and rejection of a malformed file, language and theme switching, global
+   search, alerts, and the tenancy/permission model.
+
+```
+node tests/run.js
+google-chrome --headless --dump-dom file://$PWD/dist/tests.html | grep -o 'TESTS pass=[0-9]* fail=[0-9]*'
+```
 
 ## Deploy (GitHub Pages)
 
@@ -76,7 +92,7 @@ The drag-and-drop upload page commits with HTTP 400 in this account, so it is no
 
 ## Verified behaviour
 
-- 45 automated assertions, 45 pass / 0 fail, covering CRM, pipeline, tasks, finance, HR,
+- 53 unit assertions (node) and 50 UI assertions (headless browser), all passing. They cover CRM, pipeline, tasks, finance, HR,
   inventory, all seven OR models against known answers, personal-space isolation,
   export/import round-trip and rejection of a malformed backup, language switch, theme,
   search and alerts.
