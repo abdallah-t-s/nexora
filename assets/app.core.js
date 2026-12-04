@@ -1,0 +1,2730 @@
+/* ---- i18n.js ---- */
+/* ============ NEXORA i18n ============ */
+const I18N = {
+  ar: {
+    "app.name": "نيكسورا",
+    "app.tagline": "One Platform. Infinite Possibilities.",
+    "app.os": "نظام تشغيل الأعمال والحياة",
+    "app.demo_notice": "نسخة تعمل بالكامل في المتصفح. كل البيانات تُحفظ على جهازك فقط، ولا تُرسل لأي سيرفر.",
+
+    "common.save": "حفظ", "common.cancel": "إلغاء", "common.delete": "حذف", "common.edit": "تعديل",
+    "common.add": "إضافة", "common.close": "إغلاق", "common.search": "بحث", "common.all": "الكل",
+    "common.actions": "إجراءات", "common.status": "الحالة", "common.name": "الاسم", "common.date": "التاريخ",
+    "common.amount": "المبلغ", "common.total": "الإجمالي", "common.notes": "ملاحظات", "common.details": "التفاصيل",
+    "common.saved": "تم الحفظ", "common.deleted": "تم الحذف", "common.required": "هذا الحقل مطلوب",
+    "common.loading": "جاري التحميل…", "common.no_data": "لا توجد بيانات بعد",
+    "common.no_data_hint": "ابدأ بإضافة أول سجل، أو استعد البيانات التجريبية من الإعدادات.",
+    "common.confirm_delete": "تأكيد الحذف", "common.confirm_delete_q": "هل تريد حذف هذا السجل؟ لا يمكن التراجع.",
+    "common.yes_delete": "نعم، احذف", "common.view_all": "عرض الكل", "common.count": "عدد",
+    "common.currency": "ج.م", "common.today": "اليوم", "common.days": "يوم", "common.month": "شهر",
+    "common.canceled": "تم الإلغاء", "common.from": "من", "common.to": "إلى", "common.apply": "تطبيق",
+    "common.reset": "إعادة ضبط", "common.open": "فتح", "common.back": "رجوع", "common.optional": "اختياري",
+    "common.soon": "قريبًا", "common.planned": "غير متاح في هذه النسخة", "common.filters": "فلاتر",
+    "common.sort": "ترتيب", "common.new": "جديد", "common.progress": "التقدم", "common.owner": "المسؤول",
+    "common.due": "الاستحقاق", "common.priority": "الأولوية", "common.overdue": "متأخر",
+    "common.showing": "عرض", "common.of": "من", "common.items": "سجل", "common.value": "القيمة",
+    "common.none": "بدون", "common.help": "مساعدة", "common.language": "اللغة", "common.theme": "المظهر",
+    "common.dark": "داكن", "common.light": "فاتح", "common.back_to_site": "الموقع التعريفي",
+    "common.computed": "محسوب", "common.assumptions": "الافتراضات", "common.result": "النتيجة",
+    "common.model": "النموذج", "common.solve": "احسب", "common.solving": "جاري الحساب…",
+    "common.error_input": "راجع المدخلات: القيم لازم تكون أرقام صحيحة وغير متعارضة.",
+    "common.export": "تصدير JSON", "common.reset_demo": "استعادة البيانات التجريبية",
+    "common.reset_demo_q": "هيحذف كل تعديلاتك ويرجّع البيانات التجريبية. متأكد؟",
+    "common.reset_done": "تم استعادة البيانات التجريبية",
+    "common.export_done": "تم تنزيل نسخة من بياناتك",
+
+    "nav.dashboard": "مركز القيادة", "nav.crm": "العملاء والمبيعات", "nav.projects": "المشروعات",
+    "nav.tasks": "المهام", "nav.finance": "المالية", "nav.hr": "الموارد البشرية",
+    "nav.inventory": "المخزون", "nav.or": "بحوث العمليات", "nav.personal": "حياة شخصية",
+    "nav.ai": "الذكاء الاصطناعي", "nav.automation": "الأتمتة والتكامل", "nav.settings": "الإعدادات",
+    "nav.eco": "المنظومة", "nav.group.business": "منظومة الأعمال", "nav.group.intel": "الذكاء والقرار",
+    "nav.group.personal": "المساحة الشخصية", "nav.group.system": "النظام",
+
+    "top.search": "ابحث في العملاء، المشروعات، المهام، الفواتير…",
+    "top.notifications": "الإشعارات", "top.no_notifications": "لا إشعارات جديدة",
+    "top.notifications_hint": "الإشعارات محسوبة من بياناتك الآن (متأخرات، مخزون، فواتير).",
+    "top.switch_lang": "English", "top.profile": "الحساب",
+    "search.no_results": "مفيش نتائج مطابقة", "search.hint": "اكتب حرفين على الأقل للبحث",
+
+    "dash.title": "مركز قيادة الشركة", "dash.sub": "صورة واحدة عن الإيرادات والمشروعات والفريق والمخزون — كل رقم محسوب من بياناتك الحالية.",
+    "dash.kpi.revenue": "الإيراد المحقّق", "dash.kpi.expenses": "المصروفات", "dash.kpi.profit": "صافي الربح",
+    "dash.kpi.pipeline": "قيمة مسار المبيعات", "dash.kpi.tasks": "مهام مفتوحة", "dash.kpi.overdue": "مهام متأخرة",
+    "dash.kpi.customers": "عملاء نشطون", "dash.kpi.employees": "موظفون",
+    "dash.chart.money": "الإيراد مقابل المصروف", "dash.chart.money_sub": "آخر 6 أشهر، محسوب من الفواتير المسددة والمصروفات",
+    "dash.chart.pipeline": "مسار المبيعات", "dash.chart.pipeline_sub": "قيمة الفرص في كل مرحلة",
+    "dash.chart.tasks": "حالة المهام", "dash.chart.tasks_sub": "توزيع المهام المفتوحة على الحالات",
+    "dash.chart.projects": "تقدم المشروعات", "dash.chart.projects_sub": "نسبة إنجاز المهام لكل مشروع نشط",
+    "dash.chart.cash": "التدفق النقدي", "dash.chart.cash_sub": "صافي الشهر = مسدد − مصروفات",
+    "dash.attention": "محتاج قرارك", "dash.attention_sub": "محسوبة من البيانات: متأخرات، فواتير، مخزون",
+    "dash.activity": "أقرب استحقاقات", "dash.activity_sub": "المهام والفواتير الأقرب في التاريخ",
+    "dash.all_clear": "مفيش حاجة متأخرة دلوقتي",
+    "dash.all_clear_sub": "كل المهام والفواتير والمخزون في الحدود الآمنة.",
+    "dash.quick": "اختصارات", "dash.quick_sub": "أسرع طريق لأكتر المهام تكرارًا",
+
+    "crm.title": "العملاء والمبيعات", "crm.sub": "قاعدة عملاء كاملة ومسار مبيعات بمراحل — كل تغيير في المرحلة بيتحدث في لوحة القيادة فورًا.",
+    "crm.tab.customers": "العملاء", "crm.tab.leads": "مسار المبيعات",
+    "crm.customer": "عميل", "crm.customers": "العملاء", "crm.lead": "فرصة", "crm.leads": "الفرص",
+    "crm.f.name": "اسم العميل", "crm.f.nameEn": "الاسم بالإنجليزية", "crm.f.email": "البريد",
+    "crm.f.phone": "الهاتف", "crm.f.segment": "الشريحة", "crm.f.owner": "مسؤول الحساب",
+    "crm.f.value": "قيمة التعامل", "crm.f.since": "عميل من", "crm.f.company": "الشركة",
+    "crm.f.stage": "المرحلة", "crm.f.probability": "احتمال الإغلاق %", "crm.f.source": "المصدر",
+    "crm.seg.enterprise": "مؤسسي", "crm.seg.smb": "شركات صغيرة", "crm.seg.startup": "شركات ناشئة",
+    "crm.seg.individual": "أفراد",
+    "crm.stage.new": "جديدة", "crm.stage.contacted": "تم التواصل", "crm.stage.qualified": "مؤهلة",
+    "crm.stage.proposal": "عرض سعر", "crm.stage.won": "مكسوبة", "crm.stage.lost": "خسرت",
+    "crm.advance": "نقل للمرحلة التالية", "crm.regress": "إرجاع",
+    "crm.weighted": "القيمة المرجّحة", "crm.weighted_sub": "القيمة × احتمال الإغلاق لكل فرصة مفتوحة",
+    "crm.empty_customers": "مفيش عملاء لسه", "crm.empty_leads": "مفيش فرص مبيعات لسه",
+    "crm.new_customer": "عميل جديد", "crm.new_lead": "فرصة جديدة", "crm.add_customer": "إضافة عميل",
+    "crm.add_lead": "إضافة فرصة", "crm.search_ph": "ابحث بالاسم أو الشركة",
+
+    "proj.title": "المشروعات", "proj.sub": "كل مشروع بمراحله ومهامه وميزانيته، مع مخطط زمني ومخطط جانت محسوب من تواريخ المهام.",
+    "proj.list": "المشروعات", "proj.new": "مشروع جديد", "proj.f.name": "اسم المشروع",
+    "proj.f.nameEn": "الاسم بالإنجليزية", "proj.f.client": "العميل", "proj.f.start": "البداية",
+    "proj.f.end": "النهاية", "proj.f.budget": "الميزانية", "proj.f.spent": "المصروف",
+    "proj.f.manager": "مدير المشروع", "proj.status.planning": "تخطيط", "proj.status.active": "جاري",
+    "proj.status.at_risk": "معرض للخطر", "proj.status.done": "مكتمل",
+    "proj.tab.overview": "نظرة عامة", "proj.tab.gantt": "المخطط الزمني", "proj.tab.tasks": "المهام",
+    "proj.budget_used": "الميزانية المستهلكة", "proj.tasks_done": "مهام مكتملة", "proj.days_left": "يوم متبقي",
+    "proj.no_tasks": "مفيش مهام على المشروع ده", "proj.select": "اختر مشروعًا من القائمة",
+    "proj.empty": "مفيش مشروعات لسه", "proj.behind": "متأخر عن الجدول",
+    "proj.gantt_note": "المخطط محسوب من تواريخ بداية ونهاية كل مهمة. الأحمر = مهمة متأخرة.",
+
+    "task.title": "المهام", "task.sub": "مهام المشروعات والمهام المستقلة في مكان واحد، بفلاتر وبحث وتحديث فوري.",
+    "task.new": "مهمة جديدة", "task.f.title": "عنوان المهمة", "task.f.project": "المشروع",
+    "task.f.assignee": "المسؤول", "task.f.due": "تاريخ الاستحقاق", "task.f.status": "الحالة",
+    "task.f.priority": "الأولوية", "task.f.desc": "وصف",
+    "task.status.todo": "للتنفيذ", "task.status.doing": "جاري", "task.status.review": "مراجعة",
+    "task.status.done": "مكتملة",
+    "task.pri.low": "منخفضة", "task.pri.medium": "متوسطة", "task.pri.high": "عالية", "task.pri.urgent": "عاجلة",
+    "task.empty": "مفيش مهام مطابقة", "task.overdue_only": "المتأخرة فقط", "task.mine": "مهامي",
+    "task.count_open": "مفتوحة", "task.count_done": "مكتملة", "task.count_late": "متأخرة",
+
+    "fin.title": "المالية", "fin.sub": "فواتير ومصروفات وتدفق نقدي محسوب شهرًا بشهر. الأرقام هنا هي نفسها المستخدمة في لوحة القيادة.",
+    "fin.tab.invoices": "الفواتير", "fin.tab.expenses": "المصروفات", "fin.tab.cash": "التدفق النقدي",
+    "fin.invoice": "فاتورة", "fin.new_invoice": "فاتورة جديدة", "fin.new_expense": "مصروف جديد",
+    "fin.f.number": "رقم الفاتورة", "fin.f.customer": "العميل", "fin.f.issue": "تاريخ الإصدار",
+    "fin.f.due": "تاريخ الاستحقاق", "fin.f.status": "الحالة", "fin.f.amount": "المبلغ",
+    "fin.f.category": "البند", "fin.f.vendor": "الجهة", "fin.f.date": "التاريخ", "fin.f.notes": "ملاحظات",
+    "fin.inv.draft": "مسودة", "fin.inv.sent": "مرسلة", "fin.inv.paid": "مسددة", "fin.inv.overdue": "متأخرة",
+    "fin.receivable": "مستحق ليك", "fin.collected": "محصّل", "fin.expenses_total": "إجمالي المصروفات",
+    "fin.net": "الصافي", "fin.empty_inv": "مفيش فواتير", "fin.empty_exp": "مفيش مصروفات",
+    "fin.cash_note": "التدفق محسوب من الفواتير المسددة ناقص المصروفات، بنفس تاريخ العملية.",
+    "fin.mark_paid": "تسجيل السداد",
+
+    "hr.title": "الموارد البشرية", "hr.sub": "ملفات الفريق والأقسام والرواتب، مع مؤشرات محسوبة للتوزيع ومتوسط الأقدمية.",
+    "hr.new": "موظف جديد", "hr.f.name": "الاسم", "hr.f.nameEn": "الاسم بالإنجليزية",
+    "hr.f.role": "المسمى الوظيفي", "hr.f.dept": "القسم", "hr.f.email": "البريد", "hr.f.salary": "الراتب",
+    "hr.f.hired": "تاريخ التعيين", "hr.f.status": "الحالة", "hr.f.performance": "تقييم الأداء",
+    "hr.status.active": "على رأس العمل", "hr.status.leave": "إجازة", "hr.status.ended": "منتهي",
+    "hr.empty": "مفيش موظفين", "hr.headcount": "عدد الفريق", "hr.payroll": "إجمالي الرواتب",
+    "hr.avg_tenure": "متوسط مدة الخدمة", "hr.by_dept": "التوزيع على الأقسام", "hr.perf": "الأداء",
+    "hr.years": "سنة",
+
+    "inv.title": "المخزون", "inv.sub": "أصناف ومستودعات وحدود إعادة طلب. كل صنف بيحسب له EOQ ونقطة إعادة الطلب من أرقامه.",
+    "inv.new": "صنف جديد", "inv.f.name": "اسم الصنف", "inv.f.nameEn": "الاسم بالإنجليزية",
+    "inv.f.sku": "الكود", "inv.f.qty": "الكمية", "inv.f.reorder": "حد إعادة الطلب", "inv.f.cost": "تكلفة الوحدة",
+    "inv.f.price": "سعر البيع", "inv.f.warehouse": "المستودع", "inv.f.supplier": "المورد",
+    "inv.empty": "مفيش أصناف", "inv.low": "تحت حد إعادة الطلب", "inv.value": "قيمة المخزون",
+    "inv.items": "أصناف", "inv.units": "وحدة", "inv.status.ok": "متاح", "inv.status.low": "منخفض",
+    "inv.status.out": "نفد",
+
+    "or.title": "بحوث العمليات والتحسين", "or.sub": "نماذج رياضية حقيقية بتتحسب في المتصفح: البرمجة الخطية، النقل، التخصيص، المخزون، المسار الحرج، التنبؤ، والطوابير. كل نتيجة بتعرض النموذج والقيود والافتراضات.",
+    "or.tab.lp": "برمجة خطية", "or.tab.transport": "النقل", "or.tab.assign": "التخصيص",
+    "or.tab.eoq": "المخزون", "or.tab.cpm": "المسار الحرج", "or.tab.forecast": "التنبؤ",
+    "or.tab.queue": "الطوابير",
+    "or.lp.title": "مزيج الإنتاج الأمثل", "or.lp.sub": "حدد المنتجات وربح الوحدة والموارد المتاحة. الحل بيطلع بالـ Simplex.",
+    "or.lp.products": "المنتجات", "or.lp.profit": "ربح الوحدة", "or.lp.resources": "الموارد",
+    "or.lp.available": "المتاح", "or.lp.usage": "استهلاك الوحدة",
+    "or.lp.result": "الربح الأمثل", "or.lp.mix": "خطة الإنتاج", "or.lp.binding": "القيود المُلزِمة",
+    "or.lp.sensitivity": "الحساسية", "or.lp.sensitivity_note": "السعر الظلّي محسوب بإعادة حل النموذج بعد زيادة كل مورد بوحدة واحدة.",
+    "or.lp.shadow": "قيمة الوحدة الإضافية", "or.lp.slack": "الفائض",
+    "or.transport.title": "نموذج النقل", "or.transport.sub": "من مستودعين أو أكثر لعملاء أو أكثر بأقل تكلفة شحن.",
+    "or.transport.cost": "تكلفة الشحن", "or.transport.supply": "المعروض", "or.transport.demand": "المطلوب",
+    "or.transport.alloc": "خطة التوزيع", "or.transport.total": "أقل تكلفة نقل",
+    "or.transport.infeasible": "العرض أقل من الطلب: زوّد المعروض أو قلل الطلب.",
+    "or.assign.title": "نموذج التخصيص", "or.assign.sub": "توزيع مهام أو أشخاص على أعمال بأقل تكلفة أو أعلى كفاءة، بخوارزمية Hungarian.",
+    "or.assign.people": "الأشخاص", "or.assign.jobs": "الأعمال", "or.assign.efficiency": "الكفاءة",
+    "or.assign.result": "أفضل تخصيص", "or.assign.total": "إجمالي الكفاءة",
+    "or.eoq.title": "تحسين المخزون", "or.eoq.sub": "الكمية الاقتصادية للطلب (EOQ) ونقطة إعادة الطلب ومخزون الأمان.",
+    "or.eoq.demand": "الطلب السنوي", "or.eoq.order_cost": "تكلفة الطلب", "or.eoq.hold": "تكلفة التخزين للوحدة/سنة",
+    "or.eoq.lead": "مدة التوريد (يوم)", "or.eoq.dev": "انحراف الطلب اليومي", "or.eoq.service": "مستوى الخدمة %",
+    "or.eoq.q": "الكمية الاقتصادية", "or.eoq.rop": "نقطة إعادة الطلب", "or.eoq.safety": "مخزون الأمان",
+    "or.eoq.orders": "عدد الطلبات/سنة", "or.eoq.cost": "إجمالي تكلفة المخزون/سنة",
+    "or.cpm.title": "المسار الحرج", "or.cpm.sub": "أقصر مدة للمشروع وأي الأنشطة حرجة. الحساب مرور أمامي وخلفي كامل.",
+    "or.cpm.act": "النشاط", "or.cpm.dur": "المدة (يوم)", "or.cpm.pred": "يعتمد على",
+    "or.cpm.total": "مدة المشروع", "or.cpm.path": "المسار الحرج", "or.cpm.float": "المرونة",
+    "or.cpm.add": "نشاط", "or.cpm.es": "بداية مبكرة", "or.cpm.ef": "نهاية مبكرة",
+    "or.cpm.ls": "بداية متأخرة", "or.cpm.lf": "نهاية متأخرة",
+    "or.fc.title": "التنبؤ بالإيراد", "or.fc.sub": "اتجاه خطي + متوسط متحرك + موسمية بسيطة، مع قياس الخطأ والافتراضات.",
+    "or.fc.source": "مصدر البيانات", "or.fc.from_invoices": "من فواتير المنصة",
+    "or.fc.periods": "فترات التوقع", "or.fc.next": "التوقع للفترات القادمة", "or.fc.mape": "متوسط نسبة الخطأ MAPE",
+    "or.fc.method": "الطريقة", "or.fc.trend": "ميل الاتجاه/شهر", "or.fc.empty": "محتاج ٤ فترات على الأقل عشان أطلع توقع.",
+    "or.q.title": "نظرية الطوابير M/M/1", "or.q.sub": "تحليل نقطة خدمة واحدة: متوسط الانتظار وطول الطابور ونسبة الانشغال.",
+    "or.q.lambda": "معدل الوصول (عميل/ساعة)", "or.q.mu": "معدل الخدمة (عميل/ساعة)",
+    "or.q.rho": "نسبة الانشغال", "or.q.lq": "متوسط الطابور", "or.q.l": "متوسط عدد العملاء بالمنظومة",
+    "or.q.wq": "متوسط الانتظار (دقيقة)", "or.q.w": "متوسط الوقت بالمنظومة (دقيقة)",
+    "or.q.invalid": "معدل الخدمة لازم يكون أكبر من معدل الوصول، وإلا الطابور بيكبر بلا نهاية.",
+    "or.not_built": "نماذج مش في النسخة دي",
+    "or.not_built_list": "البرمجة الصحيحة، غير الخطية، الديناميكية، نظرية الألعاب، الشبكات، المحاكاة، التوأم الرقمي — كلهم مخطّطين ومحتاجين وقت ومحرّكات أوسع. مش هتلاقيهم معروضين هنا على أنهم شغالين.",
+    "or.solved_in": "الحل اتحسب في المتصفح",
+    "or.basis": "الأساس",
+
+    "per.title": "مساحة الحياة الشخصية", "per.sub": "بياناتك الشخصية في مكان منفصل تمامًا عن بيانات الشركة.",
+    "per.isolation": "المساحة دي معزولة عن بيانات الشركة: مهامك الشخصية وأهدافك وعاداتك ومصروفاتك متخزنة في مساحة مستقلة، ومش بتظهر في لوحة قيادة الشركة ولا في تقاريرها.",
+    "per.tab.overview": "نظرة عامة", "per.tab.tasks": "المهام", "per.tab.goals": "الأهداف",
+    "per.tab.habits": "العادات", "per.tab.finance": "المصروفات",
+    "per.new_task": "مهمة شخصية", "per.new_goal": "هدف", "per.new_habit": "عادة", "per.new_expense": "مصروف",
+    "per.f.title": "العنوان", "per.f.due": "الموعد", "per.f.done": "منجزة", "per.f.target": "المستهدف",
+    "per.f.current": "الحالي", "per.f.unit": "الوحدة", "per.f.deadline": "الموعد النهائي",
+    "per.f.habit": "العادة", "per.f.streak": "أطول سلسلة", "per.f.category": "البند",
+    "per.goals_progress": "تقدم الأهداف", "per.habits_week": "عادات الأسبوع", "per.today_tasks": "مهام اليوم",
+    "per.spend_month": "مصروف الشهر", "per.balance": "المتبقي من الميزانية", "per.budget": "الميزانية الشهرية",
+    "per.streak": "أيام متتالية", "per.empty": "المساحة فاضية — ابدأ بإضافة حاجة.",
+    "per.done_today": "خلصت النهاردة", "per.remaining": "فاضل",
+
+    "ai.title": "منظومة الذكاء الاصطناعي", "ai.lead": "مش شغالة في النسخة دي، وهقولك ليه بصراحة.",
+    "ai.why": "الذكاء الاصطناعي الحقيقي محتاج سيرفر ومفاتيح API وقاعدة بيانات مشتركة. النسخة الحالية موقع ثابت في المتصفح، فمفيش أي استدعاء AI حقيقي جوّاها. أي حاجة هنا هتبقى شكل من غير وظيفة، ومش هعمل ده.",
+    "ai.what_works": "اللي شغال بدلًا منه",
+    "ai.works_list": "محرك بحوث العمليات بيحسب فعليًا (Simplex، Hungarian، CPM، EOQ، تنبؤ)، والتحليلات في لوحة القيادة محسوبة من بياناتك. ده التحليل الحقيقي المتاح الآن.",
+    "ai.planned": "المخطط بعد نسخة السيرفر",
+    "ai.planned_list": "مساعد مركزي، محلل، مخطط، وكلاء متخصصون، حوكمة وصلاحيات للوكلاء، RAG على مستنداتك، وتحويل التوصيات لمهام.",
+    "auto.title": "الأتمتة والتكامل", "auto.lead": "مش شغالة في النسخة دي.",
+    "auto.why": "الأتمتة الحقيقية محتاجة مشغّل مسارات عمل (workflow engine) وwebhooks وواجهات API — كلها سيرفر. اللي موجود هنا هو الشكل المستقبلي بس، ومش هعرضه كأنه شغال.",
+    "set.title": "الإعدادات", "set.sub": "المظهر واللغة والبيانات.",
+    "set.appearance": "المظهر واللغة", "set.data": "بياناتك", "set.data_sub": "كل البيانات متخزنة في متصفحك على الجهاز ده. مفيش سيرفر ولا حساب.",
+    "set.about": "عن النسخة", "set.about_txt": "نسخة 1.0 — تطبيق ويب ثابت يعمل بالكامل في المتصفح. عربي/إنجليزي، RTL/LTR، وبيانات محلية. النسخة السحابية (حسابات، قاعدة بيانات مشتركة، AI حقيقي) هي المرحلة الجاية.",
+    "set.share_note": "البيانات محفوظة على الجهاز ده فقط — مش مشتركة بين الأجهزة ولا بين المستخدمين. خد نسخة احتياطية بالتصدير، وارجعها بالاستيراد.",
+    "set.import": "استيراد نسخة",
+    "set.import_ok": "تم استيراد البيانات",
+    "set.import_err": "الملف مش نسخة صالحة من بيانات NEXORA",
+    "set.arch": "البنية والانتقال للسيرفر",
+    "set.arch_txt": "البيانات كلها بتعدي على وحدة تخزين واحدة، والحسابات في وحدة منفصلة، والنصوص كلها في ملفات ترجمة، وأي استدعاء مستقبلي للذكاء الاصطناعي أو التكاملات بيعدي على محوّل واحد شغال محليًا دلوقتي. التحويل لقاعدة بيانات وسيرفر يتم من غير إعادة بناء الواجهة.",
+    "set.arch_l1": "Store: قراءة وكتابة وتصدير واستيراد — نقطة التبديل الوحيدة",
+    "set.arch_l2": "Domain: حسابات الأعمال والمؤشرات، من غير DOM",
+    "set.arch_l3": "i18n: كل النصوص في ملفات ترجمة، عربي وإنجليزي",
+    "set.arch_l4": "API: محوّل للذكاء الاصطناعي والتكاملات، بيرفض بوضوح لما مش متاح",
+    "set.storage": "حجم البيانات المحفوظة", "set.counts": "عدد السجلات",
+
+    "soon.title": "غير متاح في النسخة الحالية",
+    "soon.body": "الجزء ده من رؤية NEXORA ومحتاج سيرفر وقاعدة بيانات وحسابات. مبنيتوش لسه، ومش هتلاقي هنا شاشة بتدّعي إنها شغالة.",
+    "soon.back": "ارجع لمركز القيادة"
+  },
+
+  en: {
+    "app.name": "NEXORA",
+    "app.tagline": "One Platform. Infinite Possibilities.",
+    "app.os": "Intelligent Business & Life OS",
+    "app.demo_notice": "A fully working browser version. All data stays on your device and never leaves it.",
+
+    "common.save": "Save", "common.cancel": "Cancel", "common.delete": "Delete", "common.edit": "Edit",
+    "common.add": "Add", "common.close": "Close", "common.search": "Search", "common.all": "All",
+    "common.actions": "Actions", "common.status": "Status", "common.name": "Name", "common.date": "Date",
+    "common.amount": "Amount", "common.total": "Total", "common.notes": "Notes", "common.details": "Details",
+    "common.saved": "Saved", "common.deleted": "Deleted", "common.required": "This field is required",
+    "common.loading": "Loading…", "common.no_data": "Nothing here yet",
+    "common.no_data_hint": "Add your first record, or restore the demo data from Settings.",
+    "common.confirm_delete": "Confirm delete", "common.confirm_delete_q": "Delete this record? This cannot be undone.",
+    "common.yes_delete": "Yes, delete", "common.view_all": "View all", "common.count": "Count",
+    "common.currency": "EGP", "common.today": "Today", "common.days": "days", "common.month": "month",
+    "common.canceled": "Canceled", "common.from": "From", "common.to": "To", "common.apply": "Apply",
+    "common.reset": "Reset", "common.open": "Open", "common.back": "Back", "common.optional": "optional",
+    "common.soon": "Soon", "common.planned": "Not in this version", "common.filters": "Filters",
+    "common.sort": "Sort", "common.new": "New", "common.progress": "Progress", "common.owner": "Owner",
+    "common.due": "Due", "common.priority": "Priority", "common.overdue": "Overdue",
+    "common.showing": "Showing", "common.of": "of", "common.items": "records", "common.value": "Value",
+    "common.none": "None", "common.help": "Help", "common.language": "Language", "common.theme": "Theme",
+    "common.dark": "Dark", "common.light": "Light", "common.back_to_site": "Landing page",
+    "common.computed": "Computed", "common.assumptions": "Assumptions", "common.result": "Result",
+    "common.model": "Model", "common.solve": "Solve", "common.solving": "Solving…",
+    "common.error_input": "Check the inputs: values must be valid numbers and a feasible model.",
+    "common.export": "Export JSON", "common.reset_demo": "Restore demo data",
+    "common.reset_demo_q": "This deletes your edits and restores the demo data. Continue?",
+    "common.reset_done": "Demo data restored",
+    "common.export_done": "A copy of your data was downloaded",
+
+    "nav.dashboard": "Command Center", "nav.crm": "CRM & Sales", "nav.projects": "Projects",
+    "nav.tasks": "Tasks", "nav.finance": "Finance", "nav.hr": "HR", "nav.inventory": "Inventory",
+    "nav.or": "Operations Research", "nav.personal": "Personal Life", "nav.ai": "AI Intelligence",
+    "nav.automation": "Automation", "nav.settings": "Settings", "nav.eco": "Ecosystem",
+    "nav.group.business": "Business OS", "nav.group.intel": "Intelligence & Decisions",
+    "nav.group.personal": "Personal space", "nav.group.system": "System",
+
+    "top.search": "Search customers, projects, tasks, invoices…",
+    "top.notifications": "Notifications", "top.no_notifications": "No new notifications",
+    "top.notifications_hint": "Notifications are computed from your data (overdue work, low stock, invoices).",
+    "top.switch_lang": "العربية", "top.profile": "Account",
+    "search.no_results": "No matches", "search.hint": "Type at least two characters",
+
+    "dash.title": "Business Command Center", "dash.sub": "One picture of revenue, projects, people and stock — every number computed from your current data.",
+    "dash.kpi.revenue": "Revenue collected", "dash.kpi.expenses": "Expenses", "dash.kpi.profit": "Net profit",
+    "dash.kpi.pipeline": "Pipeline value", "dash.kpi.tasks": "Open tasks", "dash.kpi.overdue": "Overdue tasks",
+    "dash.kpi.customers": "Active customers", "dash.kpi.employees": "Employees",
+    "dash.chart.money": "Revenue vs expenses", "dash.chart.money_sub": "Last 6 months, from paid invoices and expenses",
+    "dash.chart.pipeline": "Sales pipeline", "dash.chart.pipeline_sub": "Open value per stage",
+    "dash.chart.tasks": "Task status", "dash.chart.tasks_sub": "Open tasks by status",
+    "dash.chart.projects": "Project progress", "dash.chart.projects_sub": "Share of completed tasks per active project",
+    "dash.chart.cash": "Cash flow", "dash.chart.cash_sub": "Monthly net = collected − expenses",
+    "dash.attention": "Needs your decision", "dash.attention_sub": "Computed from data: overdue work, invoices, stock",
+    "dash.activity": "Upcoming deadlines", "dash.activity_sub": "Nearest tasks and invoices by date",
+    "dash.all_clear": "Nothing is overdue right now",
+    "dash.all_clear_sub": "Tasks, invoices and stock are all within limits.",
+    "dash.quick": "Quick actions", "dash.quick_sub": "Fastest path to the most repeated work",
+
+    "crm.title": "CRM & Sales", "crm.sub": "A full customer base and a staged pipeline — every stage change updates the command center immediately.",
+    "crm.tab.customers": "Customers", "crm.tab.leads": "Pipeline",
+    "crm.customer": "Customer", "crm.customers": "Customers", "crm.lead": "Deal", "crm.leads": "Deals",
+    "crm.f.name": "Customer name", "crm.f.nameEn": "Arabic name", "crm.f.email": "Email",
+    "crm.f.phone": "Phone", "crm.f.segment": "Segment", "crm.f.owner": "Account owner",
+    "crm.f.value": "Lifetime value", "crm.f.since": "Customer since", "crm.f.company": "Company",
+    "crm.f.stage": "Stage", "crm.f.probability": "Win probability %", "crm.f.source": "Source",
+    "crm.seg.enterprise": "Enterprise", "crm.seg.smb": "SMB", "crm.seg.startup": "Startup",
+    "crm.seg.individual": "Individual",
+    "crm.stage.new": "New", "crm.stage.contacted": "Contacted", "crm.stage.qualified": "Qualified",
+    "crm.stage.proposal": "Proposal", "crm.stage.won": "Won", "crm.stage.lost": "Lost",
+    "crm.advance": "Move to next stage", "crm.regress": "Move back",
+    "crm.weighted": "Weighted value", "crm.weighted_sub": "Value × win probability across open deals",
+    "crm.empty_customers": "No customers yet", "crm.empty_leads": "No deals yet",
+    "crm.new_customer": "New customer", "crm.new_lead": "New deal", "crm.add_customer": "Add customer",
+    "crm.add_lead": "Add deal", "crm.search_ph": "Search by name or company",
+
+    "proj.title": "Projects", "proj.sub": "Every project with its phases, tasks and budget, plus a timeline and a Gantt chart computed from task dates.",
+    "proj.list": "Projects", "proj.new": "New project", "proj.f.name": "Project name",
+    "proj.f.nameEn": "Arabic name", "proj.f.client": "Client", "proj.f.start": "Start",
+    "proj.f.end": "End", "proj.f.budget": "Budget", "proj.f.spent": "Spent",
+    "proj.f.manager": "Project manager", "proj.status.planning": "Planning", "proj.status.active": "Active",
+    "proj.status.at_risk": "At risk", "proj.status.done": "Done",
+    "proj.tab.overview": "Overview", "proj.tab.gantt": "Timeline", "proj.tab.tasks": "Tasks",
+    "proj.budget_used": "Budget used", "proj.tasks_done": "Tasks done", "proj.days_left": "days left",
+    "proj.no_tasks": "No tasks on this project", "proj.select": "Pick a project from the list",
+    "proj.empty": "No projects yet", "proj.behind": "Behind schedule",
+    "proj.gantt_note": "The chart is computed from each task's start and end dates. Red = overdue task.",
+
+    "task.title": "Tasks", "task.sub": "Project tasks and standalone tasks in one place, with filters, search and instant updates.",
+    "task.new": "New task", "task.f.title": "Task title", "task.f.project": "Project",
+    "task.f.assignee": "Assignee", "task.f.due": "Due date", "task.f.status": "Status",
+    "task.f.priority": "Priority", "task.f.desc": "Description",
+    "task.status.todo": "To do", "task.status.doing": "In progress", "task.status.review": "Review",
+    "task.status.done": "Done",
+    "task.pri.low": "Low", "task.pri.medium": "Medium", "task.pri.high": "High", "task.pri.urgent": "Urgent",
+    "task.empty": "No matching tasks", "task.overdue_only": "Overdue only", "task.mine": "Assigned to me",
+    "task.count_open": "Open", "task.count_done": "Done", "task.count_late": "Overdue",
+
+    "fin.title": "Finance", "fin.sub": "Invoices, expenses and a month-by-month cash flow. These are the same numbers the command center uses.",
+    "fin.tab.invoices": "Invoices", "fin.tab.expenses": "Expenses", "fin.tab.cash": "Cash flow",
+    "fin.invoice": "Invoice", "fin.new_invoice": "New invoice", "fin.new_expense": "New expense",
+    "fin.f.number": "Invoice number", "fin.f.customer": "Customer", "fin.f.issue": "Issue date",
+    "fin.f.due": "Due date", "fin.f.status": "Status", "fin.f.amount": "Amount",
+    "fin.f.category": "Category", "fin.f.vendor": "Vendor", "fin.f.date": "Date", "fin.f.notes": "Notes",
+    "fin.inv.draft": "Draft", "fin.inv.sent": "Sent", "fin.inv.paid": "Paid", "fin.inv.overdue": "Overdue",
+    "fin.receivable": "Receivable", "fin.collected": "Collected", "fin.expenses_total": "Total expenses",
+    "fin.net": "Net", "fin.empty_inv": "No invoices", "fin.empty_exp": "No expenses",
+    "fin.cash_note": "Cash flow is paid invoices minus expenses, by transaction date.",
+    "fin.mark_paid": "Mark paid",
+
+    "hr.title": "Human Resources", "hr.sub": "Team records, departments and salaries, with computed distribution and average tenure.",
+    "hr.new": "New employee", "hr.f.name": "Name", "hr.f.nameEn": "Arabic name",
+    "hr.f.role": "Job title", "hr.f.dept": "Department", "hr.f.email": "Email", "hr.f.salary": "Salary",
+    "hr.f.hired": "Hire date", "hr.f.status": "Status", "hr.f.performance": "Performance",
+    "hr.status.active": "Active", "hr.status.leave": "On leave", "hr.status.ended": "Left",
+    "hr.empty": "No employees", "hr.headcount": "Headcount", "hr.payroll": "Monthly payroll",
+    "hr.avg_tenure": "Average tenure", "hr.by_dept": "By department", "hr.perf": "Performance",
+    "hr.years": "yrs",
+
+    "inv.title": "Inventory", "inv.sub": "Items, warehouses and reorder points. Each item gets its own EOQ and reorder point from its own numbers.",
+    "inv.new": "New item", "inv.f.name": "Item name", "inv.f.nameEn": "Arabic name",
+    "inv.f.sku": "SKU", "inv.f.qty": "Quantity", "inv.f.reorder": "Reorder point", "inv.f.cost": "Unit cost",
+    "inv.f.price": "Sale price", "inv.f.warehouse": "Warehouse", "inv.f.supplier": "Supplier",
+    "inv.empty": "No items", "inv.low": "Below reorder point", "inv.value": "Stock value",
+    "inv.items": "items", "inv.units": "units", "inv.status.ok": "In stock", "inv.status.low": "Low",
+    "inv.status.out": "Out",
+
+    "or.title": "Operations Research & Optimization", "or.sub": "Real math models computed in the browser: linear programming, transportation, assignment, inventory, critical path, forecasting and queueing. Every result shows the model, constraints and assumptions.",
+    "or.tab.lp": "Linear programming", "or.tab.transport": "Transportation", "or.tab.assign": "Assignment",
+    "or.tab.eoq": "Inventory", "or.tab.cpm": "Critical path", "or.tab.forecast": "Forecast",
+    "or.tab.queue": "Queueing",
+    "or.lp.title": "Optimal product mix", "or.lp.sub": "Set products, unit profit and available resources. Solved with the simplex method.",
+    "or.lp.products": "Products", "or.lp.profit": "Unit profit", "or.lp.resources": "Resources",
+    "or.lp.available": "Available", "or.lp.usage": "Usage per unit",
+    "or.lp.result": "Optimal profit", "or.lp.mix": "Production plan", "or.lp.binding": "Binding constraints",
+    "or.lp.sensitivity": "Sensitivity", "or.lp.sensitivity_note": "Shadow prices are computed by re-solving the model with each resource increased by one unit.",
+    "or.lp.shadow": "Value of one extra unit", "or.lp.slack": "Slack",
+    "or.transport.title": "Transportation model", "or.transport.sub": "From warehouses to customers at minimum freight cost.",
+    "or.transport.cost": "Freight cost", "or.transport.supply": "Supply", "or.transport.demand": "Demand",
+    "or.transport.alloc": "Allocation", "or.transport.total": "Minimum transport cost",
+    "or.transport.infeasible": "Supply is below demand: raise supply or lower demand.",
+    "or.assign.title": "Assignment model", "or.assign.sub": "Assign people to jobs at minimum cost or maximum score, with the Hungarian algorithm.",
+    "or.assign.people": "People", "or.assign.jobs": "Jobs", "or.assign.efficiency": "Score",
+    "or.assign.result": "Best assignment", "or.assign.total": "Total score",
+    "or.eoq.title": "Inventory optimization", "or.eoq.sub": "Economic order quantity, reorder point and safety stock.",
+    "or.eoq.demand": "Annual demand", "or.eoq.order_cost": "Ordering cost", "or.eoq.hold": "Holding cost per unit/year",
+    "or.eoq.lead": "Lead time (days)", "or.eoq.dev": "Daily demand std. dev.", "or.eoq.service": "Service level %",
+    "or.eoq.q": "Economic order quantity", "or.eoq.rop": "Reorder point", "or.eoq.safety": "Safety stock",
+    "or.eoq.orders": "Orders per year", "or.eoq.cost": "Total inventory cost/year",
+    "or.cpm.title": "Critical path", "or.cpm.sub": "Shortest project duration and which activities are critical. Full forward and backward pass.",
+    "or.cpm.act": "Activity", "or.cpm.dur": "Duration (days)", "or.cpm.pred": "Depends on",
+    "or.cpm.total": "Project duration", "or.cpm.path": "Critical path", "or.cpm.float": "Float",
+    "or.cpm.add": "Activity", "or.cpm.es": "Early start", "or.cpm.ef": "Early finish",
+    "or.cpm.ls": "Late start", "or.cpm.lf": "Late finish",
+    "or.fc.title": "Revenue forecast", "or.fc.sub": "Linear trend + moving average + simple seasonality, with error measurement and assumptions.",
+    "or.fc.source": "Data source", "or.fc.from_invoices": "From platform invoices",
+    "or.fc.periods": "Periods to forecast", "or.fc.next": "Next periods", "or.fc.mape": "MAPE",
+    "or.fc.method": "Method", "or.fc.trend": "Trend per month", "or.fc.empty": "Need at least 4 periods to forecast.",
+    "or.q.title": "Queueing theory M/M/1", "or.q.sub": "One service point: average wait, queue length and utilization.",
+    "or.q.lambda": "Arrival rate (customers/hour)", "or.q.mu": "Service rate (customers/hour)",
+    "or.q.rho": "Utilization", "or.q.lq": "Average queue length", "or.q.l": "Average customers in system",
+    "or.q.wq": "Average wait (minutes)", "or.q.w": "Average time in system (minutes)",
+    "or.q.invalid": "Service rate must exceed arrival rate, otherwise the queue grows without bound.",
+    "or.not_built": "Models not in this version",
+    "or.not_built_list": "Integer, non-linear and dynamic programming, game theory, network optimisation, simulation and the digital twin are planned and need more engine work. They are not shown here as if they worked.",
+    "or.solved_in": "Solved in the browser",
+    "or.basis": "Basis",
+
+    "per.title": "Personal Life space", "per.sub": "Your personal data, kept fully separate from the business side.",
+    "per.isolation": "This space is isolated from business data: your personal tasks, goals, habits and spending live in their own store and never appear in the business dashboard or its reports.",
+    "per.tab.overview": "Overview", "per.tab.tasks": "Tasks", "per.tab.goals": "Goals",
+    "per.tab.habits": "Habits", "per.tab.finance": "Spending",
+    "per.new_task": "Personal task", "per.new_goal": "Goal", "per.new_habit": "Habit", "per.new_expense": "Expense",
+    "per.f.title": "Title", "per.f.due": "Due", "per.f.done": "Done", "per.f.target": "Target",
+    "per.f.current": "Current", "per.f.unit": "Unit", "per.f.deadline": "Deadline",
+    "per.f.habit": "Habit", "per.f.streak": "Longest streak", "per.f.category": "Category",
+    "per.goals_progress": "Goal progress", "per.habits_week": "This week's habits", "per.today_tasks": "Today's tasks",
+    "per.spend_month": "Spent this month", "per.balance": "Budget left", "per.budget": "Monthly budget",
+    "per.streak": "day streak", "per.empty": "Nothing here yet — add your first item.",
+    "per.done_today": "Done today", "per.remaining": "remaining",
+
+    "ai.title": "AI Intelligence", "ai.lead": "Not working in this version, and here is why, plainly.",
+    "ai.why": "Real AI needs a server, API keys and a shared database. This version is a static site in your browser, so there is no live AI call inside it. Anything shown here would be a shell with no function, and I will not do that.",
+    "ai.what_works": "What works instead",
+    "ai.works_list": "The operations research engine computes for real (simplex, Hungarian, CPM, EOQ, forecasting), and the dashboard analytics are computed from your data. That is the real analysis available now.",
+    "ai.planned": "Planned after the server version",
+    "ai.planned_list": "A central assistant, analyst, planner, specialised agents, agent governance and permissions, retrieval over your documents, and turning recommendations into tasks.",
+    "auto.title": "Automation & Integration", "auto.lead": "Not working in this version.",
+    "auto.why": "Real automation needs a workflow engine, webhooks and API access — all server-side. What exists here is the future shape only, and it will not be presented as working.",
+    "set.title": "Settings", "set.sub": "Appearance, language and data.",
+    "set.appearance": "Appearance & language", "set.data": "Your data", "set.data_sub": "Everything is stored in this browser on this device. No server, no account.",
+    "set.about": "About this version", "set.about_txt": "Version 1.0 — a static web app that runs entirely in the browser. Arabic/English, RTL/LTR, local data. The cloud version (accounts, shared database, real AI) is the next stage.",
+    "set.share_note": "Data is stored on this device only — not shared across devices or users. Export a backup and restore it with import.",
+    "set.import": "Import backup",
+    "set.import_ok": "Data imported",
+    "set.import_err": "That file is not a valid NEXORA backup",
+    "set.arch": "Architecture and the server path",
+    "set.arch_txt": "All data goes through one storage module, calculations live in a separate domain module, every string lives in translation files, and any future AI or integration call goes through one adapter that runs locally today. Moving to a database and a server does not mean rebuilding the UI.",
+    "set.arch_l1": "Store: read, write, export, import — the single swap point",
+    "set.arch_l2": "Domain: business calculations and metrics, no DOM",
+    "set.arch_l3": "i18n: all copy in translation files, Arabic and English",
+    "set.arch_l4": "API: adapter for AI and integrations, refuses clearly when unavailable",
+    "set.storage": "Stored data size", "set.counts": "Record counts",
+
+    "soon.title": "Not available in this version",
+    "soon.body": "This part of the NEXORA vision needs a server, a database and accounts. It is not built yet, and you will not find a screen here pretending it works.",
+    "soon.back": "Back to Command Center"
+  }
+};
+
+/* ---- per-module completeness notes: what is complete, limited, or needs a server ---- */
+Object.assign(I18N.ar, {
+  "note.complete": "مكتمل",
+  "note.limited": "محدود",
+  "note.server": "يحتاج سيرفر",
+  "note.dashboard": "كل رقم على الشاشة محسوب من بياناتك، مفيش أرقام ثابتة.",
+  "note.crm": "عملاء وفرص ومسار مبيعات بمراحل: إنشاء وتعديل وحذف ونقل مرحلة، والكل محفوظ على الجهاز.",
+  "note.projects": "المشروعات والمهام ونسبة التقدم شغالة. الجدولة التلقائية بالاعتماديات لسه مش مبنية هنا، لكن حساب المسار الحرج متاح في بحوث العمليات.",
+  "note.tasks": "إنشاء وتعديل وحذف، فلاتر وبحث، وتغيير الحالة من الجدول نفسه.",
+  "note.finance": "فواتير ومصروفات وتدفق نقدي محسوب من بياناتك. مفيش تحصيل فعلي ولا ضرائب ولا ربط ببنك — ده محتاج سيرفر وبوابة دفع.",
+  "note.hr": "موظفين وأقسام ورواتب وإجمالي كشف الرواتب محسوب. الحضور والإجازات والتقييمات لسه مش مبنية.",
+  "note.inventory": "أصناف وكميات وحدود إعادة طلب وكمية اقتصادية للطلب. أوامر الشراء وتعدد المخازن لسه مش مبني.",
+  "note.or": "سبع نماذج بحسابات فعلية، وكل واحدة بتعرض المدخلات والقيود والنتيجة خطوة بخطوة. الحل بالخوارزميات، مش أرقام تجريبية.",
+  "note.personal": "مساحة شخصية منفصلة تمامًا عن بيانات العمل: مهام وأهداف وعادات وميزانية شهرية.",
+  "note.settings": "تصدير واستيراد نسخة كاملة من البيانات، تغيير اللغة والمظهر، وإعادة تعيين.",
+  "note.ai": "الذكاء الاصطناعي محتاج سيرفر ومفتاح API مدفوع. الشاشة بتقول ده بصراحة ومش بتدّعي إنها شغالة.",
+  "note.automation": "الأتمتة والتكاملات محتاجة سيرفر يشغّل القواعد ويتصل بالخدمات الخارجية. مش مبنية في نسخة المتصفح."
+});
+Object.assign(I18N.en, {
+  "note.complete": "Complete",
+  "note.limited": "Limited",
+  "note.server": "Needs a server",
+  "note.dashboard": "Every figure on this screen is computed from your own data. Nothing is hardcoded.",
+  "note.crm": "Customers, leads and a staged pipeline: create, edit, delete and move stage, all saved on this device.",
+  "note.projects": "Projects, tasks and progress work. Automatic dependency scheduling is not built here yet; critical path is available in Operations Research.",
+  "note.tasks": "Create, edit and delete, filters and search, and status changes straight from the table.",
+  "note.finance": "Invoices, expenses and cash flow computed from your data. No real collection, tax or bank link: that needs a server and a payment provider.",
+  "note.hr": "Employees, departments, salaries and a computed payroll total. Attendance, leave and reviews are not built.",
+  "note.inventory": "Items, stock levels, reorder points and economic order quantity. Purchase orders and multi-warehouse are not built.",
+  "note.or": "Seven models with real calculations, each showing inputs, constraints and the result step by step. Solved by algorithm, not sample numbers.",
+  "note.personal": "A personal space kept completely separate from business data: tasks, goals, habits and a monthly budget.",
+  "note.settings": "Export and import a full backup, change language and theme, and reset.",
+  "note.ai": "AI needs a server and a paid API key. This screen says so plainly and does not pretend to work.",
+  "note.automation": "Automation and integrations need a server to run rules and reach outside services. Not built in the browser version."
+});
+
+/* ---- data.js ---- */
+/* ============ NEXORA demo data (dates relative to first run) ============ */
+function seedDB() {
+  const now = new Date();
+  const iso = (d) => {
+    const p = (n) => String(n).padStart(2, "0");
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+  };
+  const shift = (days) => { const d = new Date(now); d.setDate(d.getDate() + days); return iso(d); };
+  const month = (back, day) => iso(new Date(now.getFullYear(), now.getMonth() - back, day));
+  let n = 0;
+  const id = (p) => p + "-" + (++n).toString(36).padStart(4, "0") + Date.now().toString(36).slice(-3);
+
+  const employees = [
+    { id: id("emp"), name: "منى عبد الرحمن", nameEn: "Mona Abdelrahman", role: "مدير مشروعات", roleEn: "Project Manager", dept: "pm", email: "mona@nexora.demo", salary: 32000, hired: "2021-03-14", status: "active", performance: 92 },
+    { id: id("emp"), name: "كريم فؤاد", nameEn: "Karim Fouad", role: "مطور أول", roleEn: "Senior Developer", dept: "eng", email: "karim@nexora.demo", salary: 28000, hired: "2022-01-09", status: "active", performance: 88 },
+    { id: id("emp"), name: "سارة منصور", nameEn: "Sara Mansour", role: "مصممة تجربة مستخدم", roleEn: "UX Designer", dept: "design", email: "sara@nexora.demo", salary: 21000, hired: "2022-08-21", status: "active", performance: 90 },
+    { id: id("emp"), name: "عمر خالد", nameEn: "Omar Khaled", role: "محلل بيانات", roleEn: "Data Analyst", dept: "data", email: "omar@nexora.demo", salary: 24000, hired: "2023-02-05", status: "active", performance: 84 },
+    { id: id("emp"), name: "هبة سمير", nameEn: "Heba Samir", role: "محاسب", roleEn: "Accountant", dept: "fin", email: "heba@nexora.demo", salary: 18000, hired: "2020-11-30", status: "active", performance: 87 },
+    { id: id("emp"), name: "يوسف عادل", nameEn: "Youssef Adel", role: "مسؤول مبيعات", roleEn: "Sales Executive", dept: "sales", email: "youssef@nexora.demo", salary: 16500, hired: "2023-06-18", status: "active", performance: 79 },
+    { id: id("emp"), name: "داليا ناصر", nameEn: "Dalia Nasser", role: "أخصائي موارد بشرية", roleEn: "HR Specialist", dept: "people", email: "dalia@nexora.demo", salary: 15500, hired: "2023-09-03", status: "leave", performance: 81 },
+    { id: id("emp"), name: "طارق حسين", nameEn: "Tarek Hussein", role: "مهندس تشغيل", roleEn: "DevOps Engineer", dept: "eng", email: "tarek@nexora.demo", salary: 26500, hired: "2022-05-12", status: "active", performance: 86 },
+    { id: id("emp"), name: "نور الهدى", nameEn: "Nour Elhoda", role: "كاتبة محتوى", roleEn: "Content Writer", dept: "marketing", email: "nour@nexora.demo", salary: 14000, hired: "2024-01-22", status: "active", performance: 83 },
+    { id: id("emp"), name: "مصطفى جابر", nameEn: "Mostafa Gaber", role: "مدير عمليات", roleEn: "Operations Manager", dept: "ops", email: "mostafa@nexora.demo", salary: 30000, hired: "2021-07-08", status: "active", performance: 89 }
+  ];
+
+  const customers = [
+    { id: id("cus"), name: "شركة النيل للتقنية", nameEn: "Nile Tech", company: "Nile Tech", email: "ops@niletech.demo", phone: "+20 100 114 2200", segment: "enterprise", owner: "يوسف عادل", value: 480000, since: "2021-04-02" },
+    { id: id("cus"), name: "مجموعة الشرق للتجارة", nameEn: "Al Sharq Group", company: "Al Sharq Group", email: "pm@alsharq.demo", phone: "+20 100 220 1180", segment: "enterprise", owner: "منى عبد الرحمن", value: 620000, since: "2020-09-15" },
+    { id: id("cus"), name: "مدرسة المستقبل الدولية", nameEn: "Future International School", company: "FIS", email: "admin@fis.demo", phone: "+20 111 330 4477", segment: "smb", owner: "يوسف عادل", value: 190000, since: "2022-02-11" },
+    { id: id("cus"), name: "عيادات كير بلس", nameEn: "Care Plus Clinics", company: "Care Plus", email: "it@careplus.demo", phone: "+20 122 441 9080", segment: "smb", owner: "منى عبد الرحمن", value: 145000, since: "2023-01-19" },
+    { id: id("cus"), name: "مطاعم بيت الشام", nameEn: "Beit Al Sham", company: "Beit Al Sham", email: "hello@beitalsham.demo", phone: "+20 106 552 7712", segment: "smb", owner: "يوسف عادل", value: 88000, since: "2023-05-04" },
+    { id: id("cus"), name: "لوجستيات السرعة", nameEn: "Speed Logistics", company: "Speed Logistics", email: "ops@speedlog.demo", phone: "+20 128 663 3391", segment: "enterprise", owner: "مصطفى جابر", value: 540000, since: "2021-11-08" },
+    { id: id("cus"), name: "استوديو بكسل", nameEn: "Pixel Studio", company: "Pixel Studio", email: "studio@pixel.demo", phone: "+20 109 771 2244", segment: "startup", owner: "سارة منصور", value: 62000, since: "2024-03-27" },
+    { id: id("cus"), name: "شركة دلتا للأثاث", nameEn: "Delta Furniture", company: "Delta Furniture", email: "sales@deltafurn.demo", phone: "+20 115 882 6650", segment: "smb", owner: "يوسف عادل", value: 132000, since: "2022-07-30" },
+    { id: id("cus"), name: "الأمان للتأمين", nameEn: "Al Aman Insurance", company: "Al Aman", email: "projects@alaman.demo", phone: "+20 100 993 5511", segment: "enterprise", owner: "منى عبد الرحمن", value: 380000, since: "2020-12-01" },
+    { id: id("cus"), name: "أحمد سامي", nameEn: "Ahmed Samy", company: "—", email: "ahmed.samy@mail.demo", phone: "+20 101 223 8899", segment: "individual", owner: "نور الهدى", value: 24000, since: "2024-06-12" },
+    { id: id("cus"), name: "تكنو مارت", nameEn: "TechnoMart", company: "TechnoMart", email: "it@technomart.demo", phone: "+20 127 334 1122", segment: "smb", owner: "يوسف عادل", value: 210000, since: "2022-10-05" },
+    { id: id("cus"), name: "جرين فارم", nameEn: "Green Farm", company: "Green Farm", email: "tech@greenfarm.demo", phone: "+20 106 445 7788", segment: "startup", owner: "عمر خالد", value: 74000, since: "2024-02-14" }
+  ];
+
+  const leads = [
+    { id: id("led"), name: "توسعة منصة النيل", nameEn: "Nile platform expansion", company: "Nile Tech", value: 240000, stage: "proposal", probability: 65, source: "عميل حالي", owner: "يوسف عادل", due: shift(12) },
+    { id: id("led"), name: "ربط فروع الشرق", nameEn: "Al Sharq branch integration", company: "Al Sharq Group", value: 310000, stage: "qualified", probability: 45, source: "إحالة", owner: "منى عبد الرحمن", due: shift(21) },
+    { id: id("led"), name: "نظام حضور المدارس", nameEn: "School attendance system", company: "FIS", value: 96000, stage: "contacted", probability: 25, source: "تسويق", owner: "يوسف عادل", due: shift(30) },
+    { id: id("led"), name: "تطبيق حجز العيادات", nameEn: "Clinic booking app", company: "Care Plus", value: 145000, stage: "new", probability: 15, source: "موقع", owner: "منى عبد الرحمن", due: shift(40) },
+    { id: id("led"), name: "نظام نقاط البيع", nameEn: "POS rollout", company: "Beit Al Sham", value: 78000, stage: "qualified", probability: 50, source: "معرض", owner: "يوسف عادل", due: shift(18) },
+    { id: id("led"), name: "لوحة تتبع الأسطول", nameEn: "Fleet tracking dashboard", company: "Speed Logistics", value: 265000, stage: "proposal", probability: 70, source: "عميل حالي", owner: "مصطفى جابر", due: shift(9) },
+    { id: id("led"), name: "هوية رقمية جديدة", nameEn: "New digital identity", company: "Pixel Studio", value: 52000, stage: "won", probability: 100, source: "إحالة", owner: "سارة منصور", due: shift(-4) },
+    { id: id("led"), name: "مخزون ومستودعات دلتا", nameEn: "Delta warehouse system", company: "Delta Furniture", value: 118000, stage: "contacted", probability: 30, source: "تسويق", owner: "يوسف عادل", due: shift(26) },
+    { id: id("led"), name: "منصة مطالبات التأمين", nameEn: "Insurance claims platform", company: "Al Aman", value: 420000, stage: "qualified", probability: 55, source: "مناقصة", owner: "منى عبد الرحمن", due: shift(34) },
+    { id: id("led"), name: "تكامل متجر تكنو مارت", nameEn: "TechnoMart storefront", company: "TechnoMart", value: 86000, stage: "lost", probability: 0, source: "موقع", owner: "يوسف عادل", due: shift(-15) }
+  ];
+
+  const projects = [
+    { id: id("prj"), name: "تطبيق نيل موبايل", nameEn: "Nile mobile app", client: "شركة النيل للتقنية", manager: "منى عبد الرحمن", start: month(2, 3), end: shift(38), budget: 420000, spent: 268000, status: "active" },
+    { id: id("prj"), name: "ترحيل بيانات الشرق", nameEn: "Al Sharq data migration", client: "مجموعة الشرق للتجارة", manager: "طارق حسين", start: month(3, 10), end: shift(14), budget: 260000, spent: 214000, status: "at_risk" },
+    { id: id("prj"), name: "بوابة مدرسة المستقبل", nameEn: "Future School portal", client: "مدرسة المستقبل الدولية", manager: "كريم فؤاد", start: month(1, 8), end: shift(56), budget: 190000, spent: 88000, status: "active" },
+    { id: id("prj"), name: "نظام حجز كير بلس", nameEn: "Care Plus booking system", client: "عيادات كير بلس", manager: "سارة منصور", start: shift(6), end: shift(96), budget: 145000, spent: 12000, status: "planning" },
+    { id: id("prj"), name: "شبكة توزيع دلتا", nameEn: "Delta distribution network", client: "شركة دلتا للأثاث", manager: "مصطفى جابر", start: month(4, 1), end: shift(28), budget: 310000, spent: 196000, status: "active" },
+    { id: id("prj"), name: "هوية بكسل الرقمية", nameEn: "Pixel digital identity", client: "استوديو بكسل", manager: "سارة منصور", start: month(5, 5), end: shift(-9), budget: 90000, spent: 84000, status: "done" }
+  ];
+
+  const P = projects.map((p) => p.id);
+  const tasks = [
+    { id: id("tsk"), title: "تصميم شاشات التسجيل والدخول", projectId: P[0], assignee: "سارة منصور", due: shift(-3), status: "review", priority: "high", desc: "نسخة عربية وإنجليزية مع حالات الخطأ." },
+    { id: id("tsk"), title: "بناء واجهات API للطلبات", projectId: P[0], assignee: "كريم فؤاد", due: shift(5), status: "doing", priority: "urgent", desc: "نقاط النهاية للطلبات والدفع." },
+    { id: id("tsk"), title: "اختبار الدفع في بيئة تجريبية", projectId: P[0], assignee: "طارق حسين", due: shift(9), status: "todo", priority: "high", desc: "" },
+    { id: id("tsk"), title: "مراجعة أداء شاشة الطلبات", projectId: P[0], assignee: "عمر خالد", due: shift(14), status: "todo", priority: "medium", desc: "" },
+    { id: id("tsk"), title: "إعداد خطة الترحيل", projectId: P[1], assignee: "طارق حسين", due: shift(-6), status: "doing", priority: "urgent", desc: "ترحيل 4 قواعد بيانات قديمة." },
+    { id: id("tsk"), title: "تنظيف بيانات العملاء المكررة", projectId: P[1], assignee: "عمر خالد", due: shift(-1), status: "todo", priority: "high", desc: "" },
+    { id: id("tsk"), title: "تسليم بيئة الاختبار", projectId: P[1], assignee: "كريم فؤاد", due: shift(4), status: "doing", priority: "high", desc: "" },
+    { id: id("tsk"), title: "تحديث تقرير المخاطر", projectId: P[1], assignee: "منى عبد الرحمن", due: shift(2), status: "todo", priority: "medium", desc: "" },
+    { id: id("tsk"), title: "هيكل بوابة المدرسة", projectId: P[2], assignee: "كريم فؤاد", due: shift(-8), status: "done", priority: "medium", desc: "" },
+    { id: id("tsk"), title: "شاشة درجات الطلاب", projectId: P[2], assignee: "سارة منصور", due: shift(7), status: "doing", priority: "high", desc: "" },
+    { id: id("tsk"), title: "صلاحيات أولياء الأمور", projectId: P[2], assignee: "كريم فؤاد", due: shift(19), status: "todo", priority: "medium", desc: "" },
+    { id: id("tsk"), title: "اختبار القبول مع المدرسة", projectId: P[2], assignee: "منى عبد الرحمن", due: shift(31), status: "todo", priority: "low", desc: "" },
+    { id: id("tsk"), title: "ورشة متطلبات الحجز", projectId: P[3], assignee: "سارة منصور", due: shift(3), status: "todo", priority: "high", desc: "" },
+    { id: id("tsk"), title: "مخطط رحلة المريض", projectId: P[3], assignee: "سارة منصور", due: shift(11), status: "todo", priority: "medium", desc: "" },
+    { id: id("tsk"), title: "دراسة مواقع التوزيع", projectId: P[4], assignee: "مصطفى جابر", due: shift(-11), status: "done", priority: "high", desc: "" },
+    { id: id("tsk"), title: "تعاقد شركة الشحن", projectId: P[4], assignee: "مصطفى جابر", due: shift(-2), status: "review", priority: "urgent", desc: "" },
+    { id: id("tsk"), title: "لوحة متابعة الشحنات", projectId: P[4], assignee: "كريم فؤاد", due: shift(12), status: "doing", priority: "high", desc: "" },
+    { id: id("tsk"), title: "تدريب فريق المستودع", projectId: P[4], assignee: "نور الهدى", due: shift(20), status: "todo", priority: "low", desc: "" },
+    { id: id("tsk"), title: "تسليم دليل الهوية", projectId: P[5], assignee: "سارة منصور", due: shift(-12), status: "done", priority: "medium", desc: "" },
+    { id: id("tsk"), title: "تسليم ملفات المصدر", projectId: P[5], assignee: "سارة منصور", due: shift(-10), status: "done", priority: "low", desc: "" },
+    { id: id("tsk"), title: "تجهيز تقرير الإيراد الشهري", projectId: "", assignee: "هبة سمير", due: shift(1), status: "doing", priority: "high", desc: "تقرير مستقل عن المشروعات." },
+    { id: id("tsk"), title: "مراجعة عقود الموردين", projectId: "", assignee: "مصطفى جابر", due: shift(-4), status: "todo", priority: "high", desc: "" },
+    { id: id("tsk"), title: "تحديث سياسة الإجازات", projectId: "", assignee: "داليا ناصر", due: shift(16), status: "todo", priority: "medium", desc: "" },
+    { id: id("tsk"), title: "حملة التعريف بالمنصة", projectId: "", assignee: "نور الهدى", due: shift(23), status: "todo", priority: "medium", desc: "" },
+    { id: id("tsk"), title: "جرد المخزون الربع سنوي", projectId: "", assignee: "مصطفى جابر", due: shift(6), status: "todo", priority: "urgent", desc: "" },
+    { id: id("tsk"), title: "أرشفة فواتير الربع الماضي", projectId: "", assignee: "هبة سمير", due: shift(-7), status: "done", priority: "low", desc: "" },
+    { id: id("tsk"), title: "تقييم أداء الفريق", projectId: "", assignee: "داليا ناصر", due: shift(28), status: "todo", priority: "medium", desc: "" },
+    { id: id("tsk"), title: "مراجعة أمان التكاملات", projectId: "", assignee: "طارق حسين", due: shift(13), status: "review", priority: "high", desc: "" }
+  ];
+
+  // a few tasks already finished, so project progress is not all zero
+  [3, 6, 13].forEach((i) => { if (tasks[i]) tasks[i].status = "done"; });
+
+  // give every task a realistic start date for the Gantt view
+  tasks.forEach((t, i) => {
+    const d = new Date(t.due);
+    d.setDate(d.getDate() - (5 + ((i * 3) % 12)));
+    t.start = iso(d);
+  });
+
+  const invoices = [];
+  const invStatuses = ["paid", "paid", "paid", "paid", "sent", "overdue"];
+  const invAmounts = [120000, 81250, 155000, 45000, 186250, 65000, 135000, 97500, 220000, 53750, 167500, 107500, 73750, 127500, 90000, 230000, 67500, 145000, 82500, 117500];
+  const custNames = customers.map((c) => c.name);
+  for (let i = 0; i < 20; i++) {
+    const back = Math.min(5, Math.floor(i / 4));
+    const status = invStatuses[(i + back) % invStatuses.length];
+    const issue = month(back, 4 + ((i * 5) % 22));
+    const due = iso(new Date(new Date(issue).getTime() + 14 * 864e5));
+    invoices.push({
+      id: id("inv"),
+      number: "INV-" + (2026 - back) + "-" + String(120 + i),
+      customer: custNames[(i * 3) % custNames.length],
+      issue, due,
+      amount: invAmounts[i],
+      status: status === "overdue" && new Date(due) > now ? "sent" : status
+    });
+  }
+
+  const expenseCats = ["salaries", "rent", "software", "marketing", "hardware", "travel", "services"];
+  const expenses = [];
+  for (let i = 0; i < 26; i++) {
+    const back = Math.min(5, Math.floor(i / 5));
+    const cat = expenseCats[i % expenseCats.length];
+    expenses.push({
+      id: id("exp"),
+      category: cat,
+      vendor: ["إيجار المقر", "رواتب الفريق", "اشتراكات برمجيات", "حملات إعلانية", "أجهزة ومعدات", "سفر وانتقالات", "خدمات خارجية"][i % 7],
+      date: month(back, 2 + ((i * 4) % 25)),
+      amount: [120000, 42000, 6800, 21000, 34000, 9500, 15600][i % 7] + (i % 3) * 1200,
+      notes: ""
+    });
+  }
+
+  const inventory = [
+    { id: id("itm"), name: "راوتر شبكة احترافي", nameEn: "Enterprise router", sku: "NET-RT-900", qty: 42, reorder: 20, cost: 4200, price: 6100, warehouse: "المستودع الرئيسي", supplier: "تك لاين", demand: 240, orderCost: 900, holdCost: 480, lead: 12, dev: 1.4 },
+    { id: id("itm"), name: "شاشة 27 بوصة", nameEn: "27-inch monitor", sku: "MON-27-QHD", qty: 8, reorder: 15, cost: 7200, price: 9800, warehouse: "المستودع الرئيسي", supplier: "دلتا تريد", demand: 180, orderCost: 700, holdCost: 900, lead: 9, dev: 0.9 },
+    { id: id("itm"), name: "لابتوب أعمال", nameEn: "Business laptop", sku: "LAP-B14", qty: 23, reorder: 10, cost: 24500, price: 31500, warehouse: "مستودع الإسكندرية", supplier: "تك لاين", demand: 96, orderCost: 1500, holdCost: 2400, lead: 18, dev: 0.6 },
+    { id: id("itm"), name: "طابعة ليزر", nameEn: "Laser printer", sku: "PRN-LZ-4", qty: 3, reorder: 6, cost: 5600, price: 7900, warehouse: "المستودع الرئيسي", supplier: "أوفيس بلاس", demand: 60, orderCost: 500, holdCost: 620, lead: 7, dev: 0.4 },
+    { id: id("itm"), name: "كابل شبكة 3 متر", nameEn: "Network cable 3m", sku: "CAB-N3", qty: 640, reorder: 200, cost: 65, price: 120, warehouse: "المستودع الرئيسي", supplier: "أوفيس بلاس", demand: 4800, orderCost: 260, holdCost: 12, lead: 4, dev: 6.5 },
+    { id: id("itm"), name: "كرسي مكتبي", nameEn: "Office chair", sku: "FUR-CH-2", qty: 17, reorder: 12, cost: 3100, price: 4600, warehouse: "مستودع الإسكندرية", supplier: "دلتا تريد", demand: 120, orderCost: 640, holdCost: 340, lead: 10, dev: 0.7 },
+    { id: id("itm"), name: "سويتش 24 منفذ", nameEn: "24-port switch", sku: "NET-SW-24", qty: 11, reorder: 8, cost: 6400, price: 8600, warehouse: "المستودع الرئيسي", supplier: "تك لاين", demand: 84, orderCost: 720, holdCost: 760, lead: 14, dev: 0.5 },
+    { id: id("itm"), name: "قرص SSD 1TB", nameEn: "SSD 1TB", sku: "STO-SSD-1", qty: 0, reorder: 25, cost: 2400, price: 3400, warehouse: "المستودع الرئيسي", supplier: "تك لاين", demand: 360, orderCost: 380, holdCost: 300, lead: 6, dev: 1.8 },
+    { id: id("itm"), name: "ماوس لاسلكي", nameEn: "Wireless mouse", sku: "ACC-MS-1", qty: 130, reorder: 60, cost: 340, price: 620, warehouse: "مستودع الإسكندرية", supplier: "أوفيس بلاس", demand: 1440, orderCost: 190, holdCost: 42, lead: 5, dev: 3.2 },
+    { id: id("itm"), name: "بروجيكتور قاعة", nameEn: "Conference projector", sku: "PRJ-HD-5", qty: 5, reorder: 4, cost: 11800, price: 15900, warehouse: "المستودع الرئيسي", supplier: "دلتا تريد", demand: 36, orderCost: 1100, holdCost: 1300, lead: 21, dev: 0.3 }
+  ];
+
+  return {
+    version: 1,
+    createdAt: iso(now),
+    company: { name: "شركة الرواد للتقنية", nameEn: "Al Rowad Technology" },
+    customers, leads, projects, tasks, invoices, expenses, employees, inventory
+  };
+}
+
+function seedPersonal() {
+  const now = new Date();
+  const iso = (d) => { const p = (n) => String(n).padStart(2, "0"); return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()); };
+  const shift = (d) => { const x = new Date(now); x.setDate(x.getDate() + d); return iso(x); };
+  let n = 0;
+  const id = (p) => p + "-" + (++n).toString(36).padStart(4, "0") + Date.now().toString(36).slice(-3);
+  const habits = [
+    { id: id("hab"), name: "قراءة ٢٠ دقيقة", nameEn: "Read 20 minutes", logs: [shift(0), shift(-1), shift(-2), shift(-3), shift(-5)] },
+    { id: id("hab"), name: "رياضة", nameEn: "Workout", logs: [shift(-1), shift(-2), shift(-4), shift(-6)] },
+    { id: id("hab"), name: "مراجعة المهام صباحًا", nameEn: "Morning review", logs: [shift(0), shift(-1), shift(-2), shift(-3), shift(-4), shift(-5), shift(-6)] },
+    { id: id("hab"), name: "بدون سكر مضاف", nameEn: "No added sugar", logs: [shift(-2), shift(-3)] }
+  ];
+  return {
+    version: 1,
+    settings: { budget: 12000 },
+    tasks: [
+      { id: id("pt"), title: "تجديد رخصة القيادة", due: shift(4), done: false },
+      { id: id("pt"), title: "مراجعة مصروفات الشهر", due: shift(0), done: false },
+      { id: id("pt"), title: "حجز موعد طبيب الأسنان", due: shift(2), done: false },
+      { id: id("pt"), title: "قراءة ٤٠ صفحة", due: shift(0), done: true },
+      { id: id("pt"), title: "الاتصال بالأسرة", due: shift(-1), done: false },
+      { id: id("pt"), title: "تجهيز خطة الأسبوع", due: shift(1), done: false }
+    ],
+    goals: [
+      { id: id("goal"), title: "توفير للطوارئ", target: 60000, current: 23500, unit: "ج.م", deadline: shift(210) },
+      { id: id("goal"), title: "قراءة ١٢ كتابًا", target: 12, current: 5, unit: "كتاب", deadline: shift(180) },
+      { id: id("goal"), title: "رياضة ٤ مرات أسبوعيًا", target: 48, current: 19, unit: "مرة", deadline: shift(120) },
+      { id: id("goal"), title: "شهادة تحليل بيانات", target: 8, current: 3, unit: "وحدة", deadline: shift(95) }
+    ],
+    habits,
+    expenses: [
+      { id: id("pex"), category: "سكن", amount: 4200, date: shift(-6), notes: "" },
+      { id: id("pex"), category: "مواصلات", amount: 950, date: shift(-4), notes: "" },
+      { id: id("pex"), category: "طعام", amount: 1450, date: shift(-3), notes: "" },
+      { id: id("pex"), category: "اشتراكات", amount: 620, date: shift(-2), notes: "" },
+      { id: id("pex"), category: "صحة", amount: 780, date: shift(-1), notes: "" },
+      { id: id("pex"), category: "ترفيه", amount: 540, date: shift(0), notes: "" }
+    ]
+  };
+}
+
+/* ---- tenancy.js ---- */
+/* ============================================================================
+   NEXORA tenancy + permissions seam
+   ----------------------------------------------------------------------------
+   Phase one runs single-user in one browser, but the data model already carries
+   the fields a shared, multi-tenant deployment needs, and every permission
+   question goes through this one object. Nothing in the views decides access on
+   its own.
+
+   Records carry:
+     company_id   which tenant owns the row   (cmp_…)
+     owner_id     which user created it       (usr_…)
+     role_scope   the role that created it    (owner | admin | member | viewer)
+
+   When the server arrives:
+     - Tenancy.company / Tenancy.user are filled from the signed-in session.
+     - Tenancy.can() asks the server (or reads the role from the token) instead
+       of the local role table.
+     - Store stamps the same fields on write, and the API filters by company_id.
+   No module code changes: they already ask Tenancy.can(...) and never test roles
+   themselves.
+   ========================================================================== */
+const Tenancy = {
+  company: { id: "cmp_nexora_001", name: "NEXORA", nameEn: "NEXORA" },
+  user: { id: "usr_owner_001", name: "المالك", nameEn: "Owner", role: "owner" },
+  collections: ["customers", "leads", "projects", "tasks", "invoices", "expenses", "employees", "inventory"],
+
+  roles: {
+    owner: { ar: "مالك", en: "Owner", can: ["read", "write", "delete", "manage_users", "manage_settings", "export", "import", "reset"] },
+    admin: { ar: "مدير", en: "Admin", can: ["read", "write", "delete", "manage_settings", "export", "import"] },
+    member: { ar: "عضو", en: "Member", can: ["read", "write", "export"] },
+    viewer: { ar: "مشاهد", en: "Viewer", can: ["read", "export"] }
+  },
+
+  role() { return (this.user && this.user.role) || "viewer"; },
+  can(action, role) {
+    const r = this.roles[role || this.role()];
+    return !!r && r.can.indexOf(action) !== -1;
+  },
+  /* stamp a new record with the tenant, owner and the role that wrote it */
+  stamp(rec) {
+    if (!rec) return rec;
+    if (!rec.company_id) rec.company_id = this.company.id;
+    if (!rec.owner_id) rec.owner_id = this.user.id;
+    if (!rec.role_scope) rec.role_scope = this.role();
+    return rec;
+  },
+  /* one-time pass over a loaded dataset: older records get the fields too, so
+     the model is uniform and a later server import does not need a special case */
+  applyTo(db) {
+    if (!db) return db;
+    const self = this;
+    this.collections.forEach((coll) => {
+      const rows = db[coll];
+      if (!Array.isArray(rows)) return;
+      rows.forEach((row) => self.stamp(row));
+    });
+    if (db.company) {
+      if (!db.company.id) db.company.id = this.company.id;
+      if (!db.company.owner_id) db.company.owner_id = this.user.id;
+    }
+    return db;
+  }
+};
+
+/* ---- store.js ---- */
+/* ============================================================================
+   NEXORA data layer — THE SEAM
+   ----------------------------------------------------------------------------
+   Every read and write of user data in this app goes through `Store`.
+   Persistence today is IndexedDB (primary, sized for real data volume) with a
+   localStorage fallback only when IndexedDB is unavailable. A one-time
+   migration copies any data left in the old localStorage keys into IndexedDB.
+
+   To move to a real backend later, implement the same methods against an HTTP
+   API and nothing above this layer changes:
+     init()                     – open a session (async; loads or seeds)
+     load()                     – synchronous snapshot (fallback path only)
+     list(coll) / get(coll,id)  – read
+     add(coll,rec) / update(coll,id,patch) / remove(coll,id) – write
+     listPersonal(coll) …       – the personal space uses the same shape but a
+                                  separate store, so business code can never
+                                  read personal data by accident
+     exportJSON() / importJSON(text) – backup round-trip
+     on(fn) / emit()            – change notification for the UI
+     storage                    – "indexeddb" | "localstorage" | "memory"
+
+   Server implementation notes (deliberately out of scope for v1):
+   - `coll` maps to a REST resource (`/api/customers`), `id` to a row id.
+   - init() becomes a fetch of the tenant snapshot; persistNow() a PATCH.
+   - `on(fn)` becomes a websocket/poll subscription.
+   - personal collections stay a separate, permission-scoped resource.
+   ========================================================================== */
+const Store = {
+  keys: { business: "nexora.db.v1", personal: "nexora.personal.v1" },
+  idb: { name: "nexora", store: "kv", version: 1, db: null },
+  storage: "memory",
+  migrated: false,
+  data: null,
+  personal: null,
+  listeners: [],
+  _dirty: { business: false, personal: false },
+  _timer: null,
+
+  /* ---------------------------- IndexedDB driver --------------------------- */
+  idbOpen() {
+    return new Promise((resolve) => {
+      if (typeof indexedDB === "undefined") return resolve(null);
+      /* some sandboxes (file:// origins, private modes) never answer the open
+         request; never let that stall the UI */
+      let settled = false;
+      const done = (v) => { if (!settled) { settled = true; resolve(v); } };
+      setTimeout(() => done(null), 1500);
+      let req;
+      try { req = indexedDB.open(this.idb.name, this.idb.version); } catch (e) { return resolve(null); }
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(this.idb.store)) db.createObjectStore(this.idb.store);
+      };
+      req.onsuccess = () => { this.idb.db = req.result; done(req.result); };
+      req.onerror = () => done(null);
+      req.onblocked = () => done(null);
+    });
+  },
+  idbGet(key) {
+    return new Promise((resolve) => {
+      if (!this.idb.db) return resolve(null);
+      try {
+        const rq = this.idb.db.transaction(this.idb.store, "readonly").objectStore(this.idb.store).get(key);
+        rq.onsuccess = () => resolve(rq.result == null ? null : rq.result);
+        rq.onerror = () => resolve(null);
+      } catch (e) { resolve(null); }
+    });
+  },
+  idbPut(key, value) {
+    return new Promise((resolve) => {
+      if (!this.idb.db) return resolve(false);
+      try {
+        const rq = this.idb.db.transaction(this.idb.store, "readwrite").objectStore(this.idb.store).put(value, key);
+        rq.onsuccess = () => resolve(true);
+        rq.onerror = () => resolve(false);
+      } catch (e) { resolve(false); }
+    });
+  },
+
+  /* --------------------------------- boot ---------------------------------- */
+  readLegacy(kind) {
+    try {
+      const raw = localStorage.getItem(kind === "business" ? this.keys.business : this.keys.personal);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
+  },
+  async init() {
+    const db = await this.idbOpen();
+    let biz = null, per = null;
+    if (db) {
+      this.storage = "indexeddb";
+      biz = await this.idbGet("business");
+      per = await this.idbGet("personal");
+    }
+    /* one-time migration from the localStorage store used by v0.1 */
+    if (!biz || !biz.customers) {
+      const legacy = this.readLegacy("business");
+      if (legacy && legacy.customers) { biz = legacy; this.migrated = true; }
+    }
+    if (!per || !per.tasks) {
+      const legacyP = this.readLegacy("personal");
+      if (legacyP && legacyP.tasks) { per = legacyP; this.migrated = true; }
+    }
+    if (!biz || !biz.customers) biz = seedDB();
+    if (!per || !per.tasks) per = seedPersonal();
+    /* every record, seeded or loaded, carries company_id / owner_id / role_scope */
+    if (typeof Tenancy !== "undefined") biz = Tenancy.applyTo(biz);
+    this.data = biz;
+    this.personal = per;
+    this._dirty = { business: true, personal: true };
+    await this.persistNow();
+    return this.data;
+  },
+  /* Synchronous snapshot, used only if init() could not run (no IndexedDB). */
+  load() {
+    if (this.data && this.data.customers) return this.data;
+    const legacy = this.readLegacy("business");
+    this.data = legacy && legacy.customers ? legacy : seedDB();
+    const legacyP = this.readLegacy("personal");
+    this.personal = legacyP && legacyP.tasks ? legacyP : seedPersonal();
+    if (this.storage !== "indexeddb") this.storage = "localstorage";
+    this._dirty = { business: true, personal: true };
+    this.persistNow();
+    return this.data;
+  },
+
+  /* ------------------------------- persistence ----------------------------- */
+  save() { this._dirty.business = true; this.schedule(); },
+  savePersonal() { this._dirty.personal = true; this.schedule(); },
+  flush() { this.save(); this.emit(); },
+  flushPersonal() { this.savePersonal(); this.emit(); },
+  schedule() {
+    if (this._timer) return;
+    this._timer = setTimeout(() => { this._timer = null; this.persistNow(); }, 120);
+  },
+  async persistNow() {
+    const jobs = [];
+    if (this.storage === "indexeddb" && this.idb.db) {
+      if (this._dirty.business) jobs.push(this.idbPut("business", this.data));
+      if (this._dirty.personal) jobs.push(this.idbPut("personal", this.personal));
+      const ok = (await Promise.all(jobs)).every((x) => x !== false);
+      if (ok) { this._dirty.business = false; this._dirty.personal = false; return true; }
+      this.storage = "localstorage"; /* IndexedDB write failed: fall back */
+    }
+    try {
+      if (this._dirty.business) localStorage.setItem(this.keys.business, JSON.stringify(this.data));
+      if (this._dirty.personal) localStorage.setItem(this.keys.personal, JSON.stringify(this.personal));
+      if (this.storage === "memory") this.storage = "localstorage";
+      this._dirty.business = false;
+      this._dirty.personal = false;
+      return true;
+    } catch (e) {
+      if (typeof toast === "function" && typeof t === "function") toast(t("common.error_input"), "err");
+      return false;
+    }
+  },
+
+  /* --------------------------------- reads --------------------------------- */
+  list(coll) { return (this.data[coll] || []).slice(); },
+  get(coll, id) { return (this.data[coll] || []).find((x) => x.id === id) || null; },
+
+  /* -------------------------------- writes --------------------------------- */
+  add(coll, rec) {
+    if (typeof Tenancy !== "undefined") Tenancy.stamp(rec);
+    this.data[coll].unshift(rec); this.flush(); return rec;
+  },
+  update(coll, id, patch) {
+    const list = this.data[coll]; const i = list.findIndex((x) => x.id === id);
+    if (i > -1) { list[i] = Object.assign({}, list[i], patch); this.flush(); }
+    return i > -1;
+  },
+  remove(coll, id) {
+    const list = this.data[coll]; const i = list.findIndex((x) => x.id === id);
+    if (i > -1) { list.splice(i, 1); this.flush(); }
+    return i > -1;
+  },
+
+  reset() {
+    this.data = seedDB(); this.personal = seedPersonal();
+    this._dirty = { business: true, personal: true };
+    this.persistNow();
+    this.emit();
+  },
+
+  /* -------------------------------- backup --------------------------------- */
+  exportJSON() {
+    return JSON.stringify({
+      app: "nexora", schema: 1, storage: this.storage, exportedAt: new Date().toISOString(),
+      business: this.data, personal: this.personal
+    }, null, 2);
+  },
+  importJSON(text) {
+    let parsed;
+    try { parsed = JSON.parse(text); } catch (e) { return { ok: false, reason: "parse" }; }
+    const biz = parsed && parsed.business;
+    if (!biz || !Array.isArray(biz.customers) || !Array.isArray(biz.tasks) || !Array.isArray(biz.projects)) {
+      return { ok: false, reason: "shape" };
+    }
+    const need = ["customers", "leads", "projects", "tasks", "invoices", "expenses", "employees", "inventory"];
+    const filled = {};
+    need.forEach((k) => { filled[k] = Array.isArray(biz[k]) ? biz[k] : []; });
+    filled.company = biz.company || { name: "NEXORA", nameEn: "NEXORA" };
+    filled.version = biz.version || 1;
+    filled.createdAt = biz.createdAt || todayISO();
+    this.data = filled;
+    const p = parsed.personal;
+    if (p && Array.isArray(p.tasks) && Array.isArray(p.goals)) {
+      this.personal = {
+        version: 1,
+        settings: p.settings || { budget: 0 },
+        tasks: p.tasks, goals: p.goals,
+        habits: Array.isArray(p.habits) ? p.habits : [],
+        expenses: Array.isArray(p.expenses) ? p.expenses : []
+      };
+      this._dirty.personal = true;
+    }
+    this._dirty.business = true;
+    this.persistNow();
+    this.emit();
+    return { ok: true, counts: need.reduce((a, k) => { a[k] = filled[k].length; return a; }, {}) };
+  },
+
+  bytes() {
+    let n = 0;
+    try { n = JSON.stringify(this.data || {}).length + JSON.stringify(this.personal || {}).length; } catch (e) {}
+    return n;
+  },
+  storageLabel() {
+    return this.storage === "indexeddb" ? "IndexedDB" : this.storage === "localstorage" ? "localStorage" : "memory";
+  },
+  on(fn) { this.listeners.push(fn); },
+  emit() { this.listeners.forEach((fn) => { try { fn(); } catch (e) {} }); }
+};
+/* Compatibility alias: the rest of the app speaks to the store as DB. */
+const DB = Store;
+
+/* ---- domain.js ---- */
+/* ============================================================================
+   NEXORA domain layer — calculations over stored data, no DOM access.
+   Keeping these here means the UI only renders what the domain computes, and
+   the same functions can run unchanged against a server-backed store.
+   ========================================================================== */
+
+function taskStats() {
+  const d = DB.data; const today = todayISO();
+  const open = d.tasks.filter((x) => x.status !== "done");
+  const overdue = open.filter((x) => x.due && x.due < today);
+  return { total: d.tasks.length, open: open.length, overdue: overdue.length, done: d.tasks.length - open.length, overdueList: overdue };
+}
+
+function projectProgress(p) {
+  const ts = DB.data.tasks.filter((x) => x.projectId === p.id);
+  if (!ts.length) return { pct: 0, done: 0, total: 0 };
+  const done = ts.filter((x) => x.status === "done").length;
+  return { pct: Math.round((done / ts.length) * 100), done, total: ts.length };
+}
+
+function moneySeries(monthCount) {
+  const d = DB.data; const months = lastMonths(monthCount || 6);
+  const paid = d.invoices.filter((i) => i.status === "paid");
+  const rev = months.map((m) => paid.filter((i) => (i.issue || "").slice(0, 7) === m.key).reduce((a, b) => a + Number(b.amount || 0), 0));
+  const exp = months.map((m) => d.expenses.filter((e) => (e.date || "").slice(0, 7) === m.key).reduce((a, b) => a + Number(b.amount || 0), 0));
+  return { months, rev, exp };
+}
+
+function businessTotals() {
+  const d = DB.data;
+  const { rev, exp } = moneySeries(6);
+  const revenue = rev.reduce((a, b) => a + b, 0);
+  const expenses = exp.reduce((a, b) => a + b, 0);
+  const openLeads = d.leads.filter((l) => l.stage !== "won" && l.stage !== "lost");
+  const pipeline = openLeads.reduce((a, b) => a + Number(b.value || 0), 0);
+  const weighted = openLeads.reduce((a, b) => a + Number(b.value || 0) * (Number(b.probability || 0) / 100), 0);
+  const receivable = d.invoices.filter((i) => i.status === "sent" || i.status === "overdue").reduce((a, b) => a + Number(b.amount || 0), 0);
+  const stockValue = d.inventory.reduce((a, b) => a + Number(b.qty || 0) * Number(b.cost || 0), 0);
+  return { revenue, expenses, profit: revenue - expenses, pipeline, weighted, receivable, stockValue, openLeads: openLeads.length };
+}
+
+function computeAlerts() {
+  const d = DB.data; const today = todayISO(); const out = [];
+  const st = taskStats();
+  if (st.overdue) out.push({ icon: "clock", title: L(st.overdue + " مهمة متأخرة", st.overdue + " overdue tasks"), sub: L("افتح المهام لمراجعة المتأخرات", "Open Tasks to review them"), href: "#/tasks" });
+  const lateInv = d.invoices.filter((i) => i.status !== "paid" && i.due && i.due < today);
+  if (lateInv.length) out.push({ icon: "wallet", title: L(lateInv.length + " فاتورة متأخرة السداد", lateInv.length + " overdue invoices"), sub: fmtMoney(lateInv.reduce((a, b) => a + Number(b.amount || 0), 0)), href: "#/finance/invoices" });
+  const low = d.inventory.filter((i) => Number(i.qty) <= Number(i.reorder));
+  if (low.length) out.push({ icon: "box", title: L(low.length + " صنف تحت حد إعادة الطلب", low.length + " items below reorder point"), sub: low.slice(0, 3).map((i) => pick(i, "name")).join(" · "), href: "#/inventory" });
+  const risk = d.projects.filter((p) => p.status === "at_risk");
+  if (risk.length) out.push({ icon: "alert", title: L(risk.length + " مشروع معرض للخطر", risk.length + " projects at risk"), sub: risk.map((p) => pick(p, "name")).join(" · "), href: "#/projects" });
+  return out;
+}
+
+/* Personal space calculations — separate store, never touches business data. */
+function personalStats() {
+  const P = DB.personal; const today = todayISO(); const month = today.slice(0, 7);
+  const spend = P.expenses.filter((e) => (e.date || "").slice(0, 7) === month).reduce((a, b) => a + Number(b.amount || 0), 0);
+  const budget = Number(P.settings.budget || 0);
+  const openTasks = P.tasks.filter((x) => !x.done);
+  const goalAvg = P.goals.length ? P.goals.reduce((a, g) => a + (g.target ? Math.min(100, (Number(g.current) / Number(g.target)) * 100) : 0), 0) / P.goals.length : 0;
+  return { spend, budget, left: budget - spend, openTasks: openTasks.length, todayTasks: openTasks.filter((x) => x.due <= today).length, goalAvg: Math.round(goalAvg) };
+}
+
+/* ---- api.js ---- */
+/* ============================================================================
+   NEXORA API adapter — the seam for anything that will need a server.
+   Today every method resolves locally and says so. Nothing in the UI calls a
+   network service for business logic, so swapping this file for a real HTTP
+   client (fetch to /api/...) is the whole migration for AI and integrations.
+   ========================================================================== */
+const API = {
+  mode: "local",              // becomes "server" when a backend exists
+  capabilities: {
+    ai: false,                // no live model in a static build
+    integrations: false,      // no OAuth / webhooks without a server
+    multiUser: false,         // single-browser storage only
+    sharedDatabase: false
+  },
+  /* Local search stands in for a future server-side /api/search. */
+  search(query) {
+    return typeof searchAll === "function" ? searchAll(query) : [];
+  },
+  /* Honest stub: the UI must show "not available", never a fake answer. */
+  aiChat() {
+    return Promise.reject(new Error("AI_NOT_AVAILABLE_IN_STATIC_BUILD"));
+  },
+  listIntegrations() {
+    return [];
+  }
+};
+
+/* ---- core.js ---- */
+/* ============ NEXORA core: state, i18n runtime, storage, UI kit ============ */
+const QS = new URLSearchParams(location.search);
+const APP = {
+  lang: QS.get("lang") || localStorage.getItem("nexora.lang") || "ar",
+  theme: QS.get("theme") || localStorage.getItem("nexora.theme") || "dark",
+  listeners: [],
+  route: { name: "dashboard", params: {} }
+};
+
+function t(key, vars) {
+  const dict = I18N[APP.lang] || I18N.ar;
+  let s = dict[key];
+  if (s === undefined) s = (I18N.ar && I18N.ar[key] !== undefined) ? I18N.ar[key] : key;
+  if (vars) Object.keys(vars).forEach((k) => { s = s.replace(new RegExp("\\{" + k + "\\}", "g"), vars[k]); });
+  return s;
+}
+function isAr() { return APP.lang === "ar"; }
+function L(ar, en) { return isAr() ? ar : en; }
+function pick(rec, base) {
+  if (!rec) return "";
+  const arKey = base, enKey = base + "En";
+  if (isAr()) return rec[arKey] || rec[enKey] || "";
+  return rec[enKey] || rec[arKey] || "";
+}
+
+const NF = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
+const NF1 = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
+function fmtNum(v) { return NF.format(Number(v) || 0); }
+function fmtMoney(v, compact) {
+  const n = Number(v) || 0;
+  if (compact && Math.abs(n) >= 1000000) return NF1.format(n / 1000000) + (isAr() ? " م" : "M");
+  if (compact && Math.abs(n) >= 1000) return NF1.format(n / 1000) + (isAr() ? " ألف" : "k");
+  return fmtNum(n) + " " + t("common.currency");
+}
+function fmtDate(d) {
+  if (!d) return "—";
+  const dt = new Date(d);
+  if (isNaN(dt)) return "—";
+  return new Intl.DateTimeFormat(isAr() ? "ar-EG-u-nu-latn" : "en-GB", { day: "numeric", month: "short", year: "numeric" }).format(dt);
+}
+function fmtMonth(date) {
+  return new Intl.DateTimeFormat(isAr() ? "ar-EG-u-nu-latn" : "en-GB", { month: "short" }).format(date);
+}
+function todayISO() {
+  const d = new Date(); const p = (n) => String(n).padStart(2, "0");
+  return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+}
+function daysBetween(a, b) { return Math.round((new Date(b) - new Date(a)) / 864e5); }
+function monthKey(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); }
+function lastMonths(count) {
+  const out = []; const now = new Date();
+  for (let i = count - 1; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    out.push({ key: monthKey(d), date: d, label: fmtMonth(d) });
+  }
+  return out;
+}
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+function uid(prefix) { return prefix + "-" + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-3); }
+
+/* storage lives in store.js (see the seam notes there) */
+
+/* ---------------- icons ---------------- */
+const ICONS = {
+  grid: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
+  users: "M16 20v-1.6a3.4 3.4 0 0 0-3.4-3.4H6.4A3.4 3.4 0 0 0 3 18.4V20M9.5 11.5a3.7 3.7 0 1 0 0-7.4 3.7 3.7 0 0 0 0 7.4M21 20v-1.6a3.4 3.4 0 0 0-2.6-3.3M16.2 4.2a3.7 3.7 0 0 1 0 7.2",
+  folder: "M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2.4h7.5A2.5 2.5 0 0 1 21 9.9v7.6a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z",
+  check: "M9 11.5l2.2 2.2L15.5 9M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z",
+  wallet: "M3 8.5A2.5 2.5 0 0 1 5.5 6H19a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5.5A2.5 2.5 0 0 1 3 16.5zM3 9h18M16.5 13.5h1.5",
+  briefcase: "M4 8.5h16v10a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5zM9 8.5V6a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 6v2.5M4 13h16",
+  box: "M12 3l8 4.2v9.6L12 21l-8-4.2V7.2zM4 7.2l8 4.2 8-4.2M12 11.4V21",
+  sigma: "M17 5H7l6 7-6 7h10",
+  heart: "M12 20s-7-4.3-7-9.2A3.9 3.9 0 0 1 12 8a3.9 3.9 0 0 1 7 2.8C19 15.7 12 20 12 20z",
+  sparkles: "M12 4l1.6 4.4L18 10l-4.4 1.6L12 16l-1.6-4.4L6 10l4.4-1.6zM18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z",
+  zap: "M13 3L5 13.5h5.5L10 21l8-10.5h-5.5z",
+  settings: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2 2 2 0 1 1-4 0 1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15a2 2 0 1 1 0-4 1.7 1.7 0 0 0 1.4-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 4a2 2 0 1 1 4 0 1.7 1.7 0 0 0 2.9 1.4l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 11a2 2 0 1 1 0 4z",
+  search: "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4",
+  bell: "M18 9a6 6 0 1 0-12 0c0 5-2 6-2 6h16s-2-1-2-6M10.5 20a2 2 0 0 0 3 0",
+  globe: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3.5 9h17M3.5 15h17M12 3c2.5 2.4 2.5 15.6 0 18M12 3c-2.5 2.4-2.5 15.6 0 18",
+  sun: "M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4",
+  moon: "M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z",
+  menu: "M4 7h16M4 12h16M4 17h16",
+  x: "M6 6l12 12M18 6L6 18",
+  plus: "M12 5v14M5 12h14",
+  edit: "M4 20h4L20 8l-4-4L4 16zM14 6l4 4",
+  trash: "M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13M10 11v6M14 11v6",
+  chevronRight: "M9 5l7 7-7 7",
+  chevronLeft: "M15 5l-7 7 7 7",
+  chevronDown: "M6 9l6 6 6-6",
+  arrowRight: "M5 12h14M13 6l6 6-6 6",
+  alert: "M12 3l9 16H3zM12 9v5M12 17h.01",
+  checkCircle: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8 12.5l2.5 2.5L16 9.5",
+  clock: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2",
+  trend: "M3 17l6-6 4 4 8-8M15 7h6v6",
+  download: "M12 4v11M7.5 11L12 15.5 16.5 11M5 19h14",
+  filter: "M3 6h18l-7 8v6l-4-2v-4z",
+  info: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8h.01",
+  lock: "M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3",
+  shield: "M12 3l7 3v5c0 5-3.5 8-7 10-3.5-2-7-5-7-10V6z",
+  target: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zM12 13.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z",
+  flame: "M12 21c3.3 0 6-2.4 6-5.6 0-4.3-4.5-5.9-4-12.4-3 1.5-6 5.4-6 9.3C8 17.4 9.5 21 12 21z",
+  kanban: "M4 4h4v12H4zM10 4h4v8h-4zM16 4h4v16h-4z",
+  calendar: "M4 7h16v13H4zM4 11h16M8 3v4M16 3v4",
+  external: "M14 4h6v6M20 4l-8 8M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5",
+  layers: "M12 3l9 5-9 5-9-5zM3 13l9 5 9-5M3 17l9 5 9-5",
+  activity: "M3 12h4l2.5-7 4 14 2.5-7h5",
+  file: "M6 3h7l5 5v13H6zM13 3v5h5",
+  sliders: "M4 8h10M18 8h2M4 16h4M12 16h8M16 5v6M8 13v6",
+  award: "M12 15a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM8.5 14L7 21l5-2.5L17 21l-1.5-7",
+  gauge: "M12 21a9 9 0 1 1 9-9M12 12l4-3"
+};
+function icon(name, size) {
+  const p = ICONS[name] || ICONS.info;
+  const s = size || 18;
+  return '<svg class="ic" width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + p + '"/></svg>';
+}
+
+/* ---------------- toasts ---------------- */
+function toast(msg, kind) {
+  let host = document.getElementById("toasts");
+  if (!host) { host = document.createElement("div"); host.id = "toasts"; host.className = "toasts"; document.body.appendChild(host); }
+  const el = document.createElement("div");
+  el.className = "toast " + (kind || "ok");
+  el.innerHTML = '<span class="ic">' + icon(kind === "err" ? "alert" : "checkCircle", 16) + "</span><span>" + esc(msg) + "</span>";
+  host.appendChild(el);
+  setTimeout(() => { el.style.opacity = "0"; el.style.transform = "translateY(-6px)"; el.style.transition = "all .25s"; setTimeout(() => el.remove(), 260); }, 2800);
+}
+
+/* ---------------- modal ---------------- */
+function openModal(opts) {
+  const host = document.getElementById("overlay");
+  host.innerHTML =
+    '<div class="modal" role="dialog" aria-modal="true">' +
+      '<div class="modal-h"><div><div class="card-title">' + esc(opts.title) + "</div>" +
+      (opts.sub ? '<div class="card-sub">' + esc(opts.sub) + "</div>" : "") + "</div>" +
+      '<button class="btn-quiet" data-close="1" aria-label="' + esc(t("common.close")) + '">' + icon("x") + "</button></div>" +
+      '<div class="modal-b">' + (opts.body || "") + "</div>" +
+      (opts.footer === null ? "" : '<div class="modal-f">' +
+        '<button class="btn btn-ghost" data-close="1">' + esc(opts.cancelText || t("common.cancel")) + "</button>" +
+        '<button class="btn btn-primary" data-submit="1">' + esc(opts.submitText || t("common.save")) + "</button></div>") +
+    "</div>";
+  host.classList.add("open");
+  host.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", closeModal));
+  host.addEventListener("click", (e) => { if (e.target === host) closeModal(); });
+  const submit = host.querySelector("[data-submit]");
+  if (submit && opts.onSubmit) submit.addEventListener("click", () => opts.onSubmit(host));
+  if (opts.onMount) opts.onMount(host);
+  const first = host.querySelector("input,select,textarea");
+  if (first) setTimeout(() => first.focus(), 60);
+  return host;
+}
+function closeModal() {
+  const host = document.getElementById("overlay");
+  if (!host) return;
+  host.classList.remove("open");
+  setTimeout(() => { if (!host.classList.contains("open")) host.innerHTML = ""; }, 200);
+}
+function confirmDialog(title, body, onYes) {
+  openModal({
+    title: title, body: '<p class="muted" style="font-size:13.5px;line-height:1.7">' + esc(body) + "</p>",
+    submitText: t("common.yes_delete"), cancelText: t("common.cancel"),
+    onSubmit: () => { closeModal(); onYes(); }
+  });
+}
+
+/* ---------------- small ui helpers ---------------- */
+function badge(text, kind) { return '<span class="badge ' + (kind || "b-muted") + '">' + esc(text) + "</span>"; }
+function progressBar(pct, warn) {
+  const p = Math.max(0, Math.min(100, pct));
+  return '<div class="prog' + (warn ? " warn" : "") + '"><span style="width:' + p + '%"></span></div>';
+}
+function emptyState(title, hint, iconName) {
+  return '<div class="empty"><div class="empty-ic">' + icon(iconName || "layers", 22) + "</div><h4>" + esc(title) + "</h4><p class=\"small\">" + esc(hint || t("common.no_data_hint")) + "</p></div>";
+}
+function card(title, sub, body, actions) {
+  return '<section class="card"><div class="card-h"><div><div class="card-title">' + esc(title) + "</div>" +
+    (sub ? '<div class="card-sub">' + esc(sub) + "</div>" : "") + "</div>" + (actions || "") + "</div>" + body + "</section>";
+}
+
+/* ---- charts.js ---- */
+/* ============ NEXORA charts: hand-built SVG, RTL aware, no dependencies ============ */
+const PALETTE = ["#7545E8", "#00C9E8", "#25C08A", "#E8A93A", "#F0616D", "#4C8DF6", "#9F8BFF"];
+
+function svgEl(w, h, inner, extra) {
+  return '<svg viewBox="0 0 ' + w + " " + h + '" width="100%" height="' + h + '" preserveAspectRatio="none" ' +
+    (extra || "") + ' role="img">' + inner + "</svg>";
+}
+
+/* Area + line chart. series: [{name, color, points:[numbers]}] labels: [] */
+function lineChart(series, labels, opts) {
+  const o = Object.assign({ w: 560, h: 190, pad: 26, money: true, grid: true }, opts || {});
+  const all = series.flatMap((s) => s.points);
+  if (!all.length) return '<div class="chart-empty">' + esc(t("common.no_data")) + "</div>";
+  const max = Math.max.apply(null, all.concat([1]));
+  const min = Math.min.apply(null, all.concat([0]));
+  const span = (max - min) || 1;
+  const iw = o.w - o.pad * 2, ih = o.h - o.pad * 2;
+  const x = (i) => o.pad + (labels.length <= 1 ? iw / 2 : (i / (labels.length - 1)) * iw);
+  const y = (v) => o.pad + ih - ((v - min) / span) * ih;
+  let g = "";
+  if (o.grid) {
+    for (let i = 0; i <= 3; i++) {
+      const gy = o.pad + (ih / 3) * i;
+      g += '<line x1="' + o.pad + '" y1="' + gy + '" x2="' + (o.w - o.pad) + '" y2="' + gy + '" stroke="currentColor" stroke-opacity=".09" stroke-width="1"/>';
+    }
+  }
+  let paths = "";
+  series.forEach((s, si) => {
+    const color = s.color || PALETTE[si % PALETTE.length];
+    const pts = s.points.map((v, i) => [x(i), y(v)]);
+    const line = pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
+    const area = line + " L" + pts[pts.length - 1][0].toFixed(1) + " " + (o.pad + ih) + " L" + pts[0][0].toFixed(1) + " " + (o.pad + ih) + " Z";
+    paths += '<defs><linearGradient id="lg' + si + '" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0%" stop-color="' + color + '" stop-opacity=".34"/><stop offset="100%" stop-color="' + color + '" stop-opacity="0"/></linearGradient></defs>' +
+      '<path d="' + area + '" fill="url(#lg' + si + ')"/>' +
+      '<path d="' + line + '" fill="none" stroke="' + color + '" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>';
+    pts.forEach((p) => { paths += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="2.8" fill="' + color + '"/>'; });
+  });
+  let ticks = "";
+  labels.forEach((l, i) => {
+    ticks += '<text x="' + x(i).toFixed(1) + '" y="' + (o.h - 6) + '" text-anchor="middle" font-size="10.5" fill="currentColor" opacity=".55">' + esc(l) + "</text>";
+  });
+  const maxLabel = '<text x="' + (o.pad - 6) + '" y="' + (o.pad + 4) + '" text-anchor="end" font-size="10" fill="currentColor" opacity=".45">' + esc(o.money ? fmtMoney(max, true) : fmtNum(max)) + "</text>";
+  return svgEl(o.w, o.h, g + paths + ticks + maxLabel, 'style="color:var(--muted)"');
+}
+
+/* Grouped bar chart */
+function barChart(labels, series, opts) {
+  const o = Object.assign({ h: 190, money: true }, opts || {});
+  const w = 560, pad = 26;
+  const all = series.flatMap((s) => s.points);
+  if (!all.length) return '<div class="chart-empty">' + esc(t("common.no_data")) + "</div>";
+  const max = Math.max.apply(null, all.concat([1]));
+  const iw = w - pad * 2, ih = o.h - pad * 2 - 10;
+  const group = iw / Math.max(labels.length, 1);
+  const bw = Math.min(26, (group * 0.62) / series.length);
+  let out = "";
+  for (let i = 0; i <= 3; i++) {
+    const gy = pad + (ih / 3) * i;
+    out += '<line x1="' + pad + '" y1="' + gy + '" x2="' + (w - pad) + '" y2="' + gy + '" stroke="currentColor" stroke-opacity=".09"/>';
+  }
+  labels.forEach((l, i) => {
+    const cx = pad + group * i + group / 2;
+    series.forEach((s, si) => {
+      const v = s.points[i] || 0;
+      const bh = (v / max) * ih;
+      const bx = cx - (series.length * bw) / 2 + si * bw;
+      out += '<rect x="' + bx.toFixed(1) + '" y="' + (pad + ih - bh).toFixed(1) + '" width="' + (bw - 3).toFixed(1) + '" height="' + Math.max(bh, 1).toFixed(1) +
+        '" rx="4" fill="' + (s.color || PALETTE[si % PALETTE.length]) + '" opacity="' + (si === 0 ? ".95" : ".62") + '"/>';
+    });
+    out += '<text x="' + cx.toFixed(1) + '" y="' + (o.h - 6) + '" text-anchor="middle" font-size="10.5" fill="currentColor" opacity=".55">' + esc(l) + "</text>";
+  });
+  return svgEl(w, o.h, out, 'style="color:var(--muted)"');
+}
+
+/* Donut. data: [{label, value, color}] */
+function donutChart(data, opts) {
+  const o = Object.assign({ size: 168, thickness: 18, center: "" }, opts || {});
+  const total = data.reduce((a, b) => a + b.value, 0);
+  const r = (o.size - o.thickness) / 2, c = o.size / 2, circ = 2 * Math.PI * r;
+  if (!total) return '<div class="chart-empty">' + esc(t("common.no_data")) + "</div>";
+  let off = 0, out = '<circle cx="' + c + '" cy="' + c + '" r="' + r + '" fill="none" stroke="currentColor" stroke-opacity=".08" stroke-width="' + o.thickness + '"/>';
+  data.forEach((d, i) => {
+    const frac = d.value / total;
+    const dash = frac * circ;
+    out += '<circle cx="' + c + '" cy="' + c + '" r="' + r + '" fill="none" stroke="' + (d.color || PALETTE[i % PALETTE.length]) + '" stroke-width="' + o.thickness +
+      '" stroke-dasharray="' + dash.toFixed(2) + " " + (circ - dash).toFixed(2) + '" stroke-dashoffset="' + (-off).toFixed(2) +
+      '" transform="rotate(-90 ' + c + " " + c + ')" stroke-linecap="butt"/>';
+    off += dash;
+  });
+  out += '<text x="' + c + '" y="' + (c - 2) + '" text-anchor="middle" font-size="19" font-weight="700" fill="currentColor" style="color:var(--text)">' + esc(o.center || fmtNum(total)) + "</text>";
+  out += '<text x="' + c + '" y="' + (c + 15) + '" text-anchor="middle" font-size="10" fill="currentColor" opacity=".55">' + esc(o.sub || "") + "</text>";
+  return '<svg viewBox="0 0 ' + o.size + " " + o.size + '" width="' + o.size + '" height="' + o.size + '" style="color:var(--muted)">' + out + "</svg>";
+}
+
+function sparkline(points, color) {
+  if (!points || !points.length) return "";
+  const w = 120, h = 34;
+  const max = Math.max.apply(null, points), min = Math.min.apply(null, points);
+  const span = (max - min) || 1;
+  const d = points.map((v, i) => (i ? "L" : "M") + ((i / (points.length - 1)) * w).toFixed(1) + " " + (h - ((v - min) / span) * (h - 6) - 3).toFixed(1)).join(" ");
+  return '<svg class="spark" viewBox="0 0 ' + w + " " + h + '" width="100%" height="' + h + '" preserveAspectRatio="none">' +
+    '<path d="' + d + '" fill="none" stroke="' + (color || "#7545E8") + '" stroke-width="1.8" stroke-linecap="round"/></svg>';
+}
+
+function legend(items) {
+  return '<div class="legend">' + items.map((it, i) => '<span><i style="background:' + (it.color || PALETTE[i % PALETTE.length]) + '"></i>' + esc(it.label) + "</span>").join("") + "</div>";
+}
+
+function hbarList(rows) {
+  const max = Math.max.apply(null, rows.map((r) => r.value).concat([1]));
+  return '<div class="stack" style="gap:11px">' + rows.map((r) => (
+    '<div><div class="row-between" style="font-size:12.5px;margin-bottom:5px"><span>' + esc(r.label) + '</span><span class="num muted">' + esc(r.display || fmtNum(r.value)) + "</span></div>" +
+    '<div class="prog"><span style="width:' + Math.max(2, (r.value / max) * 100).toFixed(1) + "%;background:" + (r.color || "linear-gradient(90deg,var(--violet),var(--cyan))") + '"></span></div></div>'
+  )).join("") + "</div>";
+}
+
+/* ---- or.js ---- */
+/* ============ NEXORA OR engine: real solvers, computed in the browser ============ */
+const OR = (function () {
+  const EPS = 1e-9;
+
+  /* ---------- Simplex (two-phase, Bland's rule) ----------
+     maximize c'x  subject to A x {<=,>=,=} b, x >= 0
+     returns {status:'optimal'|'infeasible'|'unbounded', x, z, basis} */
+  function simplex(cIn, AIn, bIn, signsIn) {
+    const n = cIn.length, m = AIn.length;
+    const A = AIn.map((r) => r.slice());
+    const b = bIn.slice();
+    const signs = signsIn.slice();
+    for (let i = 0; i < m; i++) {
+      if (b[i] < 0) { for (let j = 0; j < n; j++) A[i][j] = -A[i][j]; b[i] = -b[i]; signs[i] = signs[i] === "<=" ? ">=" : signs[i] === ">=" ? "<=" : "="; }
+    }
+    // column bookkeeping
+    let cols = n; const slackCol = [], artCol = [];
+    for (let i = 0; i < m; i++) {
+      if (signs[i] === "<=") { slackCol[i] = cols++; }
+      else if (signs[i] === ">=") { slackCol[i] = cols++; }
+      else { slackCol[i] = -1; }
+    }
+    for (let i = 0; i < m; i++) { if (signs[i] === ">=" || signs[i] === "=") { artCol[i] = cols++; } else { artCol[i] = -1; } }
+    const total = cols;
+    const T = [];
+    const basis = [];
+    for (let i = 0; i < m; i++) {
+      const row = new Array(total + 1).fill(0);
+      for (let j = 0; j < n; j++) row[j] = A[i][j];
+      if (signs[i] === "<=") row[slackCol[i]] = 1;
+      if (signs[i] === ">=") row[slackCol[i]] = -1;
+      if (artCol[i] > -1) { row[artCol[i]] = 1; basis[i] = artCol[i]; }
+      else basis[i] = slackCol[i];
+      row[total] = b[i];
+      T.push(row);
+    }
+    const isArt = (j) => artCol.indexOf(j) > -1;
+
+    function pivot(pr, pc) {
+      const pv = T[pr][pc];
+      for (let j = 0; j <= total; j++) T[pr][j] /= pv;
+      for (let i = 0; i < m; i++) {
+        if (i === pr) continue;
+        const f = T[i][pc];
+        if (Math.abs(f) > 1e-14) for (let j = 0; j <= total; j++) T[i][j] -= f * T[pr][j];
+      }
+      basis[pr] = pc;
+    }
+    function reduced(cost) {
+      // d_j = c_j - cB B^-1 a_j
+      const d = new Array(total).fill(0);
+      for (let j = 0; j < total; j++) {
+        let z = 0;
+        for (let i = 0; i < m; i++) z += cost[basis[i]] * T[i][j];
+        d[j] = cost[j] - z;
+      }
+      return d;
+    }
+    function run(cost) {
+      for (let iter = 0; iter < 500; iter++) {
+        const d = reduced(cost);
+        let enter = -1;
+        for (let j = 0; j < total; j++) { if (d[j] > 1e-8) { enter = j; break; } } // Bland
+        if (enter === -1) return "optimal";
+        let leave = -1, best = Infinity;
+        for (let i = 0; i < m; i++) {
+          if (T[i][enter] > 1e-9) {
+            const ratio = T[i][total] / T[i][enter];
+            if (ratio < best - 1e-12 || (Math.abs(ratio - best) <= 1e-12 && basis[i] < basis[leave])) { best = ratio; leave = i; }
+          }
+        }
+        if (leave === -1) return "unbounded";
+        pivot(leave, enter);
+      }
+      return "iterlimit";
+    }
+
+    // phase 1
+    const c1 = new Array(total).fill(0);
+    for (let j = 0; j < total; j++) if (isArt(j)) c1[j] = -1;
+    const st1 = run(c1);
+    let infeasible = false;
+    if (st1 === "unbounded") infeasible = true;
+    else {
+      let val = 0;
+      for (let i = 0; i < m; i++) val += c1[basis[i]] * T[i][total];
+      if (val < -1e-7) infeasible = true;
+    }
+    if (infeasible) return { status: "infeasible" };
+    // drive artificials out
+    for (let i = 0; i < m; i++) {
+      if (isArt(basis[i])) {
+        let pc = -1;
+        for (let j = 0; j < total; j++) if (!isArt(j) && Math.abs(T[i][j]) > 1e-9) { pc = j; break; }
+        if (pc > -1) pivot(i, pc);
+      }
+    }
+    // phase 2: forbid artificial columns
+    const c2 = new Array(total).fill(0);
+    for (let j = 0; j < n; j++) c2[j] = cIn[j];
+    for (let j = 0; j < total; j++) if (isArt(j)) c2[j] = -1e7; // keep them out
+    const st2 = run(c2);
+    if (st2 === "unbounded") return { status: "unbounded" };
+    const x = new Array(n).fill(0);
+    for (let i = 0; i < m; i++) if (basis[i] < n) x[basis[i]] = Math.max(0, T[i][total]);
+    let z = 0; for (let j = 0; j < n; j++) z += cIn[j] * x[j];
+    return { status: "optimal", x, z, basis: basis.slice() };
+  }
+
+  /* ---------- Hungarian algorithm (min cost, rectangular ok) ---------- */
+  function hungarian(costIn) {
+    let a = costIn.map((r) => r.slice());
+    let transposed = false;
+    if (a.length > a[0].length) { a = a[0].map((_, j) => a.map((r) => r[j])); transposed = true; }
+    const n = a.length, m = a[0].length;
+    const INF = 1e12;
+    const u = new Array(n + 1).fill(0), v = new Array(m + 1).fill(0), p = new Array(m + 1).fill(0), way = new Array(m + 1).fill(0);
+    for (let i = 1; i <= n; i++) {
+      p[0] = i; let j0 = 0;
+      const minv = new Array(m + 1).fill(INF), used = new Array(m + 1).fill(false);
+      do {
+        used[j0] = true;
+        const i0 = p[j0]; let delta = INF, j1 = 0;
+        for (let j = 1; j <= m; j++) if (!used[j]) {
+          const cur = a[i0 - 1][j - 1] - u[i0] - v[j];
+          if (cur < minv[j]) { minv[j] = cur; way[j] = j0; }
+          if (minv[j] < delta) { delta = minv[j]; j1 = j; }
+        }
+        for (let j = 0; j <= m; j++) { if (used[j]) { u[p[j]] += delta; v[j] -= delta; } else { minv[j] -= delta; } }
+        j0 = j1;
+      } while (p[j0] !== 0);
+      do { const j1 = way[j0]; p[j0] = p[j1]; j0 = j1; } while (j0);
+    }
+    const res = new Array(n).fill(-1);
+    for (let j = 1; j <= m; j++) if (p[j]) res[p[j] - 1] = j - 1;
+    if (transposed) {
+      const out = new Array(m).fill(-1);
+      res.forEach((j, i) => { if (j > -1) out[j] = i; });
+      return { assign: out, transposed: true };
+    }
+    return { assign: res, transposed: false };
+  }
+
+  /* ---------- Transportation (LP via simplex) ---------- */
+  function transport(supply, demand, cost) {
+    const S = supply.reduce((a, b) => a + b, 0), D = demand.reduce((a, b) => a + b, 0);
+    if (S + 1e-9 < D) return { status: "infeasible", supply: S, demand: D };
+    const I = supply.length, J = demand.length;
+    // variables x_ij
+    const c = [];
+    for (let i = 0; i < I; i++) for (let j = 0; j < J; j++) c.push(-cost[i][j]); // minimize => negate
+    const A = [], b = [], signs = [];
+    for (let i = 0; i < I; i++) { // supply
+      const row = [];
+      for (let a = 0; a < I; a++) for (let j = 0; j < J; j++) row.push(a === i ? 1 : 0);
+      A.push(row); b.push(supply[i]); signs.push("<=");
+    }
+    for (let j = 0; j < J; j++) { // demand
+      const row = [];
+      for (let i = 0; i < I; i++) for (let bcol = 0; bcol < J; bcol++) row.push(bcol === j ? 1 : 0);
+      A.push(row); b.push(demand[j]); signs.push(">=");
+    }
+    const r = simplex(c, A, b, signs);
+    if (r.status !== "optimal") return { status: r.status, supply: S, demand: D };
+    const alloc = [];
+    let k = 0;
+    for (let i = 0; i < I; i++) { const row = []; for (let j = 0; j < J; j++) row.push(Math.max(0, r.x[k++])); alloc.push(row); }
+    return { status: "optimal", alloc, cost: -r.z, supply: S, demand: D };
+  }
+
+  /* ---------- Normal inverse (Acklam) ---------- */
+  function normInv(p) {
+    const a = [-3.969683028665376e1, 2.209460984245205e2, -2.759285104469687e2, 1.38357751867269e2, -3.066479806614716e1, 2.506628277459239];
+    const bq = [-5.447609879822406e1, 1.615858368580409e2, -1.556989798598866e2, 6.680131188771972e1, -1.328068155288572e1];
+    const cc = [-7.784894002430293e-3, -3.223964580411365e-1, -2.400758277161838, -2.549732539343734, 4.374664141464968, 2.938163982698783];
+    const d = [7.784695709041462e-3, 3.224671290700398e-1, 2.445134137142996, 3.754408661907416];
+    const pl = 0.02425;
+    let q, r;
+    if (p <= 0) return -Infinity;
+    if (p >= 1) return Infinity;
+    if (p < pl) { q = Math.sqrt(-2 * Math.log(p)); return (((((cc[0] * q + cc[1]) * q + cc[2]) * q + cc[3]) * q + cc[4]) * q + cc[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1); }
+    if (p > 1 - pl) { q = Math.sqrt(-2 * Math.log(1 - p)); return -(((((cc[0] * q + cc[1]) * q + cc[2]) * q + cc[3]) * q + cc[4]) * q + cc[5]) / ((((d[0] * q + d[1]) * q + d[2]) * q + d[3]) * q + 1); }
+    q = p - 0.5; r = q * q;
+    return (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q / (((((bq[0] * r + bq[1]) * r + bq[2]) * r + bq[3]) * r + bq[4]) * r + 1);
+  }
+
+  /* ---------- EOQ / reorder point ---------- */
+  function eoq(o) {
+    const D = Math.max(0, o.demand), S = Math.max(0, o.orderCost), H = Math.max(1e-9, o.holdCost);
+    const q = Math.sqrt((2 * D * S) / H);
+    const orders = q > 0 ? D / q : 0;
+    const total = orders * S + (q / 2) * H;
+    const z = normInv(Math.min(0.999, Math.max(0.5, o.service / 100)));
+    const daily = D / 365;
+    const safety = z * Math.max(0, o.dev) * Math.sqrt(Math.max(0, o.lead));
+    const rop = daily * Math.max(0, o.lead) + safety;
+    return { q, orders, total, safety, rop, z, cycle: orders > 0 ? 365 / orders : 0 };
+  }
+
+  /* ---------- Critical path method ---------- */
+  function cpm(activities) {
+    const byId = {}; activities.forEach((a) => { byId[a.id] = a; });
+    const indeg = {}; const succ = {};
+    activities.forEach((a) => { indeg[a.id] = (a.pred || []).length; succ[a.id] = succ[a.id] || []; });
+    activities.forEach((a) => (a.pred || []).forEach((p) => { if (byId[p]) (succ[p] = succ[p] || []).push(a.id); }));
+    const order = []; const q = activities.filter((a) => indeg[a.id] === 0).map((a) => a.id);
+    while (q.length) { const id = q.shift(); order.push(id); (succ[id] || []).forEach((s) => { indeg[s]--; if (indeg[s] === 0) q.push(s); }); }
+    if (order.length !== activities.length) return { status: "cycle" };
+    const es = {}, ef = {}, ls = {}, lf = {}, floatv = {};
+    order.forEach((id) => {
+      const a = byId[id];
+      const start = (a.pred || []).reduce((mx, p) => (byId[p] ? Math.max(mx, ef[p] || 0) : mx), 0);
+      es[id] = start; ef[id] = start + Number(a.dur || 0);
+    });
+    const projectEnd = Math.max.apply(null, Object.values(ef).concat([0]));
+    order.slice().reverse().forEach((id) => {
+      const s = succ[id] || [];
+      lf[id] = s.length ? Math.min.apply(null, s.map((x) => ls[x])) : projectEnd;
+      ls[id] = lf[id] - Number(byId[id].dur || 0);
+      floatv[id] = ls[id] - es[id];
+    });
+    const critical = order.filter((id) => Math.abs(floatv[id]) < 1e-9);
+    return { status: "ok", es, ef, ls, lf, float: floatv, projectEnd, critical, order };
+  }
+
+  /* ---------- Forecast: linear trend + seasonal index ---------- */
+  function forecast(series, periods) {
+    const n = series.length;
+    if (n < 4) return { status: "short" };
+    let sx = 0, sy = 0, sxx = 0, sxy = 0;
+    for (let i = 0; i < n; i++) { sx += i; sy += series[i]; sxx += i * i; sxy += i * series[i]; }
+    const b = (n * sxy - sx * sy) / (n * sxx - sx * sx);
+    const a = (sy - b * sx) / n;
+    const trend = series.map((_, i) => a + b * i);
+    const seasonal = new Array(12).fill(1);
+    let seasonalityUsed = false;
+    if (n >= 12) {
+      const sums = new Array(12).fill(0), counts = new Array(12).fill(0);
+      series.forEach((v, i) => { const m = i % 12; const tr = trend[i] || 1; if (tr > 1e-9) { sums[m] += v / tr; counts[m]++; } });
+      const raw = sums.map((s, i) => (counts[i] ? s / counts[i] : 1));
+      const mean = raw.reduce((x, y) => x + y, 0) / 12;
+      for (let i = 0; i < 12; i++) seasonal[i] = mean > 0 ? raw[i] / mean : 1;
+      seasonalityUsed = true;
+    }
+    const fitted = series.map((v, i) => trend[i] * seasonal[i % 12]);
+    let err = 0, cnt = 0, mad = 0;
+    series.forEach((v, i) => { if (Math.abs(v) > 1e-9) { err += Math.abs((v - fitted[i]) / v); cnt++; } mad += Math.abs(v - fitted[i]); });
+    const mape = cnt ? (err / cnt) * 100 : 0;
+    const out = [];
+    for (let k = 1; k <= periods; k++) out.push(Math.max(0, (a + b * (n - 1 + k)) * seasonal[(n - 1 + k) % 12]));
+    return { status: "ok", slope: b, intercept: a, fitted, forecast: out, mape, mad: mad / n, seasonalityUsed, seasonal };
+  }
+
+  /* ---------- M/M/1 queue ---------- */
+  function queue(lambda, mu) {
+    if (mu <= lambda) return { status: "invalid" };
+    const rho = lambda / mu;
+    const Lq = (rho * rho) / (1 - rho);
+    const L = lambda / (mu - lambda);
+    const Wq = Lq / lambda;      // hours
+    const W = L / lambda;        // hours
+    return { status: "ok", rho, Lq, L, Wq: Wq * 60, W: W * 60, p0: 1 - rho, emptyP: 1 - rho };
+  }
+
+  return { simplex, hungarian, transport, eoq, cpm, forecast, queue, normInv };
+})();
+if (typeof module !== "undefined") module.exports = OR;
+
+/* ---- app.js ---- */
+/* ============ NEXORA app: shell, router, dashboard, CRM, projects, tasks ============ */
+
+const DEPTS = {
+  pm: { ar: "إدارة المشروعات", en: "PMO" }, eng: { ar: "الهندسة", en: "Engineering" },
+  design: { ar: "التصميم", en: "Design" }, data: { ar: "البيانات", en: "Data" },
+  fin: { ar: "المالية", en: "Finance" }, sales: { ar: "المبيعات", en: "Sales" },
+  people: { ar: "الموارد البشرية", en: "People" }, marketing: { ar: "التسويق", en: "Marketing" },
+  ops: { ar: "العمليات", en: "Operations" }
+};
+const EXP_CATS = {
+  salaries: { ar: "رواتب", en: "Salaries" }, rent: { ar: "إيجار", en: "Rent" },
+  software: { ar: "برمجيات", en: "Software" }, marketing: { ar: "تسويق", en: "Marketing" },
+  hardware: { ar: "أجهزة", en: "Hardware" }, travel: { ar: "سفر", en: "Travel" },
+  services: { ar: "خدمات", en: "Services" }
+};
+const STAGES = ["new", "contacted", "qualified", "proposal", "won", "lost"];
+const STAGE_BADGE = { new: "b-muted", contacted: "b-info", qualified: "b-cyan", proposal: "b-violet", won: "b-ok", lost: "b-danger" };
+const PROJ_BADGE = { planning: "b-muted", active: "b-info", at_risk: "b-warn", done: "b-ok" };
+const TASK_BADGE = { todo: "b-muted", doing: "b-info", review: "b-violet", done: "b-ok" };
+const PRI_BADGE = { low: "b-muted", medium: "b-info", high: "b-warn", urgent: "b-danger" };
+const INV_BADGE = { draft: "b-muted", sent: "b-info", paid: "b-ok", overdue: "b-danger" };
+const UI = { taskQ: "", taskStatus: "all", taskPriority: "all", taskOverdue: false, taskProject: "all", crmQ: "", invStatus: "all" };
+const OR_STATE = {};
+
+/* ---------------- schemas for generic CRUD ---------------- */
+const SCHEMAS = {
+  customers: {
+    coll: "customers", prefix: "cus", titleKey: "crm.new_customer", editKey: "crm.customer",
+    fields: [
+      { k: "name", labelKey: "crm.f.name", type: "text", req: true },
+      { k: "nameEn", labelKey: "crm.f.nameEn", type: "text" },
+      { k: "company", labelKey: "crm.f.company", type: "text" },
+      { k: "email", labelKey: "crm.f.email", type: "text" },
+      { k: "phone", labelKey: "crm.f.phone", type: "text" },
+      { k: "segment", labelKey: "crm.f.segment", type: "select", opts: ["enterprise", "smb", "startup", "individual"], optPrefix: "crm.seg." },
+      { k: "owner", labelKey: "crm.f.owner", type: "text" },
+      { k: "value", labelKey: "crm.f.value", type: "number" },
+      { k: "since", labelKey: "crm.f.since", type: "date" }
+    ]
+  },
+  leads: {
+    coll: "leads", prefix: "led", titleKey: "crm.new_lead", editKey: "crm.lead",
+    fields: [
+      { k: "name", labelKey: "crm.f.name", type: "text", req: true },
+      { k: "nameEn", labelKey: "crm.f.nameEn", type: "text" },
+      { k: "company", labelKey: "crm.f.company", type: "text" },
+      { k: "value", labelKey: "crm.f.value", type: "number" },
+      { k: "stage", labelKey: "crm.f.stage", type: "select", opts: STAGES, optPrefix: "crm.stage." },
+      { k: "probability", labelKey: "crm.f.probability", type: "number" },
+      { k: "source", labelKey: "crm.f.source", type: "text" },
+      { k: "owner", labelKey: "crm.f.owner", type: "text" },
+      { k: "due", labelKey: "common.due", type: "date" }
+    ]
+  },
+  projects: {
+    coll: "projects", prefix: "prj", titleKey: "proj.new", editKey: "proj.title",
+    fields: [
+      { k: "name", labelKey: "proj.f.name", type: "text", req: true },
+      { k: "nameEn", labelKey: "proj.f.nameEn", type: "text" },
+      { k: "client", labelKey: "proj.f.client", type: "text" },
+      { k: "manager", labelKey: "proj.f.manager", type: "text" },
+      { k: "start", labelKey: "proj.f.start", type: "date" },
+      { k: "end", labelKey: "proj.f.end", type: "date" },
+      { k: "budget", labelKey: "proj.f.budget", type: "number" },
+      { k: "spent", labelKey: "proj.f.spent", type: "number" },
+      { k: "status", labelKey: "common.status", type: "select", opts: ["planning", "active", "at_risk", "done"], optPrefix: "proj.status." }
+    ]
+  },
+  tasks: {
+    coll: "tasks", prefix: "tsk", titleKey: "task.new", editKey: "task.title",
+    fields: [
+      { k: "title", labelKey: "task.f.title", type: "text", req: true },
+      { k: "projectId", labelKey: "task.f.project", type: "selectDynamic", source: "projects" },
+      { k: "assignee", labelKey: "task.f.assignee", type: "selectDynamic", source: "employees" },
+      { k: "start", labelKey: "proj.f.start", type: "date" },
+      { k: "due", labelKey: "task.f.due", type: "date" },
+      { k: "status", labelKey: "task.f.status", type: "select", opts: ["todo", "doing", "review", "done"], optPrefix: "task.status." },
+      { k: "priority", labelKey: "task.f.priority", type: "select", opts: ["low", "medium", "high", "urgent"], optPrefix: "task.pri." },
+      { k: "desc", labelKey: "task.f.desc", type: "textarea" }
+    ]
+  },
+  invoices: {
+    coll: "invoices", prefix: "inv", titleKey: "fin.new_invoice", editKey: "fin.invoice",
+    fields: [
+      { k: "number", labelKey: "fin.f.number", type: "text", req: true },
+      { k: "customer", labelKey: "fin.f.customer", type: "selectDynamic", source: "customers" },
+      { k: "issue", labelKey: "fin.f.issue", type: "date" },
+      { k: "due", labelKey: "fin.f.due", type: "date" },
+      { k: "amount", labelKey: "fin.f.amount", type: "number", req: true },
+      { k: "status", labelKey: "fin.f.status", type: "select", opts: ["draft", "sent", "paid", "overdue"], optPrefix: "fin.inv." }
+    ]
+  },
+  expenses: {
+    coll: "expenses", prefix: "exp", titleKey: "fin.new_expense", editKey: "fin.f.category",
+    fields: [
+      { k: "category", labelKey: "fin.f.category", type: "select", opts: Object.keys(EXP_CATS), optMap: "EXP_CATS" },
+      { k: "vendor", labelKey: "fin.f.vendor", type: "text" },
+      { k: "date", labelKey: "fin.f.date", type: "date" },
+      { k: "amount", labelKey: "fin.f.amount", type: "number", req: true },
+      { k: "notes", labelKey: "fin.f.notes", type: "textarea" }
+    ]
+  },
+  employees: {
+    coll: "employees", prefix: "emp", titleKey: "hr.new", editKey: "hr.f.name",
+    fields: [
+      { k: "name", labelKey: "hr.f.name", type: "text", req: true },
+      { k: "nameEn", labelKey: "hr.f.nameEn", type: "text" },
+      { k: "role", labelKey: "hr.f.role", type: "text" },
+      { k: "dept", labelKey: "hr.f.dept", type: "select", opts: Object.keys(DEPTS), optMap: "DEPTS" },
+      { k: "email", labelKey: "hr.f.email", type: "text" },
+      { k: "salary", labelKey: "hr.f.salary", type: "number" },
+      { k: "hired", labelKey: "hr.f.hired", type: "date" },
+      { k: "status", labelKey: "hr.f.status", type: "select", opts: ["active", "leave", "ended"], optPrefix: "hr.status." },
+      { k: "performance", labelKey: "hr.f.performance", type: "number" }
+    ]
+  },
+  inventory: {
+    coll: "inventory", prefix: "itm", titleKey: "inv.new", editKey: "inv.f.name",
+    fields: [
+      { k: "name", labelKey: "inv.f.name", type: "text", req: true },
+      { k: "nameEn", labelKey: "inv.f.nameEn", type: "text" },
+      { k: "sku", labelKey: "inv.f.sku", type: "text" },
+      { k: "qty", labelKey: "inv.f.qty", type: "number" },
+      { k: "reorder", labelKey: "inv.f.reorder", type: "number" },
+      { k: "cost", labelKey: "inv.f.cost", type: "number" },
+      { k: "price", labelKey: "inv.f.price", type: "number" },
+      { k: "warehouse", labelKey: "inv.f.warehouse", type: "text" },
+      { k: "supplier", labelKey: "inv.f.supplier", type: "text" },
+      { k: "demand", label: "Annual demand", labelAr: "الطلب السنوي", type: "number" },
+      { k: "orderCost", label: "Ordering cost", labelAr: "تكلفة الطلب", type: "number" },
+      { k: "holdCost", label: "Holding cost / unit / year", labelAr: "تكلفة التخزين للوحدة/سنة", type: "number" },
+      { k: "lead", label: "Lead time (days)", labelAr: "مدة التوريد (يوم)", type: "number" },
+      { k: "dev", label: "Daily demand std. dev.", labelAr: "انحراف الطلب اليومي", type: "number" }
+    ]
+  },
+  ptasks: { coll: "tasks", prefix: "pt", personal: true, titleKey: "per.new_task", editKey: "per.f.title", fields: [
+      { k: "title", labelKey: "per.f.title", type: "text", req: true },
+      { k: "due", labelKey: "per.f.due", type: "date" },
+      { k: "done", labelKey: "per.f.done", type: "checkbox" }
+    ] },
+  pgoals: { coll: "goals", prefix: "goal", personal: true, titleKey: "per.new_goal", editKey: "per.f.title", fields: [
+      { k: "title", labelKey: "per.f.title", type: "text", req: true },
+      { k: "target", labelKey: "per.f.target", type: "number" },
+      { k: "current", labelKey: "per.f.current", type: "number" },
+      { k: "unit", labelKey: "per.f.unit", type: "text" },
+      { k: "deadline", labelKey: "per.f.deadline", type: "date" }
+    ] },
+  phabits: { coll: "habits", prefix: "hab", personal: true, titleKey: "per.new_habit", editKey: "per.f.habit", fields: [
+      { k: "name", labelKey: "per.f.habit", type: "text", req: true },
+      { k: "nameEn", labelKey: "hr.f.nameEn", type: "text" }
+    ] },
+  pexpenses: { coll: "expenses", prefix: "pex", personal: true, titleKey: "per.new_expense", editKey: "per.f.category", fields: [
+      { k: "category", labelKey: "per.f.category", type: "text", req: true },
+      { k: "amount", labelKey: "common.amount", type: "number", req: true },
+      { k: "date", labelKey: "common.date", type: "date" },
+      { k: "notes", labelKey: "common.notes", type: "textarea" }
+    ] }
+};
+
+/* ---------------- shell ---------------- */
+const NAV = [
+  { group: "nav.group.business", items: [
+    { id: "dashboard", icon: "grid" }, { id: "crm", icon: "users" }, { id: "projects", icon: "folder" },
+    { id: "tasks", icon: "check" }, { id: "finance", icon: "wallet" }, { id: "hr", icon: "briefcase" },
+    { id: "inventory", icon: "box" }
+  ] },
+  { group: "nav.group.intel", items: [
+    { id: "or", icon: "sigma" }, { id: "ai", icon: "sparkles", soon: true }, { id: "automation", icon: "zap", soon: true }
+  ] },
+  { group: "nav.group.personal", items: [{ id: "personal", icon: "heart" }] },
+  { group: "nav.group.system", items: [{ id: "settings", icon: "settings" }] }
+];
+
+function route() {
+  const h = (location.hash || "#/dashboard").replace(/^#\/?/, "");
+  const parts = h.split("/").filter(Boolean);
+  return { name: parts[0] || "dashboard", p1: parts[1] || "", p2: parts[2] || "" };
+}
+
+function applyTheme() {
+  document.documentElement.setAttribute("data-theme", APP.theme);
+  document.documentElement.setAttribute("lang", APP.lang);
+  document.documentElement.setAttribute("dir", isAr() ? "rtl" : "ltr");
+}
+
+/* Per-module completeness notes. Each module states on screen what is complete,
+   what is limited, and what needs a server, so nothing incomplete reads as done. */
+const MODULE_STATE = {
+  dashboard: "complete", crm: "complete", tasks: "complete", or: "complete",
+  personal: "complete", settings: "complete",
+  projects: "limited", finance: "limited", hr: "limited", inventory: "limited",
+  ai: "server", automation: "server"
+};
+function moduleNote(name) {
+  const st = MODULE_STATE[name];
+  if (!st) return "";
+  const ic = st === "complete" ? "checkCircle" : st === "limited" ? "alert" : "info";
+  const label = t(st === "complete" ? "note.complete" : st === "limited" ? "note.limited" : "note.server");
+  const text = t("note." + name);
+  if (!text || text === "note." + name) return "";
+  return '<div class="modnote modnote-' + st + '">' + icon(ic, 14) +
+    "<b>" + esc(label) + "</b><span>" + esc(text) + "</span></div>";
+}
+
+function shellHTML() {
+  const r = route();
+  const nav = NAV.map((g) => '<div class="nav-group"><div class="nav-group-label">' + esc(t(g.group)) + "</div>" +
+    g.items.map((it) => {
+      const active = r.name === it.id ? " is-active" : "";
+      return '<a class="nav-item' + active + '" href="#/' + it.id + '" data-nav="' + it.id + '">' + icon(it.icon, 17) +
+        "<span>" + esc(t("nav." + it.id)) + "</span>" + (it.soon ? '<span class="soon">' + esc(t("common.soon")) + "</span>" : "") + "</a>";
+    }).join("") + "</div>").join("");
+  return '<div class="app">' +
+    '<aside class="sidebar" id="sidebar">' +
+      '<a class="brand" href="index.html"><span class="brand-mark"></span><span>NEXORA</span></a>' +
+      nav +
+      '<div class="sidebar-foot">' + esc(t("app.os")) + "<br>" + esc(t("app.demo_notice")) + "</div>" +
+    "</aside>" +
+    '<div class="scrim" id="scrim" data-act="closemenu"></div>' +
+    '<div class="main">' +
+      '<header class="topbar">' +
+        '<button class="icon-btn menu-btn" data-act="menu" aria-label="menu">' + icon("menu") + "</button>" +
+        '<div class="gsearch"><span class="gsearch-ic">' + icon("search", 17) + "</span>" +
+          '<input class="input" id="gsearch" type="search" placeholder="' + esc(t("top.search")) + '" autocomplete="off">' +
+          '<div class="gsearch-results hide" id="gresults"></div></div>' +
+        '<div class="topbar-actions">' +
+          '<button class="icon-btn" data-act="lang" title="' + esc(t("common.language")) + '" aria-label="' + esc(t("common.language")) + '">' + icon("globe", 17) + "</button>" +
+          '<button class="icon-btn" data-act="theme" title="' + esc(t("common.theme")) + '" aria-label="' + esc(t("common.theme")) + '">' + icon(APP.theme === "dark" ? "sun" : "moon", 17) + "</button>" +
+          '<div class="bell"><button class="icon-btn" data-act="bell" aria-label="' + esc(t("top.notifications")) + '">' + icon("bell", 17) +
+            '<span class="dot-badge" id="bellCount">0</span></button><div class="popover hide" id="bellPop"></div></div>' +
+          '<div class="avatar">N</div>' +
+        "</div>" +
+      "</header>" +
+      '<main class="page" id="page"></main>' +
+    "</div></div>";
+}
+
+/* ---------------- generic table / form ---------------- */
+function dataTable(cols, rows, opts) {
+  const o = opts || {};
+  if (!rows.length) return emptyState(o.empty || t("common.no_data"), o.emptyHint, o.icon);
+  return '<div class="table-wrap"><table class="tbl"><thead><tr>' +
+    cols.map((c) => '<th' + (c.align === "end" ? ' style="text-align:end"' : "") + ">" + esc(c.label) + "</th>").join("") +
+    "</tr></thead><tbody>" +
+    rows.map((r) => "<tr>" + cols.map((c) => '<td' + (c.align === "end" ? ' style="text-align:end"' : "") + ">" + c.render(r) + "</td>").join("") + "</tr>").join("") +
+    "</tbody></table></div>";
+}
+function rowActions(schema, id) {
+  return '<div class="t-actions">' +
+    '<button class="btn-quiet" data-act="edit" data-schema="' + schema + '" data-id="' + id + '" title="' + esc(t("common.edit")) + '">' + icon("edit", 15) + "</button>" +
+    '<button class="btn-quiet" data-act="del" data-schema="' + schema + '" data-id="' + id + '" title="' + esc(t("common.delete")) + '">' + icon("trash", 15) + "</button></div>";
+}
+function fieldLabel(f) { return f.labelKey ? t(f.labelKey) : (isAr() ? (f.labelAr || f.label) : f.label); }
+function optionsFor(f) {
+  if (f.type === "selectDynamic") {
+    const src = f.source;
+    if (src === "projects") return [["", "—"]].concat(DB.data.projects.map((p) => [p.id, pick(p, "name")]));
+    if (src === "customers") return [["", "—"]].concat(DB.data.customers.map((c) => [c.name, pick(c, "name")]));
+    if (src === "employees") return [["", "—"]].concat(DB.data.employees.map((e) => [e.name, pick(e, "name")]));
+    return [];
+  }
+  const map = f.optMap === "DEPTS" ? DEPTS : f.optMap === "EXP_CATS" ? EXP_CATS : null;
+  return (f.opts || []).map((o) => [o, map ? (map[o] ? L(map[o].ar, map[o].en) : o) : f.optPrefix ? t(f.optPrefix + o) : o]);
+}
+function formHTML(schema, rec) {
+  return '<div class="grid g2" style="gap:14px">' + schema.fields.map((f) => {
+    const val = rec && rec[f.k] !== undefined ? rec[f.k] : (f.k === "due" || f.k === "date" ? todayISO() : "");
+    let input;
+    if (f.type === "select" || f.type === "selectDynamic") {
+      input = '<select class="select" name="' + f.k + '">' + optionsFor(f).map((o) =>
+        '<option value="' + esc(o[0]) + '"' + (String(val) === String(o[0]) ? " selected" : "") + ">" + esc(o[1]) + "</option>").join("") + "</select>";
+    } else if (f.type === "textarea") {
+      input = '<textarea class="textarea" name="' + f.k + '">' + esc(val) + "</textarea>";
+    } else if (f.type === "checkbox") {
+      return '<label class="field" style="flex-direction:row;align-items:center;gap:9px"><input type="checkbox" name="' + f.k + '"' + (val ? " checked" : "") + "><span>" + esc(fieldLabel(f)) + "</span></label>";
+    } else {
+      input = '<input class="input" type="' + (f.type === "number" ? "number" : f.type === "date" ? "date" : "text") + '" name="' + f.k + '" value="' + esc(val) + '"' +
+        (f.type === "number" ? ' step="any"' : "") + ">";
+    }
+    return '<div class="field">' + (f.type === "checkbox" ? "" : "<label>" + esc(fieldLabel(f)) + (f.req ? " *" : "") + "</label>") + input + "</div>";
+  }).join("") + "</div>";
+}
+function openRecordForm(schemaKey, id) {
+  const s = SCHEMAS[schemaKey];
+  const store = s.personal ? DB.personal : DB.data;
+  const rec = id ? store[s.coll].find((x) => x.id === id) : null;
+  openModal({
+    title: t(rec ? "common.edit" : s.titleKey) + (rec ? "" : ""),
+    sub: rec ? pick(rec, "name") || rec.title || "" : "",
+    body: formHTML(s, rec),
+    onSubmit: (host) => {
+      const patch = {}; let ok = true;
+      s.fields.forEach((f) => {
+        const el = host.querySelector('[name="' + f.k + '"]');
+        if (!el) return;
+        let v = f.type === "checkbox" ? el.checked : el.value;
+        if (f.type === "number") v = v === "" ? 0 : Number(v);
+        if (f.req && (v === "" || v === null)) { ok = false; el.style.borderColor = "var(--danger)"; }
+        patch[f.k] = v;
+      });
+      if (!ok) { toast(t("common.required"), "err"); return; }
+      if (rec) {
+        Object.assign(rec, patch);
+        s.personal ? DB.flushPersonal() : DB.flush();
+      } else {
+        const next = Object.assign({ id: uid(s.prefix) }, patch);
+        if (s.personal) { DB.personal[s.coll].unshift(next); DB.flushPersonal(); }
+        else DB.add(s.coll, next);
+      }
+      closeModal(); toast(t("common.saved"));
+    }
+  });
+}
+function deleteRecord(schemaKey, id) {
+  const s = SCHEMAS[schemaKey];
+  confirmDialog(t("common.confirm_delete"), t("common.confirm_delete_q"), () => {
+    if (s.personal) {
+      const i = DB.personal[s.coll].findIndex((x) => x.id === id);
+      if (i > -1) DB.personal[s.coll].splice(i, 1);
+      DB.flushPersonal();
+    } else DB.remove(s.coll, id);
+    toast(t("common.deleted"));
+  });
+}
+
+/* computed helpers live in domain.js */
+
+/* ---------------- dashboard ---------------- */
+function kpi(label, value, foot, trend, spark) {
+  return '<div class="kpi"><div class="kpi-label">' + esc(label) + '</div><div class="kpi-val num">' + value + "</div>" +
+    '<div class="kpi-foot">' + (trend ? trend : "") + (foot ? "<span>" + esc(foot) + "</span>" : "") + "</div>" +
+    (spark ? sparkline(spark, "#7545E8") : "") + "</div>";
+}
+
+function viewDashboard() {
+  const d = DB.data;
+  const { months, rev, exp } = moneySeries();
+  const totalRev = rev.reduce((a, b) => a + b, 0);
+  const totalExp = exp.reduce((a, b) => a + b, 0);
+  const profit = totalRev - totalExp;
+  const openLeads = d.leads.filter((l) => l.stage !== "won" && l.stage !== "lost");
+  const pipeline = openLeads.reduce((a, b) => a + Number(b.value || 0), 0);
+  const st = taskStats();
+  const lastMonthRev = rev[rev.length - 2] || 0, thisMonthRev = rev[rev.length - 1] || 0;
+  const delta = lastMonthRev ? Math.round(((thisMonthRev - lastMonthRev) / lastMonthRev) * 100) : 0;
+
+  const statusCounts = ["todo", "doing", "review", "done"].map((s) => ({ label: t("task.status." + s), value: d.tasks.filter((x) => x.status === s).length, color: { todo: "#8490A8", doing: "#4C8DF6", review: "#7545E8", done: "#25C08A" }[s] }));
+  const stageRows = STAGES.filter((s) => s !== "lost").map((s) => {
+    const items = d.leads.filter((l) => l.stage === s);
+    return { label: t("crm.stage." + s), value: items.reduce((a, b) => a + Number(b.value || 0), 0), display: fmtMoney(items.reduce((a, b) => a + Number(b.value || 0), 0), true), color: { new: "#8490A8", contacted: "#4C8DF6", qualified: "#00C9E8", proposal: "#7545E8", won: "#25C08A" }[s] };
+  });
+  const activeProjects = d.projects.filter((p) => p.status !== "done");
+  const projRows = activeProjects.map((p) => { const pr = projectProgress(p); return { label: pick(p, "name"), value: pr.pct, display: pr.pct + "%" }; });
+
+  const alerts = computeAlerts();
+  const upcoming = [].concat(
+    d.tasks.filter((x) => x.status !== "done" && x.due).map((x) => ({ kind: "task", date: x.due, title: x.title, who: x.assignee, href: "#/tasks" })),
+    d.invoices.filter((i) => i.status !== "paid" && i.due).map((i) => ({ kind: "invoice", date: i.due, title: i.number + " — " + i.customer, who: fmtMoney(i.amount), href: "#/finance/invoices" }))
+  ).filter((x) => x.date >= todayISO()).sort((a, b) => (a.date < b.date ? -1 : 1)).slice(0, 6);
+
+  return '<div class="page-head"><div><div class="crumbs">' + esc(d.company ? pick(d.company, "name") : "") + "</div>" +
+      "<h1>" + esc(t("dash.title")) + '</h1><p class="sub">' + esc(t("dash.sub")) + "</p></div>" +
+      '<div class="page-actions"><button class="btn btn-ghost" data-act="go" data-href="#/or">' + icon("sigma", 16) + esc(t("nav.or")) + "</button>" +
+      '<button class="btn btn-primary" data-act="new" data-schema="tasks">' + icon("plus", 16) + esc(t("task.new")) + "</button></div></div>" +
+
+    '<div class="kpis">' +
+      kpi(t("dash.kpi.revenue"), fmtMoney(totalRev, true), L("آخر ٦ شهور", "last 6 months"), '<span class="' + (delta >= 0 ? "trend-up" : "trend-down") + '">' + (delta >= 0 ? "▲ " : "▼ ") + Math.abs(delta) + "%</span>", rev) +
+      kpi(t("dash.kpi.expenses"), fmtMoney(totalExp, true), L("آخر ٦ شهور", "last 6 months"), "", exp) +
+      kpi(t("dash.kpi.profit"), fmtMoney(profit, true), L("هامش " + (totalRev ? Math.round((profit / totalRev) * 100) : 0) + "%", Math.round(totalRev ? (profit / totalRev) * 100 : 0) + "% margin")) +
+      kpi(t("dash.kpi.pipeline"), fmtMoney(pipeline, true), L(openLeads.length + " فرصة مفتوحة", openLeads.length + " open deals")) +
+    "</div>" +
+
+    '<div class="grid g2" style="margin-top:16px">' +
+      card(t("dash.chart.money"), t("dash.chart.money_sub"),
+        lineChart([
+          { name: t("dash.kpi.revenue"), color: "#7545E8", points: rev },
+          { name: t("dash.kpi.expenses"), color: "#00C9E8", points: exp }
+        ], months.map((m) => m.label)) + legend([{ label: t("dash.kpi.revenue"), color: "#7545E8" }, { label: t("dash.kpi.expenses"), color: "#00C9E8" }])) +
+      card(t("dash.chart.pipeline"), t("dash.chart.pipeline_sub"), hbarList(stageRows)) +
+    "</div>" +
+
+    '<div class="grid g3" style="margin-top:16px">' +
+      card(t("dash.chart.tasks"), t("dash.chart.tasks_sub"),
+        '<div class="row" style="gap:18px;flex-wrap:wrap"><div>' + donutChart(statusCounts, { size: 150, center: String(st.open), sub: t("task.count_open") }) + "</div>" +
+        '<div class="stack" style="gap:8px;flex:1 1 120px">' + statusCounts.map((s) =>
+          '<div class="row-between small"><span class="row" style="gap:8px"><i style="width:8px;height:8px;border-radius:3px;background:' + s.color + '"></i>' + esc(s.label) + '</span><b class="num">' + s.value + "</b></div>").join("") + "</div></div>") +
+      card(t("dash.chart.projects"), t("dash.chart.projects_sub"), projRows.length ? hbarList(projRows) : emptyState(t("proj.empty"), "", "folder")) +
+      card(t("dash.quick"), t("dash.quick_sub"),
+        '<div class="stack" style="gap:9px">' +
+        ['customers', 'leads', 'tasks', 'invoices'].map((k) =>
+          '<button class="btn btn-ghost" style="justify-content:flex-start" data-act="new" data-schema="' + k + '">' + icon("plus", 15) + esc(t(SCHEMAS[k].titleKey)) + "</button>").join("") +
+        "</div>") +
+    "</div>" +
+
+    '<div class="grid g2" style="margin-top:16px">' +
+      card(t("dash.attention"), t("dash.attention_sub"),
+        alerts.length ? '<div class="stack" style="gap:10px">' + alerts.map((a) =>
+          '<a href="' + a.href + '" class="row" style="gap:11px;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:rgba(248,250,255,.03)">' +
+          '<span style="color:var(--warn)">' + icon(a.icon, 18) + "</span><span class=\"grow\"><div style=\"font-size:13px;font-weight:600\">" + esc(a.title) + '</div><div class="small muted">' + esc(a.sub) + "</div></span>" +
+          '<span class="muted">' + icon("chevronRight", 15) + "</span></a>").join("") + "</div>"
+          : '<div class="empty"><div class="empty-ic">' + icon("checkCircle", 22) + "</div><h4>" + esc(t("dash.all_clear")) + '</h4><p class="small">' + esc(t("dash.all_clear_sub")) + "</p></div>") +
+      card(t("dash.activity"), t("dash.activity_sub"),
+        upcoming.length ? '<div class="stack" style="gap:2px">' + upcoming.map((u) =>
+          '<a href="' + u.href + '" class="row-between" style="padding:10px 2px;border-bottom:1px solid var(--line)">' +
+          '<span class="row" style="gap:9px;min-width:0"><span class="muted">' + icon(u.kind === "task" ? "check" : "wallet", 15) + "</span>" +
+          '<span style="min-width:0"><div style="font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(u.title) + '</div>' +
+          '<div class="small muted">' + esc(u.who || "") + "</div></span></span>" +
+          '<span class="small muted nowrap">' + esc(fmtDate(u.date)) + "</span></a>").join("") + "</div>"
+          : emptyState(t("common.no_data"), "", "calendar")) +
+    "</div>";
+}
+
+/* ---------------- CRM ---------------- */
+function viewCRM(sub) {
+  const d = DB.data;
+  const tab = sub === "leads" ? "leads" : "customers";
+  const q = UI.crmQ.toLowerCase();
+  const tabsHTML = '<div class="tabs"><a class="tab' + (tab === "customers" ? " is-active" : "") + '" href="#/crm/customers">' + esc(t("crm.tab.customers")) + " (" + d.customers.length + ')</a>' +
+    '<a class="tab' + (tab === "leads" ? " is-active" : "") + '" href="#/crm/leads">' + esc(t("crm.tab.leads")) + " (" + d.leads.length + ")</a></div>";
+
+  const head = '<div class="page-head"><div><h1>' + esc(t("crm.title")) + '</h1><p class="sub">' + esc(t("crm.sub")) + "</p></div>" +
+    '<div class="page-actions"><button class="btn btn-primary" data-act="new" data-schema="' + tab + '">' + icon("plus", 16) + esc(t(SCHEMAS[tab].titleKey)) + "</button></div></div>";
+
+  const toolbar = '<div class="toolbar"><input class="input search-input" id="crmQ" placeholder="' + esc(t("crm.search_ph")) + '" value="' + esc(UI.crmQ) + '"><div class="spacer"></div>' + tabsHTML + "</div>";
+
+  if (tab === "customers") {
+    const rows = d.customers.filter((c) => !q || (c.name + " " + (c.nameEn || "") + " " + (c.company || "")).toLowerCase().includes(q));
+    const body = dataTable([
+      { label: t("crm.f.name"), render: (r) => '<div class="cell-main">' + esc(pick(r, "name")) + '</div><div class="cell-sub">' + esc(r.company || "") + "</div>" },
+      { label: t("crm.f.segment"), render: (r) => badge(t("crm.seg." + r.segment), r.segment === "enterprise" ? "b-violet" : r.segment === "individual" ? "b-muted" : "b-cyan") },
+      { label: t("crm.f.owner"), render: (r) => esc(r.owner || "—") },
+      { label: t("crm.f.phone"), render: (r) => '<span class="num small">' + esc(r.phone || "—") + "</span>" },
+      { label: t("crm.f.value"), align: "end", render: (r) => '<span class="num">' + fmtMoney(r.value) + "</span>" },
+      { label: t("crm.f.since"), render: (r) => '<span class="small muted">' + esc(fmtDate(r.since)) + "</span>" },
+      { label: t("common.actions"), align: "end", render: (r) => rowActions("customers", r.id) }
+    ], rows, { empty: t("crm.empty_customers"), icon: "users" });
+    return head + toolbar + '<div class="card card-tight">' + body + "</div>";
+  }
+
+  const open = d.leads.filter((l) => l.stage !== "won" && l.stage !== "lost");
+  const weighted = open.reduce((a, b) => a + Number(b.value || 0) * (Number(b.probability || 0) / 100), 0);
+  const total = open.reduce((a, b) => a + Number(b.value || 0), 0);
+  const cols = STAGES.map((s) => {
+    const items = d.leads.filter((l) => l.stage === s && (!q || (l.name + " " + (l.company || "")).toLowerCase().includes(q)));
+    const val = items.reduce((a, b) => a + Number(b.value || 0), 0);
+    return '<div class="kcol" data-stage="' + s + '"><div class="kcol-h"><span>' + esc(t("crm.stage." + s)) + '<span class="count">' + items.length + "</span></span>" +
+      '<span class="small muted num">' + fmtMoney(val, true) + "</span></div>" +
+      (items.length ? items.map((l) => {
+        const idx = STAGES.indexOf(l.stage);
+        return '<div class="kcard"><div class="kc-title">' + esc(pick(l, "name")) + '</div><div class="small muted">' + esc(l.company || "") + "</div>" +
+          '<div class="kc-meta"><span class="kc-val num">' + fmtMoney(l.value, true) + "</span>" + badge(l.probability + "%", "b-cyan") +
+          '<span class="nowrap">' + esc(fmtDate(l.due)) + "</span></div>" +
+          '<div class="kc-actions">' +
+          (idx > 0 ? '<button class="btn-quiet" data-act="stage" data-id="' + l.id + '" data-dir="-1" title="' + esc(t("crm.regress")) + '">' + icon("chevronLeft", 14) + "</button>" : "") +
+          (idx < STAGES.length - 1 ? '<button class="btn-quiet" data-act="stage" data-id="' + l.id + '" data-dir="1" title="' + esc(t("crm.advance")) + '">' + icon("chevronRight", 14) + "</button>" : "") +
+          '<button class="btn-quiet" data-act="edit" data-schema="leads" data-id="' + l.id + '">' + icon("edit", 14) + "</button>" +
+          '<button class="btn-quiet" data-act="del" data-schema="leads" data-id="' + l.id + '">' + icon("trash", 14) + "</button>" +
+          "</div></div>";
+      }).join("") : '<div class="small muted" style="padding:10px 4px">' + esc(t("common.no_data")) + "</div>") + "</div>";
+  }).join("");
+
+  return head + toolbar +
+    '<div class="grid g2" style="margin-bottom:16px">' +
+      card(t("dash.kpi.pipeline"), t("crm.weighted_sub"), '<div class="row-between" style="align-items:flex-end;gap:20px"><div><div class="small muted">' + esc(t("dash.kpi.pipeline")) + '</div><div class="big-num num">' + fmtMoney(total, true) + "</div></div>" +
+        '<div style="text-align:end"><div class="small muted">' + esc(t("crm.weighted")) + '</div><div class="big-num num" style="color:#67E5F7">' + fmtMoney(weighted, true) + "</div></div></div>") +
+      card(t("crm.leads"), "", '<div class="row" style="gap:16px;flex-wrap:wrap">' + STAGES.map((s) => {
+        const n = d.leads.filter((l) => l.stage === s).length;
+        return '<div style="min-width:74px"><div class="small muted">' + esc(t("crm.stage." + s)) + '</div><div class="num" style="font-size:20px;font-weight:700">' + n + "</div></div>";
+      }).join("") + "</div>") +
+    "</div>" +
+    '<div class="kanban">' + cols + "</div>";
+}
+
+/* ---------------- Projects ---------------- */
+function viewProjects(id, tab) {
+  const d = DB.data;
+  if (!id) {
+    const rows = d.projects.map((p) => {
+      const pr = projectProgress(p);
+      const days = daysBetween(todayISO(), p.end);
+      return '<a class="card" href="#/projects/' + p.id + '" style="display:block">' +
+        '<div class="row-between" style="align-items:flex-start"><div><div class="card-title">' + esc(pick(p, "name")) + '</div><div class="card-sub">' + esc(p.client || "") + "</div></div>" +
+        badge(t("proj.status." + p.status), PROJ_BADGE[p.status]) + "</div>" +
+        '<div style="margin-top:16px">' + progressBar(pr.pct, p.status === "at_risk") + '<div class="row-between small muted" style="margin-top:7px"><span>' + pr.done + "/" + pr.total + " " + esc(t("proj.tasks_done")) + "</span><b>" + pr.pct + "%</b></div></div>" +
+        '<div class="row-between small muted" style="margin-top:12px"><span>' + esc(t("proj.f.budget")) + ": <b class=\"num\">" + fmtMoney(p.budget, true) + "</b></span>" +
+        '<span class="' + (days < 0 ? "trend-down" : "") + '">' + (days < 0 ? esc(t("common.overdue")) : days + " " + esc(t("proj.days_left"))) + "</span></div>" +
+        "</a>";
+    }).join("");
+    return '<div class="page-head"><div><h1>' + esc(t("proj.title")) + '</h1><p class="sub">' + esc(t("proj.sub")) + "</p></div>" +
+      '<div class="page-actions"><button class="btn btn-primary" data-act="new" data-schema="projects">' + icon("plus", 16) + esc(t("proj.new")) + "</button></div></div>" +
+      (d.projects.length ? '<div class="grid g3">' + rows + "</div>" : emptyState(t("proj.empty"), "", "folder"));
+  }
+
+  const p = d.projects.find((x) => x.id === id);
+  if (!p) return emptyState(t("common.no_data"), "", "folder");
+  const pr = projectProgress(p);
+  const ts = d.tasks.filter((x) => x.projectId === p.id);
+  const t2 = tab === "gantt" ? "gantt" : tab === "tasks" ? "tasks" : "overview";
+  const budgetPct = p.budget ? Math.round((Number(p.spent || 0) / Number(p.budget)) * 100) : 0;
+
+  const head = '<div class="crumbs"><a href="#/projects">' + esc(t("proj.list")) + "</a>" + icon("chevronLeft", 12) + esc(pick(p, "name")) + "</div>" +
+    '<div class="page-head"><div><h1>' + esc(pick(p, "name")) + '</h1><p class="sub">' + esc(p.client || "") + " · " + esc(p.manager || "") + "</p></div>" +
+    '<div class="page-actions">' + badge(t("proj.status." + p.status), PROJ_BADGE[p.status]) +
+    '<button class="btn btn-ghost" data-act="edit" data-schema="projects" data-id="' + p.id + '">' + icon("edit", 15) + esc(t("common.edit")) + "</button>" +
+    '<button class="btn btn-primary" data-act="new" data-schema="tasks">' + icon("plus", 15) + esc(t("task.new")) + "</button></div></div>";
+
+  const tabs = '<div class="tabs" style="margin-bottom:16px">' +
+    [["overview", "proj.tab.overview"], ["gantt", "proj.tab.gantt"], ["tasks", "proj.tab.tasks"]].map((x) =>
+      '<a class="tab' + (t2 === x[0] ? " is-active" : "") + '" href="#/projects/' + p.id + "/" + x[0] + '">' + esc(t(x[1])) + "</a>").join("") + "</div>";
+
+  if (t2 === "overview") {
+    const statusCounts = ["todo", "doing", "review", "done"].map((s) => ({ label: t("task.status." + s), value: ts.filter((x) => x.status === s).length, color: { todo: "#8490A8", doing: "#4C8DF6", review: "#7545E8", done: "#25C08A" }[s] }));
+    return head + tabs + '<div class="grid g4">' +
+      kpi(t("proj.budget_used"), fmtMoney(p.spent, true), fmtMoney(p.budget, true)) +
+      kpi(t("proj.tasks_done"), pr.done + " / " + pr.total, pr.pct + "%") +
+      kpi(t("proj.days_left"), String(Math.max(0, daysBetween(todayISO(), p.end)))) +
+      kpi(t("common.progress"), pr.pct + "%", "") + "</div>" +
+      '<div class="grid g2" style="margin-top:16px">' +
+      card(t("proj.budget_used"), t("proj.f.start") + " " + fmtDate(p.start) + " → " + fmtDate(p.end),
+        '<div class="row-between small" style="margin-bottom:8px"><span class="muted">' + fmtMoney(p.spent, true) + " / " + fmtMoney(p.budget, true) + '</span><b>' + budgetPct + "%</b></div>" +
+        progressBar(budgetPct, budgetPct > 90) +
+        '<div class="stack" style="gap:9px;margin-top:18px">' +
+        '<div class="row-between small"><span class="muted">' + esc(t("proj.f.client")) + "</span><b>" + esc(p.client || "—") + "</b></div>" +
+        '<div class="row-between small"><span class="muted">' + esc(t("proj.f.manager")) + "</span><b>" + esc(p.manager || "—") + "</b></div>" +
+        '<div class="row-between small"><span class="muted">' + esc(t("common.due")) + "</span><b>" + esc(fmtDate(p.end)) + "</b></div></div>") +
+      card(t("dash.chart.tasks"), "", '<div class="row" style="gap:18px;flex-wrap:wrap"><div>' + donutChart(statusCounts, { size: 140, center: String(ts.length), sub: L("مهمة", "tasks") }) + "</div>" +
+        '<div class="stack" style="gap:7px;flex:1 1 110px">' + statusCounts.map((s) => '<div class="row-between small"><span>' + esc(s.label) + '</span><b class="num">' + s.value + "</b></div>").join("") + "</div></div>") +
+      "</div>";
+  }
+
+  if (t2 === "gantt") {
+    if (!ts.length) return head + tabs + emptyState(t("proj.no_tasks"), "", "calendar");
+    const min = ts.reduce((m, x) => ((x.start || x.due) < m ? x.start || x.due : m), ts[0].start || ts[0].due);
+    const max = ts.reduce((m, x) => (x.due > m ? x.due : m), ts[0].due);
+    const span = Math.max(1, daysBetween(min, max));
+    const rows = ts.slice().sort((a, b) => (a.start || a.due).localeCompare(b.start || b.due)).map((x) => {
+      const s = daysBetween(min, x.start || x.due), e = daysBetween(min, x.due);
+      const left = (s / span) * 100, width = Math.max(2, ((e - s) / span) * 100);
+      const late = x.due < todayISO() && x.status !== "done";
+      const cls = late ? " crit" : x.status === "done" ? " done" : "";
+      return '<div class="gantt-row"><div class="gantt-label" title="' + esc(x.title) + '">' + esc(x.title) + '</div><div class="gantt-track">' +
+        '<div class="gantt-bar' + cls + '" style="inset-inline-start:' + left.toFixed(2) + "%;width:" + width.toFixed(2) + '%" title="' + esc(fmtDate(x.start || x.due) + " → " + fmtDate(x.due)) + '"></div></div></div>';
+    }).join("");
+    return head + tabs + card(t("proj.tab.gantt"), t("proj.gantt_note"),
+      '<div class="gantt-scale"><span>' + esc(fmtDate(min)) + "</span><span>" + esc(fmtDate(max)) + "</span></div>" + '<div class="gantt"><div class="gantt-inner">' + rows + "</div></div>");
+  }
+
+  const rows = ts.map((x) => ({
+    id: x.id, title: x.title, assignee: x.assignee, due: x.due, status: x.status, priority: x.priority
+  }));
+  return head + tabs + '<div class="card card-tight">' + dataTable([
+    { label: t("task.f.title"), render: (r) => '<div class="cell-main">' + esc(r.title) + '</div><div class="cell-sub">' + esc(fmtDate(r.due)) + "</div>" },
+    { label: t("task.f.assignee"), render: (r) => esc(r.assignee || "—") },
+    { label: t("task.f.priority"), render: (r) => badge(t("task.pri." + r.priority), PRI_BADGE[r.priority]) },
+    { label: t("task.f.status"), render: (r) => badge(t("task.status." + r.status), TASK_BADGE[r.status]) },
+    { label: t("common.actions"), align: "end", render: (r) => rowActions("tasks", r.id) }
+  ], rows, { empty: t("proj.no_tasks"), icon: "check" }) + "</div>";
+}
+
+/* ---------------- Tasks ---------------- */
+function viewTasks() {
+  const d = DB.data; const today = todayISO();
+  let rows = d.tasks.slice();
+  if (UI.taskQ) { const q = UI.taskQ.toLowerCase(); rows = rows.filter((x) => (x.title + " " + (x.assignee || "")).toLowerCase().includes(q)); }
+  if (UI.taskStatus !== "all") rows = rows.filter((x) => x.status === UI.taskStatus);
+  if (UI.taskPriority !== "all") rows = rows.filter((x) => x.priority === UI.taskPriority);
+  if (UI.taskProject !== "all") rows = rows.filter((x) => x.projectId === UI.taskProject);
+  if (UI.taskOverdue) rows = rows.filter((x) => x.due < today && x.status !== "done");
+  rows.sort((a, b) => (a.due || "").localeCompare(b.due || ""));
+  const st = taskStats();
+
+  const projOptions = [["all", t("common.all")]].concat(d.projects.map((p) => [p.id, pick(p, "name")]));
+  const toolbar = '<div class="toolbar">' +
+    '<input class="input search-input" id="taskQ" placeholder="' + esc(t("common.search")) + '" value="' + esc(UI.taskQ) + '">' +
+    '<select class="select" id="taskStatus"><option value="all">' + esc(t("common.all")) + "</option>" +
+      ["todo", "doing", "review", "done"].map((s) => '<option value="' + s + '"' + (UI.taskStatus === s ? " selected" : "") + ">" + esc(t("task.status." + s)) + "</option>").join("") + "</select>" +
+    '<select class="select" id="taskPriority"><option value="all">' + esc(t("common.all")) + "</option>" +
+      ["urgent", "high", "medium", "low"].map((s) => '<option value="' + s + '"' + (UI.taskPriority === s ? " selected" : "") + ">" + esc(t("task.pri." + s)) + "</option>").join("") + "</select>" +
+    '<select class="select" id="taskProject">' + projOptions.map((o) => '<option value="' + esc(o[0]) + '"' + (UI.taskProject === o[0] ? " selected" : "") + ">" + esc(o[1]) + "</option>").join("") + "</select>" +
+    '<button class="chip' + (UI.taskOverdue ? " is-active" : "") + '" data-act="toggleOverdue">' + icon("clock", 14) + esc(t("task.overdue_only")) + "</button>" +
+    '<div class="spacer"></div><span class="small muted">' + esc(t("common.showing")) + " " + rows.length + " / " + d.tasks.length + "</span></div>";
+
+  const body = dataTable([
+    { label: t("task.f.title"), render: (r) => {
+        const proj = d.projects.find((p) => p.id === r.projectId);
+        const late = r.due < today && r.status !== "done";
+        return '<div class="cell-main">' + esc(r.title) + "</div><div class=\"cell-sub\">" + esc(proj ? pick(proj, "name") : L("بدون مشروع", "No project")) +
+          (late ? ' <span class="badge b-danger" style="margin-inline-start:6px">' + esc(t("common.overdue")) + "</span>" : "") + "</div>";
+      } },
+    { label: t("task.f.assignee"), render: (r) => esc(r.assignee || "—") },
+    { label: t("task.f.due"), render: (r) => '<span class="small' + (r.due < today && r.status !== "done" ? " trend-down" : " muted") + '">' + esc(fmtDate(r.due)) + "</span>" },
+    { label: t("task.f.priority"), render: (r) => badge(t("task.pri." + r.priority), PRI_BADGE[r.priority]) },
+    { label: t("task.f.status"), render: (r) => '<select class="select" style="height:32px;padding:4px 26px 4px 10px;font-size:12px;max-width:130px" data-act="taskStatus" data-id="' + r.id + '">' +
+        ["todo", "doing", "review", "done"].map((s) => '<option value="' + s + '"' + (r.status === s ? " selected" : "") + ">" + esc(t("task.status." + s)) + "</option>").join("") + "</select>" },
+    { label: t("common.actions"), align: "end", render: (r) => rowActions("tasks", r.id) }
+  ], rows, { empty: t("task.empty"), icon: "check" });
+
+  return '<div class="page-head"><div><h1>' + esc(t("task.title")) + '</h1><p class="sub">' + esc(t("task.sub")) + "</p></div>" +
+    '<div class="page-actions"><button class="btn btn-primary" data-act="new" data-schema="tasks">' + icon("plus", 16) + esc(t("task.new")) + "</button></div></div>" +
+    '<div class="grid g3" style="margin-bottom:16px">' +
+      kpi(t("task.count_open"), String(st.open), L("من " + st.total, "of " + st.total)) +
+      kpi(t("task.count_late"), '<span style="color:' + (st.overdue ? "#FF8A93" : "inherit") + '">' + st.overdue + "</span>", "") +
+      kpi(t("task.count_done"), String(st.done), L("إنجاز " + (st.total ? Math.round((st.done / st.total) * 100) : 0) + "%", Math.round(st.total ? (st.done / st.total) * 100 : 0) + "% complete")) +
+    "</div>" + toolbar + '<div class="card card-tight">' + body + "</div>";
+}
+
+/* ---- app2.js ---- */
+/* ============ NEXORA app part 2: finance, HR, inventory ============ */
+function viewFinance(sub) {
+  const d = DB.data; const today = todayISO();
+  const tab = sub === "expenses" ? "expenses" : sub === "cash" ? "cash" : "invoices";
+  const paid = d.invoices.filter((i) => i.status === "paid");
+  const collected = paid.reduce((a, b) => a + Number(b.amount || 0), 0);
+  const receivable = d.invoices.filter((i) => i.status === "sent" || i.status === "overdue").reduce((a, b) => a + Number(b.amount || 0), 0);
+  const expTotal = d.expenses.reduce((a, b) => a + Number(b.amount || 0), 0);
+  const { months, rev, exp } = moneySeries();
+
+  const head = '<div class="page-head"><div><h1>' + esc(t("fin.title")) + '</h1><p class="sub">' + esc(t("fin.sub")) + "</p></div>" +
+    '<div class="page-actions"><button class="btn btn-ghost" data-act="new" data-schema="expenses">' + icon("plus", 15) + esc(t("fin.new_expense")) + "</button>" +
+    '<button class="btn btn-primary" data-act="new" data-schema="invoices">' + icon("plus", 15) + esc(t("fin.new_invoice")) + "</button></div></div>" +
+    '<div class="kpis" style="margin-bottom:16px">' +
+      kpi(t("fin.collected"), fmtMoney(collected, true), L(paid.length + " فاتورة", paid.length + " invoices")) +
+      kpi(t("fin.receivable"), fmtMoney(receivable, true), L("مرسلة وغير مسددة", "sent and unpaid")) +
+      kpi(t("fin.expenses_total"), fmtMoney(expTotal, true), L(d.expenses.length + " مصروف", d.expenses.length + " entries")) +
+      kpi(t("fin.net"), fmtMoney(collected - expTotal, true), L("محصّل − مصروفات", "collected − expenses")) +
+    "</div>";
+
+  const tabs = '<div class="tabs" style="margin-bottom:16px">' +
+    [["invoices", "fin.tab.invoices"], ["expenses", "fin.tab.expenses"], ["cash", "fin.tab.cash"]].map((x) =>
+      '<a class="tab' + (tab === x[0] ? " is-active" : "") + '" href="#/finance/' + x[0] + '">' + esc(t(x[1])) + "</a>").join("") + "</div>";
+
+  if (tab === "invoices") {
+    const rows = d.invoices.slice().sort((a, b) => (b.issue || "").localeCompare(a.issue || ""));
+    const body = dataTable([
+      { label: t("fin.f.number"), render: (r) => '<div class="cell-main num">' + esc(r.number) + "</div><div class=\"cell-sub\">" + esc(fmtDate(r.issue)) + "</div>" },
+      { label: t("fin.f.customer"), render: (r) => esc(r.customer) },
+      { label: t("fin.f.due"), render: (r) => '<span class="small' + (r.status !== "paid" && r.due < today ? " trend-down" : " muted") + '">' + esc(fmtDate(r.due)) + "</span>" },
+      { label: t("fin.f.amount"), align: "end", render: (r) => '<span class="num">' + fmtMoney(r.amount) + "</span>" },
+      { label: t("fin.f.status"), render: (r) => {
+          const s = r.status !== "paid" && r.due < today ? "overdue" : r.status;
+          return badge(t("fin.inv." + s), INV_BADGE[s]);
+        } },
+      { label: t("common.actions"), align: "end", render: (r) =>
+        '<div class="t-actions">' + (r.status !== "paid" ? '<button class="btn btn-sm btn-ghost" data-act="pay" data-id="' + r.id + '">' + esc(t("fin.mark_paid")) + "</button>" : "") +
+        '<button class="btn-quiet" data-act="edit" data-schema="invoices" data-id="' + r.id + '">' + icon("edit", 15) + "</button>" +
+        '<button class="btn-quiet" data-act="del" data-schema="invoices" data-id="' + r.id + '">' + icon("trash", 15) + "</button></div>" }
+    ], rows, { empty: t("fin.empty_inv"), icon: "wallet" });
+    return head + tabs + '<div class="card card-tight">' + body + "</div>";
+  }
+
+  if (tab === "expenses") {
+    const rows = d.expenses.slice().sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+    const byCat = Object.keys(EXP_CATS).map((c) => ({ label: L(EXP_CATS[c].ar, EXP_CATS[c].en), value: d.expenses.filter((e) => e.category === c).reduce((a, b) => a + Number(b.amount || 0), 0), display: fmtMoney(d.expenses.filter((e) => e.category === c).reduce((a, b) => a + Number(b.amount || 0), 0), true) })).filter((x) => x.value > 0);
+    return head + tabs + '<div class="grid g2">' +
+      '<div class="card card-tight">' + dataTable([
+        { label: t("fin.f.date"), render: (r) => '<span class="small muted">' + esc(fmtDate(r.date)) + "</span>" },
+        { label: t("fin.f.category"), render: (r) => '<div class="cell-main">' + esc(EXP_CATS[r.category] ? L(EXP_CATS[r.category].ar, EXP_CATS[r.category].en) : r.category) + '</div><div class="cell-sub">' + esc(r.vendor || "") + "</div>" },
+        { label: t("fin.f.amount"), align: "end", render: (r) => '<span class="num">' + fmtMoney(r.amount) + "</span>" },
+        { label: t("common.actions"), align: "end", render: (r) => rowActions("expenses", r.id) }
+      ], rows, { empty: t("fin.empty_exp"), icon: "wallet" }) + "</div>" +
+      card(t("fin.f.category"), "", hbarList(byCat)) + "</div>";
+  }
+
+  const cashRows = months.map((m, i) => ({ key: m.key, label: m.label, rev: rev[i], exp: exp[i], net: rev[i] - exp[i] }));
+  return head + tabs + '<div class="grid g2">' +
+    card(t("dash.chart.cash"), t("dash.chart.cash_sub"),
+      lineChart([
+        { name: t("fin.collected"), color: "#25C08A", points: rev },
+        { name: t("fin.expenses_total"), color: "#F0616D", points: exp },
+        { name: t("fin.net"), color: "#7545E8", points: cashRows.map((c) => c.net) }
+      ], months.map((m) => m.label)) + legend([{ label: t("fin.collected"), color: "#25C08A" }, { label: t("fin.expenses_total"), color: "#F0616D" }, { label: t("fin.net"), color: "#7545E8" }]) +
+      '<div class="note" style="margin-top:14px">' + icon("info", 15) + "<span>" + esc(t("fin.cash_note")) + "</span></div>") +
+    card(t("fin.tab.cash"), "",
+      '<div class="table-wrap"><table class="tbl"><thead><tr><th>' + esc(t("common.month")) + "</th><th style=\"text-align:end\">" + esc(t("fin.collected")) +
+      '</th><th style="text-align:end">' + esc(t("fin.expenses_total")) + '</th><th style="text-align:end">' + esc(t("fin.net")) + "</th></tr></thead><tbody>" +
+      cashRows.map((c) => '<tr><td>' + esc(c.label) + '</td><td class="num" style="text-align:end">' + fmtMoney(c.rev, true) +
+        '</td><td class="num" style="text-align:end">' + fmtMoney(c.exp, true) + '</td><td class="num" style="text-align:end;font-weight:600;color:' + (c.net >= 0 ? "#3ED9A4" : "#FF8A93") + '">' + fmtMoney(c.net, true) + "</td></tr>").join("") +
+      "</tbody></table></div>") + "</div>";
+}
+
+/* ---------------- HR ---------------- */
+function viewHR() {
+  const d = DB.data;
+  const active = d.employees.filter((e) => e.status !== "ended");
+  const payroll = active.reduce((a, b) => a + Number(b.salary || 0), 0);
+  const tenure = active.length ? (active.reduce((a, b) => a + Math.max(0, daysBetween(b.hired, todayISO()) / 365), 0) / active.length) : 0;
+  const byDept = Object.keys(DEPTS).map((k) => ({ label: L(DEPTS[k].ar, DEPTS[k].en), value: d.employees.filter((e) => e.dept === k).length })).filter((x) => x.value > 0);
+  const rows = d.employees.slice().sort((a, b) => (b.hired || "").localeCompare(a.hired || ""));
+
+  return '<div class="page-head"><div><h1>' + esc(t("hr.title")) + '</h1><p class="sub">' + esc(t("hr.sub")) + "</p></div>" +
+    '<div class="page-actions"><button class="btn btn-primary" data-act="new" data-schema="employees">' + icon("plus", 16) + esc(t("hr.new")) + "</button></div></div>" +
+    '<div class="kpis" style="margin-bottom:16px">' +
+      kpi(t("hr.headcount"), String(active.length), L(d.employees.length + " سجل", d.employees.length + " records")) +
+      kpi(t("hr.payroll"), fmtMoney(payroll, true), L("شهريًا", "per month")) +
+      kpi(t("hr.avg_tenure"), NF1.format(tenure) + " " + t("hr.years"), "") +
+      kpi(t("hr.perf"), (active.length ? Math.round(active.reduce((a, b) => a + Number(b.performance || 0), 0) / active.length) : 0) + "%", L("متوسط التقييم", "average rating")) +
+    "</div>" +
+    '<div class="grid g2" style="margin-bottom:16px">' +
+      card(t("hr.by_dept"), "", hbarList(byDept)) +
+      card(t("hr.payroll"), L("الأعلى راتبًا", "Top earners"),
+        hbarList(active.slice().sort((a, b) => Number(b.salary) - Number(a.salary)).slice(0, 5).map((e) => ({ label: pick(e, "name"), value: Number(e.salary || 0), display: fmtMoney(e.salary, true) })))) +
+    "</div>" +
+    '<div class="card card-tight">' + dataTable([
+      { label: t("hr.f.name"), render: (r) => '<div class="cell-main">' + esc(pick(r, "name")) + '</div><div class="cell-sub">' + esc(isAr() ? (r.role || "") : (r.roleEn || r.role || "")) + "</div>" },
+      { label: t("hr.f.dept"), render: (r) => badge(DEPTS[r.dept] ? L(DEPTS[r.dept].ar, DEPTS[r.dept].en) : (r.dept || "—"), "b-violet") },
+      { label: t("hr.f.salary"), align: "end", render: (r) => '<span class="num">' + fmtMoney(r.salary) + "</span>" },
+      { label: t("hr.f.hired"), render: (r) => '<span class="small muted">' + esc(fmtDate(r.hired)) + "</span>" },
+      { label: t("hr.perf"), render: (r) => '<div style="min-width:90px">' + progressBar(Number(r.performance || 0), Number(r.performance || 0) < 70) + '<div class="tiny muted" style="margin-top:4px">' + (r.performance || 0) + "%</div></div>" },
+      { label: t("hr.f.status"), render: (r) => badge(t("hr.status." + r.status), r.status === "active" ? "b-ok" : r.status === "leave" ? "b-warn" : "b-muted") },
+      { label: t("common.actions"), align: "end", render: (r) => rowActions("employees", r.id) }
+    ], rows, { empty: t("hr.empty"), icon: "briefcase" }) + "</div>";
+}
+
+/* ---------------- Inventory ---------------- */
+function viewInventory() {
+  const d = DB.data;
+  const value = d.inventory.reduce((a, b) => a + Number(b.qty || 0) * Number(b.cost || 0), 0);
+  const low = d.inventory.filter((i) => Number(i.qty) <= Number(i.reorder));
+  const units = d.inventory.reduce((a, b) => a + Number(b.qty || 0), 0);
+  const rows = d.inventory.slice().sort((a, b) => (Number(a.qty) - Number(a.reorder)) - (Number(b.qty) - Number(b.reorder)));
+
+  return '<div class="page-head"><div><h1>' + esc(t("inv.title")) + '</h1><p class="sub">' + esc(t("inv.sub")) + "</p></div>" +
+    '<div class="page-actions"><button class="btn btn-ghost" data-act="go" data-href="#/or/eoq">' + icon("sigma", 15) + esc(t("or.tab.eoq")) + "</button>" +
+    '<button class="btn btn-primary" data-act="new" data-schema="inventory">' + icon("plus", 16) + esc(t("inv.new")) + "</button></div></div>" +
+    '<div class="kpis" style="margin-bottom:16px">' +
+      kpi(t("inv.items"), String(d.inventory.length), fmtNum(units) + " " + t("inv.units")) +
+      kpi(t("inv.value"), fmtMoney(value, true), L("بتكلفة الشراء", "at cost")) +
+      kpi(t("inv.low"), '<span style="color:' + (low.length ? "#F2BE62" : "inherit") + '">' + low.length + "</span>", L("محتاجة طلب", "need ordering")) +
+      kpi(t("inv.status.out"), String(d.inventory.filter((i) => Number(i.qty) === 0).length), L("أصناف نفدت", "items at zero")) +
+    "</div>" +
+    (low.length ? '<div class="note warn" style="margin-bottom:16px">' + icon("alert", 16) + "<span>" + esc(t("inv.low")) + ": " + low.map((i) => esc(pick(i, "name")) + " (" + i.qty + ")").join(" · ") + "</span></div>" : "") +
+    '<div class="card card-tight">' + dataTable([
+      { label: t("inv.f.name"), render: (r) => '<div class="cell-main">' + esc(pick(r, "name")) + '</div><div class="cell-sub mono">' + esc(r.sku || "") + " · " + esc(r.warehouse || "") + "</div>" },
+      { label: t("inv.f.qty"), align: "end", render: (r) => '<span class="num" style="font-weight:600">' + fmtNum(r.qty) + "</span>" },
+      { label: t("inv.f.reorder"), align: "end", render: (r) => '<span class="num muted">' + fmtNum(r.reorder) + "</span>" },
+      { label: t("common.status"), render: (r) => {
+          const s = Number(r.qty) === 0 ? "out" : Number(r.qty) <= Number(r.reorder) ? "low" : "ok";
+          return badge(t("inv.status." + s), s === "ok" ? "b-ok" : s === "low" ? "b-warn" : "b-danger");
+        } },
+      { label: t("inv.f.cost"), align: "end", render: (r) => '<span class="num">' + fmtMoney(r.cost) + "</span>" },
+      { label: t("common.value"), align: "end", render: (r) => '<span class="num">' + fmtMoney(Number(r.qty || 0) * Number(r.cost || 0)) + "</span>" },
+      { label: L("EOQ", "EOQ"), align: "end", render: (r) => {
+          if (!r.demand || !r.orderCost || !r.holdCost) return '<span class="muted small">—</span>';
+          const e = OR.eoq({ demand: r.demand, orderCost: r.orderCost, holdCost: r.holdCost, lead: r.lead || 0, dev: r.dev || 0, service: 95 });
+          return '<span class="num small" title="' + esc(t("or.eoq.q")) + '">' + fmtNum(Math.round(e.q)) + '</span> <span class="tiny muted">/ ROP ' + fmtNum(Math.round(e.rop)) + "</span>";
+        } },
+      { label: t("common.actions"), align: "end", render: (r) => rowActions("inventory", r.id) }
+    ], rows, { empty: t("inv.empty"), icon: "box" }) + "</div>";
+}
+
+/* ---- app4.js ---- */
+/* ============ NEXORA app part 4: personal space, settings, search, wiring ============ */
+function habitStreak(h) {
+  let n = 0; const d = new Date();
+  for (;;) {
+    const p = (x) => String(x).padStart(2, "0");
+    const key = d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+    if ((h.logs || []).indexOf(key) > -1) { n++; d.setDate(d.getDate() - 1); } else break;
+    if (n > 400) break;
+  }
+  return n;
+}
+function lastDays(count) {
+  const out = []; const d = new Date();
+  for (let i = count - 1; i >= 0; i--) { const x = new Date(d); x.setDate(x.getDate() - i); const p = (n) => String(n).padStart(2, "0"); out.push(x.getFullYear() + "-" + p(x.getMonth() + 1) + "-" + p(x.getDate())); }
+  return out;
+}
+
+function viewPersonal(sub) {
+  const P = DB.personal;
+  const tab = ["tasks", "goals", "habits", "finance"].indexOf(sub) > -1 ? sub : "overview";
+  const banner = '<div class="personal-banner">' + icon("shield", 18) + "<span>" + esc(t("per.isolation")) + "</span></div>";
+  const head = '<div class="page-head"><div><h1>' + esc(t("per.title")) + '</h1><p class="sub">' + esc(t("per.sub")) + "</p></div>" +
+    '<div class="page-actions"><button class="btn btn-primary" data-act="new" data-schema="ptasks">' + icon("plus", 15) + esc(t("per.new_task")) + "</button></div></div>";
+  const tabs = '<div class="tabs" style="margin-bottom:18px">' +
+    [["overview", "per.tab.overview"], ["tasks", "per.tab.tasks"], ["goals", "per.tab.goals"], ["habits", "per.tab.habits"], ["finance", "per.tab.finance"]].map((x) =>
+      '<a class="tab' + (tab === x[0] ? " is-active" : "") + '" href="#/personal/' + x[0] + '">' + esc(t(x[1])) + "</a>").join("") + "</div>";
+
+  const today = todayISO();
+  const monthKeyNow = today.slice(0, 7);
+  const spend = P.expenses.filter((e) => (e.date || "").slice(0, 7) === monthKeyNow).reduce((a, b) => a + Number(b.amount || 0), 0);
+  const budget = Number(P.settings.budget || 0);
+
+  if (tab === "overview") {
+    const todayTasks = P.tasks.filter((x) => !x.done && x.due <= today);
+    const goalsHTML = P.goals.map((g) => {
+      const pct = g.target ? Math.min(100, Math.round((Number(g.current) / Number(g.target)) * 100)) : 0;
+      return '<div style="margin-bottom:13px"><div class="row-between small" style="margin-bottom:6px"><span>' + esc(g.title) + '</span><b class="num">' + pct + "%</b></div>" +
+        progressBar(pct) + '<div class="tiny muted" style="margin-top:4px">' + fmtNum(g.current) + " / " + fmtNum(g.target) + " " + esc(g.unit || "") + "</div></div>";
+    }).join("");
+    const days = lastDays(7);
+    const habitsHTML = P.habits.map((h) => '<div class="habit-row"><div><div style="font-size:13px;font-weight:600">' + esc(pick(h, "name")) + '</div><div class="tiny muted">' + habitStreak(h) + " " + esc(t("per.streak")) + "</div></div>" +
+      '<div class="habit-days">' + days.map((d) => '<div class="habit-day' + ((h.logs || []).indexOf(d) > -1 ? " on" : "") + (d === today ? " today" : "") + '">' + d.slice(8) + "</div>").join("") + "</div></div>").join("");
+    return head + banner + tabs +
+      '<div class="kpis" style="margin-bottom:16px">' +
+        kpi(t("per.today_tasks"), String(todayTasks.length), L(P.tasks.filter((x) => !x.done).length + " مفتوحة", P.tasks.filter((x) => !x.done).length + " open")) +
+        kpi(t("per.spend_month"), fmtMoney(spend, true), budget ? L("من " + fmtMoney(budget, true), "of " + fmtMoney(budget, true)) : "") +
+        kpi(t("per.goals_progress"), P.goals.length ? Math.round(P.goals.reduce((a, g) => a + (g.target ? Math.min(100, (g.current / g.target) * 100) : 0), 0) / P.goals.length) + "%" : "—", "") +
+        kpi(t("per.habits_week"), String(P.habits.length), L("عادة متابعة", "habits tracked")) +
+      "</div>" +
+      '<div class="grid g2">' +
+        card(t("per.today_tasks"), "", todayTasks.length ? '<div class="stack" style="gap:2px">' + todayTasks.map((x) =>
+          '<div class="row-between" style="padding:10px 2px;border-bottom:1px solid var(--line)"><span class="row" style="gap:10px"><input type="checkbox" data-act="ptoggle" data-id="' + x.id + '"><span style="font-size:13px">' + esc(x.title) + '</span></span>' +
+          '<span class="small muted nowrap">' + esc(fmtDate(x.due)) + "</span></div>").join("") + "</div>" : emptyState(t("per.done_today"), "", "checkCircle")) +
+        card(t("per.goals_progress"), "", goalsHTML || emptyState(t("per.empty"), "", "target")) +
+      "</div>" +
+      '<div style="margin-top:16px">' + card(t("per.habits_week"), "", habitsHTML || emptyState(t("per.empty"), "", "flame")) + "</div>";
+  }
+
+  if (tab === "tasks") {
+    const rows = P.tasks.slice().sort((a, b) => (a.due || "").localeCompare(b.due || ""));
+    return head + banner + tabs + '<div class="card card-tight">' + dataTable([
+      { label: "", render: (r) => '<input type="checkbox" data-act="ptoggle" data-id="' + r.id + '"' + (r.done ? " checked" : "") + ">" },
+      { label: t("per.f.title"), render: (r) => '<span style="' + (r.done ? "text-decoration:line-through;color:var(--muted)" : "font-weight:600") + '">' + esc(r.title) + "</span>" },
+      { label: t("per.f.due"), render: (r) => '<span class="small' + (!r.done && r.due < today ? " trend-down" : " muted") + '">' + esc(fmtDate(r.due)) + "</span>" },
+      { label: t("common.actions"), align: "end", render: (r) => rowActions("ptasks", r.id) }
+    ], rows, { empty: t("per.empty"), icon: "check" }) + "</div>";
+  }
+
+  if (tab === "goals") {
+    const cards = P.goals.map((g) => {
+      const pct = g.target ? Math.min(100, Math.round((Number(g.current) / Number(g.target)) * 100)) : 0;
+      return '<div class="card"><div class="row-between" style="align-items:flex-start"><div><div class="card-title">' + esc(g.title) + '</div><div class="card-sub">' + esc(t("per.f.deadline")) + ": " + esc(fmtDate(g.deadline)) + "</div></div>" +
+        '<div class="row" style="gap:4px"><button class="btn-quiet" data-act="goalinc" data-id="' + g.id + '" title="+1">' + icon("plus", 15) + "</button>" +
+        '<button class="btn-quiet" data-act="edit" data-schema="pgoals" data-id="' + g.id + '">' + icon("edit", 15) + "</button>" +
+        '<button class="btn-quiet" data-act="del" data-schema="pgoals" data-id="' + g.id + '">' + icon("trash", 15) + "</button></div></div>" +
+        '<div class="row-between small" style="margin:14px 0 7px"><span class="muted">' + fmtNum(g.current) + " / " + fmtNum(g.target) + " " + esc(g.unit || "") + '</span><b>' + pct + "%</b></div>" + progressBar(pct) + "</div>";
+    }).join("");
+    return head + banner + tabs + '<div class="row" style="margin-bottom:14px"><button class="btn btn-primary" data-act="new" data-schema="pgoals">' + icon("plus", 15) + esc(t("per.new_goal")) + "</button></div>" +
+      (P.goals.length ? '<div class="grid g2">' + cards + "</div>" : emptyState(t("per.empty"), "", "target"));
+  }
+
+  if (tab === "habits") {
+    const days = lastDays(7);
+    const rows = P.habits.map((h) => '<div class="habit-row"><div><div style="font-size:13.5px;font-weight:600">' + esc(pick(h, "name")) + '</div>' +
+      '<div class="tiny muted">' + habitStreak(h) + " " + esc(t("per.streak")) + " · " + (h.logs || []).length + " " + esc(L("مرة", "times")) + "</div></div>" +
+      '<div class="row" style="gap:10px"><div class="habit-days">' + days.map((d) => '<button class="habit-day' + ((h.logs || []).indexOf(d) > -1 ? " on" : "") + (d === today ? " today" : "") + '" data-act="habit" data-id="' + h.id + '" data-date="' + d + '">' + d.slice(8) + "</button>").join("") + "</div>" +
+      '<button class="btn-quiet" data-act="del" data-schema="phabits" data-id="' + h.id + '">' + icon("trash", 14) + "</button></div></div>").join("");
+    return head + banner + tabs + '<div class="row" style="margin-bottom:14px"><button class="btn btn-primary" data-act="new" data-schema="phabits">' + icon("plus", 15) + esc(t("per.new_habit")) + "</button></div>" +
+      (P.habits.length ? '<div class="card"><div class="habit-grid">' + rows + "</div></div>" : emptyState(t("per.empty"), "", "flame"));
+  }
+
+  const left = budget - spend;
+  const rows = P.expenses.slice().sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+  return head + banner + tabs +
+    '<div class="grid g2" style="margin-bottom:16px">' +
+      card(t("per.spend_month"), "", '<div class="big-num num">' + fmtMoney(spend) + "</div>" +
+        (budget ? '<div class="row-between small" style="margin:12px 0 7px"><span class="muted">' + esc(t("per.balance")) + '</span><b style="color:' + (left >= 0 ? "#3ED9A4" : "#FF8A93") + '">' + fmtMoney(left) + "</b></div>" + progressBar(budget ? (spend / budget) * 100 : 0, spend > budget) : "")) +
+      card(t("per.budget"), "", '<div class="field"><label>' + esc(t("per.budget")) + '</label><input class="input" type="number" id="pbudget" value="' + budget + '">' +
+        '<button class="btn btn-ghost btn-sm" style="margin-top:8px" data-act="savebudget">' + esc(t("common.save")) + "</button></div>") +
+    "</div>" +
+    '<div class="row" style="margin-bottom:14px"><button class="btn btn-primary" data-act="new" data-schema="pexpenses">' + icon("plus", 15) + esc(t("per.new_expense")) + "</button></div>" +
+    '<div class="card card-tight">' + dataTable([
+      { label: t("per.f.category"), render: (r) => '<span class="cell-main">' + esc(r.category) + "</span>" },
+      { label: t("common.date"), render: (r) => '<span class="small muted">' + esc(fmtDate(r.date)) + "</span>" },
+      { label: t("common.amount"), align: "end", render: (r) => '<span class="num">' + fmtMoney(r.amount) + "</span>" },
+      { label: t("common.actions"), align: "end", render: (r) => rowActions("pexpenses", r.id) }
+    ], rows, { empty: t("per.empty"), icon: "wallet" }) + "</div>";
+}
+
+/* ---------------- not-built pages ---------------- */
+function viewNotBuilt(kind) {
+  const isAI = kind === "ai";
+  return '<div class="page-head"><div><h1>' + esc(t(isAI ? "ai.title" : "auto.title")) + '</h1><p class="sub">' + esc(t(isAI ? "ai.lead" : "auto.lead")) + "</p></div></div>" +
+    '<div class="grid g2">' +
+      card(L("ليه مش شغالة", "Why it is not running"), "", '<div class="note warn">' + icon("alert", 16) + "<span>" + esc(t(isAI ? "ai.why" : "auto.why")) + "</span></div>") +
+      card(t(isAI ? "ai.what_works" : "ai.what_works"), "", '<div class="note">' + icon("checkCircle", 16) + "<span>" + esc(t(isAI ? "ai.works_list" : "ai.works_list")) + "</span></div>" +
+        '<div style="margin-top:12px"><a class="btn btn-ghost" href="#/or">' + icon("sigma", 15) + esc(t("nav.or")) + "</a></div>") +
+    "</div>" +
+    '<div style="margin-top:16px">' + card(t(isAI ? "ai.planned" : "ai.planned"), "", '<ul class="stack" style="gap:9px">' +
+      (isAI ? t("ai.planned_list") : t("auto.why")).split(/[،,]/).filter(Boolean).map((x) => '<li class="row" style="gap:9px;align-items:flex-start;font-size:13px"><span class="muted">' + icon("chevronLeft", 14) + "</span><span>" + esc(x.trim()) + "</span></li>").join("") +
+      "</ul>") + "</div>" +
+    '<div style="margin-top:18px"><a class="btn btn-ghost" href="#/dashboard">' + esc(t("soon.back")) + "</a></div>";
+}
+
+/* ---------------- settings ---------------- */
+function viewSettings() {
+  const d = DB.data;
+  const counts = [["customers", "crm.customers"], ["leads", "crm.leads"], ["projects", "proj.list"], ["tasks", "nav.tasks"], ["invoices", "fin.tab.invoices"], ["expenses", "fin.tab.expenses"], ["employees", "nav.hr"], ["inventory", "nav.inventory"]];
+  return '<div class="page-head"><div><h1>' + esc(t("set.title")) + '</h1><p class="sub">' + esc(t("set.sub")) + "</p></div></div>" +
+    '<div class="grid g2">' +
+      card(t("set.appearance"), "", '<div class="stack" style="gap:14px">' +
+        '<div><div class="label" style="margin-bottom:7px">' + esc(t("common.language")) + '</div><div class="row">' +
+          '<button class="chip' + (APP.lang === "ar" ? " is-active" : "") + '" data-act="setlang" data-v="ar">العربية</button>' +
+          '<button class="chip' + (APP.lang === "en" ? " is-active" : "") + '" data-act="setlang" data-v="en">English</button></div></div>' +
+        '<div><div class="label" style="margin-bottom:7px">' + esc(t("common.theme")) + '</div><div class="row">' +
+          '<button class="chip' + (APP.theme === "dark" ? " is-active" : "") + '" data-act="settheme" data-v="dark">' + icon("moon", 14) + esc(t("common.dark")) + "</button>" +
+          '<button class="chip' + (APP.theme === "light" ? " is-active" : "") + '" data-act="settheme" data-v="light">' + icon("sun", 14) + esc(t("common.light")) + "</button></div></div>" +
+      "</div>") +
+      card(t("set.data"), t("set.data_sub"), '<div class="stack" style="gap:10px">' +
+        '<div class="row-between small"><span class="muted">' + esc(t("set.storage")) + "</span><b>" + NF1.format(DB.bytes() / 1024) + " KB</b></div>" +
+        '<div class="row-between small"><span class="muted">' + esc(t("set.counts")) + '</span><b>' + (d.customers.length + d.leads.length + d.projects.length + d.tasks.length + d.invoices.length + d.expenses.length + d.employees.length + d.inventory.length) + "</b></div>" +
+        '<div class="row" style="gap:9px;margin-top:6px;flex-wrap:wrap"><button class="btn btn-ghost btn-sm" data-act="export">' + icon("download", 15) + esc(t("common.export")) + "</button>" +
+        '<label class="btn btn-ghost btn-sm" for="importFile" style="cursor:pointer">' + icon("download", 15) + esc(t("set.import")) + "</label>" +
+        '<input id="importFile" type="file" accept="application/json,.json" style="display:none">' +
+        '<button class="btn btn-danger btn-sm" data-act="resetdemo">' + esc(t("common.reset_demo")) + "</button></div>" +
+        '<div class="note" style="margin-top:12px">' + icon("info", 15) + "<span>" + esc(t("set.share_note")) + "</span></div>" +
+      "</div>") +
+    "</div>" +
+    '<div class="grid g2" style="margin-top:16px">' +
+      card(t("set.counts"), "", '<div class="stack" style="gap:8px">' + counts.map((c) =>
+        '<div class="row-between small"><span class="muted">' + esc(t(c[1])) + '</span><b class="num">' + d[c[0]].length + "</b></div>").join("") + "</div>") +
+      card(t("set.about"), "", '<p class="small muted" style="line-height:1.75">' + esc(t("set.about_txt")) + "</p>" +
+        '<div class="note" style="margin-top:12px">' + icon("shield", 15) + "<span>" + esc(t("app.demo_notice")) + "</span></div>") +
+    "</div>" +
+    '<div style="margin-top:16px">' + card(t("set.arch"), "", '<p class="small muted" style="line-height:1.75">' + esc(t("set.arch_txt")) + "</p>" +
+      '<div class="stack" style="gap:8px;margin-top:12px">' + ["set.arch_l1", "set.arch_l2", "set.arch_l3", "set.arch_l4"].map((k) =>
+        '<div class="row" style="gap:9px;align-items:flex-start;font-size:12.5px;color:var(--text-soft)"><span style="color:var(--cyan)">' + icon("chevronLeft", 14) + "</span><span>" + esc(t(k)) + "</span></div>").join("") + "</div>") + "</div>";
+}
+
+/* ---------------- global search ---------------- */
+function searchAll(q) {
+  const s = q.toLowerCase(); const d = DB.data; const out = [];
+  const push = (group, items, hrefBase) => { if (items.length) out.push({ group, items: items.slice(0, 5), hrefBase }); };
+  push(t("crm.tab.customers"), d.customers.filter((c) => (c.name + " " + (c.nameEn || "") + " " + (c.company || "")).toLowerCase().includes(s)).map((c) => ({ label: pick(c, "name"), sub: c.company || "", href: "#/crm/customers" })));
+  push(t("crm.tab.leads"), d.leads.filter((c) => (c.name + " " + (c.company || "")).toLowerCase().includes(s)).map((c) => ({ label: pick(c, "name"), sub: fmtMoney(c.value, true), href: "#/crm/leads" })));
+  push(t("proj.list"), d.projects.filter((p) => (p.name + " " + (p.nameEn || "") + " " + (p.client || "")).toLowerCase().includes(s)).map((p) => ({ label: pick(p, "name"), sub: p.client || "", href: "#/projects/" + p.id })));
+  push(t("nav.tasks"), d.tasks.filter((x) => (x.title + " " + (x.assignee || "")).toLowerCase().includes(s)).map((x) => ({ label: x.title, sub: fmtDate(x.due), href: "#/tasks" })));
+  push(t("fin.tab.invoices"), d.invoices.filter((i) => (i.number + " " + i.customer).toLowerCase().includes(s)).map((i) => ({ label: i.number, sub: i.customer + " · " + fmtMoney(i.amount, true), href: "#/finance/invoices" })));
+  push(t("nav.hr"), d.employees.filter((e) => (e.name + " " + (e.nameEn || "") + " " + (e.role || "")).toLowerCase().includes(s)).map((e) => ({ label: pick(e, "name"), sub: e.role || "", href: "#/hr" })));
+  push(t("nav.inventory"), d.inventory.filter((i) => (i.name + " " + (i.nameEn || "") + " " + (i.sku || "")).toLowerCase().includes(s)).map((i) => ({ label: pick(i, "name"), sub: i.sku || "", href: "#/inventory" })));
+  return out;
+}
+function renderSearch(q) {
+  const box = document.getElementById("gresults");
+  if (!box) return;
+  if (q.length < 2) { box.classList.add("hide"); box.innerHTML = ""; return; }
+  const groups = searchAll(q);
+  box.classList.remove("hide");
+  if (!groups.length) { box.innerHTML = '<div class="gr-group">' + esc(t("search.no_results")) + "</div>"; return; }
+  box.innerHTML = groups.map((g) => '<div class="gr-group">' + esc(g.group) + "</div>" +
+    g.items.map((it) => '<a href="' + it.href + '"><span class="muted">' + icon("chevronLeft", 13) + "</span><span class=\"grow\">" + esc(it.label) + '</span><span class="small muted">' + esc(it.sub || "") + "</span></a>").join("")).join("");
+}
+function renderBell() {
+  const pop = document.getElementById("bellPop");
+  const count = document.getElementById("bellCount");
+  const alerts = computeAlerts();
+  if (count) { count.textContent = String(alerts.length); count.style.display = alerts.length ? "grid" : "none"; }
+  if (!pop) return;
+  pop.innerHTML = '<div class="popover-h"><span>' + esc(t("top.notifications")) + '</span><span class="small muted">' + alerts.length + "</span></div>" +
+    '<div class="popover-list">' + (alerts.length ? alerts.map((a) =>
+      '<a class="notif" href="' + a.href + '"><span class="ic" style="color:var(--warn)">' + icon(a.icon, 16) + '</span><span><div class="nt">' + esc(a.title) + '</div><div class="ns">' + esc(a.sub) + "</div></span></a>").join("")
+      : '<div class="notif"><span class="ic" style="color:var(--muted)">' + icon("checkCircle", 16) + '</span><span><div class="nt">' + esc(t("top.no_notifications")) + '</div><div class="ns">' + esc(t("top.notifications_hint")) + "</div></span></div>") +
+    "</div>";
+}
+
+/* ---------------- render + wiring ---------------- */
+/* Code-split bundles: the OR screens and their maths are fetched the first time
+   the OR route is opened, so the first paint never pays for them. */
+const LAZY_BUNDLES = { or: "assets/app.or.js" };
+const LAZY_LOADED = {};
+function bundleReady(name) {
+  if (!LAZY_BUNDLES[name] || LAZY_LOADED[name]) return true;
+  if (name === "or") return typeof viewOR === "function";
+  return true;
+}
+function loadBundle(name, cb) {
+  const src = LAZY_BUNDLES[name];
+  const el = document.createElement("script");
+  el.src = src;
+  el.onload = () => { LAZY_LOADED[name] = true; cb(); };
+  el.onerror = () => { toast(t("common.load_error"), "err"); };
+  document.head.appendChild(el);
+}
+function renderPage(focusId) {
+  const r = route();
+  if (!bundleReady(r.name)) {
+    const host = document.getElementById("page");
+    if (host) host.innerHTML = '<div class="modnote modnote-server">' + icon("info", 14) + "<b>" + esc(t("common.loading")) + "</b></div>";
+    loadBundle(r.name, () => renderPage(focusId));
+    return;
+  }
+  const views = {
+    dashboard: viewDashboard, crm: () => viewCRM(r.p1), projects: () => viewProjects(r.p1, r.p2),
+    tasks: viewTasks, finance: () => viewFinance(r.p1), hr: viewHR, inventory: viewInventory,
+    or: () => viewOR(r.p1), personal: () => viewPersonal(r.p1),
+    ai: () => viewNotBuilt("ai"), automation: () => viewNotBuilt("auto"), settings: viewSettings
+  };
+  const page = document.getElementById("page");
+  if (!page) return;
+  page.innerHTML = (views[r.name] || viewDashboard)();
+  const note = moduleNote(r.name);
+  if (note) {
+    const head = page.querySelector(".page-head");
+    if (head) head.insertAdjacentHTML("afterend", note); else page.insertAdjacentHTML("afterbegin", note);
+  }
+  document.querySelectorAll(".nav-item").forEach((a) => a.classList.toggle("is-active", a.dataset.nav === r.name));
+  renderBell();
+  const side = document.getElementById("sidebar");
+  if (side) side.classList.remove("open");
+  const scrim = document.getElementById("scrim");
+  if (scrim) scrim.classList.remove("open");
+  if (focusId) {
+    const el = document.getElementById(focusId);
+    if (el && el.focus) { el.focus(); if (el.setSelectionRange && el.value != null) { const v = el.value; try { el.setSelectionRange(v.length, v.length); } catch (e) {} } }
+  }
+}
+
+function setLang(v) {
+  APP.lang = v; localStorage.setItem("nexora.lang", v); applyTheme();
+  document.getElementById("root").innerHTML = shellHTML();
+  renderPage();
+}
+function setTheme(v) {
+  APP.theme = v; localStorage.setItem("nexora.theme", v); applyTheme();
+  document.getElementById("root").innerHTML = shellHTML();
+  renderPage();
+}
+
+document.addEventListener("click", (e) => {
+  const tgt = e.target.closest("[data-act]");
+  if (!tgt) { const pop = document.getElementById("bellPop"); if (pop && !e.target.closest(".bell")) pop.classList.add("hide"); return; }
+  const act = tgt.dataset.act;
+  if (act === "menu") { document.getElementById("sidebar").classList.add("open"); document.getElementById("scrim").classList.add("open"); }
+  else if (act === "closemenu") { document.getElementById("sidebar").classList.remove("open"); document.getElementById("scrim").classList.remove("open"); }
+  else if (act === "lang") setLang(APP.lang === "ar" ? "en" : "ar");
+  else if (act === "theme") setTheme(APP.theme === "dark" ? "light" : "dark");
+  else if (act === "setlang") setLang(tgt.dataset.v);
+  else if (act === "settheme") setTheme(tgt.dataset.v);
+  else if (act === "bell") { const pop = document.getElementById("bellPop"); pop.classList.toggle("hide"); renderBell(); }
+  else if (act === "new") openRecordForm(tgt.dataset.schema);
+  else if (act === "edit") openRecordForm(tgt.dataset.schema, tgt.dataset.id);
+  else if (act === "del") deleteRecord(tgt.dataset.schema, tgt.dataset.id);
+  else if (act === "go") location.hash = tgt.dataset.href.replace(/^#/, "");
+  else if (act === "pay") { DB.update("invoices", tgt.dataset.id, { status: "paid" }); toast(t("common.saved")); }
+  else if (act === "stage") {
+    const l = DB.data.leads.find((x) => x.id === tgt.dataset.id);
+    const i = STAGES.indexOf(l.stage) + Number(tgt.dataset.dir);
+    if (i >= 0 && i < STAGES.length) { DB.update("leads", l.id, { stage: STAGES[i], probability: STAGES[i] === "won" ? 100 : STAGES[i] === "lost" ? 0 : l.probability }); }
+  }
+  else if (act === "toggleOverdue") { UI.taskOverdue = !UI.taskOverdue; renderPage(); }
+  else if (act === "orsolve") orSolve(tgt.dataset.tab);
+  else if (act === "ptoggle") {
+    const x = DB.personal.tasks.find((y) => y.id === tgt.dataset.id);
+    x.done = !x.done; DB.flushPersonal();
+  }
+  else if (act === "habit") {
+    const h = DB.personal.habits.find((y) => y.id === tgt.dataset.id);
+    const d = tgt.dataset.date; h.logs = h.logs || [];
+    const i = h.logs.indexOf(d);
+    if (i > -1) h.logs.splice(i, 1); else h.logs.push(d);
+    DB.flushPersonal();
+  }
+  else if (act === "goalinc") {
+    const g = DB.personal.goals.find((y) => y.id === tgt.dataset.id);
+    g.current = Number(g.current || 0) + 1; DB.flushPersonal();
+  }
+  else if (act === "savebudget") {
+    const v = Number((document.getElementById("pbudget") || {}).value || 0);
+    DB.personal.settings.budget = v; DB.flushPersonal(); toast(t("common.saved"));
+  }
+  else if (act === "export") {
+    const blob = new Blob([JSON.stringify({ business: DB.data, personal: DB.personal }, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = "nexora-data-" + todayISO() + ".json"; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    toast(t("common.export_done"));
+  }
+  else if (act === "resetdemo") {
+    confirmDialog(t("common.reset_demo"), t("common.reset_demo_q"), () => { DB.reset(); toast(t("common.reset_done")); });
+  }
+});
+
+document.addEventListener("change", (e) => {
+  const el = e.target;
+  if (el.id === "importFile") {
+    const f = el.files && el.files[0];
+    if (!f) return;
+    const rd = new FileReader();
+    rd.onload = () => {
+      const res = DB.importJSON(String(rd.result || ""));
+      toast(res.ok ? t("set.import_ok") : t("set.import_err"), res.ok ? "ok" : "err");
+      if (res.ok) renderPage();
+    };
+    rd.onerror = () => toast(t("set.import_err"), "err");
+    rd.readAsText(f);
+    return;
+  }
+  if (el.dataset && el.dataset.act === "taskStatus") { DB.update("tasks", el.dataset.id, { status: el.value }); toast(t("common.saved")); return; }
+  if (el.id === "taskStatus") { UI.taskStatus = el.value; renderPage(); return; }
+  if (el.id === "taskPriority") { UI.taskPriority = el.value; renderPage(); return; }
+  if (el.id === "taskProject") { UI.taskProject = el.value; renderPage(); return; }
+});
+
+document.addEventListener("input", (e) => {
+  const el = e.target;
+  if (el.id === "taskQ") { UI.taskQ = el.value; renderPage("taskQ"); }
+  else if (el.id === "crmQ") { UI.crmQ = el.value; renderPage("crmQ"); }
+  else if (el.id === "gsearch") { renderSearch(el.value); }
+});
+
+async function init() {
+  /* open the data layer first: IndexedDB, migrating any v0.1 localStorage data */
+  if (typeof DB.init === 'function') {
+    try { await Promise.race([DB.init(), new Promise((r) => setTimeout(r, 2500))]); } catch (e) {}
+  }
+  if (!DB.data || !DB.data.customers) DB.load();
+  applyTheme();
+  document.getElementById("root").innerHTML = shellHTML();
+  DB.on(() => renderPage());
+  renderPage();
+  window.addEventListener("hashchange", () => renderPage());
+  const gs = document.getElementById("gsearch");
+  if (gs) gs.addEventListener("keydown", (ev) => { if (ev.key === "Escape") { gs.blur(); renderSearch(""); } });
+}
+document.addEventListener("DOMContentLoaded", init);
