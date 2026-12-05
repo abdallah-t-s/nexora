@@ -2085,6 +2085,13 @@ function t(key, vars) {
   return s;
 }
 function isAr() { return APP.lang === "ar"; }
+
+function applyTheme() {
+  document.documentElement.setAttribute("data-theme", APP.theme);
+  document.documentElement.setAttribute("lang", APP.lang);
+  document.documentElement.setAttribute("dir", isAr() ? "rtl" : "ltr");
+}
+
 function L(ar, en) { return isAr() ? ar : en; }
 /* Display name: records store one Arabic string for people, companies, warehouses and
    suppliers. In English the matching English name is shown when the data has one. */
@@ -3100,12 +3107,6 @@ function route() {
   const h = (location.hash || "#/dashboard").replace(/^#\/?/, "");
   const parts = h.split("/").filter(Boolean);
   return { name: parts[0] || "dashboard", p1: parts[1] || "", p2: parts[2] || "" };
-}
-
-function applyTheme() {
-  document.documentElement.setAttribute("data-theme", APP.theme);
-  document.documentElement.setAttribute("lang", APP.lang);
-  document.documentElement.setAttribute("dir", isAr() ? "rtl" : "ltr");
 }
 
 /* Per-module completeness notes. Each module states on screen what is complete,
