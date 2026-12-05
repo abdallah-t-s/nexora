@@ -81,9 +81,7 @@ function viewContinuity() {
 document.addEventListener("change", (e) => {
   if (!e.target || e.target.id !== "cont_file") return;
   const f = e.target.files && e.target.files[0]; if (!f) return;
-  const rd = new FileReader();
-  rd.onload = () => { CONT.text = String(rd.result || ""); CONT.info = contInspect(CONT.text, DB.data); const p = document.getElementById("contPreview"); if (p) p.innerHTML = contPreviewHTML(CONT.info); };
-  rd.readAsText(f);
+  trackRead(readFileText(f).then((txt) => { CONT.text = txt; CONT.info = contInspect(CONT.text, DB.data); const p = document.getElementById("contPreview"); if (p) p.innerHTML = contPreviewHTML(CONT.info); }).catch(() => {}));
 });
 document.addEventListener("click", (e) => {
   const el = e.target.closest ? e.target.closest("[data-act^='cont-']") : null; if (!el) return;
