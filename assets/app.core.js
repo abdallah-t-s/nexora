@@ -2317,6 +2317,26 @@ function card(title, sub, body, actions) {
     (sub ? '<div class="card-sub">' + esc(sub) + "</div>" : "") + "</div>" + (actions || "") + "</div>" + body + "</section>";
 }
 
+let NX_READ = null;
+function trackRead(p) { NX_READ = p; return p; }
+function lastRead() { return NX_READ || Promise.resolve(); }
+function readFileText(f) {
+  return new Promise(function (res, rej) {
+    const rd = new FileReader();
+    rd.onload = function () { res(String(rd.result || "")); };
+    rd.onerror = function () { rej(rd.error || new Error("read failed")); };
+    rd.readAsText(f);
+  });
+}
+function readFileDataURL(f) {
+  return new Promise(function (res, rej) {
+    const rd = new FileReader();
+    rd.onload = function () { res(String(rd.result || "")); };
+    rd.onerror = function () { rej(rd.error || new Error("read failed")); };
+    rd.readAsDataURL(f);
+  });
+}
+
 /* ---- charts.js ---- */
 const PALETTE = ["#7545E8", "#00C9E8", "#25C08A", "#E8A93A", "#F0616D", "#4C8DF6", "#9F8BFF"];
 
@@ -3920,7 +3940,7 @@ function renderBell() {
     "</div>";
 }
 
-const LAZY_BUNDLES = { or: "assets/app.or.js?v=2921ef3b", ledger: "assets/app.ledger.js?v=e5276f89", hr: "assets/app.hr.js?v=5f6a7705", calendar: "assets/app.cal.js?v=fe5b55c5", automation: "assets/app.auto.js?v=bac7f2ed", risk: "assets/app.risk.js?v=b1a6388b", intel: "assets/app.intel.js?v=c1ac8a9f", twin: "assets/app.twin.js?v=4490da6d", continuity: "assets/app.continuity.js?v=92363545", story: "assets/app.story.js?v=c248643e", team: "assets/app.team.js?v=48370a69", pcal: "assets/app.pcal.js?v=18abe440", docs: "assets/app.docs.js?v=d0fdb987", companies: "assets/app.team.js?v=48370a69" };
+const LAZY_BUNDLES = { or: "assets/app.or.js?v=2921ef3b", ledger: "assets/app.ledger.js?v=e5276f89", hr: "assets/app.hr.js?v=5f6a7705", calendar: "assets/app.cal.js?v=fe5b55c5", automation: "assets/app.auto.js?v=bac7f2ed", risk: "assets/app.risk.js?v=b1a6388b", intel: "assets/app.intel.js?v=c1ac8a9f", twin: "assets/app.twin.js?v=4490da6d", continuity: "assets/app.continuity.js?v=2578a5e7", story: "assets/app.story.js?v=7b599412", team: "assets/app.team.js?v=48370a69", pcal: "assets/app.pcal.js?v=18abe440", docs: "assets/app.docs.js?v=6e468453", companies: "assets/app.team.js?v=48370a69" };
 const LAZY_LOADED = {};
 function bundleReady(name) {
   if (!LAZY_BUNDLES[name] || LAZY_LOADED[name]) return true;
@@ -4133,14 +4153,11 @@ document.addEventListener("change", (e) => {
   if (el.id === "importFile") {
     const f = el.files && el.files[0];
     if (!f) return;
-    const rd = new FileReader();
-    rd.onload = () => {
-      const res = DB.importJSON(String(rd.result || ""));
+    trackRead(readFileText(f).then((txt) => {
+      const res = DB.importJSON(txt);
       if (res.reason !== "denied") toast(res.ok ? t("set.import_ok") : t("set.import_err"), res.ok ? "ok" : "err");
       if (res.ok) renderPage();
-    };
-    rd.onerror = () => toast(t("set.import_err"), "err");
-    rd.readAsText(f);
+    }).catch(() => toast(t("set.import_err"), "err")));
     return;
   }
   if (el.dataset && el.dataset.act === "taskStatus") { if (!DB.allow("write")) { renderPage(); return; } DB.update("tasks", el.dataset.id, { status: el.value }); toast(t("common.saved")); return; }
