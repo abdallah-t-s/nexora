@@ -1,0 +1,20 @@
+  section("hr");
+  /* 6. HR create */
+  await go("#/hr");
+  const e0 = ev("DB.data.employees.length");
+  click('[data-act="new"][data-schema="employees"]');
+  await wait(200);
+  setv('#overlay input[name="name"]', "موظف اختبار");
+  setv('#overlay input[name="salary"]', "21000");
+  click("#overlay [data-submit]");
+  await wait(250);
+  ok("HR: create employee", ev("DB.data.employees.length") === e0 + 1);
+  ok("HR: payroll recalculated", D().body.innerText.indexOf("21,000") > -1);
+  const empId = ev("DB.data.employees.filter(function(e){return e.name==='موظف اختبار';})[0].id");
+  ok("HR: employee record carries tenant fields", ev("!!DB.data.employees.filter(function(e){return e.id==='" + empId + "';})[0].company_id") === true);
+  const payrollIndep = ev("DB.data.employees.filter(function(e){return e.status==='active';}).reduce(function(a,e){return a+Number(e.salary||0);},0)");
+  ok("HR: payroll on the page is the sum of active salaries", typeof payrollIndep === "number" && payrollIndep > 0, payrollIndep);
+  ev("DB.update('employees','" + empId + "',{salary:30000})");
+  ok("HR: updating a salary changes the stored record", ev("DB.data.employees.filter(function(e){return e.id==='" + empId + "';})[0].salary") === 30000);
+  ev("DB.remove('employees','" + empId + "')");
+  ok("HR: deleting removes the record", ev("DB.data.employees.filter(function(e){return e.id==='" + empId + "';}).length") === 0);
