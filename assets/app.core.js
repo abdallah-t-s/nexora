@@ -36,7 +36,7 @@ const I18N = {
     "nav.dashboard": "مركز القيادة", "nav.calendar": "التقويم", "nav.knowledge": "المعرفة", "nav.crm": "العملاء والمبيعات", "nav.projects": "المشروعات",
     "nav.tasks": "المهام", "nav.finance": "المالية", "nav.ledger": "الدفتر", "ledger.title": "الدفتر المحاسبي", "ledger.tab.tb": "ميزان المراجعة", "ledger.tab.pl": "الأرباح والخسائر", "ledger.tab.bs": "الميزانية", "ledger.postings": "حسابات متحركة", "ledger.accounts": "حساب", "ledger.debits": "إجمالي المدين", "ledger.credits": "إجمالي الدائن", "ledger.total": "إجمالي", "ledger.period": "من القيود المسجلة", "ledger.balanced": "متوازن", "ledger.unbalanced": "غير متوازن", "ledger.account": "الحساب", "ledger.debit": "مدين", "ledger.credit": "دائن", "ledger.balance": "الرصيد", "ledger.revenue": "الإيرادات", "ledger.expense": "المصروفات", "ledger.net": "صافي الربح", "ledger.margin": "هامش الربح", "ledger.assets": "الأصول", "ledger.liabilities": "الالتزامات", "ledger.equity": "حقوق الملكية", "ledger.check": "الأصول = الالتزامات + حقوق الملكية", "ledger.tb_note": "ميزان مراجعة بالقيود المزدوجة: مجموع المدين لازم يساوي مجموع الدائن.", "ledger.pl_note": "الإيرادات ناقص المصروفات من نفس القيود.", "ledger.bs_note": "الأصول والالتزامات وحقوق الملكية بما فيها ربح الفترة.", "ledger.empty": "مفيش قيود بعد", "ledger.empty_hint": "أضف فاتورة أو مصروف من المالية، والقيود بتتسجل تلقائيًا.", "ledger.type.asset": "أصول", "ledger.type.liability": "التزامات", "ledger.type.equity": "حقوق ملكية", "ledger.type.income": "إيرادات", "ledger.type.expense": "مصروفات", "ledger.sub": "كل فاتورة ومصروف بيتسجلوا طرفين متساويين، وميزان المراجعة والأرباح والميزانية كلهم محسوبين من نفس القيود.", "nav.hr": "الموارد البشرية",
     "nav.inventory": "المخزون", "nav.or": "بحوث العمليات", "nav.personal": "حياة شخصية",
-    "nav.ai": "الذكاء والتحليلات", "nav.bi": "لوحات التحليل", "nav.twin": "التوأم الرقمي", "nav.continuity": "استمرارية الأعمال", "nav.story": "وضع القصة", "nav.automation": "الأتمتة والتكامل", "nav.risk": "المخاطر", "nav.intel": "ذكاء العملاء", "nav.settings": "الإعدادات",
+    "nav.ai": "الذكاء والتحليلات", "nav.bi": "لوحات التحليل", "nav.twin": "التوأم الرقمي", "nav.continuity": "استمرارية الأعمال", "nav.story": "وضع القصة", "nav.team": "الفريق والصلاحيات", "team.denied": "الدور الحالي مش مسموحله بالعملية دي", "nav.automation": "الأتمتة والتكامل", "nav.risk": "المخاطر", "nav.intel": "ذكاء العملاء", "nav.settings": "الإعدادات",
     "nav.eco": "المنظومة", "nav.group.business": "منظومة الأعمال", "nav.group.intel": "الذكاء والقرار",
     "nav.group.personal": "المساحة الشخصية", "nav.group.system": "النظام",
 
@@ -289,7 +289,7 @@ const I18N = {
 
     "nav.dashboard": "Command Center", "nav.calendar": "Calendar", "nav.knowledge": "Knowledge", "nav.crm": "CRM & Sales", "nav.projects": "Projects",
     "nav.tasks": "Tasks", "nav.finance": "Finance", "nav.ledger": "Ledger", "ledger.title": "General ledger", "ledger.tab.tb": "Trial balance", "ledger.tab.pl": "Profit & loss", "ledger.tab.bs": "Balance sheet", "ledger.postings": "accounts in use", "ledger.accounts": "accounts", "ledger.debits": "Total debits", "ledger.credits": "Total credits", "ledger.total": "total", "ledger.period": "from posted entries", "ledger.balanced": "Balanced", "ledger.unbalanced": "Not balanced", "ledger.account": "Account", "ledger.debit": "Debit", "ledger.credit": "Credit", "ledger.balance": "Balance", "ledger.revenue": "Revenue", "ledger.expense": "Expenses", "ledger.net": "Net profit", "ledger.margin": "Net margin", "ledger.assets": "Assets", "ledger.liabilities": "Liabilities", "ledger.equity": "Equity", "ledger.check": "Assets = liabilities + equity", "ledger.tb_note": "Double-entry trial balance: total debits must equal total credits.", "ledger.pl_note": "Revenue minus expenses, from the same entries.", "ledger.bs_note": "Assets, liabilities and equity including the period result.", "ledger.empty": "No entries yet", "ledger.empty_hint": "Add an invoice or an expense in Finance and the entries post automatically.", "ledger.type.asset": "asset", "ledger.type.liability": "liability", "ledger.type.equity": "equity", "ledger.type.income": "income", "ledger.type.expense": "expense", "ledger.sub": "Every invoice and expense is posted twice, and the trial balance, profit and loss and balance sheet are all derived from those same entries.", "nav.hr": "HR", "nav.inventory": "Inventory",
-    "nav.or": "Operations Research", "nav.personal": "Personal Life", "nav.ai": "AI & Insights", "nav.bi": "BI Dashboards", "nav.twin": "Digital Twin", "nav.continuity": "Continuity", "nav.story": "Story Mode",
+    "nav.or": "Operations Research", "nav.personal": "Personal Life", "nav.ai": "AI & Insights", "nav.bi": "BI Dashboards", "nav.twin": "Digital Twin", "nav.continuity": "Continuity", "nav.story": "Story Mode", "nav.team": "Team & roles", "team.denied": "The current role is not allowed to do this",
     "nav.automation": "Automation", "nav.risk": "Risk", "nav.intel": "Customer intel", "nav.settings": "Settings", "nav.eco": "Ecosystem",
     "nav.group.business": "Business OS", "nav.group.intel": "Intelligence & Decisions",
     "nav.group.personal": "Personal space", "nav.group.system": "System",
@@ -535,6 +535,7 @@ Object.assign(I18N.ar, {
     "cal.appt.none": "مفيش مواعيد في اليوم ده", "cal.appt.count": "موعد",
     "cal.appt.clash": "الموعد بيتعارض مع موعد تاني", "cal.appt.bad_time": "وقت الموعد مش صحيح: لازم النهاية بعد البداية",
     "cal.kind.appt": "موعد",
+  "note.team": "أدوار وأعضاء على الجهاز ده بس: مفيش حسابات ولا تسجيل دخول ولا كلمات سر من غير سيرفر. تغيير الدور هنا معاينة تمنع التعديل في السجلات الأساسية، مش حماية: أي حد على المتصفح ده يقدر يرجّعه.",
   "note.continuity": "نسخ احتياطي واستعادة كاملين على جهازك: فحص النسخة قبل الاستعادة ونسخة أمان تلقائية. الحفظ على سحابة أو جهاز تاني محتاج سيرفر.",
   "note.story": "كتابة وربط ودمج وتفريع وإصدارات وصور وصوت ورسم وتصدير لقصة من مكونات، كله على جهازك. الملفات محدودة الحجم، ومفيش تسجيل صوت ولا مونتاج ولا مشاركة بين مستخدمين: ده محتاج سيرفر.",
   "note.twin": "نموذج تدفق نقدي شهري بافتراضات ظاهرة على الشاشة. مش توقع للسوق ومبني على بياناتك المحلية بس.",
@@ -570,6 +571,7 @@ Object.assign(I18N.en, {
     "cal.appt.none": "No appointments that day", "cal.appt.count": "appointments",
     "cal.appt.clash": "That appointment overlaps another one", "cal.appt.bad_time": "The time is not valid: the end must come after the start",
     "cal.kind.appt": "Appointment",
+  "note.team": "Roles and members on this device only: no accounts, login or passwords without a server. Switching the role here is a preview that blocks edits to the core records. It is not security: anyone using this browser can switch it back.",
   "note.continuity": "Full backup and restore on this device: the file is inspected before restoring and a safety copy is saved first. Syncing to a cloud or another device needs a server.",
   "note.story": "Write, link, merge, branch, version, draw, attach images and audio, and export a story of components, all on this device. Files are size-limited. No audio recording or editing, no sharing between users: that needs a server.",
   "note.twin": "A monthly cash-flow model with its assumptions shown on screen. Not a market forecast, and built only on your local data.",
@@ -866,7 +868,7 @@ function seedPersonal() {
 const Tenancy = {
   company: { id: "cmp_nexora_001", name: "NEXORA", nameEn: "NEXORA" },
   user: { id: "usr_owner_001", name: "المالك", nameEn: "Owner", role: "owner" },
-  collections: ["customers", "leads", "projects", "tasks", "invoices", "expenses", "employees", "inventory", "notes", "purchases", "attendance", "leaves", "appointments", "notifications", "automations", "autoLog", "risks", "scenarios", "stories"],
+  collections: ["customers", "leads", "projects", "tasks", "invoices", "expenses", "employees", "inventory", "notes", "purchases", "attendance", "leaves", "appointments", "notifications", "automations", "autoLog", "risks", "scenarios", "stories", "members"],
 
   roles: {
     owner: { ar: "مالك", en: "Owner", can: ["read", "write", "delete", "manage_users", "manage_settings", "export", "import", "reset"] },
@@ -876,6 +878,9 @@ const Tenancy = {
   },
 
   role() { return (this.user && this.user.role) || "viewer"; },
+  /* the role this browser acts as is a device setting kept out of the backup, so a restored file cannot lock anyone out */
+  applyRole() { try { const r = localStorage.getItem("nexora.actAs"); if (r && this.roles[r]) this.user.role = r; } catch (e) {} },
+  setRole(r) { if (!this.roles[r]) return false; this.user.role = r; try { localStorage.setItem("nexora.actAs", r); } catch (e) {} return true; },
   can(action, role) {
     const r = this.roles[role || this.role()];
     return !!r && r.can.indexOf(action) !== -1;
@@ -1069,7 +1074,7 @@ const Store = {
   /* Every collection a view may write to must exist, even in an old saved document. */
   _ensure() {
     ["customers", "leads", "projects", "tasks", "invoices", "expenses", "employees", "inventory", "notes",
-      "purchases", "attendance", "leaves", "appointments", "notifications", "automations", "autoLog", "risks", "scenarios", "stories"].forEach((k) => { if (!Array.isArray(this.data[k])) this.data[k] = []; });
+      "purchases", "attendance", "leaves", "appointments", "notifications", "automations", "autoLog", "risks", "scenarios", "stories", "members"].forEach((k) => { if (!Array.isArray(this.data[k])) this.data[k] = []; });
     /* A store created before the HR register existed has employees but no attendance.
        Fill the starter register once, from the same generator the first-run seed uses. */
     if (!this.data.attendance.length && !this.data.leaves.length && (this.data.employees || []).length >= 3 && typeof seedHRRegister === "function") {
@@ -1093,23 +1098,32 @@ const Store = {
   get(coll, id) { return (this.data[coll] || []).find((x) => x.id === id) || null; },
 
   /* -------------------------------- writes --------------------------------- */
+  /* one question for every write: may the role this browser acts as do this? A refusal tells the screen once. */
+  allow(action) {
+    if (typeof Tenancy === "undefined" || Tenancy.can(action)) return true;
+    this.denied = action; if (this.onDeny) this.onDeny(action); return false;
+  },
   add(coll, rec) {
+    if (!this.allow("write")) return null;
     if (!Array.isArray(this.data[coll])) this.data[coll] = [];
     if (typeof Tenancy !== "undefined") Tenancy.stamp(rec);
     this.data[coll].unshift(rec); this.flush(); return rec;
   },
   update(coll, id, patch) {
+    if (!this.allow("write")) return false;
     const list = this.data[coll]; const i = list.findIndex((x) => x.id === id);
     if (i > -1) { list[i] = Object.assign({}, list[i], patch); this.flush(); }
     return i > -1;
   },
   remove(coll, id) {
+    if (!this.allow("delete")) return false;
     const list = this.data[coll]; const i = list.findIndex((x) => x.id === id);
     if (i > -1) { list.splice(i, 1); this.flush(); }
     return i > -1;
   },
 
   reset() {
+    if (!this.allow("reset")) return false;
     this.data = seedDB(); this._ensure(); this.personal = seedPersonal();
     this._dirty = { business: true, personal: true };
     this.persistNow();
@@ -1124,13 +1138,14 @@ const Store = {
     }, null, 2);
   },
   importJSON(text) {
+    if (!this.allow("import")) return { ok: false, reason: "denied" };
     let parsed;
     try { parsed = JSON.parse(text); } catch (e) { return { ok: false, reason: "parse" }; }
     const biz = parsed && parsed.business;
     if (!biz || !Array.isArray(biz.customers) || !Array.isArray(biz.tasks) || !Array.isArray(biz.projects)) {
       return { ok: false, reason: "shape" };
     }
-    const need = ["customers", "leads", "projects", "tasks", "invoices", "expenses", "employees", "inventory", "notes", "purchases", "attendance", "leaves", "appointments", "notifications", "automations", "autoLog", "risks", "scenarios", "stories"];
+    const need = ["customers", "leads", "projects", "tasks", "invoices", "expenses", "employees", "inventory", "notes", "purchases", "attendance", "leaves", "appointments", "notifications", "automations", "autoLog", "risks", "scenarios", "stories", "members"];
     const filled = {};
     need.forEach((k) => { filled[k] = Array.isArray(biz[k]) ? biz[k] : []; });
     filled.company = biz.company || { name: "NEXORA", nameEn: "NEXORA" };
@@ -3040,7 +3055,7 @@ const NAV = [
     { id: "bi", icon: "bars" }, { id: "twin", icon: "cube" }, { id: "or", icon: "sigma" }, { id: "ai", icon: "sparkles" }, { id: "intel", icon: "users" }, { id: "risk", icon: "shield" }, { id: "automation", icon: "zap" }
   ] },
   { group: "nav.group.personal", items: [{ id: "personal", icon: "heart" }, { id: "story", icon: "sparkles" }] },
-  { group: "nav.group.system", items: [{ id: "continuity", icon: "shield" }, { id: "settings", icon: "settings" }] }
+  { group: "nav.group.system", items: [{ id: "continuity", icon: "shield" }, { id: "team", icon: "users" }, { id: "settings", icon: "settings" }] }
 ];
 
 function route() {
@@ -3062,7 +3077,7 @@ const MODULE_STATE = {
   personal: "complete", settings: "complete", calendar: "limited", knowledge: "limited",
   projects: "limited", finance: "limited", hr: "limited", inventory: "limited",
   ai: "limited", automation: "limited", risk: "complete", intel: "complete", bi: "complete", twin: "limited"
-, ledger: "limited", continuity: "limited", story: "limited" };
+, ledger: "limited", continuity: "limited", story: "limited", team: "limited" };
 function moduleNote(name) {
   const st = MODULE_STATE[name];
   if (!st) return "";
@@ -3162,6 +3177,7 @@ function openRecordForm(schemaKey, id) {
     sub: rec ? pick(rec, "name") || rec.title || "" : "",
     body: formHTML(s, rec),
     onSubmit: (host) => {
+      if (!s.personal && !DB.allow("write")) return;
       const patch = {}; let ok = true;
       s.fields.forEach((f) => {
         const el = host.querySelector('[name="' + f.k + '"]');
@@ -3189,6 +3205,7 @@ function openRecordForm(schemaKey, id) {
 }
 function deleteRecord(schemaKey, id) {
   const s = SCHEMAS[schemaKey];
+  if (!s.personal && !DB.allow("delete")) return;
   confirmDialog(t("common.confirm_delete"), t("common.confirm_delete_q"), () => {
     if (s.personal) {
       const i = DB.personal[s.coll].findIndex((x) => x.id === id);
@@ -3905,7 +3922,7 @@ function renderBell() {
 /* ---------------- render + wiring ---------------- */
 /* Code-split bundles: the OR screens and their maths are fetched the first time
    the OR route is opened, so the first paint never pays for them. */
-const LAZY_BUNDLES = { or: "assets/app.or.js", ledger: "assets/app.ledger.js", hr: "assets/app.hr.js", calendar: "assets/app.cal.js", automation: "assets/app.auto.js", risk: "assets/app.risk.js", intel: "assets/app.intel.js", twin: "assets/app.twin.js", continuity: "assets/app.continuity.js", story: "assets/app.story.js" };
+const LAZY_BUNDLES = { or: "assets/app.or.js", ledger: "assets/app.ledger.js", hr: "assets/app.hr.js", calendar: "assets/app.cal.js", automation: "assets/app.auto.js", risk: "assets/app.risk.js", intel: "assets/app.intel.js", twin: "assets/app.twin.js", continuity: "assets/app.continuity.js", story: "assets/app.story.js", team: "assets/app.team.js" };
 const LAZY_LOADED = {};
 function bundleReady(name) {
   if (!LAZY_BUNDLES[name] || LAZY_LOADED[name]) return true;
@@ -3918,6 +3935,7 @@ function bundleReady(name) {
   if (name === "intel") return typeof viewIntel === "function";
   if (name === "twin") return typeof viewTwin === "function";
   if (name === "continuity") return typeof viewContinuity === "function";
+  if (name === "team") return typeof viewTeam === "function";
   if (name === "story") return typeof viewStoryMode === "function";
   return true;
 }
@@ -3965,6 +3983,7 @@ function renderPage(focusId) {
     ai: viewAI, bi: viewBI, twin: () => (typeof viewTwin === "function" ? viewTwin() : ""), automation: () => (typeof viewAutomation === "function" ? viewAutomation() : ""), risk: () => (typeof viewRisk === "function" ? viewRisk() : ""), intel: () => (typeof viewIntel === "function" ? viewIntel() : ""), settings: viewSettings, calendar: () => (typeof viewCalendar === "function" ? viewCalendar() : ""), knowledge: viewKnowledge,
     story: () => (typeof viewStoryMode === "function" ? viewStoryMode() : ""),
     continuity: () => (typeof viewContinuity === "function" ? viewContinuity() : ""),
+    team: () => (typeof viewTeam === "function" ? viewTeam() : ""),
     ledger: () => (typeof viewLedger === "function" ? viewLedger(r.p1) : "")
   };
   const page = document.getElementById("page");
@@ -4013,7 +4032,7 @@ document.addEventListener("click", (e) => {
   else if (act === "edit") openRecordForm(tgt.dataset.schema, tgt.dataset.id);
   else if (act === "del") deleteRecord(tgt.dataset.schema, tgt.dataset.id);
   else if (act === "go") location.hash = tgt.dataset.href.replace(/^#/, "");
-  else if (act === "pay") { DB.update("invoices", tgt.dataset.id, { status: "paid" }); toast(t("common.saved")); }
+  else if (act === "pay") { if (!DB.allow("write")) return; DB.update("invoices", tgt.dataset.id, { status: "paid" }); toast(t("common.saved")); }
   else if (act === "po-draft") {
     const po = createPurchaseFromReorder();
     toast(po ? t("inv.po.title") + ": " + po.lines.length : t("inv.po.nothing"));
@@ -4041,6 +4060,7 @@ document.addEventListener("click", (e) => {
     renderPage();
   }
   else if (act === "stage") {
+    if (!DB.allow("write")) return;
     const l = DB.data.leads.find((x) => x.id === tgt.dataset.id);
     const i = STAGES.indexOf(l.stage) + Number(tgt.dataset.dir);
     if (i >= 0 && i < STAGES.length) { DB.update("leads", l.id, { stage: STAGES[i], probability: STAGES[i] === "won" ? 100 : STAGES[i] === "lost" ? 0 : l.probability }); }
@@ -4093,7 +4113,7 @@ document.addEventListener("click", (e) => {
     toast(t("common.export_done"));
   }
   else if (act === "resetdemo") {
-    confirmDialog(t("common.reset_demo"), t("common.reset_demo_q"), () => { DB.reset(); toast(t("common.reset_done")); });
+    confirmDialog(t("common.reset_demo"), t("common.reset_demo_q"), () => { if (!DB.reset()) return; toast(t("common.reset_done")); });
   }
 });
 
@@ -4113,14 +4133,14 @@ document.addEventListener("change", (e) => {
     const rd = new FileReader();
     rd.onload = () => {
       const res = DB.importJSON(String(rd.result || ""));
-      toast(res.ok ? t("set.import_ok") : t("set.import_err"), res.ok ? "ok" : "err");
+      if (res.reason !== "denied") toast(res.ok ? t("set.import_ok") : t("set.import_err"), res.ok ? "ok" : "err");
       if (res.ok) renderPage();
     };
     rd.onerror = () => toast(t("set.import_err"), "err");
     rd.readAsText(f);
     return;
   }
-  if (el.dataset && el.dataset.act === "taskStatus") { DB.update("tasks", el.dataset.id, { status: el.value }); toast(t("common.saved")); return; }
+  if (el.dataset && el.dataset.act === "taskStatus") { if (!DB.allow("write")) { renderPage(); return; } DB.update("tasks", el.dataset.id, { status: el.value }); toast(t("common.saved")); return; }
   if (el.id === "taskStatus") { UI.taskStatus = el.value; renderPage(); return; }
   if (el.id === "taskPriority") { UI.taskPriority = el.value; renderPage(); return; }
   if (el.id === "taskProject") { UI.taskProject = el.value; renderPage(); return; }
@@ -4141,6 +4161,8 @@ async function init() {
     try { await Promise.race([DB.init(), new Promise((r) => setTimeout(r, 2500))]); } catch (e) {}
   }
   if (!DB.data || !DB.data.customers) DB.load();
+  if (typeof Tenancy !== "undefined" && Tenancy.applyRole) Tenancy.applyRole();
+  DB.onDeny = () => toast(t("team.denied") + " (" + Tenancy.roles[Tenancy.role()][APP.lang] + ")", "err");
   applyTheme();
   document.getElementById("root").innerHTML = shellHTML();
   DB.on(() => renderPage());
