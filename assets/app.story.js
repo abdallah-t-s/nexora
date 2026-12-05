@@ -602,7 +602,7 @@ document.addEventListener("pointerdown", (e) => {
     const r = cv.getBoundingClientRect(), k = cv.width / r.width, ctx = cv.getContext("2d");
     STORY.pad = { cv, ctx, k, rx: r.left, ry: r.top }; STORY.padHist = STORY.padHist || []; STORY.padHist.push(ctx.getImageData(0, 0, cv.width, cv.height)); if (STORY.padHist.length > 20) STORY.padHist.shift(); STORY.pad.tool = stVal("st_tool") || "free"; STORY.pad.x0 = (e.clientX - r.left) * k; STORY.pad.y0 = (e.clientY - r.top) * k; STORY.pad.snap = STORY.padHist[STORY.padHist.length - 1]; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = stVal("st_ink") || "#1a1a2e"; ctx.lineWidth = Number(stVal("st_brush")) || 4;
     const x = (e.clientX - r.left) * k, y = (e.clientY - r.top) * k;
-    if (STORY.pad.tool === "text") { const tb = document.getElementById("st_text"), tx = tb ? String(tb.value || "").trim() : ""; if (tx) { ctx.font = "600 " + ((Number(stVal("st_brush")) || 4) * 4 + 8) + "px system-ui, sans-serif"; ctx.fillStyle = ctx.strokeStyle; ctx.textBaseline = "middle"; ctx.fillText(tx, x, y); } STORY.pad = null; STORY.padInk = true; return; }
+    if (STORY.pad.tool === "text") { const tb = document.getElementById("st_text"), tx = tb ? String(tb.value || "").trim() : ""; if (tx) { ctx.font = "600 " + ((Number(stVal("st_brush")) || 4) * 4 + 8) + "px system-ui, sans-serif"; ctx.fillStyle = ctx.strokeStyle; ctx.textBaseline = "middle"; ctx.direction = "ltr"; ctx.textAlign = "left"; ctx.fillText(tx, x, y); } STORY.pad = null; STORY.padInk = true; return; }
     ctx.beginPath(); ctx.moveTo(x, y); if (STORY.pad.tool === "free") { ctx.lineTo(x + 0.01, y + 0.01); ctx.stroke(); } STORY.padInk = true; return;
   }
   const actor = e.target.closest && e.target.closest(".st-actor");
