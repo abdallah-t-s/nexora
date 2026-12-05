@@ -231,10 +231,11 @@ def build_app():
     teamjs = bundle_js(["teamx.js", "app13.js"])
     pcaljs = bundle_js(["pcalx.js", "app14.js"])
     docsjs = bundle_js(["docx.js", "app15.js"])
+    searchjs = bundle_js(["searchx.js", "app16.js"])
     _, cssh = write_asset("app.css", css)
     lazy = [("or", orjs), ("ledger", ledgerjs), ("hr", hrjs), ("cal", caljs), ("auto", autojs),
             ("risk", riskjs), ("intel", inteljs), ("twin", twinjs), ("continuity", contjs),
-            ("story", storyjs), ("team", teamjs), ("pcal", pcaljs), ("docs", docsjs)]
+            ("story", storyjs), ("team", teamjs), ("pcal", pcaljs), ("docs", docsjs), ("search", searchjs)]
     lazyh = {}
     for lname, ljs in lazy:
         _, lh = write_asset("app.%s.js" % lname, ljs)
