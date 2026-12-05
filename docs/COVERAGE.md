@@ -13,7 +13,7 @@ statuses only:
 | --- | --- | --- |
 | 1. Business Operating System | Working for the core modules, Limited for the rest | `app.js`, `app2.js` |
 | 2. AI Intelligence System | Limited: a local engine, no model | `insights.js`, `app4.js` (AI screen) |
-| 3. Operations Research & Optimization | Working: 12 models | `or.js`, `app3.js` |
+| 3. Operations Research & Optimization | Working: the whole engine, 15 of its 17 modules | `or.js`, `app3.js` |
 | 4. Automation & Integration | Working for the local rule engine, Limited for the rest | `auto.js` (its own bundle) |
 | 5. Personal Life Operating System | Working for the core, Limited for the rest | `app.js` (Personal) |
 | 6. Intelligence & Ecosystem | Limited: BI, twin, prediction; the rest needs a server | `twin.js`, `app4.js` |
@@ -48,17 +48,28 @@ statuses only:
 
 ## 6. Operations Research & Optimization
 
-Working, each with inputs, method, result and assumptions on screen:
+Every model has inputs, a method, a result and its assumptions on screen, and each one is a
+pure function in `or.js` with node tests behind it.
 
-6.2 Linear programming (simplex, shadow prices by re-solve) · 6.3 Integer programming (0/1
-knapsack, exact by dynamic programming) · 6.5 Dynamic programming (the knapsack solver) · 6.6
-Game theory (zero-sum, mixed strategies by LP) · 6.7 Queuing (M/M/1) · 6.8 Inventory
-optimisation (EOQ, reorder point, safety stock) · 6.9 Transportation · 6.10 Assignment
-(Hungarian) · 6.11 Network optimisation (shortest path, maximum flow, minimum cut) · 6.12
-Forecasting (trend, seasonality, MAPE) · 6.13 Simulation (Monte Carlo, seeded) · 6.14 Decision
-theory (EMV, EVPI, minimax regret) · 6.15 Critical path · 6.17 Optimisation centre.
-
-Not built: 6.4 non-linear programming, 6.16 the AI-plus-optimisation hybrid (needs a model).
+| § | Module | Status | Notes |
+| --- | --- | --- | --- |
+| 6.1 | Optimization engine | Working | The solver library in `or.js`: pure functions, no page access, covered by the node tests |
+| 6.2 | Linear programming | Working | Simplex, shadow prices by re-solve |
+| 6.3 | Integer programming | Working | 0/1 knapsack, exact by dynamic programming |
+| 6.4 | Nonlinear programming | Needs a server | Not built. A real solver needs a numerical library or a service, and no placeholder is shown |
+| 6.5 | Dynamic programming | Working | The knapsack solver |
+| 6.6 | Game theory | Working | Zero-sum games, mixed strategies by LP |
+| 6.7 | Queuing theory | Working | M/M/1 |
+| 6.8 | Inventory optimization | Working | EOQ, reorder point, safety stock |
+| 6.9 | Transportation models | Working | A cost table to an optimal plan |
+| 6.10 | Assignment models | Working | Hungarian method |
+| 6.11 | Network optimization | Working | Shortest path, maximum flow, minimum cut |
+| 6.12 | Forecasting | Working | Trend and seasonality, with the error measured by MAPE |
+| 6.13 | Simulation | Working | Monte Carlo, seeded so a run repeats |
+| 6.14 | Decision theory | Working | EMV, EVPI, minimax regret |
+| 6.15 | Project scheduling & critical path | Working | Forward and backward pass over task dependencies |
+| 6.16 | AI + operations research | Needs a server | Needs a model |
+| 6.17 | Optimization & decision centre | Working | The screen that runs every model and shows method and assumptions next to the result |
 
 ## 7. Automation & Integration
 
@@ -72,9 +83,19 @@ Not built: 6.4 non-linear programming, 6.16 the AI-plus-optimisation hybrid (nee
 
 ## 8. Personal Life Operating System
 
-Working: 8.1 dashboard, 8.2 tasks, 8.3 goals, 8.4 habits, 8.6 personal finance — on a store
-separate from business data. Limited: 8.5 personal calendar (dates only), 8.8 personal
-assistant (the same local engine). Not built: 8.7 learning and knowledge (needs storage).
+A second store, separate from the business data: nothing here mixes with the company records,
+and the backup carries both.
+
+| § | Module | Status | Notes |
+| --- | --- | --- | --- |
+| 8.1 | Personal dashboard | Working | On the personal store |
+| 8.2 | Personal tasks | Working | Same CRUD, filters and tests as the business task module |
+| 8.3 | Goals & planning | Working | On the personal store |
+| 8.4 | Habit management | Working | On the personal store |
+| 8.5 | Personal calendar | Limited | Dates only; reminders and recurring rules need a server |
+| 8.6 | Personal finance | Working | On the personal store, separate from the business ledger |
+| 8.7 | Learning & knowledge | Needs a server | Not built; no placeholder screen exists |
+| 8.8 | Personal AI assistant | Limited | The same local engine as 5.1, on personal data; a model needs a server |
 
 ## 9. Intelligence & Ecosystem
 
@@ -104,9 +125,16 @@ assistant (the same local engine). Not built: 8.7 learning and knowledge (needs 
 
 ## Totals
 
-- Working: 20 modules or systems.
-- Limited: 8, each with its ceiling stated on screen and in `MODULE_STATE`.
-- Needs a server: 16, each named as not built rather than mocked.
+Counted over the 75 numbered modules in the specification (sections 4 to 9, then the platform
+systems 10 to 15). `python3 docs/count_coverage.py` derives these numbers from the tables above,
+`--check` fails if they drift from it, and the build runs that check.
+
+- Working: 35 modules (47%).
+- Limited: 12, each with its ceiling stated on screen and in `MODULE_STATE`.
+- Needs a server: 28, each named as not built rather than mocked.
+
+Separately, the app has 22 screens, and each one states its own status in `MODULE_STATE`: 9
+complete and 13 limited. That is a per-screen count, not the per-module count above.
 
 The honest summary: the business core, the operations-research engine, the local intelligence
 layer and the personal space are real and tested. Everything that needs accounts, outside data
