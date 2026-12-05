@@ -1,18 +1,12 @@
 /* ---- contx.js ---- */
-/* ==========================================================================
-   NEXORA business continuity maths (pure, no DOM): backup inspection before a
-   restore, and a health check of the data in this browser.
-   ========================================================================== */
 var CONT_COLLECTIONS = ["customers", "leads", "projects", "tasks", "invoices", "expenses", "employees", "inventory", "notes", "purchases", "attendance", "leaves", "appointments", "notifications", "automations", "autoLog", "risks", "scenarios"];
 
-/* FNV-1a, 32 bit, as 8 hex digits. A quick fingerprint to compare two backups, not a security hash. */
 function contHash(str) {
   var h = 0x811c9dc5; str = String(str);
   for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = (h + ((h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24))) >>> 0; }
   return ("00000000" + h.toString(16)).slice(-8);
 }
 
-/* Row-level problems in one business data object: rows that are not objects, rows with no id, duplicate ids. */
 function contHealth(biz) {
   var issues = [], counts = {}, total = 0; biz = biz || {};
   CONT_COLLECTIONS.forEach(function (k) {
@@ -27,7 +21,6 @@ function contHealth(biz) {
   return { counts: counts, total: total, issues: issues, ok: issues.length === 0 };
 }
 
-/* Inspect backup text before it replaces anything. current = the live business data, used for the side-by-side counts. */
 function contInspect(text, current) {
   var parsed; try { parsed = JSON.parse(text); } catch (e) { return { ok: false, reason: "parse" }; }
   if (!parsed || typeof parsed !== "object") return { ok: false, reason: "shape" };
@@ -41,16 +34,9 @@ function contInspect(text, current) {
     hasPersonal: !!(parsed.personal && Array.isArray(parsed.personal.tasks)), fingerprint: contHash(JSON.stringify(biz))
   };
 }
-/* Safe to restore: it is a NEXORA export and no row problem was found. Anything else needs the user to see it first. */
 function contSafe(info) { return !!(info && info.ok && !info.foreign && info.issues.length === 0); }
 
 /* ---- app11.js ---- */
-/* ==========================================================================
-   NEXORA business continuity screen (own bundle, assets/app.continuity.js).
-   Health of the data in this browser, a backup download, and a restore that
-   shows what it will change first and saves a safety copy of the current data.
-   Maths: contx.js.
-   ========================================================================== */
 var CONT = { text: "", info: null };
 function contDownload(name) {
   const blob = new Blob([DB.exportJSON()], { type: "application/json" });
