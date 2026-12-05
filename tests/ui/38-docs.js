@@ -9,16 +9,20 @@ ok("Docs: the screen states what it does not read", /PDF|بي دي إف|Word/.te
 ok("Docs: the empty state explains what to add", /txt|نصي/.test(D().body.innerText));
 
 async function dcAdd(name, text, type) {
+  /* wait on the app's own read promise, and compare against the count before this add, so a
+     second add cannot pass on the first one's row */
+  const before = ev("(DB.data.docfiles||[]).length");
   for (let attempt = 0; attempt < 3; attempt++) {
     const dt = new (W().DataTransfer)();
     dt.items.add(new (W().File)([text], name, { type: type || "text/plain" }));
     const inp = q("#doc_file"); if (!inp) { await wait(200); continue; }
     inp.files = dt.files;
     click("[data-act='doc-add']");
-    for (let i = 0; i < 60 && ev("(DB.data.docfiles||[]).length") === 0; i++) await wait(100);
-    if (ev("(DB.data.docfiles||[]).length") > 0) break;
+    await ev("lastRead()");
+    await wait(150);
+    if (ev("(DB.data.docfiles||[]).length") > before) return;
   }
-  await wait(300);
+  await wait(200);
 }
 
 await dcAdd("policy.md", "# سياسة الخصم\nالحد الأقصى للخصم 12% للعقود السنوية.\nأي استثناء محتاج موافقة.");
