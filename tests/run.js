@@ -235,6 +235,7 @@ var DB = {
 `;
 vm.runInContext(fixture, ctx);
 vm.runInContext(fs.readFileSync(path.join(root, "src/js/domain.js"), "utf8"), ctx);
+vm.runInContext(fs.readFileSync(path.join(root, "src/js/auto.js"), "utf8"), ctx);
 const call = (expr) => vm.runInContext(expr, ctx);
 
 ok("Finance: revenue sums only paid invoices in range", close(call("businessTotals().revenue"), 1500), call("businessTotals().revenue"));
@@ -439,6 +440,67 @@ const day = JSON.parse(call(`JSON.stringify(appointmentsOn("2026-12-06", [
   {id:"y",date:"2026-12-06",start:"09:00",end:"09:30"},
   {id:"z",date:"2026-12-07",start:"09:00",end:"09:30"}]))`));
 ok("Calendar: a day lists its appointments in time order", day.length === 2 && day[0].id === "y" && day[1].id === "x", day.map((d) => d.id).join(","));
+
+
+/* ---------------------------- automation rules ----------------------------- */
+console.log("\n-- Automation rule engine");
+
+vm.runInContext(`
+var Tenancy = { stamp: function (rec) { rec.company_id = "cmp_test"; rec.owner_id = "usr_test"; } };
+DB.save = function () {};
+DB.data.leaves = [
+  { id: "lv1", empId: "em1", type: "annual", from: "2026-12-20", to: "2026-12-21", status: "pending" },
+  { id: "lv2", empId: "em1", type: "annual", from: "2026-12-01", to: "2026-12-02", status: "approved" }
+];
+DB.data.projects[0].end = "2026-12-10";
+DB.data.projects[1].end = "2027-03-01";
+DB.data.invoices.push({ id: "i9", number: "INV-9", customer: "B", amount: 900, status: "paid", issue: "2026-09-01", due: "2026-09-15" });
+`, ctx);
+
+ok("Automation: five starter rules, all off", call("automationList().length") === 5 && call("automationList().every(function(a){return !a.enabled;})") === true);
+vm.runInContext('DB.data.automations.push({ id: "aut_old", key: "escalate_task", enabled: true });', ctx);
+ok("Automation: a legacy key-only rule is migrated to a trigger and an action", call('(function(){var a = automationList().filter(function(x){return x.id==="aut_old"})[0]; return a.trigger === "task_overdue" && a.action === "raise_priority" && a.key === undefined;})()') === true);
+ok("Automation: the migrated rule keeps its enabled state", call('DB.data.automations.filter(function(x){return x.id==="aut_old"})[0].enabled') === true);
+vm.runInContext('DB.data.automations = DB.data.automations.filter(function(x){return x.id!=="aut_old"});', ctx);
+
+ok("Automation: the overdue-invoice trigger finds the one late invoice", call("ruleItems({trigger:'invoice_overdue',param:0}).length") === 1);
+ok("Automation: a 30-day threshold excludes a 20-day-old invoice", call("ruleItems({trigger:'invoice_overdue',param:30}).length") === 0);
+ok("Automation: the amount trigger counts only unpaid invoices over it", call("ruleItems({trigger:'invoice_amount',param:100}).length") === 2 && call("ruleItems({trigger:'invoice_amount',param:5000}).length") === 0);
+ok("Automation: the low-stock trigger finds only the item under its reorder point", call("ruleItems({trigger:'stock_low',param:0}).length") === 1);
+ok("Automation: the overdue-task trigger finds the open late task", call("ruleItems({trigger:'task_overdue',param:0}).length") === 1);
+ok("Automation: the leave trigger finds only the pending request", call("ruleItems({trigger:'leave_pending',param:0}).length") === 1);
+ok("Automation: the project-deadline trigger uses its day window", call("ruleItems({trigger:'project_deadline',param:7}).length") === 1 && call("ruleItems({trigger:'project_deadline',param:2}).length") === 0);
+ok("Automation: the expense trigger stays inside the current month", call("ruleItems({trigger:'expense_large',param:300}).length") === 1);
+
+const autoTasks0 = call("DB.data.tasks.length");
+vm.runInContext('setAutomation("aut_overdue_invoice", true); setAutomation("aut_low_stock", true);', ctx);
+const ar1 = JSON.parse(call("JSON.stringify(runAutomations())"));
+ok("Automation: one run creates a task for every match", ar1.created === 2 && call("DB.data.tasks.length") === autoTasks0 + 2, JSON.stringify(ar1));
+ok("Automation: created tasks carry the rule marker and the tenant fields", call('DB.data.tasks.filter(function(x){return x.autoKey;}).every(function(x){return x.autoKey.indexOf("rl:")===0 && !!x.company_id;})') === true);
+const ar2 = JSON.parse(call("JSON.stringify(runAutomations())"));
+ok("Automation: a second run creates nothing and reports the skips", ar2.created === 0 && ar2.skipped === 2, JSON.stringify(ar2));
+ok("Automation: every rule run writes one log line", call("DB.data.autoLog.length") === 4, call("DB.data.autoLog.length"));
+
+vm.runInContext('setAutomation("aut_overdue_task", true);', ctx);
+const ar3 = JSON.parse(call("JSON.stringify(runAutomations())"));
+ok("Automation: the priority rule raises the late task", ar3.changed === 1 && call('DB.data.tasks.filter(function(x){return x.status!=="done" && x.due && x.due < todayISO() && x.priority!=="urgent";}).length') === 0, JSON.stringify(ar3));
+const ar4 = JSON.parse(call("JSON.stringify(runAutomations())"));
+ok("Automation: an already urgent task is not counted twice", ar4.changed === 0, JSON.stringify(ar4));
+
+vm.runInContext('DB.data.automations.push({ id:"aut_note", name:"متابعة عميل", nameEn:"Follow up", trigger:"customer_idle", param:60, action:"create_note", enabled:true });', ctx);
+const autoNotes0 = call("(DB.data.notes||[]).length");
+const ar5 = JSON.parse(call("JSON.stringify(runAutomations())"));
+ok("Automation: the note rule writes one note per idle customer", ar5.created === 1 && call("(DB.data.notes||[]).length") === autoNotes0 + 1, JSON.stringify(ar5));
+ok("Automation: the note is tagged automation and keeps its marker", call('DB.data.notes.some(function(n){return n.tags==="automation" && !!n.autoKey;})') === true);
+const ar6 = JSON.parse(call("JSON.stringify(runAutomations())"));
+ok("Automation: the note rule does not write a second note", ar6.created === 0, JSON.stringify(ar6));
+
+ok("Automation: raise-priority with the stock trigger is refused", call('ruleCheck({trigger:"stock_low", action:"raise_priority", param:0})').length > 0);
+ok("Automation: an unknown trigger is refused", call('ruleCheck({trigger:"nope", action:"create_task"})').length > 0);
+ok("Automation: a runnable pair passes the check", call('ruleCheck({trigger:"stock_low", action:"create_task", param:0})') === "");
+const autoBad = JSON.parse(call('JSON.stringify(ruleRun({ id:"aut_bad", trigger:"stock_low", action:"raise_priority", param:0 }))'));
+ok("Automation: an invalid rule runs nothing and says so", autoBad.invalid === true && autoBad.created === 0, JSON.stringify(autoBad));
+ok("Automation: a disabled rule is skipped by the runner", call('(function(){setAutomation("aut_low_stock", false); var before = DB.data.tasks.length; runAutomations(); return DB.data.tasks.length === before;})()') === true);
 
 console.log("\n-- Per-module result");
 Object.keys(byModule).forEach((m) => console.log("  " + m.padEnd(16) + " pass=" + byModule[m].pass + " fail=" + byModule[m].fail));
