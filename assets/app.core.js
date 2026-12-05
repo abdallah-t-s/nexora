@@ -38,6 +38,7 @@ const I18N = {
     "nav.tasks": "المهام", "nav.finance": "المالية", "nav.ledger": "الدفتر", "ledger.title": "الدفتر المحاسبي", "ledger.tab.tb": "ميزان المراجعة", "ledger.tab.pl": "الأرباح والخسائر", "ledger.tab.bs": "الميزانية", "ledger.postings": "حسابات متحركة", "ledger.accounts": "حساب", "ledger.debits": "إجمالي المدين", "ledger.credits": "إجمالي الدائن", "ledger.total": "إجمالي", "ledger.period": "من القيود المسجلة", "ledger.balanced": "متوازن", "ledger.unbalanced": "غير متوازن", "ledger.account": "الحساب", "ledger.debit": "مدين", "ledger.credit": "دائن", "ledger.balance": "الرصيد", "ledger.revenue": "الإيرادات", "ledger.expense": "المصروفات", "ledger.net": "صافي الربح", "ledger.margin": "هامش الربح", "ledger.assets": "الأصول", "ledger.liabilities": "الالتزامات", "ledger.equity": "حقوق الملكية", "ledger.check": "الأصول = الالتزامات + حقوق الملكية", "ledger.tb_note": "ميزان مراجعة بالقيود المزدوجة: مجموع المدين لازم يساوي مجموع الدائن.", "ledger.pl_note": "الإيرادات ناقص المصروفات من نفس القيود.", "ledger.bs_note": "الأصول والالتزامات وحقوق الملكية بما فيها ربح الفترة.", "ledger.empty": "مفيش قيود بعد", "ledger.empty_hint": "أضف فاتورة أو مصروف من المالية، والقيود بتتسجل تلقائيًا.", "ledger.type.asset": "أصول", "ledger.type.liability": "التزامات", "ledger.type.equity": "حقوق ملكية", "ledger.type.income": "إيرادات", "ledger.type.expense": "مصروفات", "ledger.sub": "كل فاتورة ومصروف بيتسجلوا طرفين متساويين، وميزان المراجعة والأرباح والميزانية كلهم محسوبين من نفس القيود.", "nav.hr": "الموارد البشرية",
     "nav.inventory": "المخزون", "nav.or": "بحوث العمليات", "nav.personal": "حياة شخصية",
     "nav.ai": "الذكاء والتحليلات", "nav.bi": "لوحات التحليل", "nav.twin": "التوأم الرقمي", "nav.continuity": "استمرارية الأعمال", "nav.pcal": "التقويم الشخصي", "nav.story": "وضع القصة", "nav.team": "الفريق والصلاحيات", "nav.companies": "الشركات", "team.denied": "الدور الحالي مش مسموحله بالعملية دي", "nav.automation": "الأتمتة والتكامل", "nav.risk": "المخاطر", "nav.intel": "ذكاء العملاء", "nav.settings": "الإعدادات", "nav.search": "البحث الشامل", "nav.notifications": "الإشعارات", "nav.plans": "الاشتراك والخطط", "nav.operations": "إدارة العمليات", "nav.strategy": "التخطيط الاستراتيجي", "nav.learning": "التعلم والمعرفة", "ops.newProc": "إجراء جديد",
+  "nav.holding": "الشركات القابضة",
     "nav.eco": "المنظومة", "nav.group.business": "منظومة الأعمال", "nav.group.intel": "الذكاء والقرار",
     "nav.group.personal": "المساحة الشخصية", "nav.group.system": "النظام",
 
@@ -293,6 +294,7 @@ const I18N = {
     "nav.dashboard": "Command Center", "nav.calendar": "Calendar", "nav.docs": "Documents", "nav.knowledge": "Knowledge", "nav.crm": "CRM & Sales", "nav.projects": "Projects",
     "nav.tasks": "Tasks", "nav.finance": "Finance", "nav.ledger": "Ledger", "ledger.title": "General ledger", "ledger.tab.tb": "Trial balance", "ledger.tab.pl": "Profit & loss", "ledger.tab.bs": "Balance sheet", "ledger.postings": "accounts in use", "ledger.accounts": "accounts", "ledger.debits": "Total debits", "ledger.credits": "Total credits", "ledger.total": "total", "ledger.period": "from posted entries", "ledger.balanced": "Balanced", "ledger.unbalanced": "Not balanced", "ledger.account": "Account", "ledger.debit": "Debit", "ledger.credit": "Credit", "ledger.balance": "Balance", "ledger.revenue": "Revenue", "ledger.expense": "Expenses", "ledger.net": "Net profit", "ledger.margin": "Net margin", "ledger.assets": "Assets", "ledger.liabilities": "Liabilities", "ledger.equity": "Equity", "ledger.check": "Assets = liabilities + equity", "ledger.tb_note": "Double-entry trial balance: total debits must equal total credits.", "ledger.pl_note": "Revenue minus expenses, from the same entries.", "ledger.bs_note": "Assets, liabilities and equity including the period result.", "ledger.empty": "No entries yet", "ledger.empty_hint": "Add an invoice or an expense in Finance and the entries post automatically.", "ledger.type.asset": "asset", "ledger.type.liability": "liability", "ledger.type.equity": "equity", "ledger.type.income": "income", "ledger.type.expense": "expense", "ledger.sub": "Every invoice and expense is posted twice, and the trial balance, profit and loss and balance sheet are all derived from those same entries.", "nav.hr": "HR", "nav.inventory": "Inventory",
     "nav.or": "Operations Research", "nav.personal": "Personal Life", "nav.ai": "AI & Insights", "nav.bi": "BI Dashboards", "nav.twin": "Digital Twin", "nav.continuity": "Continuity", "nav.pcal": "Personal calendar", "nav.story": "Story Mode", "nav.team": "Team & roles", "nav.companies": "Companies", "team.denied": "The current role is not allowed to do this",
+  "nav.holding": "Holding",
     "nav.automation": "Automation", "nav.risk": "Risk", "nav.intel": "Customer intel", "nav.settings": "Settings", "nav.search": "Central search", "nav.notifications": "Notifications", "nav.plans": "Subscription & plans", "nav.operations": "Operations", "nav.strategy": "Strategic planning", "nav.learning": "Learning & knowledge", "ops.newProc": "New procedure", "nav.eco": "Ecosystem",
     "nav.group.business": "Business OS", "nav.group.intel": "Intelligence & Decisions",
     "nav.group.personal": "Personal space", "nav.group.system": "System",
@@ -539,6 +541,7 @@ Object.assign(I18N.ar, {
     "cal.kind.appt": "موعد",
   "note.team": "أدوار وأعضاء على الجهاز ده بس: مفيش حسابات ولا تسجيل دخول ولا كلمات سر من غير سيرفر. تغيير الدور هنا معاينة تمنع التعديل في السجلات الأساسية، مش حماية: أي حد على المتصفح ده يقدر يرجّعه.",
   "note.companies": "أكتر من شركة على الجهاز ده، كل واحدة بياناتها لوحدها وبتتحفظ لوحدها، والنسخة الاحتياطية بتشمل كل الشركات. الشركات دي على الجهاز ده بس: حسابات حقيقية ومشاركة الفريق في نفس الشركة محتاجين سيرفر.",
+  "note.holding": "نظرة مجمّعة على كل الشركات اللي على الجهاز: إيراد محصّل ومصروفات وصافي ومستحقات لكل شركة، وإجمالي المجموعة، ونصيب كل شركة من الإيراد، ومؤشر تركّز. الأرقام كلها محسوبة من سجلات كل شركة. القوائم المجمّعة المحاسبية الحقيقية والحسابات المشتركة والصلاحيات بين الشركات محتاجة سيرفر، والشاشة بتقول كده.",
   "note.continuity": "نسخ احتياطي واستعادة كاملين على جهازك: فحص النسخة قبل الاستعادة ونسخة أمان تلقائية. الحفظ على سحابة أو جهاز تاني محتاج سيرفر.",
   "note.pcal": "تقويم شخصي على الجهاز: مواعيد بتاريخ ووقت بداية ونهاية، كشف تعارض، أجندة اليوم، ونقل الموعد يوم. تنبيه بيفتح لوحده والتطبيق مقفول محتاج سيرفر.",
   "note.learning": "خطط دراسية بمواضيعها وساعاتها، وملاحظات مربوطة بموضوع، ومصادر بأنواعها، ومهارات بمستوى حالي ومستهدف، وكل ده في المساحة الشخصية المنفصلة عن بيانات الشركة. التقدم والمواضيع والملاحظات المحسوبة كلهم من السجلات دي. سحب الكورسات من منصات خارجية ومجموعات المذاكرة المشتركة وتذكير المراجعة محتاجين سيرفر، والشاشة بتقول كده.",
@@ -584,6 +587,7 @@ Object.assign(I18N.en, {
     "cal.kind.appt": "Appointment",
   "note.team": "Roles and members on this device only: no accounts, login or passwords without a server. Switching the role here is a preview that blocks edits to the core records. It is not security: anyone using this browser can switch it back.",
   "note.companies": "More than one company on this device, each with its own data saved on its own, and the backup carries every company. These companies live on this device only: real accounts and a team sharing one company need a server.",
+  "note.holding": "One roll-up over every company on this device: collected revenue, expenses, net and receivables per company, the group total, each company's share of revenue, and a concentration index. Every number is computed from each company's own records. Real consolidated statements, shared accounts and permissions between companies need a server, and the screen says so.",
   "note.continuity": "Full backup and restore on this device: the file is inspected before restoring and a safety copy is saved first. Syncing to a cloud or another device needs a server.",
     "note.docs": "Text files (txt, md, csv, json) are read on your device, stored in the company space, carried in the backup, and searched by a word inside the text. PDF and Word need a parser, and sharing across devices needs a server.",
     "note.pcal": "A personal calendar on this device: events with a date, start and end times, clash detection, a day agenda, and moving an event by a day. A reminder that fires while the app is closed needs a server.",
@@ -1061,6 +1065,13 @@ const Store = {
     this.writeActive();
   },
   companyList() { return this.companies.map((c) => ({ id: c.id, name: c.name, nameEn: c.nameEn })); },
+  async readCompanyDataset(id) {
+    if (!id) return null;
+    if (id === this.activeId) return this.data;
+    const idb = this.storage === "indexeddb" && this.idb.db;
+    const d = idb ? await this.idbGet(this.bizKey(id)) : this.readBiz(id);
+    return d || null;
+  },
   activeCompany() { return this.activeId; },
   emptyBiz(entry) {
     const biz = { version: 1, createdAt: todayISO(), company: { id: entry.id, name: entry.name, nameEn: entry.nameEn } };
@@ -3120,7 +3131,7 @@ const NAV = [
     { id: "bi", icon: "bars" }, { id: "twin", icon: "cube" }, { id: "or", icon: "sigma" }, { id: "ai", icon: "sparkles" }, { id: "intel", icon: "users" }, { id: "risk", icon: "shield" }, { id: "strategy", icon: "bars" }, { id: "automation", icon: "zap" }
   ] },
   { group: "nav.group.personal", items: [{ id: "personal", icon: "heart" }, { id: "pcal", icon: "calendar" }, { id: "learning", icon: "book" }, { id: "story", icon: "sparkles" }] },
-  { group: "nav.group.system", items: [{ id: "plans", icon: "wallet" }, { id: "continuity", icon: "shield" }, { id: "companies", icon: "briefcase" }, { id: "team", icon: "users" }, { id: "settings", icon: "settings" }] }
+  { group: "nav.group.system", items: [{ id: "plans", icon: "wallet" }, { id: "continuity", icon: "shield" }, { id: "companies", icon: "briefcase" }, { id: "holding", icon: "layers" }, { id: "team", icon: "users" }, { id: "settings", icon: "settings" }] }
 ];
 
 function route() {
@@ -3134,7 +3145,7 @@ const MODULE_STATE = {
   personal: "complete", settings: "complete", calendar: "limited", knowledge: "limited",
   projects: "limited", finance: "limited", hr: "limited", inventory: "limited",
   ai: "limited", automation: "limited", risk: "complete", intel: "complete", bi: "complete", twin: "limited"
-, ledger: "limited", search: "limited", notifications: "limited", plans: "limited", continuity: "limited", story: "limited", team: "limited", pcal: "complete", docs: "complete", companies: "complete", operations: "limited", strategy: "limited", learning: "limited" };
+, ledger: "limited", search: "limited", notifications: "limited", plans: "limited", continuity: "limited", story: "limited", team: "limited", pcal: "complete", docs: "complete", companies: "complete", holding: "limited", operations: "limited", strategy: "limited", learning: "limited" };
 function moduleNote(name) {
   if (!nxStarted()) return "";
   const st = MODULE_STATE[name];
@@ -3984,7 +3995,7 @@ function renderBell() {
     "</div>";
 }
 
-const LAZY_BUNDLES = { or: "assets/app.or.js?v=2921ef3b", ledger: "assets/app.ledger.js?v=e5276f89", hr: "assets/app.hr.js?v=5f6a7705", calendar: "assets/app.cal.js?v=fe5b55c5", automation: "assets/app.auto.js?v=bac7f2ed", risk: "assets/app.risk.js?v=b1a6388b", intel: "assets/app.intel.js?v=c1ac8a9f", twin: "assets/app.twin.js?v=4490da6d", continuity: "assets/app.continuity.js?v=2578a5e7", story: "assets/app.story.js?v=7b599412", team: "assets/app.team.js?v=48370a69", pcal: "assets/app.pcal.js?v=18abe440", docs: "assets/app.docs.js?v=c8b415ee", companies: "assets/app.team.js?v=48370a69", search: "assets/app.search.js?v=c5176c5f", notifications: "assets/app.notifications.js?v=7dc2b1d2", plans: "assets/app.plans.js?v=e07ef574", operations: "assets/app.operations.js?v=ebf2d5d4", strategy: "assets/app.strategy.js?v=7048fd49", learning: "assets/app.learning.js?v=75283ebf" };
+const LAZY_BUNDLES = { or: "assets/app.or.js?v=2921ef3b", ledger: "assets/app.ledger.js?v=e5276f89", hr: "assets/app.hr.js?v=5f6a7705", calendar: "assets/app.cal.js?v=fe5b55c5", automation: "assets/app.auto.js?v=bac7f2ed", risk: "assets/app.risk.js?v=b1a6388b", intel: "assets/app.intel.js?v=c1ac8a9f", twin: "assets/app.twin.js?v=4490da6d", continuity: "assets/app.continuity.js?v=2578a5e7", story: "assets/app.story.js?v=7b599412", team: "assets/app.team.js?v=48370a69", pcal: "assets/app.pcal.js?v=18abe440", docs: "assets/app.docs.js?v=c8b415ee", companies: "assets/app.team.js?v=48370a69", search: "assets/app.search.js?v=c5176c5f", notifications: "assets/app.notifications.js?v=7dc2b1d2", plans: "assets/app.plans.js?v=e07ef574", operations: "assets/app.operations.js?v=ebf2d5d4", strategy: "assets/app.strategy.js?v=7048fd49", learning: "assets/app.learning.js?v=75283ebf", holding: "assets/app.holding.js?v=176cd26d" };
 const LAZY_LOADED = {};
 function bundleReady(name) {
   if (!LAZY_BUNDLES[name] || LAZY_LOADED[name]) return true;
@@ -4052,6 +4063,7 @@ function renderPage(focusId) {
     operations: () => (typeof viewOperations === "function" ? viewOperations() : ""),
     strategy: () => (typeof viewStrategy === "function" ? viewStrategy() : ""),
     learning: () => (typeof viewLearning === "function" ? viewLearning() : ""),
+    holding: () => (typeof viewHolding === "function" ? viewHolding() : ""),
     ledger: () => (typeof viewLedger === "function" ? viewLedger(r.p1) : "")
   };
   const page = document.getElementById("page");
