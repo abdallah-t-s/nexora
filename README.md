@@ -14,7 +14,8 @@ space in one connected interface, in Arabic and English, with data stored on the
 ## What actually works in v1
 
 - Command Center with charts computed from the data (revenue vs expenses, pipeline, task mix, project progress, cash flow).
-- CRM: customers and leads with a staged pipeline (create / edit / delete / move stage).
+- CRM: customers and leads with a staged pipeline (create / edit / delete / move stage), and a
+  Customer 360 page per customer (invoices, billed / paid / outstanding / overdue, projects, leads, open tasks).
 - Projects: list, per-project overview, Gantt from task dates, task table.
 - Tasks: full CRUD, filters, search, inline status.
 - Finance: invoices (mark paid), expenses, month-by-month cash flow.
@@ -105,7 +106,7 @@ The source and history are in the GitHub repo, so the project itself can be rebu
 
 Two layers, neither of them deployed with the site.
 
-1. `node tests/run.js` — 53 assertions, no DOM. The OR engine (simplex, shadow prices by
+1. `node tests/run.js` — 53 assertions, no DOM, with a per-module pass/fail summary at the end. The OR engine (simplex, shadow prices by
    re-solve, Hungarian checked against brute force over every assignment, transportation
    checked against an enumeration optimum, EOQ/ROP from the closed form, CPM duration and
    critical path, forecast on a clean trend, M/M/1 queueing) and the finance and domain
@@ -113,7 +114,7 @@ Two layers, neither of them deployed with the site.
    monthly cash flow, task stats, project progress, personal budget and goals, computed
    alerts). Each expected value is computed independently inside the test, not copied from
    the code under test.
-2. `dist/tests.html` — 71 assertions driving the real pages in an iframe: CRUD on every
+2. `dist/tests.html` — 76 assertions driving the real pages in an iframe: CRUD on every
    module, pipeline moves, invoice payment, OR results rendered, personal-space isolation,
    backup round-trip and rejection of a malformed file, language and theme switching, global
    search, alerts, and the tenancy/permission model.
@@ -136,7 +137,7 @@ There are no keys or tokens in the repo; the counter uses a public hit endpoint 
 
 ## Verified behaviour
 
-- 53 unit assertions (node) and 71 UI assertions (headless browser), all passing. They cover CRM, pipeline, tasks, finance, HR,
+- 53 unit assertions (node) and 76 UI assertions (headless browser), all passing. They cover CRM, pipeline, tasks, finance, HR,
   inventory, all seven OR models against known answers, personal-space isolation,
   export/import round-trip and rejection of a malformed backup, language switch, theme,
   search and alerts.
