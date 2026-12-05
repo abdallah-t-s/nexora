@@ -81,8 +81,32 @@ def bundle_css(files):
     return "\n".join(read("css", f) for f in files)
 
 
+def strip_comments(text):
+    """Drop comment-only lines before shipping. The source keeps every comment; the browser
+    does not need them, and on a 3G phone the core bundle is the download that matters.
+    Only whole lines are removed, so a `//` inside a string is never touched."""
+    out, in_block = [], False
+    for line in text.split("\n"):
+        t = line.strip()
+        if in_block:
+            if "*/" in t:
+                in_block = False
+                rest = t.split("*/", 1)[1].strip()
+                if rest:
+                    out.append(rest)
+            continue
+        if t.startswith("/*"):
+            if "*/" not in t[2:]:
+                in_block = True
+            continue
+        if t.startswith("//"):
+            continue
+        out.append(line)
+    return "\n".join(out)
+
+
 def bundle_js(files):
-    return "\n".join("/* ---- %s ---- */\n%s" % (f, read("js", f)) for f in files)
+    return "\n".join("/* ---- %s ---- */\n%s" % (f, strip_comments(read("js", f))) for f in files)
 
 
 def write_asset(name, text):
@@ -206,10 +230,11 @@ def build_app():
     storyjs = bundle_js(["storyx.js", "app12.js"])
     teamjs = bundle_js(["teamx.js", "app13.js"])
     pcaljs = bundle_js(["pcalx.js", "app14.js"])
+    docsjs = bundle_js(["docx.js", "app15.js"])
     _, cssh = write_asset("app.css", css)
     lazy = [("or", orjs), ("ledger", ledgerjs), ("hr", hrjs), ("cal", caljs), ("auto", autojs),
             ("risk", riskjs), ("intel", inteljs), ("twin", twinjs), ("continuity", contjs),
-            ("story", storyjs), ("team", teamjs), ("pcal", pcaljs)]
+            ("story", storyjs), ("team", teamjs), ("pcal", pcaljs), ("docs", docsjs)]
     lazyh = {}
     for lname, ljs in lazy:
         _, lh = write_asset("app.%s.js" % lname, ljs)
@@ -226,7 +251,7 @@ def build_app():
         cssv=cssh, jsv=coreh)
     p = OUT / "app.html"
     p.write_text(html, encoding="utf-8")
-    return p, len(html), {"css": len(css), "core": len(core), "or": len(orjs), "orhash": orh, "ledger": len(ledgerjs), "hr": len(hrjs), "cal": len(caljs), "auto": len(autojs), "risk": len(riskjs), "intel": len(inteljs), "twin": len(twinjs), "continuity": len(contjs), "story": len(storyjs), "team": len(teamjs), "pcal": len(pcaljs)}
+    return p, len(html), {"css": len(css), "core": len(core), "or": len(orjs), "orhash": orh, "ledger": len(ledgerjs), "hr": len(hrjs), "cal": len(caljs), "auto": len(autojs), "risk": len(riskjs), "intel": len(inteljs), "twin": len(twinjs), "continuity": len(contjs), "story": len(storyjs), "team": len(teamjs), "pcal": len(pcaljs), "docs": len(docsjs)}
 
 
 if __name__ == "__main__":
