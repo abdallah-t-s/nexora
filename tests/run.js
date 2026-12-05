@@ -857,5 +857,20 @@ ok("Notif: unknown saved settings fall back to the defaults", (function () { con
 ok("Notif: the counts cover every kind, including the empty ones", (function () { const c = NF.counts(nfMerged); return Object.keys(c).length === 12 && c.task === 1 && c.ai === 0; })());
 ok("Notif: unread counts only what has not been read", NF.unread(nfMerged) === nfMerged.filter(function (n) { return !n.read; }).length);
 
+
+/* ------------------------------- plans ------------------------------------ */
+const PL = require(path.join(root, "src/js/plansx.js"));
+ok("Plans: the five plans the specification names exist", PL.PLANS.map(function (p) { return p.key; }).join(",") === "starter,professional,growth,business,enterprise");
+ok("Plans: members and companies rise with the plan", (function () { for (let i = 1; i < PL.PLANS.length; i++) { if (PL.PLANS[i].limits.members <= PL.PLANS[i - 1].limits.members) return false; if (PL.PLANS[i].limits.companies <= PL.PLANS[i - 1].limits.companies) return false; } return true; })());
+ok("Plans: the stored plan carries only what a check needs", (function () { const r = PL.resolve("growth"); return r.key === "growth" && r.limits.members === 25 && Array.isArray(r.modules) && typeof r.setAt === "string"; })());
+ok("Plans: a member past the limit is refused with a reason", (function () { const r = PL.resolve("professional"); return PL.check(r, "members", 9).ok === true && PL.check(r, "members", 10).ok === false && PL.check(r, "members", 10).reason === "limit"; })());
+ok("Plans: a company past the limit is refused", (function () { const r = PL.resolve("starter"); return PL.check(r, "companies", 0).ok === true && PL.check(r, "companies", 1).ok === false; })());
+ok("Plans: the refusal message names the limit", (function () { const m = PL.check(PL.resolve("starter"), "members", 5).message; return /3/.test(m.ar) && /3/.test(m.en); })());
+ok("Plans: no stored plan means no limit", PL.check(null, "members", 999).ok === true && PL.allowsModule(null, "or") === true);
+ok("Plans: a module outside the plan is not allowed", PL.allowsModule(PL.resolve("starter"), "or") === false && PL.allowsModule(PL.resolve("starter"), "tasks") === true);
+ok("Plans: the missing list names the modules outside the plan", PL.missing(PL.resolve("starter"), ["dashboard", "or", "crm"]).join(",") === "or,crm");
+ok("Plans: every plan includes the base modules", (function () { return PL.PLANS.every(function (p) { return PL.BASE.every(function (m) { return p.modules.indexOf(m) > -1; }); }); })());
+ok("Plans: the top plan includes every module the platform has", (function () { const nav = ["dashboard", "search", "notifications", "tasks", "calendar", "personal", "pcal", "settings", "plans", "crm", "projects", "docs", "knowledge", "finance", "ledger", "hr", "inventory", "bi", "risk", "team", "intel", "automation", "continuity", "twin", "story", "or", "ai", "companies"]; return PL.missing(PL.resolve("enterprise"), nav).length === 0; })());
+
 console.log("\nTESTS pass=" + pass + " fail=" + fail);
 if (fail) { console.log("failed: " + failures.join(" | ")); process.exit(1); }
