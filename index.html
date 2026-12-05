@@ -342,6 +342,26 @@ function card(title, sub, body, actions) {
     (sub ? '<div class="card-sub">' + esc(sub) + "</div>" : "") + "</div>" + (actions || "") + "</div>" + body + "</section>";
 }
 
+let NX_READ = null;
+function trackRead(p) { NX_READ = p; return p; }
+function lastRead() { return NX_READ || Promise.resolve(); }
+function readFileText(f) {
+  return new Promise(function (res, rej) {
+    const rd = new FileReader();
+    rd.onload = function () { res(String(rd.result || "")); };
+    rd.onerror = function () { rej(rd.error || new Error("read failed")); };
+    rd.readAsText(f);
+  });
+}
+function readFileDataURL(f) {
+  return new Promise(function (res, rej) {
+    const rd = new FileReader();
+    rd.onload = function () { res(String(rd.result || "")); };
+    rd.onerror = function () { rej(rd.error || new Error("read failed")); };
+    rd.readAsDataURL(f);
+  });
+}
+
 /* ---- or.js ---- */
 const OR = (function () {
   const EPS = 1e-9;
