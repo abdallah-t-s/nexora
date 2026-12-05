@@ -451,7 +451,7 @@ function stSelPanel(s) {
 }
 function stPadCanvases() {
   const ps = stPadState();
-  const cvs = ps.layers.map((lay, i) => '<canvas ' + (i === ps.active ? 'id="st_pad" ' : '') + 'data-padcanvas="' + i + '" width="360" height="220" style="position:absolute;inset:0;width:100%;height:100%;border-radius:10px;touch-action:none;cursor:crosshair;pointer-events:' + (i === ps.active ? "auto" : "none") + '"></canvas>').join("");
+  const cvs = ps.layers.map((lay, i) => '<canvas ' + (i === ps.active ? 'id="st_pad" ' : '') + 'data-padcanvas="' + i + '" width="360" height="220" style="position:absolute;inset:0;width:100%;height:100%;border-radius:10px;touch-action:none;cursor:crosshair;pointer-events:' + (i === ps.active ? "auto" : "none") + ';opacity:' + (lay.op == null ? 1 : lay.op) + '"></canvas>').join("");
   return '<div id="st_padWrap" style="position:relative;width:360px;max-width:100%;aspect-ratio:360/220;background:#f4f1ea;border-radius:10px;overflow:hidden">' + cvs + '</div>';
 }
 function stPadPaintAll() {
@@ -483,14 +483,16 @@ function stPadComposite() {
   const oc = out.getContext("2d");
   const tmp = document.createElement("canvas"); tmp.width = cv.width; tmp.height = cv.height;
   const tc = tmp.getContext("2d");
-  ps.layers.forEach((lay) => { if (!lay.visible || !lay.data) return; tc.clearRect(0, 0, tmp.width, tmp.height); tc.putImageData(lay.data, 0, 0); oc.drawImage(tmp, 0, 0); });
+  ps.layers.forEach((lay) => { if (!lay.visible || !lay.data) return; tc.clearRect(0, 0, tmp.width, tmp.height); tc.putImageData(lay.data, 0, 0); oc.globalAlpha = lay.op == null ? 1 : lay.op; oc.drawImage(tmp, 0, 0); });
+  oc.globalAlpha = 1;
   return out;
 }
 function stPadLayerHTML() {
   const ps = stPadState();
-  const chips = ps.layers.map((lay, i) => '<button class="btn btn-ghost btn-sm" data-act="st-padlayer" data-i="' + i + '" style="' + (i === ps.active ? "outline:2px solid #7c5cff" : "") + '" aria-label="' + esc(L("طبقة", "Layer") + " " + (i + 1)) + '">' + esc(lay.name) + '</button><button class="btn btn-ghost btn-sm" data-act="st-padlayervis" data-i="' + i + '" aria-label="' + esc(L("إظهار أو إخفاء", "Show or hide") + " " + (i + 1)) + '">' + (lay.visible ? "👁" : "🚫") + '</button>' + (ps.layers.length > 1 ? '<button class="btn btn-ghost btn-sm" data-act="st-padlayerdel" data-i="' + i + '" aria-label="' + esc(L("احذف", "Delete") + " " + (i + 1)) + '">✕</button>' : "")).join("");
+  const chips = ps.layers.map((lay, i) => '<button class="btn btn-ghost btn-sm" data-act="st-padlayer" data-i="' + i + '" style="' + (i === ps.active ? "outline:2px solid #7c5cff" : "") + '" aria-label="' + esc(L("طبقة", "Layer") + " " + (i + 1)) + '">' + esc(lay.name) + '</button><button class="btn btn-ghost btn-sm" data-act="st-padlayervis" data-i="' + i + '" aria-label="' + esc(L("إظهار أو إخفاء", "Show or hide") + " " + (i + 1)) + '">' + (lay.visible ? "👁" : "🚫") + '</button><button class="btn btn-ghost btn-sm" data-act="st-padlayerup" data-i="' + i + '" aria-label="' + esc(L("طلّع فوق", "Raise") + " " + (i + 1)) + '">▲</button><button class="btn btn-ghost btn-sm" data-act="st-padlayerdown" data-i="' + i + '" aria-label="' + esc(L("نزّل تحت", "Lower") + " " + (i + 1)) + '">▼</button>' + (ps.layers.length > 1 ? '<button class="btn btn-ghost btn-sm" data-act="st-padlayerdel" data-i="' + i + '" aria-label="' + esc(L("احذف", "Delete") + " " + (i + 1)) + '">✕</button>' : "")).join("");
+  const aop = Math.round(((ps.layers[ps.active] || {}).op == null ? 1 : ps.layers[ps.active].op) * 100);
   setTimeout(stPadPaintAll, 0);
-  return '<div class="small muted" style="margin-top:6px">' + esc(L("كل الطبقات الظاهرة بتظهر على اللوحة. الحفظ بيجمع الطبقات الظاهرة.", "Every visible layer shows on the pad. Saving combines the visible layers.")) + '</div><div class="row" id="st_padLayers" style="gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center">' + chips + '<button class="btn btn-ghost btn-sm" data-act="st-padlayeradd" aria-label="' + esc(L("طبقة جديدة", "New layer")) + '">' + esc(L("طبقة جديدة", "New layer")) + '</button></div>';
+  return '<div class="small muted" style="margin-top:6px">' + esc(L("كل الطبقات الظاهرة بتظهر على اللوحة. الحفظ بيجمع الطبقات الظاهرة.", "Every visible layer shows on the pad. Saving combines the visible layers.")) + '</div><div class="row" id="st_padLayers" style="gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center">' + chips + '<button class="btn btn-ghost btn-sm" data-act="st-padlayeradd" aria-label="' + esc(L("طبقة جديدة", "New layer")) + '">' + esc(L("طبقة جديدة", "New layer")) + '</button></div>' + '<div class="row" style="gap:8px;margin-top:8px;align-items:center"><span class="small muted">' + esc(L("شفافية الطبقة الحالية", "Active layer opacity")) + '</span><input id="st_layop" type="range" min="10" max="100" step="5" value="' + aop + '" aria-label="' + esc(L("شفافية الطبقة الحالية", "Active layer opacity")) + '"><span class="small muted" id="st_layopv">' + aop + '%</span></div>';
 }
 function stMediaPanel(s, c, w) {
   const st = storyStage(c), list = (c.media || []).map((m, i) => '<div class="row" style="gap:8px;align-items:center;margin:6px 0">' + (m.kind === "image" ? '<img alt="" class="st-media" src="' + storyMediaData(s, m) + '" style="height:48px;border-radius:6px">' : '<audio class="st-media" controls preload="none" src="' + storyMediaData(s, m) + '" style="height:36px"></audio>') + '<span class="small muted">' + esc(m.name + " · " + Math.round(m.size / 1024) + " KB") + "</span>" + (w ? '<button class="btn btn-ghost btn-sm" data-act="st-detach" data-i="' + i + '">×</button>' : "") + "</div>").join("");
@@ -586,6 +588,7 @@ document.addEventListener("click", (e) => {
   if (act === "st-padlayer") { stPadCommit(); const ps = stPadState(); ps.active = Math.max(0, Math.min(ps.layers.length - 1, Number(el.dataset.i) || 0)); STORY.padHist = []; renderPage(); stPadLoad(); return; }
   if (act === "st-padlayervis") { stPadCommit(); const ps = stPadState(), li = Number(el.dataset.i) || 0; if (ps.layers[li]) ps.layers[li].visible = !ps.layers[li].visible; renderPage(); stPadLoad(); return; }
   if (act === "st-padlayerdel") { stPadCommit(); const ps = stPadState(); if (ps.layers.length > 1) { ps.layers.splice(Number(el.dataset.i) || 0, 1); ps.active = Math.min(ps.active, ps.layers.length - 1); } STORY.padHist = []; renderPage(); stPadLoad(); return; }
+  if (act === "st-padlayerup" || act === "st-padlayerdown") { stPadCommit(); const ps = stPadState(), i = Number(el.dataset.i) || 0, j = act === "st-padlayerup" ? i + 1 : i - 1; if (ps.layers[i] && ps.layers[j]) { const t = ps.layers[i]; ps.layers[i] = ps.layers[j]; ps.layers[j] = t; if (ps.active === i) ps.active = j; else if (ps.active === j) ps.active = i; } STORY.padHist = []; renderPage(); stPadLoad(); return; }
   if (act === "st-padundo") { const cv = document.getElementById("st_pad"), h = STORY.padHist || []; if (cv && h.length) { cv.getContext("2d").putImageData(h.pop(), 0, 0); STORY.padInk = h.length > 0; stPadCommit(); } return; }
   if (act === "st-padclear") { STORY.padHist = []; const cv = document.getElementById("st_pad"); if (cv) cv.getContext("2d").clearRect(0, 0, cv.width, cv.height); STORY.padInk = false; stPadCommit(); return; }
   if (act === "st-padsave") { const cv = document.getElementById("st_pad"); if (!cv || !STORY.padInk) { toast(L("ارسم حاجة الأول", "Draw something first"), "err"); return; } stDo(storyAttach(s, STORY.sel, { name: "drawing.png", data: stPadComposite().toDataURL("image/png") }), L("اتحفظت الرسمة", "Drawing saved")); STORY.padInk = false; stPadLoad(); return; }
@@ -624,6 +627,12 @@ document.addEventListener("change", (e) => {
 document.addEventListener("input", (e) => {
   const el = e.target; if (!el || !el.id) return;
   if (el.id === "st_q") { STORY.q = el.value; STORY.limit = 60; renderPage("st_q"); }
+  else if (el.id === "st_layop") {
+    const ps = stPadState(), lay = ps.layers[ps.active]; if (!lay) return;
+    lay.op = Math.max(0.1, Math.min(1, (Number(el.value) || 100) / 100));
+    const v = document.getElementById("st_layopv"); if (v) v.textContent = Math.round(lay.op * 100) + "%";
+    document.querySelectorAll("[data-padcanvas]").forEach((cv) => { const l = ps.layers[Number(cv.dataset.padcanvas)]; if (l) cv.style.opacity = l.op == null ? 1 : l.op; });
+  }
   else if (el.id === "st_time") {
     const s = stCur(); if (!s) return; STORY.time = Number(el.value) || 0;
     const f = document.getElementById("stFrame"); if (f) f.innerHTML = stFrameHTML(s, storyFrameAt(s, STORY.time, STORY.branch));
