@@ -1,0 +1,26 @@
+  section("crm");
+  /* 2. CRM customer CRUD */
+  await go("#/crm/customers");
+  const c0 = ev("DB.data.customers.length");
+  click('[data-act="new"][data-schema="customers"]');
+  await wait(200);
+  setv('#overlay input[name="name"]', "عميل اختبار");
+  setv('#overlay input[name="nameEn"]', "Test Customer");
+  setv('#overlay input[name="value"]', "12345");
+  click("#overlay [data-submit]");
+  await wait(250);
+  const c1 = ev("DB.data.customers.length");
+  ok("CRM: create customer", c1 === c0 + 1, c0 + " -> " + c1);
+  ok("CRM: new customer in table", D().body.innerText.indexOf("عميل اختبار") > -1);
+  ok("CRM: value formatted", D().body.innerText.indexOf("12,345") > -1);
+  click('[data-act="edit"][data-schema="customers"]');
+  await wait(200);
+  setv('#overlay input[name="name"]', "عميل معدل");
+  click("#overlay [data-submit]");
+  await wait(250);
+  ok("CRM: edit customer", ev("DB.data.customers.find(c=>c.name==='عميل معدل')!==null"));
+  click('[data-act="del"][data-schema="customers"]');
+  await wait(200);
+  click("#overlay [data-submit]");
+  await wait(250);
+  ok("CRM: delete customer", ev("DB.data.customers.length") === c0, ev("DB.data.customers.length"));
