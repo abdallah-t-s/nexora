@@ -115,6 +115,8 @@ for (let i = 1; i <= 6; i++) q("#st_pad").dispatchEvent(smPtr("pointermove", 40 
 D().dispatchEvent(smPtr("pointerup", 100, 160));
 const smL2Pix = smPixOf();
 ok("Media: drawing on the second layer leaves the first alone", smL2Pix > 30 && ev("stPadState().layers.length") === 2, smL2Pix + " layers=" + ev("stPadState().layers.length"));
+const smOtherVisible = ev("(function(){var cs=document.querySelectorAll('[data-padcanvas]');var n=0;cs.forEach(function(c){if(c.id!=='st_pad'){var d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;var k=0;for(var i=3;i<d.length;i+=4)if(d[i]>0)k++;if(k>0)n++;}});return n;})()");
+ok("Media: the other visible layers stay on screen while drawing on the active one", smOtherVisible === 1, smOtherVisible);
 const smCompBoth = ev("(function(){stPadCommit();var c=stPadComposite();var d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;var n=0;for(var i=3;i<d.length;i+=4)if(d[i]>0)n++;return n;})()");
 ok("Media: the saved image combines the visible layers", smCompBoth === smL1Pix + smL2Pix, smCompBoth + " vs " + (smL1Pix + smL2Pix));
 click("[data-act='st-padlayervis'][data-i='0']"); await wait(400);
