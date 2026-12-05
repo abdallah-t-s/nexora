@@ -41,6 +41,9 @@ const OPS_T = {
   needSteps: ["الإجراء ده مفيهوش خطوات، فضيف خطواته عشان الوقت الفعلي يتسجل.", "This procedure has no steps, so add them to record actual time per step."],
   emptyP: ["مفيش إجراءات متسجلة.", "No procedures recorded yet."],
   emptyR: ["مفيش تشغيلات متسجلة.", "No runs recorded yet."],
+  stdShort: ["دقيقة معيارية", "min standard"],
+  longestL: ["أطول خطوة", "Longest step"],
+  areaNone: ["من غير مجال", "No area"],
   ceiling: ["اللي محتاج سيرفر: قراءة مباشرة من الماكينات أو الحساسات، وكشف الاختناق آليًا من سجلات أنظمة تانية، وبيانات جودة من الموردين. اللي هنا حقيقي: الإجراءات، والتشغيلات، وكل حساب فوقهم على الجهاز.", "Needs a server: live machine and sensor feeds, automatic bottleneck mining from outside systems, and supplier quality data. What is real here: the procedures, the runs, and every calculation over them on the device."],
   s_noSteps: ["الإجراء مفيهوش خطوات متسجلة.", "The procedure has no recorded steps."],
   s_untested: ["الإجراء ده متسجل من غير أي تشغيل، فمفيش قياس فعلي عليه.", "This procedure has no runs, so there is nothing measured about it yet."],
@@ -164,9 +167,9 @@ function viewOperations() {
     const on = p.id === (UI.opsSel || (procs[0] || {}).id);
     return '<section class="card" style="padding:14px' + (on ? ";border-color:var(--cyan)" : "") + '">' +
       '<div class="row-between" style="gap:8px;align-items:flex-start"><div><div class="card-title">' + esc(p.name || "") + "</div>" +
-      '<div class="card-sub">' + esc((p.area || "—") + " · " + OPSX.steps(p).length + " " + ops("stepsL") + " · " + opsNum(OPSX.standardMinutes(p), 0) + " " + ops("targetL")) + "</div></div>" +
+      '<div class="card-sub">' + esc((p.area || ops("areaNone")) + " · " + OPSX.steps(p).length + " " + ops("stepsL") + " · " + opsNum(OPSX.standardMinutes(p), 0) + " " + ops("stdShort")) + "</div></div>" +
       '<div class="t-actions"><button class="btn-quiet" data-act="ops-sel" data-id="' + esc(p.id) + '" title="' + esc(ops("stepsL")) + '">' + icon("chevronLeft", 15) + "</button>" + rowActions("procedures", p.id) + "</div></div>" +
-      '<div class="small muted" style="margin-top:8px">' + (bn ? esc(APP.lang === "ar" ? "أطول خطوة: " : "Longest step: ") + bn.name + " — " + esc(opsNum(bn.share, 0)) + "%" : esc(ops("s_untested"))) + "</div>" +
+      '<div class="small muted" style="margin-top:8px">' + (bn ? esc(ops("longestL")) + ": " + esc(opsNum(bn.share, 0)) + "% — " + esc(bn.name) : esc(ops("s_untested"))) + "</div>" +
       "</section>";
   }).join("") + "</div>" : '<div class="note" style="margin-top:14px">' + icon("info", 15) + "<span>" + esc(ops("emptyP")) + "</span></div>";
 
