@@ -92,11 +92,41 @@ function stSelPanel(s) {
     (links.length ? "<ul class='small'>" + links.map((x) => "<li>" + esc(x.link.kind + " → " + x.other.name + " (" + stTypeName(x.other.type) + ")") + (w ? ' <button class="btn btn-ghost btn-sm" data-act="st-unlink" data-id="' + esc(x.link.id) + '">×</button>' : "") + "</li>").join("") + "</ul>" : '<p class="small muted">' + esc(L("مفيش روابط", "No links")) + "</p>") +
     (w && others.length ? '<div class="row" style="gap:8px;flex-wrap:wrap"><select id="sl_to" aria-label="' + esc(L("اربط بـ", "Link to")) + '" class="input" style="max-width:240px">' + others.map((x) => stOpt(x.id, x.name + " (" + stTypeName(x.type) + ")", "")).join("") + '</select><input id="sl_kind" class="input" style="max-width:160px" placeholder="' + esc(L("نوع الرابط", "Link kind")) + '"><button class="btn btn-ghost btn-sm" data-act="st-link">' + esc(L("اربط", "Link")) + '</button><button class="btn btn-ghost btn-sm" data-act="st-mergeinto">' + esc(L("ادمج المختار هنا", "Merge selected into this")) + "</button></div>" : "")) + "</div>";
 }
+function stPadState() {
+  if (!STORY.padState) STORY.padState = { layers: [{ name: L("طبقة", "Layer") + " 1", visible: true, data: null }], active: 0 };
+  return STORY.padState;
+}
+function stPadCommit() {
+  const cv = document.getElementById("st_pad"); if (!cv) return;
+  const ps = stPadState(), lay = ps.layers[ps.active]; if (!lay) return;
+  lay.data = cv.getContext("2d").getImageData(0, 0, cv.width, cv.height);
+  if (lay.data.data.some((v, i) => i % 4 === 3 && v > 0)) STORY.padInk = true;
+}
+function stPadLoad() {
+  const cv = document.getElementById("st_pad"); if (!cv) return;
+  const ps = stPadState(), lay = ps.layers[ps.active], ctx = cv.getContext("2d");
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  if (lay && lay.data) ctx.putImageData(lay.data, 0, 0);
+}
+function stPadComposite() {
+  const cv = document.getElementById("st_pad"), ps = stPadState();
+  const out = document.createElement("canvas"); out.width = cv.width; out.height = cv.height;
+  const oc = out.getContext("2d");
+  const tmp = document.createElement("canvas"); tmp.width = cv.width; tmp.height = cv.height;
+  const tc = tmp.getContext("2d");
+  ps.layers.forEach((lay) => { if (!lay.visible || !lay.data) return; tc.clearRect(0, 0, tmp.width, tmp.height); tc.putImageData(lay.data, 0, 0); oc.drawImage(tmp, 0, 0); });
+  return out;
+}
+function stPadLayerHTML() {
+  const ps = stPadState();
+  const chips = ps.layers.map((lay, i) => '<button class="btn btn-ghost btn-sm" data-act="st-padlayer" data-i="' + i + '" style="' + (i === ps.active ? "outline:2px solid #7c5cff" : "") + '" aria-label="' + esc(L("طبقة", "Layer") + " " + (i + 1)) + '">' + esc(lay.name) + '</button><button class="btn btn-ghost btn-sm" data-act="st-padlayervis" data-i="' + i + '" aria-label="' + esc(L("إظهار أو إخفاء", "Show or hide") + " " + (i + 1)) + '">' + (lay.visible ? "👁" : "🚫") + '</button>' + (ps.layers.length > 1 ? '<button class="btn btn-ghost btn-sm" data-act="st-padlayerdel" data-i="' + i + '" aria-label="' + esc(L("احذف", "Delete") + " " + (i + 1)) + '">✕</button>' : "")).join("");
+  return '<div class="row" id="st_padLayers" style="gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center">' + chips + '<button class="btn btn-ghost btn-sm" data-act="st-padlayeradd" aria-label="' + esc(L("طبقة جديدة", "New layer")) + '">' + esc(L("طبقة جديدة", "New layer")) + '</button></div>';
+}
 function stMediaPanel(s, c, w) {
   const st = storyStage(c), list = (c.media || []).map((m, i) => '<div class="row" style="gap:8px;align-items:center;margin:6px 0">' + (m.kind === "image" ? '<img alt="" class="st-media" src="' + storyMediaData(s, m) + '" style="height:48px;border-radius:6px">' : '<audio class="st-media" controls preload="none" src="' + storyMediaData(s, m) + '" style="height:36px"></audio>') + '<span class="small muted">' + esc(m.name + " · " + Math.round(m.size / 1024) + " KB") + "</span>" + (w ? '<button class="btn btn-ghost btn-sm" data-act="st-detach" data-i="' + i + '">×</button>' : "") + "</div>").join("");
   return '<h4 style="margin:16px 0 8px">' + esc(L("صور وصوت ورسم", "Images, audio and drawing")) + '</h4>' + (list || '<p class="small muted">' + esc(L("مفيش ملفات", "No files")) + "</p>") +
     (w ? '<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px"><label class="btn btn-ghost btn-sm" style="cursor:pointer">' + esc(L("إضافة صورة أو صوت", "Add image or audio")) + '<input id="se_media" type="file" accept="image/*,audio/*" style="display:none"></label><span class="small muted">' + esc(L("حتى 4 ملفات، صورة 600 ك.ب وصوت 1.5 م.ب", "Up to 4 files, image 600 KB, audio 1.5 MB")) + "</span></div>" +
-    '<div style="margin-top:12px"><canvas id="st_pad" width="360" height="220" style="background:#f4f1ea;border-radius:10px;touch-action:none;max-width:100%;cursor:crosshair"></canvas><div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center"><select id="st_tool" class="input" style="max-width:130px" aria-label="' + esc(L("الأداة", "Tool")) + '"><option value="free">' + esc(L("حر", "Freehand")) + '</option><option value="line">' + esc(L("خط", "Line")) + '</option><option value="rect">' + esc(L("مستطيل", "Rectangle")) + '</option><option value="ellipse">' + esc(L("بيضاوي", "Ellipse")) + '</option><option value="text">' + esc(L("نص", "Text")) + '</option><option value="fill">' + esc(L("تلوين", "Fill")) + '</option></select><input id="st_ink" type="color" value="#1a1a2e" title="' + esc(L("اللون", "Colour")) + '"><input id="st_brush" type="range" min="1" max="24" value="4" title="' + esc(L("حجم الفرشاة", "Brush size")) + '"><input id="st_text" class="input" style="max-width:150px" placeholder="' + esc(L("نص على الرسمة", "Text on the drawing")) + '" aria-label="' + esc(L("نص على الرسمة", "Text on the drawing")) + '"><button class="btn btn-ghost btn-sm" data-act="st-padundo">' + esc(L("تراجع", "Undo")) + '</button><button class="btn btn-ghost btn-sm" data-act="st-padclear">' + esc(L("امسح", "Clear")) + '</button><button class="btn btn-primary btn-sm" data-act="st-padsave">' + esc(L("احفظ الرسمة كصورة", "Save drawing as image")) + "</button></div></div>" +
+    '<div style="margin-top:12px"><canvas id="st_pad" width="360" height="220" style="background:#f4f1ea;border-radius:10px;touch-action:none;max-width:100%;cursor:crosshair"></canvas>' + stPadLayerHTML() + '<div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center"><select id="st_tool" class="input" style="max-width:130px" aria-label="' + esc(L("الأداة", "Tool")) + '"><option value="free">' + esc(L("حر", "Freehand")) + '</option><option value="line">' + esc(L("خط", "Line")) + '</option><option value="rect">' + esc(L("مستطيل", "Rectangle")) + '</option><option value="ellipse">' + esc(L("بيضاوي", "Ellipse")) + '</option><option value="text">' + esc(L("نص", "Text")) + '</option><option value="fill">' + esc(L("تلوين", "Fill")) + '</option></select><input id="st_ink" type="color" value="#1a1a2e" title="' + esc(L("اللون", "Colour")) + '"><input id="st_brush" type="range" min="1" max="24" value="4" title="' + esc(L("حجم الفرشاة", "Brush size")) + '"><input id="st_text" class="input" style="max-width:150px" placeholder="' + esc(L("نص على الرسمة", "Text on the drawing")) + '" aria-label="' + esc(L("نص على الرسمة", "Text on the drawing")) + '"><button class="btn btn-ghost btn-sm" data-act="st-padundo">' + esc(L("تراجع", "Undo")) + '</button><button class="btn btn-ghost btn-sm" data-act="st-padclear">' + esc(L("امسح", "Clear")) + '</button><button class="btn btn-primary btn-sm" data-act="st-padsave">' + esc(L("احفظ الرسمة كصورة", "Save drawing as image")) + "</button></div></div>" +
     '<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center"><span class="small muted">' + esc(L("مكانه على المسرح %", "Stage position %")) + '</span><input id="se_x" class="input" type="number" min="0" max="100" style="max-width:80px" value="' + st.x + '" title="x"><input id="se_y" class="input" type="number" min="0" max="100" style="max-width:80px" value="' + st.y + '" title="y"><input id="se_w" class="input" type="number" min="5" max="100" style="max-width:80px" value="' + st.w + '" title="' + esc(L("العرض", "Width")) + '"><button class="btn btn-ghost btn-sm" data-act="st-stage">' + esc(L("حفظ المكان", "Save position")) + "</button></div>" : "");
 }
 function stEditorTab(s) {
@@ -182,9 +212,13 @@ document.addEventListener("click", (e) => {
   if (act === "st-write") { const r = storyAddComponent(s, { type: stVal("wr_type"), name: stVal("wr_name"), body: stVal("wr_body"), branch: STORY.branch }); if (r.ok) { const end = storyTimelineEnd(s); storyPlace(s, r.component.id, end, 5); } stDo(r, L("اتضاف", "Added")); return; }
   if (act === "st-detach") { stDo(storyDetach(s, STORY.sel, Number(el.dataset.i))); return; }
   if (act === "st-stage") { stDo(storySetStage(s, STORY.sel, stVal("se_x"), stVal("se_y"), stVal("se_w")), L("اتحفظ", "Saved")); return; }
-  if (act === "st-padundo") { const cv = document.getElementById("st_pad"), h = STORY.padHist || []; if (cv && h.length) { cv.getContext("2d").putImageData(h.pop(), 0, 0); STORY.padInk = h.length > 0; } return; }
-  if (act === "st-padclear") { STORY.padHist = []; const cv = document.getElementById("st_pad"); if (cv) cv.getContext("2d").clearRect(0, 0, cv.width, cv.height); STORY.padInk = false; return; }
-  if (act === "st-padsave") { const cv = document.getElementById("st_pad"); if (!cv || !STORY.padInk) { toast(L("ارسم حاجة الأول", "Draw something first"), "err"); return; } stDo(storyAttach(s, STORY.sel, { name: "drawing.png", data: cv.toDataURL("image/png") }), L("اتحفظت الرسمة", "Drawing saved")); STORY.padInk = false; return; }
+  if (act === "st-padlayeradd") { stPadCommit(); const ps = stPadState(); ps.layers.push({ name: L("طبقة", "Layer") + " " + (ps.layers.length + 1), visible: true, data: null }); ps.active = ps.layers.length - 1; STORY.padHist = []; renderPage(); stPadLoad(); return; }
+  if (act === "st-padlayer") { stPadCommit(); const ps = stPadState(); ps.active = Math.max(0, Math.min(ps.layers.length - 1, Number(el.dataset.i) || 0)); STORY.padHist = []; renderPage(); stPadLoad(); return; }
+  if (act === "st-padlayervis") { stPadCommit(); const ps = stPadState(), li = Number(el.dataset.i) || 0; if (ps.layers[li]) ps.layers[li].visible = !ps.layers[li].visible; renderPage(); stPadLoad(); return; }
+  if (act === "st-padlayerdel") { stPadCommit(); const ps = stPadState(); if (ps.layers.length > 1) { ps.layers.splice(Number(el.dataset.i) || 0, 1); ps.active = Math.min(ps.active, ps.layers.length - 1); } STORY.padHist = []; renderPage(); stPadLoad(); return; }
+  if (act === "st-padundo") { const cv = document.getElementById("st_pad"), h = STORY.padHist || []; if (cv && h.length) { cv.getContext("2d").putImageData(h.pop(), 0, 0); STORY.padInk = h.length > 0; stPadCommit(); } return; }
+  if (act === "st-padclear") { STORY.padHist = []; const cv = document.getElementById("st_pad"); if (cv) cv.getContext("2d").clearRect(0, 0, cv.width, cv.height); STORY.padInk = false; stPadCommit(); return; }
+  if (act === "st-padsave") { const cv = document.getElementById("st_pad"); if (!cv || !STORY.padInk) { toast(L("ارسم حاجة الأول", "Draw something first"), "err"); return; } stDo(storyAttach(s, STORY.sel, { name: "drawing.png", data: stPadComposite().toDataURL("image/png") }), L("اتحفظت الرسمة", "Drawing saved")); STORY.padInk = false; stPadLoad(); return; }
   if (act === "st-viewbranch") { STORY.branch = id; renderPage(); return; }
   if (act === "st-addbranch") { stDo(storyAddBranch(s, stVal("sb_name"), stVal("sb_parent"), stVal("sb_from")), L("اتضاف فرع", "Branch added")); return; }
   if (act === "st-rmbranch") { if (STORY.branch === id) STORY.branch = "main"; stDo(storyRemoveBranch(s, id)); return; }
@@ -267,9 +301,9 @@ document.addEventListener("pointerdown", (e) => {
           ctx.putImageData(img, 0, 0);
         }
       }
-      STORY.pad = null; STORY.padInk = true; return;
+      STORY.pad = null; STORY.padInk = true; stPadCommit(); return;
     }
-    if (STORY.pad.tool === "text") { const tb = document.getElementById("st_text"), tx = tb ? String(tb.value || "").trim() : ""; if (tx) { ctx.font = "600 " + ((Number(stVal("st_brush")) || 4) * 4 + 8) + "px system-ui, sans-serif"; ctx.fillStyle = ctx.strokeStyle; ctx.textBaseline = "middle"; ctx.direction = "ltr"; ctx.textAlign = "left"; ctx.fillText(tx, x, y); } STORY.pad = null; STORY.padInk = true; return; }
+    if (STORY.pad.tool === "text") { const tb = document.getElementById("st_text"), tx = tb ? String(tb.value || "").trim() : ""; if (tx) { ctx.font = "600 " + ((Number(stVal("st_brush")) || 4) * 4 + 8) + "px system-ui, sans-serif"; ctx.fillStyle = ctx.strokeStyle; ctx.textBaseline = "middle"; ctx.direction = "ltr"; ctx.textAlign = "left"; ctx.fillText(tx, x, y); } STORY.pad = null; STORY.padInk = true; stPadCommit(); return; }
     ctx.beginPath(); ctx.moveTo(x, y); if (STORY.pad.tool === "free") { ctx.lineTo(x + 0.01, y + 0.01); ctx.stroke(); } STORY.padInk = true; return;
   }
   const actor = e.target.closest && e.target.closest(".st-actor");
@@ -286,7 +320,7 @@ document.addEventListener("pointermove", (e) => {
   if (st !== b.start) { b.start = st; b.moved = true; b.bar.style.insetInlineStart = (st / b.end * 100) + "%"; }
 });
 document.addEventListener("pointerup", () => {
-  if (STORY.pad) { STORY.pad = null; return; }
+  if (STORY.pad) { STORY.pad = null; stPadCommit(); return; }
   if (STORY.act) { const a = STORY.act; STORY.act = null; const s1 = stCur(); if (a.x !== null && s1) { const c1 = (s1.components || []).find((c) => c.id === a.id), g = c1 ? storyStage(c1) : { w: 20 }; stDo(storySetStage(s1, a.id, a.x, a.y, g.w), L("اتحفظ", "Saved")); } return; }
   const b = STORY.bar; STORY.bar = null; if (!b) return;
   const s = stCur(); if (b.moved && s && storyCan(s, Tenancy.user.id, "write")) { storyMoveItem(s, b.id, b.start); DB.save(); renderPage(); }
