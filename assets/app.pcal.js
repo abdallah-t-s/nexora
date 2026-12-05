@@ -296,6 +296,12 @@ function pcalFmtTime(hhmm) {
   const min = PCAL.toMin(hhmm);
   return min < 0 ? hhmm : PCAL.hhmm(min);
 }
+function pcalDayLabel(iso) {
+  const d = PCAL.parseISO(iso);
+  if (!d) return iso;
+  try { return d.toLocaleDateString(APP.lang === "ar" ? "ar-EG" : "en-GB", { weekday: "long", day: "numeric", month: "long" }); }
+  catch (e) { return iso; }
+}
 function pcalDur(min) {
   const h = Math.floor(min / 60), m = min % 60;
   if (APP.lang === "ar") return (h ? h + " س" : "") + (m ? " " + m + " د" : "") || "٠";
@@ -318,7 +324,7 @@ function viewPcal() {
     kpi(pc("monthEvents"), String(st.count), pc("booked") + ": " + pcalDur(st.minutes)) +
     kpi(pc("booked"), String(st.hours), busy ? pcalMonthLabel(ym).split(" ")[0] + " · " + (APP.lang === "ar" ? "أكتر يوم مشغول: " : "Busiest: ") + busy.date : pc("none")) +
     kpi(pc("clashes"), String(st.clashy), st.clashy ? (APP.lang === "ar" ? "بيبان على الشهر" : "marked on the month") : (APP.lang === "ar" ? "مفيش تعارض" : "None")) +
-    kpi(pc("next"), soon ? pcalFmtTime(soon.start) : pc("none"), soon ? esc(soon.title) + " · " + esc(soon.date) : (APP.lang === "ar" ? "مفيش مواعيد جاية" : "Nothing ahead")) +
+    kpi(pc("next"), soon ? pcalFmtTime(soon.start) : pc("none"), soon ? esc(soon.title) + " · " + esc(pcalDayLabel(soon.date)) : (APP.lang === "ar" ? "مفيش مواعيد جاية" : "Nothing ahead")) +
     "</div>";
 
   const cells = PCAL.monthGrid(+ym.slice(0, 4), +ym.slice(5, 7), 6);
@@ -370,7 +376,7 @@ function viewPcal() {
       '<a class="btn btn-ghost btn-sm" href="#/personal/tasks">' + esc(pc("edit")) + "</a></div>";
   }).join("");
   const agendaBody = (rows || taskRows) ? (rows + (taskRows ? '<div class="small muted" style="margin-top:10px">' + esc(pc("tasksDue")) + "</div>" + taskRows : "")) : '<p class="muted small">' + esc(pc("noEvents")) + "</p>";
-  const agenda = card(pc("agenda") + ' · <span dir="ltr" style="unicode-bidi:isolate">' + esc(PCAL_UI.day) + "</span>", "", agendaBody);
+  const agenda = card(pc("agenda") + " · " + pcalDayLabel(PCAL_UI.day), "", agendaBody);
 
   let form = "";
   if (PCAL_UI.form) {
