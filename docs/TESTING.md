@@ -62,6 +62,18 @@ python3 budget.py
 Prints raw and gzip bytes per shipped file against its budget and ends with `BUDGET PASS` or
 `OVER`. First load is `app.html` + `app.css` + `app.core.js`.
 
+## 5. Coverage totals
+
+```
+python3 docs/count_coverage.py --check
+```
+
+`docs/COVERAGE.md` is the source of the percentages this project reports, so its totals are
+derived from its own tables instead of typed by hand. The script reads every status row, expands
+the ranged rows (`5.4–5.7`, `9.8–9.12, 9.14, 9.16–9.18`), counts each status, and fails if a
+module is missing, listed twice, or not in the specification at all. `build.py` runs it, so a
+build that leaves the totals stale does not finish.
+
 ## Deploy check
 
 After every deploy, compare the live bytes with the local build instead of assuming success:
