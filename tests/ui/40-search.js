@@ -23,7 +23,10 @@ ok("Search: an Arabic word finds the customer", /شركة النيل/.test((q("#
 ok("Search: each hit names its source module", /crm/.test(q("#sx-res").innerText));
 await sxType("invoice");
 ok("Search: an English word finds the Arabic-named invoice through the synonym table", /INV-9001/.test(q("#sx-res").innerText), q("#sx-res").innerText.slice(0, 80));
+await sxType("شركة");
+ok("Search: suggestions follow the box while it changes", /اقتراحات|Suggestions/.test(((q("#sx-sug") || {}).innerText || "")), String(((q("#sx-sug") || {}).innerText || "")).slice(0, 60));
 await sxType("zzzz");
+ok("Search: a query with no suggestion empties the suggestion row", String(((q("#sx-sug") || {}).innerText || "")).trim() === "", String(((q("#sx-sug") || {}).innerText || "")).slice(0, 60));
 ok("Search: a query with no match shows the empty state", /مفيش نتائج|No results/.test(q("#sx-res").innerText));
 
 click("[data-act='sx-clear']");
