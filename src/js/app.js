@@ -227,7 +227,7 @@ const NAV = [
   { group: "nav.group.intel", items: [
     { id: "bi", icon: "bars" }, { id: "twin", icon: "cube" }, { id: "or", icon: "sigma" }, { id: "ai", icon: "sparkles" }, { id: "intel", icon: "users" }, { id: "risk", icon: "shield" }, { id: "strategy", icon: "bars" }, { id: "automation", icon: "zap" }
   ] },
-  { group: "nav.group.personal", items: [{ id: "personal", icon: "heart" }, { id: "pcal", icon: "calendar" }, { id: "story", icon: "sparkles" }] },
+  { group: "nav.group.personal", items: [{ id: "personal", icon: "heart" }, { id: "pcal", icon: "calendar" }, { id: "learning", icon: "book" }, { id: "story", icon: "sparkles" }] },
   { group: "nav.group.system", items: [{ id: "plans", icon: "wallet" }, { id: "continuity", icon: "shield" }, { id: "companies", icon: "briefcase" }, { id: "team", icon: "users" }, { id: "settings", icon: "settings" }] }
 ];
 
@@ -244,7 +244,7 @@ const MODULE_STATE = {
   personal: "complete", settings: "complete", calendar: "limited", knowledge: "limited",
   projects: "limited", finance: "limited", hr: "limited", inventory: "limited",
   ai: "limited", automation: "limited", risk: "complete", intel: "complete", bi: "complete", twin: "limited"
-, ledger: "limited", search: "limited", notifications: "limited", plans: "limited", continuity: "limited", story: "limited", team: "limited", pcal: "complete", docs: "complete", companies: "complete", operations: "limited", strategy: "limited" };
+, ledger: "limited", search: "limited", notifications: "limited", plans: "limited", continuity: "limited", story: "limited", team: "limited", pcal: "complete", docs: "complete", companies: "complete", operations: "limited", strategy: "limited", learning: "limited" };
 function moduleNote(name) {
   if (!nxStarted()) return "";
   const st = MODULE_STATE[name];
@@ -315,6 +315,7 @@ function optionsFor(f) {
     if (src === "projects") return [["", "—"]].concat(DB.data.projects.map((p) => [p.id, pick(p, "name")]));
     if (src === "customers") return [["", "—"]].concat(DB.data.customers.map((c) => [c.name, pick(c, "name")]));
     if (src === "employees") return [["", "—"]].concat(DB.data.employees.map((e) => [e.name, pick(e, "name")]));
+    if (src === "studyPlans") return [["", "—"]].concat(((DB.personal && DB.personal.studyPlans) || []).map((p) => [p.id, p.title || p.id]));
     if (src === "objectives") return [["", "—"]].concat((DB.data.objectives || []).map((o) => [o.id, o.title || o.id]));
     if (src === "employeesId") return [["", "—"]].concat(DB.data.employees.map((e) => [e.id, pick(e, "name")]));
     return [];
