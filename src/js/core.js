@@ -253,3 +253,29 @@ function card(title, sub, body, actions) {
   return '<section class="card"><div class="card-h"><div><div class="card-title">' + esc(title) + "</div>" +
     (sub ? '<div class="card-sub">' + esc(sub) + "</div>" : "") + "</div>" + (actions || "") + "</div>" + body + "</section>";
 }
+
+/* ---------------------------------------------------------------------------
+   Reading a file the user picked. Every screen goes through here, so a read is a
+   promise that can be awaited instead of a FileReader callback whose timing
+   nothing can see. lastRead() is the most recent read, which is what the tests
+   wait on; before this, a slow read under load made a file-import test fail.
+   --------------------------------------------------------------------------- */
+let NX_READ = null;
+function trackRead(p) { NX_READ = p; return p; }
+function lastRead() { return NX_READ || Promise.resolve(); }
+function readFileText(f) {
+  return new Promise(function (res, rej) {
+    const rd = new FileReader();
+    rd.onload = function () { res(String(rd.result || "")); };
+    rd.onerror = function () { rej(rd.error || new Error("read failed")); };
+    rd.readAsText(f);
+  });
+}
+function readFileDataURL(f) {
+  return new Promise(function (res, rej) {
+    const rd = new FileReader();
+    rd.onload = function () { res(String(rd.result || "")); };
+    rd.onerror = function () { rej(rd.error || new Error("read failed")); };
+    rd.readAsDataURL(f);
+  });
+}
