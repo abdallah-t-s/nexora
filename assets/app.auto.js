@@ -1,19 +1,6 @@
 /* ---- auto.js ---- */
-/* ============================================================================
-   NEXORA automation — a real rule builder over the stored data.
-   A rule is a trigger (a condition over the store), an optional number, and an
-   action. Running a rule evaluates the condition now and applies the action to
-   every matching record. Each record the engine creates carries a marker, so
-   running the same rule twice never duplicates anything, and a second run
-   reports how many matches it skipped.
-   A browser tab cannot run while it is closed, so rules run only when the user
-   presses Run. Scheduled runs, webhooks, email and outside services need a
-   server; API.automationHook() in api.js is the seam for that.
-   ========================================================================== */
 
 
-/* The automation copy travels with this bundle instead of the core dictionary,
-   so the first paint never pays for a screen the visitor has not opened. */
 const AUTO_I18N = {
   ar: {
     "au.title": "الأتمتة والتكامل", "au.sub": "قواعد بتبنيها بنفسك على بياناتك المحلية: شرط، ورقم، وإجراء. بتشتغل لما تدوس تشغيل.",
@@ -98,7 +85,6 @@ function autoAction(k) { return AUTO_ACTIONS.filter(function (x) { return x.k ==
 function autoDays(a, b) { return Math.round((Date.parse(a) - Date.parse(b)) / 86400000); }
 function autoId(pre) { return pre + "_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
 
-/* Five starter rules, all off until the user turns one on. */
 const AUTO_SEED = [
   { id: "aut_overdue_invoice", name: "تحصيل الفواتير المتأخرة", nameEn: "Collect overdue invoices", trigger: "invoice_overdue", param: 0, action: "create_task", priority: "urgent", enabled: false },
   { id: "aut_low_stock", name: "إعادة طلب الأصناف الناقصة", nameEn: "Reorder low stock", trigger: "stock_low", param: 0, action: "create_task", priority: "high", enabled: false },
@@ -107,9 +93,6 @@ const AUTO_SEED = [
   { id: "aut_idle_customer", name: "متابعة عميل من غير فواتير", nameEn: "Follow up a quiet customer", trigger: "customer_idle", param: 60, action: "create_note", priority: "low", enabled: false }
 ];
 
-/* Rules live in the store, so they are exported with the backup and carried by
-   the tenancy stamp like every other record. Old records that only carried a
-   fixed `key` are migrated to the trigger/action shape once. */
 function automationList() {
   if (!Array.isArray(DB.data.automations)) DB.data.automations = [];
   let changed = false;
@@ -146,8 +129,6 @@ function autoEmpName(id) {
   return e ? pick(e, "name") : String(id || "");
 }
 
-/* The condition, evaluated against the store as it is right now. Every match
-   carries a stable key so an action can be applied once and only once. */
 function ruleItems(rule) {
   const d = DB.data, today = todayISO(), n = Number(rule.param || 0);
   const t = rule.trigger;
@@ -194,8 +175,6 @@ function ruleItems(rule) {
   return [];
 }
 
-/* A trigger and an action that cannot work together are refused rather than
-   silently doing nothing. */
 function ruleCheck(rule) {
   if (!autoTrigger(rule.trigger)) return L("اختر شرطًا من القائمة.", "Choose a trigger from the list.");
   if (!autoAction(rule.action)) return L("اختر إجراءً من القائمة.", "Choose an action from the list.");
@@ -228,7 +207,6 @@ function ruleTitle(rule, item) {
   return L("متابعة: ", "Follow up: ") + item.label;
 }
 
-/* Apply one rule. Returns what it matched, created, changed and skipped. */
 function ruleRun(rule) {
   const res = { matched: 0, created: 0, changed: 0, skipped: 0, invalid: false };
   const items = ruleItems(rule);
@@ -271,7 +249,6 @@ function ruleRun(rule) {
   return res;
 }
 
-/* Run every enabled rule. Called only from the Run button. */
 function runAutomations() {
   const rules = automationList().filter(function (r) { return r.enabled; });
   const tot = { rules: rules.length, matched: 0, created: 0, changed: 0, skipped: 0, invalid: 0 };
@@ -283,7 +260,6 @@ function runAutomations() {
   return tot;
 }
 
-/* ------------------------------------------------------------------ screen */
 function viewAutomation() {
   const rules = automationList();
   const logs = DB.data.autoLog || [];
