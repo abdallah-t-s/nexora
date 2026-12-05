@@ -84,7 +84,7 @@ assistant (the same local engine). Not built: 8.7 learning and knowledge (needs 
 | 9.2 | Process mining | Needs a server | Needs event logs |
 | 9.3 | Predictive intelligence | Working | Forecast plus computed risk findings |
 | 9.4 | Digital twin | Limited | A monthly cash-flow model with levers and printed assumptions |
-| 9.5 | Risk management | Limited | Alerts computed from data; no register or scoring model |
+| 9.5 | Risk management | Working | A real register: likelihood x impact scoring, a 5x5 matrix, money exposure and computed bands, in its own bundle. Alerts when a risk changes need a server |
 | 9.6 | Strategic planning | Needs a server | |
 | 9.7 | Customer intelligence | Limited | Segments and concentration; no churn model |
 | 9.8–9.12, 9.14, 9.16–9.18 | Competitive intelligence, quality, contracts, procurement, innovation, global BI, industry intelligence, marketplace, ESG | Needs a server | Outside data and accounts |
@@ -104,8 +104,8 @@ assistant (the same local engine). Not built: 8.7 learning and knowledge (needs 
 
 ## Totals
 
-- Working: 18 modules or systems.
-- Limited: 10, each with its ceiling stated on screen and in `MODULE_STATE`.
+- Working: 19 modules or systems.
+- Limited: 9, each with its ceiling stated on screen and in `MODULE_STATE`.
 - Needs a server: 16, each named as not built rather than mocked.
 
 The honest summary: the business core, the operations-research engine, the local intelligence
