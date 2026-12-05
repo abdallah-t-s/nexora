@@ -240,6 +240,7 @@ vm.runInContext(fs.readFileSync(path.join(root, "src/js/intel.js"), "utf8"), ctx
 vm.runInContext(fs.readFileSync(path.join(root, "src/js/twin.js"), "utf8"), ctx);
 vm.runInContext(fs.readFileSync(path.join(root, "src/js/twinx.js"), "utf8"), ctx);
 vm.runInContext(fs.readFileSync(path.join(root, "src/js/contx.js"), "utf8"), ctx);
+vm.runInContext(fs.readFileSync(path.join(root, "src/js/storyx.js"), "utf8"), ctx);
 const call = (expr) => vm.runInContext(expr, ctx);
 
 ok("Finance: revenue sums only paid invoices in range", close(call("businessTotals().revenue"), 1500), call("businessTotals().revenue"));
@@ -611,6 +612,89 @@ ok("Continuity: a backup with row problems is not safe", call('contSafe(contInsp
 ok("Continuity: a file not marked as NEXORA is not safe", call('contSafe(contInspect(JSON.stringify({business:{customers:[],tasks:[],projects:[]}}),{}))') === false);
 ok("Continuity: the fingerprint is stable and changes with the data", call('contHash("abc")') === call('contHash("abc")') && call('contHash("abc")') !== call('contHash("abd")'));
 ok("Continuity: inspecting does not change the live data", call('(function(){var c={customers:[{id:"x"}],tasks:[],projects:[]};contInspect(' + JSON.stringify(CTB) + ',c);return c.customers.length===1;})()') === true);
+
+console.log("\n-- Story Mode");
+vm.runInContext('var SM = storyNew("Test story", "u1"); var SA = storyAddComponent(SM, { type: "character", name: "Layla", tags: "hero, young", body: "A pilot.", category: "cast" }).component; var SB = storyAddComponent(SM, { type: "character", name: "Karim", tags: "friend" }).component; var SP = storyAddComponent(SM, { type: "place", name: "Cairo" }).component; var SS = storyAddComponent(SM, { type: "scene", name: "Opening", body: "Dawn." }).component; var SC = storyAddComponent(SM, { type: "chapter", name: "One" }).component;', ctx);
+ok("Story: components of every type can be added", call('STORY_TYPES.every(function(t){return storyAddComponent(storyNew("x"),{type:t,name:"n"}).ok;})') === true);
+ok("Story: a component with no name is refused", call('storyAddComponent(storyNew("x"),{type:"scene",name:"  "}).reason') === "name");
+ok("Story: an unknown type becomes custom", call('storyAddComponent(storyNew("x"),{type:"zzz",name:"n",customType:"Map"}).component.type') === "custom");
+ok("Story: tags from text are split and trimmed", call('SA.tags.join("|")') === "hero|young");
+ok("Story: update changes one component only", call('(function(){storyUpdateComponent(SM,SB.id,{name:"Karim S",tags:"a,b",layer:3});return SB.name==="Karim S"&&SB.tags.length===2&&SB.layer===3&&SA.name==="Layla";})()') === true);
+ok("Story: update with an empty name is refused and keeps the old name", call('storyUpdateComponent(SM,SB.id,{name:""}).ok===false&&SB.name==="Karim S"') === true);
+ok("Story: link two components", call('storyLink(SM,SA.id,SB.id,"friend").ok') === true);
+ok("Story: a component cannot link to itself", call('storyLink(SM,SA.id,SA.id).reason') === "self");
+ok("Story: the same link is not added twice, in either direction", call('storyLink(SM,SB.id,SA.id,"friend").reason') === "duplicate");
+ok("Story: links can cross types (character to place)", call('storyLink(SM,SA.id,SP.id,"lives in").ok') === true);
+ok("Story: linksOf lists the other end", call('storyLinksOf(SM,SA.id).map(function(x){return x.other.name;}).sort().join(",")') === "Cairo,Karim S");
+ok("Story: unlink removes one link", call('(function(){var l=SM.links[0];return storyUnlink(SM,l.id).ok&&SM.links.length===1;})()') === true);
+vm.runInContext('storyLink(SM,SA.id,SB.id,"friend");', ctx);
+ok("Story: merge refuses different types", call('storyMerge(SM,SA.id,SP.id).reason') === "type");
+ok("Story: merge refuses the same component", call('storyMerge(SM,SA.id,SA.id).reason') === "same");
+vm.runInContext('var SD = storyAddComponent(SM, { type: "character", name: "layla", tags: "pilot,hero", body: "Loves flying." }).component; storyLink(SM, SD.id, SP.id, "lives in"); storyLink(SM, SD.id, SB.id, "rival");', ctx);
+ok("Story: merge unions tags and joins the text", call('(function(){var r=storyMerge(SM,SA.id,SD.id);return r.ok&&SA.tags.indexOf("pilot")>-1&&SA.tags.filter(function(t){return t==="hero";}).length===1&&SA.body.indexOf("Loves flying")>-1;})()') === true);
+ok("Story: merge removes the folded component", call('storyGet(SM,SD.id)===null') === true);
+ok("Story: merge repoints links and drops duplicates and self-links", call('(function(){var kinds=SM.links.map(function(l){return l.kind+":"+[l.from,l.to].sort().join();});return new Set(kinds).size===kinds.length&&SM.links.every(function(l){return l.from!==l.to&&storyGet(SM,l.from)&&storyGet(SM,l.to);})&&SM.links.some(function(l){return l.kind==="rival";});})()') === true);
+ok("Story: auto merge folds same-name same-type components", call('(function(){var s=storyNew("a");storyAddComponent(s,{type:"place",name:"Cairo"});storyAddComponent(s,{type:"place",name:" cairo "});storyAddComponent(s,{type:"character",name:"Cairo"});var r=storyAutoMerge(s);return r.merged===1&&s.components.length===2;})()') === true);
+ok("Story: remove deletes the component and its links and timeline items", call('(function(){var s=storyNew("a");var x=storyAddComponent(s,{type:"scene",name:"x"}).component;var y=storyAddComponent(s,{type:"scene",name:"y"}).component;storyLink(s,x.id,y.id);storyPlace(s,x.id,0,5);var r=storyRemoveComponent(s,x.id);return r.ok&&r.linksRemoved===1&&s.links.length===0&&s.timeline.length===0&&s.components.length===1;})()') === true);
+ok("Story: removing a missing component reports it", call('storyRemoveComponent(storyNew("a"),"nope").reason') === "missing");
+/* branches */
+vm.runInContext('var SBR1 = storyAddBranch(SM, "What if she stays", "main", SS.id).branch; var SBR2 = storyAddBranch(SM, "Darker", "main").branch; var SBR3 = storyAddBranch(SM, "Darker, ending B", SBR2.id).branch; var SX = storyAddComponent(SM, { type: "scene", name: "Alt", branch: SBR1.id }).component;', ctx);
+ok("Story: one line can have several branches, and branches can have branches", call('storyBranchTree(SM).map(function(x){return x.depth;}).join("")') === "0112");
+ok("Story: a branch needs an existing parent", call('storyAddBranch(SM,"x","nope").reason') === "parent");
+ok("Story: a branch view shows its own components and its ancestors'", call('storyBranchView(SM,SBR1.id).some(function(c){return c.id===SX.id;})&&storyBranchView(SM,"main").every(function(c){return c.id!==SX.id;})') === true);
+ok("Story: a component moves to another branch", call('storyMoveToBranch(SM,SX.id,SBR3.id).ok&&SX.branch===SBR3.id') === true);
+ok("Story: removing a branch removes its sub-branches and rehomes components", call('(function(){var r=storyRemoveBranch(SM,SBR2.id);return r.ok&&r.removed===2&&SX.branch==="main"&&!storyBranchGet(SM,SBR3.id);})()') === true);
+ok("Story: the main branch cannot be removed", call('storyRemoveBranch(SM,"main").reason') === "main");
+/* timeline and layers */
+vm.runInContext('storyUpdateComponent(SM, SS.id, {layer: 2}); storyUpdateComponent(SM, SP.id, {layer: 1}); var T1 = storyPlace(SM, SS.id, 0, 10).item; storyPlace(SM, SP.id, 5, 10); storyPlace(SM, SC.id, 0, 3);', ctx);
+ok("Story: a timeline item needs a positive duration and a start of zero or more", call('storyPlace(SM,SS.id,-1,5).reason') === "range" && call('storyPlace(SM,SS.id,0,0).reason') === "range");
+ok("Story: the timeline end is the latest finish", call('storyTimelineEnd(SM)') === 15);
+ok("Story: layers sort back to front, then by start", call('storyLayers(SM).map(function(x){return x.c.layer;}).join(",")') === "0,1,2");
+ok("Story: the frame at a time holds exactly the items that cover it", call('storyFrameAt(SM,7).length') === 2 && call('storyFrameAt(SM,12).length') === 1 && call('storyFrameAt(SM,15).length') === 0);
+ok("Story: removing a timeline item works", call('(function(){var n=SM.timeline.length;return storyUnplace(SM,T1.id).ok&&SM.timeline.length===n-1;})()') === true);
+ok("Story: the written story lists chapters and scenes in order", call('storyText(SM)').indexOf("# One") === 0 && call('storyText(SM)').indexOf("## Opening") > 0);
+/* search */
+ok("Story: search by name", call('storySearch(SM,{q:"layla"}).length') === 1);
+ok("Story: search by tag", call('storySearch(SM,{tag:"pilot"}).length') === 1);
+ok("Story: search by type", call('storySearch(SM,{type:"place"}).length') === 1);
+ok("Story: search by category", call('storySearch(SM,{category:"cast"}).length') === 1);
+ok("Story: search filters combine", call('storySearch(SM,{type:"character",tag:"hero",q:"layla"}).length') === 1 && call('storySearch(SM,{type:"place",tag:"hero"}).length') === 0);
+ok("Story: facets count tags, types and categories", call('storyFacets(SM).types.character') >= 2 && call('storyFacets(SM).tags.hero') === 1);
+/* versions */
+vm.runInContext('var V1 = storySnapshot(SM, "first").version; var CN = SM.components.length; storyAddComponent(SM, {type:"tool", name:"Compass"}); storyUpdateComponent(SM, SA.id, {name:"Layla X"});', ctx);
+ok("Story: a snapshot copies the state, not a reference", call('V1.data.components.length') === call('CN') && call('V1.data.components.length') !== call('SM.components.length'));
+ok("Story: the diff against a version lists added and changed components", call('storyDiff(SM,V1.id).added.length') === 1 && call('storyDiff(SM,V1.id).changed.length') === 1);
+ok("Story: restoring a version brings the old state back", call('(function(){var r=storyRestore(SM,V1.id);return r.ok&&SM.components.length===CN&&storyGet(SM,SA.id).name==="Layla";})()') === true);
+ok("Story: a restore saves the state it replaced, so it can be undone", call('SM.versions.some(function(v){return v.label==="before restore"&&v.data.components.length===CN+1;})') === true);
+ok("Story: only the newest 20 versions are kept", call('(function(){var s=storyNew("a");for(var i=0;i<25;i++)storySnapshot(s,"v"+i);return s.versions.length===20&&s.versions[19].label==="v24";})()') === true);
+ok("Story: restoring a missing version reports it", call('storyRestore(SM,"nope").reason') === "missing");
+/* export, import */
+vm.runInContext('var EXP = storyExport(SM); var IMP = storyImport(EXP);', ctx);
+ok("Story: a full export imports back with the same counts", call('IMP.ok&&IMP.story.components.length===SM.components.length&&IMP.story.links.length===SM.links.length&&IMP.story.timeline.length===SM.timeline.length&&IMP.story.branches.length===SM.branches.length') === true);
+ok("Story: import creates fresh ids, so nothing collides", call('IMP.story.components.every(function(c){return !storyGet(SM,c.id);})&&IMP.story.id!==SM.id') === true);
+ok("Story: imported links point at imported components", call('storyHealth(IMP.story).ok') === true);
+ok("Story: export of one type keeps only its components and the links between them", call('(function(){var p=JSON.parse(storyExport(SM,{types:["character"]}));return p.part===true&&p.components.every(function(c){return c.type==="character";})&&p.links.every(function(l){return p.components.some(function(c){return c.id===l.from;})&&p.components.some(function(c){return c.id===l.to;});});})()') === true);
+ok("Story: export of chosen ids works and imports as a partial", call('(function(){var r=storyImport(storyExport(SM,{ids:[SA.id,SB.id]}));return r.ok&&r.partial&&r.imported===2;})()') === true);
+ok("Story: bad JSON is refused", call('storyImport("{no").reason') === "parse");
+ok("Story: a file in another format is refused", call('storyImport(JSON.stringify({components:[]})).reason') === "format");
+ok("Story: import skips rows without id or name and counts them", call('(function(){var r=storyImport(JSON.stringify({format:"nexora-story",components:[{id:"a",name:"ok",type:"place"},{id:"b",name:""},5]}));return r.ok&&r.imported===1&&r.skipped===2;})()') === true);
+/* permissions */
+ok("Story: an owner may do everything", call('storyCan(SM,"u1","delete")') === true);
+ok("Story: a stranger may do nothing on a story with members", call('storyCan(SM,"u2","read")') === false);
+ok("Story: only a manager can invite", call('storyInvite(SM,"u2","u3","editor").reason') === "denied" && call('storyInvite(SM,"u1","u2","viewer").ok') === true);
+ok("Story: a viewer reads and exports but cannot write", call('storyCan(SM,"u2","read")&&storyCan(SM,"u2","export")&&!storyCan(SM,"u2","write")') === true);
+ok("Story: an unknown role is refused", call('storyInvite(SM,"u1","u4","god").reason') === "role");
+ok("Story: health finds a dangling link", call('(function(){var s=storyNew("a");s.links.push({id:"l",from:"x",to:"y",kind:"k"});return storyHealth(s).ok===false;})()') === true);
+/* performance */
+var SPERF = process.hrtime.bigint();
+vm.runInContext('var BIG = storyNew("big"); for (var i = 0; i < 5000; i++) storyAddComponent(BIG, { type: STORY_TYPES[i % 10], name: "Item " + i, tags: "t" + (i % 50), body: "text " + i }); for (var j = 1; j < 3000; j++) storyLink(BIG, BIG.components[j].id, BIG.components[j - 1].id, "next"); var BR = storySearch(BIG, { q: "item 49", type: "place" });', ctx);
+var SMS = Number(process.hrtime.bigint() - SPERF) / 1e6;
+ok("Story: 5,000 components with 3,000 links build and search in under 3 seconds", SMS < 3000, Math.round(SMS) + " ms");
+ok("Story: the big story searches correctly", call('BR.length') > 0 && call('BR.every(function(c){return c.type==="place";})'));
+var SPERF2 = process.hrtime.bigint();
+vm.runInContext('var BX = storyExport(BIG); var BI = storyImport(BX);', ctx);
+var SMS2 = Number(process.hrtime.bigint() - SPERF2) / 1e6;
+ok("Story: a 5,000 component story exports and imports in under 5 seconds", SMS2 < 5000 && call('BI.ok&&BI.story.components.length===5000') === true, Math.round(SMS2) + " ms");
 
 console.log("\n-- Per-module result");
 Object.keys(byModule).forEach((m) => console.log("  " + m.padEnd(16) + " pass=" + byModule[m].pass + " fail=" + byModule[m].fail));
