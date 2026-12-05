@@ -23,7 +23,7 @@ statuses only:
 | § | Module | Status | Notes |
 | --- | --- | --- | --- |
 | 4.1 | Command Center | Working | Every figure computed in `domain.js` |
-| 4.2 | Company Management | Limited | One company record with owner/role fields; multi-company needs a server |
+| 4.2 | Company Management | Working | Several companies on one device, each with its own dataset (customers, projects, tasks, invoices, expenses, inventory, notes) stored under its own key; add, rename, open and delete from the Companies screen, the open company drives the header and every screen, the last company cannot be deleted, and a backup carries every company and restores them. The personal space belongs to no company and stays with the user. Ceiling: these companies live on this device only; real accounts and a team sharing one company need a server |
 | 4.3 | CRM | Working | Customers, leads, staged pipeline, Customer 360 |
 | 4.4 | Project Management | Working | List, overview, Gantt, tasks, and a dependency schedule computed locally: forward and backward pass over task deps, earliest start and finish, slack per task, the critical path, and a reported loop instead of a silent one. Templates, multi-project planning and team sharing need a server | domain.js (scheduleProject), app.js (Schedule tab), 24-project-schedule.js |
 | 4.5 | Tasks & Workflow | Working | Full CRUD, filters, inline status |
@@ -129,11 +129,11 @@ Counted over the 75 numbered modules in the specification (sections 4 to 9, then
 systems 10 to 15). `python3 docs/count_coverage.py` derives these numbers from the tables above,
 `--check` fails if they drift from it, and the build runs that check.
 
-- Working: 37 modules (49%).
-- Limited: 10, each with its ceiling stated on screen and in `MODULE_STATE`.
+- Working: 38 modules (51%).
+- Limited: 9, each with its ceiling stated on screen and in `MODULE_STATE`.
 - Needs a server: 28, each named as not built rather than mocked.
 
-Separately, the app has 24 screens, and each one states its own status in `MODULE_STATE`: 11
+Separately, the app has 25 screens, and each one states its own status in `MODULE_STATE`: 12
 complete and 13 limited. That is a per-screen count, not the per-module count above.
 
 The honest summary: the business core, the operations-research engine, the local intelligence
