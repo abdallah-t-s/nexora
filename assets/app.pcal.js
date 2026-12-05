@@ -219,6 +219,7 @@ var PCAL_T = {
         "Your own appointments with start and end times. Days with a clash are marked before you save."],
   newEvent: ["موعد جديد", "New event"],
   monthEvents: ["مواعيد الشهر", "Events this month"],
+  monthView: ["عرض الشهر", "Month view"],
   booked: ["ساعات محجوزة", "Hours booked"],
   clashes: ["تعارضات", "Clashes"],
   next: ["أقرب موعد", "Next event"],
@@ -293,9 +294,7 @@ function pcalMonthLabel(ym) {
 }
 function pcalFmtTime(hhmm) {
   const min = PCAL.toMin(hhmm);
-  if (min < 0) return hhmm;
-  if (APP.lang === "ar") return (min < 720 ? "ص " : "م ") + PCAL.hhmm(min % 720 === 0 ? 720 : min % 720);
-  return PCAL.hhmm(min);
+  return min < 0 ? hhmm : PCAL.hhmm(min);
 }
 function pcalDur(min) {
   const h = Math.floor(min / 60), m = min % 60;
@@ -317,7 +316,7 @@ function viewPcal() {
 
   const kpis = '<div class="grid g4">' +
     kpi(pc("monthEvents"), String(st.count), pc("booked") + ": " + pcalDur(st.minutes)) +
-    kpi(pc("booked"), String(st.hours), busy ? pcalMonthLabel(ym).split(" ")[0] + " · " + (APP.lang === "ar" ? "أكتر يوم مشغول: " : "Busiest: ") + busy.date.slice(8) : pc("none")) +
+    kpi(pc("booked"), String(st.hours), busy ? pcalMonthLabel(ym).split(" ")[0] + " · " + (APP.lang === "ar" ? "أكتر يوم مشغول: " : "Busiest: ") + busy.date : pc("none")) +
     kpi(pc("clashes"), String(st.clashy), st.clashy ? (APP.lang === "ar" ? "بيبان على الشهر" : "marked on the month") : (APP.lang === "ar" ? "مفيش تعارض" : "None")) +
     kpi(pc("next"), soon ? pcalFmtTime(soon.start) : pc("none"), soon ? esc(soon.title) + " · " + esc(soon.date) : (APP.lang === "ar" ? "مفيش مواعيد جاية" : "Nothing ahead")) +
     "</div>";
@@ -333,7 +332,7 @@ function viewPcal() {
     const sel = c.date === PCAL_UI.day;
     const isToday = c.date === today;
     const style = "border:1px solid var(--line);border-radius:10px;padding:6px 4px;min-height:56px;text-align:center;cursor:pointer;background:" +
-      (sel ? "var(--brand-soft,#e8f0ff)" : c.inMonth ? "transparent" : "rgba(0,0,0,.03)") + ";opacity:" + (c.inMonth ? "1" : ".45") +
+      (sel ? "rgba(47,111,237,.20)" : c.inMonth ? "transparent" : "rgba(127,127,127,.10)") + ";opacity:" + (c.inMonth ? "1" : ".45") +
       ";" + (isToday ? "box-shadow:inset 0 0 0 2px var(--brand,#2f6fed);" : "");
     return '<button type="button" data-act="pcal-day" data-date="' + esc(c.date) + '" aria-pressed="' + (sel ? "true" : "false") +
       '" aria-label="' + esc(c.date + (list.length ? " · " + list.length : "")) + '" style="' + style + '">' +
@@ -346,7 +345,7 @@ function viewPcal() {
     '<button class="btn btn-ghost btn-sm" data-act="pcal-today">' + esc(pc("today")) + "</button>" +
     '<button class="btn btn-ghost btn-sm" data-act="pcal-next" aria-label="' + esc(pc("nextM")) + '">›</button></div>' +
     '<b style="font-size:15px">' + esc(pcalMonthLabel(ym)) + "</b></div>";
-  const monthCard = card(pc("title"), "", nav +
+  const monthCard = card(pc("monthView"), "", nav +
     '<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px">' + wdRow + grid + "</div>");
 
   const dayEvents = PCAL.day(evs, PCAL_UI.day);
