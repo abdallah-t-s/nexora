@@ -31,7 +31,7 @@ statuses only:
 | 4.7 | HR | Working for the register | Employees, departments, salaries, performance, a daily attendance register (check-in, check-out, hours worked, late arrivals, and absence computed against the working days in the range), and leave requests with approve or reject and a pro-rata accrued balance counted in working days. Friday and Saturday are the weekend. A payroll run with tax and insurance, and approvals between real signed-in users, need a server | `domain.js` (attendanceStats, leaveBalance, checkIn, decideLeave), `app6.js` (viewHR, its own bundle), `27-hr.js` |
 | 4.8 | Inventory | Working for purchasing | Items, reorder points, stock value, EOQ and reorder point per item, a reorder plan that raises the suggested quantity to EOQ when the cost inputs exist, purchase orders drafted from that plan, and receiving that is the only path that moves stock (a second receive is refused). Warehouse transfers and outside supplier integrations need a server | `domain.js` (reorderPlan, receivePurchase), `app2.js` (purchase card), `25-purchases.js` |
 | 4.9 | Operations Management | Needs a server | Process data comes from outside systems; the optimisation side is the OR centre |
-| 4.10 | Documents & Knowledge | Limited | Working locally: a notes module with tags, pinning and full-text search over note bodies, kept in this browser, plus the global search over every record. The same limits as 13: no document upload, no file storage, no shared or indexed knowledge base - those need a server | `app4.js` (viewKnowledge), `app.js` (topbar search) |
+| 4.10 | Documents & Knowledge | Working | A notes module with tags, pinning and full-text search over note bodies, plus a documents screen in its own bundle: text files (txt, md, csv, json) are read on the device, kept in the business store with a size cap (200,000 characters each, 40 files), linked to a note, carried in the backup, and searched by a word inside the text from the screen and from the global search. PDF and Word files need a parser and are refused rather than faked; a shared knowledge base across devices needs a server, and the screen says so |
 | 4.11 | Communication & Collaboration | Needs a server | Needs accounts and messaging |
 | 4.12 | Calendar & Scheduling | Working for local scheduling | A month view of task, invoice and project dates plus real appointments with a date, a start and an end. Two appointments on the same day may not overlap: the form refuses a clash instead of saving it, and the rule is one function shared by the screen and the tests. A shared calendar and Google Calendar sync need a server and accounts | `domain.js` (appointmentConflicts), `app7.js` (viewCalendar), `28-calendar.js` |
 | 4.13 | Customer Portal | Needs a server | Needs accounts and access control |
@@ -129,11 +129,11 @@ Counted over the 75 numbered modules in the specification (sections 4 to 9, then
 systems 10 to 15). `python3 docs/count_coverage.py` derives these numbers from the tables above,
 `--check` fails if they drift from it, and the build runs that check.
 
-- Working: 36 modules (48%).
-- Limited: 11, each with its ceiling stated on screen and in `MODULE_STATE`.
+- Working: 37 modules (49%).
+- Limited: 10, each with its ceiling stated on screen and in `MODULE_STATE`.
 - Needs a server: 28, each named as not built rather than mocked.
 
-Separately, the app has 23 screens, and each one states its own status in `MODULE_STATE`: 10
+Separately, the app has 24 screens, and each one states its own status in `MODULE_STATE`: 11
 complete and 13 limited. That is a per-screen count, not the per-module count above.
 
 The honest summary: the business core, the operations-research engine, the local intelligence
