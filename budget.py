@@ -18,6 +18,9 @@ BUDGET = {
     "assets/app.cal.js": 6_000,
     "assets/app.pcal.js": 8_000,
     "assets/app.docs.js": 8_000,
+    # the companies screen (module 4.2) rides in the team bundle: one lazy file for
+    # the two screens that deal with the company, its people and their roles
+    "assets/app.team.js": 8_000,
     "index.html": 45_000,
 }
 # what a phone downloads before the app is interactive
