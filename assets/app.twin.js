@@ -1,9 +1,4 @@
 /* ---- twinx.js ---- */
-/* ==========================================================================
-   NEXORA digital twin extras: which lever matters most, and saved scenarios
-   compared side by side. Pure functions over twinRun (twin.js): no DOM, no
-   storage, so they run in a test and could run behind an API unchanged.
-   ========================================================================== */
 const TWIN_SHOCKS = [
   { k: "price", step: 0.1, id: "price" },
   { k: "growth", step: 0.05, id: "growth" },
@@ -20,9 +15,6 @@ function twinClean(p, base) {
   };
 }
 
-/* Effect on the scenario's net cash flow of nudging each lever on its own by a
-   fixed step (price +10%, volume growth +5 points a month, expenses +10%,
-   collection +20 points, capped at 100%). Sorted by size of effect. */
 function twinSensitivity(p, base) {
   const b = base || twinBaseline(); const c = twinClean(p, b);
   const now = twinRun(c, b).scenario.total;
@@ -43,13 +35,6 @@ function twinCompare(scenarios, base) {
 }
 
 /* ---- app10.js ---- */
-/* ==========================================================================
-   NEXORA digital twin screen (own bundle, assets/app.twin.js): the lever model
-   that used to live in the core, plus a lever-impact table and saved scenarios
-   compared side by side. Maths: twin.js and twinx.js.
-   ========================================================================== */
-/* The collection field shows the historical rate rounded to one decimal. While the
-   user has not changed it, the exact rate is used, so "no change" really is the baseline. */
 function twinCollect(rate) {
   const exact = twinBaseline().collectionRate * 100;
   const el = document.getElementById("twin_collect"); if (!el) return exact;
