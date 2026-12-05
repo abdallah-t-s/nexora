@@ -105,6 +105,82 @@ function markNotificationRead(id) {
   return true;
 }
 
+/* ---------------------------------------------------------------------------
+   Risk register. A risk is scored likelihood (1-5) x impact (1-5), which gives a
+   band; the money exposure of a risk is its estimated cost weighted by how likely
+   it is. Closed risks leave the live matrix and the exposure totals but stay in
+   the register, so history is not rewritten.
+   -------------------------------------------------------------------------- */
+const RISK_BANDS = [
+  { k: "critical", min: 20, color: "b-danger" },
+  { k: "high", min: 12, color: "b-warn" },
+  { k: "medium", min: 6, color: "b-cyan" },
+  { k: "low", min: 0, color: "b-muted" }
+];
+function riskClamp(v) {
+  const n = Math.round(Number(v));
+  if (!isFinite(n)) return 1;
+  return Math.min(5, Math.max(1, n));
+}
+function riskScore(risk) {
+  return riskClamp(risk && risk.likelihood) * riskClamp(risk && risk.impact);
+}
+function riskBand(score) {
+  const s = Number(score) || 0;
+  for (let i = 0; i < RISK_BANDS.length; i++) if (s >= RISK_BANDS[i].min) return RISK_BANDS[i].k;
+  return "low";
+}
+/* Expected loss: the estimated cost times the probability the scale implies. */
+function riskExpected(risk) {
+  const cost = Number((risk && risk.cost) || 0);
+  return Math.round((riskClamp(risk && risk.likelihood) / 5) * cost);
+}
+function riskLive(risks) {
+  return (risks || []).filter(function (r) { return r.status !== "closed"; });
+}
+function riskMatrix(risks) {
+  const live = riskLive(risks);
+  const rows = [];
+  for (let l = 5; l >= 1; l--) {
+    const row = { likelihood: l, cells: [] };
+    for (let i = 1; i <= 5; i++) {
+      row.cells.push({
+        likelihood: l, impact: i, score: l * i, band: riskBand(l * i),
+        count: live.filter(function (r) { return riskClamp(r.likelihood) === l && riskClamp(r.impact) === i; }).length
+      });
+    }
+    rows.push(row);
+  }
+  return rows;
+}
+function riskStats(risks) {
+  const all = risks || [];
+  const live = riskLive(all);
+  const band = { critical: 0, high: 0, medium: 0, low: 0 };
+  let points = 0, expected = 0, cost = 0;
+  live.forEach(function (r) {
+    const s = riskScore(r);
+    band[riskBand(s)]++;
+    points += s;
+    expected += riskExpected(r);
+    cost += Number(r.cost || 0);
+  });
+  const cats = {};
+  live.forEach(function (r) {
+    const c = String(r.category || "other");
+    if (!cats[c]) cats[c] = { category: c, count: 0, points: 0, expected: 0 };
+    cats[c].count++; cats[c].points += riskScore(r); cats[c].expected += riskExpected(r);
+  });
+  const byCategory = Object.keys(cats).map(function (k) { return cats[k]; }).sort(function (a, b) { return b.expected - a.expected; });
+  const top = live.slice().sort(function (a, b) { return riskScore(b) - riskScore(a) || Number(b.cost || 0) - Number(a.cost || 0); }).slice(0, 5);
+  return {
+    total: all.length, live: live.length, closed: all.length - live.length,
+    band: band, points: points, avg: live.length ? points / live.length : 0,
+    expected: expected, cost: cost, mitigations: live.filter(function (r) { return String(r.mitigation || "").trim(); }).length,
+    byCategory: byCategory, top: top
+  };
+}
+
 /* Customer 360: one customer with everything the other modules hold about them.
    Records are linked by customer name (invoices, projects) and company (leads),
    because that is how the local data model references a customer. */
