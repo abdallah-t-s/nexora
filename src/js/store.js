@@ -141,7 +141,7 @@ const Store = {
       if (this._dirty.business) jobs.push(this.idbPut("business", this.data));
       if (this._dirty.personal) jobs.push(this.idbPut("personal", this.personal));
       const ok = (await Promise.all(jobs)).every((x) => x !== false);
-      if (ok) { this._dirty.business = false; this._dirty.personal = false; return true; }
+      if (ok) { this._dirty.business = false; this._dirty.personal = false; this.saveFailed = false; return true; }
       this.storage = "localstorage"; /* IndexedDB write failed: fall back */
     }
     try {
@@ -150,9 +150,11 @@ const Store = {
       if (this.storage === "memory") this.storage = "localstorage";
       this._dirty.business = false;
       this._dirty.personal = false;
+      this.saveFailed = false;
       return true;
     } catch (e) {
-      if (typeof toast === "function" && typeof t === "function") toast(t("common.error_input"), "err");
+      this.saveFailed = true;
+      if (typeof toast === "function" && typeof t === "function") toast(t("store.full"), "err");
       return false;
     }
   },
