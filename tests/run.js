@@ -823,5 +823,39 @@ ok("Search: suggestions are real titles, never invented ones", (function () { co
 ok("Search: suggestions need two letters", SX.suggest(sxRecs, "n", 5, { company: "co1" }).length === 0);
 ok("Search: a suggestion also answers to the record's other-language name", (function () { const rs = [{ id: "z", type: "customers", title: "شركة النيل للتقنية", tags: "Nile Tech", company_id: "co1", scope: "work" }]; const s2 = SX.suggest(rs, "nile", 5, { company: "co1" }); return s2.length === 1 && s2[0] === "شركة النيل للتقنية"; })(), JSON.stringify(SX.suggest([{ id: "z", type: "customers", title: "شركة النيل للتقنية", tags: "Nile Tech", company_id: "co1", scope: "work" }], "nile", 5, { company: "co1" })));
 
+
+/* --------------------------- notifications -------------------------------- */
+const NF = require(path.join(root, "src/js/notifx.js"));
+ok("Notif: the twelve kinds the specification names are all classified", NF.KINDS.length === 12, String(NF.KINDS.length));
+ok("Notif: a core alert gets its kind from the screen it opens", NF.kindForHref("#/tasks") === "task" && NF.kindForHref("#/finance/invoices") === "finance" && NF.kindForHref("#/inventory") === "inventory" && NF.kindForHref("#/hr/leave") === "approval" && NF.kindForHref("#/projects") === "project_late");
+ok("Notif: the kinds that cannot work on the device say so", NF.KINDS.filter(function (k) { return !k.local; }).map(function (k) { return k.key; }).join(",") === "analytics,ai,security");
+const nfState = {
+  today: "2026-12-05",
+  appointments: [{ id: "a1", title: "طبيب", date: "2026-12-05" }, { id: "a2", title: "قديم", date: "2026-12-01" }, { id: "a3", title: "بعيد", date: "2026-12-20" }],
+  risks: [{ id: "r1", title: "خطر كبير", likelihood: 4, impact: 5, status: "open" }, { id: "r2", title: "خطر صغير", likelihood: 2, impact: 3, status: "open" }, { id: "r3", title: "مقفول", likelihood: 5, impact: 5, status: "closed" }],
+  autoLog: [{ id: "g1", rule: "تنبيه مخزون", ok: true, at: "2026-12-05T10:00:00Z" }, { id: "g2", rule: "تقرير أسبوعي", ok: false, at: "2026-12-05T09:00:00Z" }]
+};
+const nfExtra = NF.extraRules(nfState);
+ok("Notif: an appointment today is a high alert and a far one is not an alert", (function () { const a = nfExtra.filter(function (n) { return n.key === "apt|a1"; })[0]; const c = nfExtra.filter(function (n) { return n.key === "apt|a3"; })[0]; return a && a.priority === "high" && !c; })(), JSON.stringify(nfExtra.map(function (n) { return n.key + ":" + n.priority; })));
+ok("Notif: a past appointment is flagged as past", (function () { const a = nfExtra.filter(function (n) { return n.key === "apt|a2"; })[0]; return a && /فات|Past/.test(a.title); })(), (nfExtra.filter(function (n) { return n.key === "apt|a2"; })[0] || {}).title);
+ok("Notif: a risk scores likelihood times impact and a weak one stays quiet", (function () { const r = nfExtra.filter(function (n) { return n.key === "risk|r1"; })[0]; const w = nfExtra.filter(function (n) { return n.key === "risk|r2"; })[0]; const closed = nfExtra.filter(function (n) { return n.key === "risk|r3"; })[0]; return r && r.priority === "high" && !w && !closed; })());
+ok("Notif: a failed workflow is high and a normal event is low", (function () { const f = nfExtra.filter(function (n) { return n.key === "auto|g2"; })[0]; const o = nfExtra.filter(function (n) { return n.key === "auto|g1"; })[0]; return f.kind === "workflow" && f.priority === "high" && o.kind === "ops" && o.priority === "low"; })());
+const nfCore = [{ id: "n1", key: "k1", title: "٣ مهام متأخرة", href: "#/tasks", icon: "clock", read: true }, { id: "n2", key: "k2", title: "فاتورة متأخرة", href: "#/finance/invoices", icon: "wallet", read: false }];
+const nfMerged = NF.merge(nfCore, nfExtra);
+ok("Notif: merging keeps the stored alert and its read state", (function () { const n = nfMerged.filter(function (x) { return x.key === "k1"; })[0]; return n && n.read === true && n.kind === "task"; })());
+ok("Notif: the list is sorted with the high priority first", nfMerged[0].priority === "high", nfMerged.map(function (n) { return n.priority; }).join(","));
+ok("Notif: a merged list has no duplicate keys", (function () { const seen = {}; return nfMerged.every(function (n) { if (seen[n.key]) return false; seen[n.key] = 1; return true; }); })());
+const nfSettings = NF.defaults();
+ok("Notif: every kind starts switched on", NF.KINDS.every(function (k) { return nfSettings.types[k.key] === true; }));
+ok("Notif: only the in-app channel is on by default", nfSettings.channels.inapp === true && nfSettings.channels.email === false && nfSettings.channels.push === false);
+const offTasks = NF.settings({ types: { task: false } });
+ok("Notif: switching a kind off removes it and nothing else", NF.filter(nfMerged, offTasks).filter(function (n) { return n.kind === "task"; }).length === 0 && NF.filter(nfMerged, offTasks).length === nfMerged.length - nfMerged.filter(function (n) { return n.kind === "task"; }).length);
+const highOnly = NF.settings({ minPriority: "high" });
+ok("Notif: the priority floor drops everything below it", NF.filter(nfMerged, highOnly).every(function (n) { return n.priority === "high"; }) && NF.filter(nfMerged, highOnly).length < nfMerged.length);
+ok("Notif: muting one alert hides it and leaves the rest", (function () { const muted = NF.settings({ muted: { k2: "2026-12-05" } }); const left = NF.filter(nfMerged, muted); return left.filter(function (n) { return n.key === "k2"; }).length === 0 && left.length === nfMerged.length - 1; })());
+ok("Notif: unknown saved settings fall back to the defaults", (function () { const s = NF.settings({ types: { nope: false }, minPriority: "urgent" }); return s.minPriority === "low" && Object.keys(s.types).length === 12; })());
+ok("Notif: the counts cover every kind, including the empty ones", (function () { const c = NF.counts(nfMerged); return Object.keys(c).length === 12 && c.task === 1 && c.ai === 0; })());
+ok("Notif: unread counts only what has not been read", NF.unread(nfMerged) === nfMerged.filter(function (n) { return !n.read; }).length);
+
 console.log("\nTESTS pass=" + pass + " fail=" + fail);
 if (fail) { console.log("failed: " + failures.join(" | ")); process.exit(1); }
