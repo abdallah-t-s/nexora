@@ -37,7 +37,7 @@ const I18N = {
     "nav.dashboard": "مركز القيادة", "nav.calendar": "التقويم", "nav.docs": "المستندات", "nav.knowledge": "المعرفة", "nav.crm": "العملاء والمبيعات", "nav.projects": "المشروعات",
     "nav.tasks": "المهام", "nav.finance": "المالية", "nav.ledger": "الدفتر", "ledger.title": "الدفتر المحاسبي", "ledger.tab.tb": "ميزان المراجعة", "ledger.tab.pl": "الأرباح والخسائر", "ledger.tab.bs": "الميزانية", "ledger.postings": "حسابات متحركة", "ledger.accounts": "حساب", "ledger.debits": "إجمالي المدين", "ledger.credits": "إجمالي الدائن", "ledger.total": "إجمالي", "ledger.period": "من القيود المسجلة", "ledger.balanced": "متوازن", "ledger.unbalanced": "غير متوازن", "ledger.account": "الحساب", "ledger.debit": "مدين", "ledger.credit": "دائن", "ledger.balance": "الرصيد", "ledger.revenue": "الإيرادات", "ledger.expense": "المصروفات", "ledger.net": "صافي الربح", "ledger.margin": "هامش الربح", "ledger.assets": "الأصول", "ledger.liabilities": "الالتزامات", "ledger.equity": "حقوق الملكية", "ledger.check": "الأصول = الالتزامات + حقوق الملكية", "ledger.tb_note": "ميزان مراجعة بالقيود المزدوجة: مجموع المدين لازم يساوي مجموع الدائن.", "ledger.pl_note": "الإيرادات ناقص المصروفات من نفس القيود.", "ledger.bs_note": "الأصول والالتزامات وحقوق الملكية بما فيها ربح الفترة.", "ledger.empty": "مفيش قيود بعد", "ledger.empty_hint": "أضف فاتورة أو مصروف من المالية، والقيود بتتسجل تلقائيًا.", "ledger.type.asset": "أصول", "ledger.type.liability": "التزامات", "ledger.type.equity": "حقوق ملكية", "ledger.type.income": "إيرادات", "ledger.type.expense": "مصروفات", "ledger.sub": "كل فاتورة ومصروف بيتسجلوا طرفين متساويين، وميزان المراجعة والأرباح والميزانية كلهم محسوبين من نفس القيود.", "nav.hr": "الموارد البشرية",
     "nav.inventory": "المخزون", "nav.or": "بحوث العمليات", "nav.personal": "حياة شخصية",
-    "nav.ai": "الذكاء والتحليلات", "nav.bi": "لوحات التحليل", "nav.twin": "التوأم الرقمي", "nav.continuity": "استمرارية الأعمال", "nav.pcal": "التقويم الشخصي", "nav.story": "وضع القصة", "nav.team": "الفريق والصلاحيات", "team.denied": "الدور الحالي مش مسموحله بالعملية دي", "nav.automation": "الأتمتة والتكامل", "nav.risk": "المخاطر", "nav.intel": "ذكاء العملاء", "nav.settings": "الإعدادات",
+    "nav.ai": "الذكاء والتحليلات", "nav.bi": "لوحات التحليل", "nav.twin": "التوأم الرقمي", "nav.continuity": "استمرارية الأعمال", "nav.pcal": "التقويم الشخصي", "nav.story": "وضع القصة", "nav.team": "الفريق والصلاحيات", "nav.companies": "الشركات", "team.denied": "الدور الحالي مش مسموحله بالعملية دي", "nav.automation": "الأتمتة والتكامل", "nav.risk": "المخاطر", "nav.intel": "ذكاء العملاء", "nav.settings": "الإعدادات",
     "nav.eco": "المنظومة", "nav.group.business": "منظومة الأعمال", "nav.group.intel": "الذكاء والقرار",
     "nav.group.personal": "المساحة الشخصية", "nav.group.system": "النظام",
 
@@ -292,7 +292,7 @@ const I18N = {
 
     "nav.dashboard": "Command Center", "nav.calendar": "Calendar", "nav.docs": "Documents", "nav.knowledge": "Knowledge", "nav.crm": "CRM & Sales", "nav.projects": "Projects",
     "nav.tasks": "Tasks", "nav.finance": "Finance", "nav.ledger": "Ledger", "ledger.title": "General ledger", "ledger.tab.tb": "Trial balance", "ledger.tab.pl": "Profit & loss", "ledger.tab.bs": "Balance sheet", "ledger.postings": "accounts in use", "ledger.accounts": "accounts", "ledger.debits": "Total debits", "ledger.credits": "Total credits", "ledger.total": "total", "ledger.period": "from posted entries", "ledger.balanced": "Balanced", "ledger.unbalanced": "Not balanced", "ledger.account": "Account", "ledger.debit": "Debit", "ledger.credit": "Credit", "ledger.balance": "Balance", "ledger.revenue": "Revenue", "ledger.expense": "Expenses", "ledger.net": "Net profit", "ledger.margin": "Net margin", "ledger.assets": "Assets", "ledger.liabilities": "Liabilities", "ledger.equity": "Equity", "ledger.check": "Assets = liabilities + equity", "ledger.tb_note": "Double-entry trial balance: total debits must equal total credits.", "ledger.pl_note": "Revenue minus expenses, from the same entries.", "ledger.bs_note": "Assets, liabilities and equity including the period result.", "ledger.empty": "No entries yet", "ledger.empty_hint": "Add an invoice or an expense in Finance and the entries post automatically.", "ledger.type.asset": "asset", "ledger.type.liability": "liability", "ledger.type.equity": "equity", "ledger.type.income": "income", "ledger.type.expense": "expense", "ledger.sub": "Every invoice and expense is posted twice, and the trial balance, profit and loss and balance sheet are all derived from those same entries.", "nav.hr": "HR", "nav.inventory": "Inventory",
-    "nav.or": "Operations Research", "nav.personal": "Personal Life", "nav.ai": "AI & Insights", "nav.bi": "BI Dashboards", "nav.twin": "Digital Twin", "nav.continuity": "Continuity", "nav.pcal": "Personal calendar", "nav.story": "Story Mode", "nav.team": "Team & roles", "team.denied": "The current role is not allowed to do this",
+    "nav.or": "Operations Research", "nav.personal": "Personal Life", "nav.ai": "AI & Insights", "nav.bi": "BI Dashboards", "nav.twin": "Digital Twin", "nav.continuity": "Continuity", "nav.pcal": "Personal calendar", "nav.story": "Story Mode", "nav.team": "Team & roles", "nav.companies": "Companies", "team.denied": "The current role is not allowed to do this",
     "nav.automation": "Automation", "nav.risk": "Risk", "nav.intel": "Customer intel", "nav.settings": "Settings", "nav.eco": "Ecosystem",
     "nav.group.business": "Business OS", "nav.group.intel": "Intelligence & Decisions",
     "nav.group.personal": "Personal space", "nav.group.system": "System",
@@ -538,6 +538,7 @@ Object.assign(I18N.ar, {
     "cal.appt.clash": "الموعد بيتعارض مع موعد تاني", "cal.appt.bad_time": "وقت الموعد مش صحيح: لازم النهاية بعد البداية",
     "cal.kind.appt": "موعد",
   "note.team": "أدوار وأعضاء على الجهاز ده بس: مفيش حسابات ولا تسجيل دخول ولا كلمات سر من غير سيرفر. تغيير الدور هنا معاينة تمنع التعديل في السجلات الأساسية، مش حماية: أي حد على المتصفح ده يقدر يرجّعه.",
+  "note.companies": "أكتر من شركة على الجهاز ده، كل واحدة بياناتها لوحدها وبتتحفظ لوحدها، والنسخة الاحتياطية بتشمل كل الشركات. الشركات دي على الجهاز ده بس: حسابات حقيقية ومشاركة الفريق في نفس الشركة محتاجين سيرفر.",
   "note.continuity": "نسخ احتياطي واستعادة كاملين على جهازك: فحص النسخة قبل الاستعادة ونسخة أمان تلقائية. الحفظ على سحابة أو جهاز تاني محتاج سيرفر.",
   "note.pcal": "تقويم شخصي على الجهاز: مواعيد بتاريخ ووقت بداية ونهاية، كشف تعارض، أجندة اليوم، ونقل الموعد يوم. تنبيه بيفتح لوحده والتطبيق مقفول محتاج سيرفر.",
   "note.story": "كتابة وربط ودمج وتفريع وإصدارات وصور وصوت ورسم وتصدير لقصة من مكونات، كله على جهازك. الملفات محدودة الحجم، ومفيش تسجيل صوت ولا مونتاج ولا مشاركة بين مستخدمين: ده محتاج سيرفر.",
@@ -576,6 +577,7 @@ Object.assign(I18N.en, {
     "cal.appt.clash": "That appointment overlaps another one", "cal.appt.bad_time": "The time is not valid: the end must come after the start",
     "cal.kind.appt": "Appointment",
   "note.team": "Roles and members on this device only: no accounts, login or passwords without a server. Switching the role here is a preview that blocks edits to the core records. It is not security: anyone using this browser can switch it back.",
+  "note.companies": "More than one company on this device, each with its own data saved on its own, and the backup carries every company. These companies live on this device only: real accounts and a team sharing one company need a server.",
   "note.continuity": "Full backup and restore on this device: the file is inspected before restoring and a safety copy is saved first. Syncing to a cloud or another device needs a server.",
     "note.docs": "Text files (txt, md, csv, json) are read on your device, stored in the company space, carried in the backup, and searched by a word inside the text. PDF and Word need a parser, and sharing across devices needs a server.",
     "note.pcal": "A personal calendar on this device: events with a date, start and end times, clash detection, a day agenda, and moving an event by a day. A reminder that fires while the app is closed needs a server.",
@@ -888,9 +890,11 @@ const Tenancy = {
 
 /* ---- store.js ---- */
 const Store = {
-  keys: { business: "nexora.db.v1", personal: "nexora.personal.v1" },
+  keys: { business: "nexora.db.v1", personal: "nexora.personal.v1", companies: "nexora.companies.v1", active: "nexora.active.v1" },
   idb: { name: "nexora", store: "kv", version: 1, db: null },
   storage: "memory",
+  companies: [],
+  activeId: null,
   migrated: false,
   data: null,
   personal: null,
@@ -935,6 +939,16 @@ const Store = {
       } catch (e) { resolve(false); }
     });
   },
+  idbDelete(key) {
+    return new Promise((resolve) => {
+      if (!this.idb.db) return resolve(false);
+      try {
+        const rq = this.idb.db.transaction(this.idb.store, "readwrite").objectStore(this.idb.store).delete(key);
+        rq.onsuccess = () => resolve(true);
+        rq.onerror = () => resolve(false);
+      } catch (e) { resolve(false); }
+    });
+  },
 
   readLegacy(kind) {
     try {
@@ -944,29 +958,164 @@ const Store = {
   },
   async init() {
     const db = await this.idbOpen();
-    let biz = null, per = null;
+    let per = null;
     if (db) {
       this.storage = "indexeddb";
-      biz = await this.idbGet("business");
       per = await this.idbGet("personal");
-    }
-    if (!biz || !biz.customers) {
-      const legacy = this.readLegacy("business");
-      if (legacy && legacy.customers) { biz = legacy; this.migrated = true; }
     }
     if (!per || !per.tasks) {
       const legacyP = this.readLegacy("personal");
       if (legacyP && legacyP.tasks) { per = legacyP; this.migrated = true; }
     }
-    if (!biz || !biz.customers) biz = seedDB();
     if (!per || !per.tasks) per = seedPersonal();
+    this.personal = per;
+    const loaded = await this.loadCompanies();
+    let biz = loaded;
+    if (!biz || !biz.customers) {
+      const legacy = this.readLegacy("business");
+      if (legacy && legacy.customers) { biz = legacy; this.migrated = true; }
+    }
+    if (!biz || !biz.customers) biz = seedDB();
     if (typeof Tenancy !== "undefined") biz = Tenancy.applyTo(biz);
     this.data = biz;
     this._ensure();
-    this.personal = per;
+    this.registerActive();
     this._dirty = { business: true, personal: true };
     await this.persistNow();
     return this.data;
+  },
+
+  bizKey(id) { return "business:" + (id || this.activeId || "cmp_nexora_001"); },
+  readBiz(id) { try { const raw = localStorage.getItem(this.keys.business + ":" + id); return raw ? JSON.parse(raw) : null; } catch (e) { return null; } },
+  readReg() { try { const raw = localStorage.getItem(this.keys.companies); return raw ? JSON.parse(raw) : null; } catch (e) { return null; } },
+  readActive() { try { return localStorage.getItem(this.keys.active) || null; } catch (e) { return null; } },
+  async writeReg() {
+    if (this.storage === "indexeddb" && this.idb.db) { await this.idbPut("companies", this.companies); return; }
+    try { localStorage.setItem(this.keys.companies, JSON.stringify(this.companies)); } catch (e) {}
+  },
+  async writeActive() {
+    if (this.storage === "indexeddb" && this.idb.db) { await this.idbPut("activeCompany", this.activeId); return; }
+    try { localStorage.setItem(this.keys.active, String(this.activeId || "")); } catch (e) {}
+  },
+  async loadCompanies() {
+    const idb = this.storage === "indexeddb" && this.idb.db;
+    let reg = idb ? await this.idbGet("companies") : this.readReg();
+    if (!Array.isArray(reg) || !reg.length) {
+      const old = idb ? await this.idbGet("business") : this.readLegacy("business");
+      if (old && old.customers) {
+        if (typeof Tenancy !== "undefined") Tenancy.applyTo(old);
+        const id = (old.company && old.company.id) || (typeof Tenancy !== "undefined" ? Tenancy.company.id : "cmp_nexora_001");
+        const entry = { id: id, name: (old.company && old.company.name) || "NEXORA", nameEn: (old.company && old.company.nameEn) || "NEXORA", createdAt: old.createdAt || todayISO() };
+        old.company = { id: id, name: entry.name, nameEn: entry.nameEn, owner_id: (old.company && old.company.owner_id) || undefined };
+        this.companies = [entry];
+        this.activeId = id;
+        await this.writeReg();
+        await this.writeActive();
+        if (idb) { await this.idbPut(this.bizKey(id), old); await this.idbDelete("business"); }
+        else { try { localStorage.setItem(this.keys.business + ":" + id, JSON.stringify(old)); localStorage.removeItem(this.keys.business); } catch (e) {} }
+        this.migrated = true;
+        this.syncTenancy();
+        return old;
+      }
+      this.companies = [];
+      this.activeId = null;
+      return null;
+    }
+    this.companies = reg;
+    const act = (idb ? await this.idbGet("activeCompany") : this.readActive()) || reg[0].id;
+    this.activeId = reg.some((c) => c.id === act) ? act : reg[0].id;
+    const data = idb ? await this.idbGet(this.bizKey(this.activeId)) : this.readBiz(this.activeId);
+    this.syncTenancy();
+    return data || null;
+  },
+  syncTenancy() {
+    const c = this.companies.find((x) => x.id === this.activeId);
+    if (c && typeof Tenancy !== "undefined") Tenancy.company = { id: c.id, name: c.name, nameEn: c.nameEn };
+  },
+  registerActive() {
+    if (!this.data) return;
+    if (!this.data.company) this.data.company = {};
+    if (!this.data.company.id) this.data.company.id = this.activeId || (typeof Tenancy !== "undefined" ? Tenancy.company.id : "cmp_nexora_001");
+    const id = this.data.company.id;
+    this.activeId = id;
+    const name = this.data.company.name || "NEXORA";
+    const nameEn = this.data.company.nameEn || name;
+    const found = this.companies.find((c) => c.id === id);
+    if (found) { found.name = name; found.nameEn = nameEn; }
+    else this.companies.push({ id: id, name: name, nameEn: nameEn, createdAt: todayISO() });
+    this.syncTenancy();
+    this.writeReg();
+    this.writeActive();
+  },
+  companyList() { return this.companies.map((c) => ({ id: c.id, name: c.name, nameEn: c.nameEn })); },
+  activeCompany() { return this.activeId; },
+  emptyBiz(entry) {
+    const biz = { version: 1, createdAt: todayISO(), company: { id: entry.id, name: entry.name, nameEn: entry.nameEn } };
+    const colls = (typeof Tenancy !== "undefined" && Tenancy.collections) || ["customers", "tasks", "invoices"];
+    colls.forEach((k) => { biz[k] = []; });
+    return biz;
+  },
+  async addCompany(name, nameEn) {
+    if (!this.allow("manage_settings")) return null;
+    const nm = String(name || "").trim();
+    if (!nm) return null;
+    const entry = { id: "cmp_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: nm, nameEn: String(nameEn || nm).trim(), createdAt: todayISO() };
+    this.companies.push(entry);
+    await this.writeReg();
+    const biz = this.emptyBiz(entry);
+    if (this.storage === "indexeddb" && this.idb.db) await this.idbPut(this.bizKey(entry.id), biz);
+    else { try { localStorage.setItem(this.keys.business + ":" + entry.id, JSON.stringify(biz)); } catch (e) {} }
+    this.emit();
+    return entry.id;
+  },
+  async renameCompany(id, name, nameEn) {
+    if (!this.allow("manage_settings")) return false;
+    const c = this.companies.find((x) => x.id === id);
+    if (!c) return false;
+    const nm = String(name || "").trim();
+    if (!nm) return false;
+    c.name = nm;
+    c.nameEn = String(nameEn || nm).trim();
+    if (id === this.activeId && this.data && this.data.company) { this.data.company.name = c.name; this.data.company.nameEn = c.nameEn; this._dirty.business = true; }
+    this.syncTenancy();
+    await this.writeReg();
+    await this.persistNow();
+    this.emit();
+    return true;
+  },
+  async deleteCompany(id) {
+    if (!this.allow("delete")) return { ok: false, reason: "denied" };
+    if (this.companies.length <= 1) return { ok: false, reason: "last" };
+    const c = this.companies.find((x) => x.id === id);
+    if (!c) return { ok: false, reason: "missing" };
+    if (id === this.activeId) {
+      const other = this.companies.find((x) => x.id !== id);
+      await this.switchCompany(other.id);
+    }
+    this.companies = this.companies.filter((x) => x.id !== id);
+    if (this.storage === "indexeddb" && this.idb.db) await this.idbDelete(this.bizKey(id));
+    else { try { localStorage.removeItem(this.keys.business + ":" + id); } catch (e) {} }
+    await this.writeReg();
+    this.emit();
+    return { ok: true };
+  },
+  async switchCompany(id) {
+    if (id === this.activeId) return true;
+    const entry = this.companies.find((x) => x.id === id);
+    if (!entry) return false;
+    await this.persistNow();
+    const idb = this.storage === "indexeddb" && this.idb.db;
+    const next = idb ? await this.idbGet(this.bizKey(id)) : this.readBiz(id);
+    this.activeId = id;
+    this.data = next && next.customers ? next : this.emptyBiz(entry);
+    this._ensure();
+    if (typeof Tenancy !== "undefined") Tenancy.applyTo(this.data);
+    this.syncTenancy();
+    await this.writeActive();
+    this._dirty.business = true;
+    await this.persistNow();
+    this.emit();
+    return true;
   },
   load() {
     if (this.data && this.data.customers) return this.data;
@@ -992,14 +1141,14 @@ const Store = {
   async persistNow() {
     const jobs = [];
     if (this.storage === "indexeddb" && this.idb.db) {
-      if (this._dirty.business) jobs.push(this.idbPut("business", this.data));
+      if (this._dirty.business) jobs.push(this.idbPut(this.bizKey(this.data && this.data.company && this.data.company.id), this.data));
       if (this._dirty.personal) jobs.push(this.idbPut("personal", this.personal));
       const ok = (await Promise.all(jobs)).every((x) => x !== false);
       if (ok) { this._dirty.business = false; this._dirty.personal = false; this.saveFailed = false; return true; }
       this.storage = "localstorage"; /* IndexedDB write failed: fall back */
     }
     try {
-      if (this._dirty.business) localStorage.setItem(this.keys.business, JSON.stringify(this.data));
+      if (this._dirty.business) localStorage.setItem(this.keys.business + ":" + (this.data && this.data.company && this.data.company.id), JSON.stringify(this.data));
       if (this._dirty.personal) localStorage.setItem(this.keys.personal, JSON.stringify(this.personal));
       if (this.storage === "memory") this.storage = "localstorage";
       this._dirty.business = false;
@@ -1069,8 +1218,24 @@ const Store = {
 
   exportJSON() {
     return JSON.stringify({
-      app: "nexora", schema: 1, storage: this.storage, exportedAt: new Date().toISOString(),
-      business: this.data, personal: this.personal
+      app: "nexora", schema: 2, storage: this.storage, exportedAt: new Date().toISOString(),
+      business: this.data, personal: this.personal,
+      companies: this.companies, active: this.activeId
+    }, null, 2);
+  },
+  async exportAllJSON() {
+    const businesses = {};
+    const idb = this.storage === "indexeddb" && this.idb.db;
+    for (const c of this.companies) {
+      if (c.id === this.activeId) { businesses[c.id] = this.data; continue; }
+      const d = idb ? await this.idbGet(this.bizKey(c.id)) : this.readBiz(c.id);
+      businesses[c.id] = d || this.emptyBiz(c);
+    }
+    if (!this.companies.length && this.data) businesses[(this.data.company && this.data.company.id) || "cmp_nexora_001"] = this.data;
+    return JSON.stringify({
+      app: "nexora", schema: 2, storage: this.storage, exportedAt: new Date().toISOString(),
+      business: this.data, personal: this.personal,
+      companies: this.companies, active: this.activeId, businesses: businesses
     }, null, 2);
   },
   importJSON(text) {
@@ -1099,12 +1264,25 @@ const Store = {
       };
       this._dirty.personal = true;
     }
+    if (Array.isArray(parsed.companies) && parsed.companies.length) {
+      this.companies = parsed.companies.filter((c) => c && c.id).map((c) => ({ id: c.id, name: c.name || "NEXORA", nameEn: c.nameEn || c.name || "NEXORA", createdAt: c.createdAt || todayISO() }));
+      this.activeId = parsed.active && this.companies.some((c) => c.id === parsed.active) ? parsed.active : this.companies[0].id;
+      const all = parsed.businesses || {};
+      if (all[this.activeId] && Array.isArray(all[this.activeId].customers)) { this.data = all[this.activeId]; this._ensure(); }
+      Object.keys(all).forEach((k) => { if (k !== this.activeId) this._restoreBiz(k, all[k]); });
+    }
+    this.registerActive();
     this._dirty.business = true;
     this.persistNow();
     this.emit();
     return { ok: true, counts: need.reduce((a, k) => { a[k] = filled[k].length; return a; }, {}) };
   },
 
+  _restoreBiz(id, biz) {
+    if (!biz) return;
+    if (this.storage === "indexeddb" && this.idb.db) { this.idbPut(this.bizKey(id), biz); return; }
+    try { localStorage.setItem(this.keys.business + ":" + id, JSON.stringify(biz)); } catch (e) {}
+  },
   bytes() {
     let n = 0;
     try { n = JSON.stringify(this.data || {}).length + JSON.stringify(this.personal || {}).length; } catch (e) {}
@@ -2883,7 +3061,7 @@ const NAV = [
     { id: "bi", icon: "bars" }, { id: "twin", icon: "cube" }, { id: "or", icon: "sigma" }, { id: "ai", icon: "sparkles" }, { id: "intel", icon: "users" }, { id: "risk", icon: "shield" }, { id: "automation", icon: "zap" }
   ] },
   { group: "nav.group.personal", items: [{ id: "personal", icon: "heart" }, { id: "pcal", icon: "calendar" }, { id: "story", icon: "sparkles" }] },
-  { group: "nav.group.system", items: [{ id: "continuity", icon: "shield" }, { id: "team", icon: "users" }, { id: "settings", icon: "settings" }] }
+  { group: "nav.group.system", items: [{ id: "continuity", icon: "shield" }, { id: "companies", icon: "briefcase" }, { id: "team", icon: "users" }, { id: "settings", icon: "settings" }] }
 ];
 
 function route() {
@@ -2897,7 +3075,7 @@ const MODULE_STATE = {
   personal: "complete", settings: "complete", calendar: "limited", knowledge: "limited",
   projects: "limited", finance: "limited", hr: "limited", inventory: "limited",
   ai: "limited", automation: "limited", risk: "complete", intel: "complete", bi: "complete", twin: "limited"
-, ledger: "limited", continuity: "limited", story: "limited", team: "limited", pcal: "complete", docs: "complete" };
+, ledger: "limited", continuity: "limited", story: "limited", team: "limited", pcal: "complete", docs: "complete", companies: "complete" };
 function moduleNote(name) {
   if (!nxStarted()) return "";
   const st = MODULE_STATE[name];
@@ -3742,7 +3920,7 @@ function renderBell() {
     "</div>";
 }
 
-const LAZY_BUNDLES = { or: "assets/app.or.js?v=2921ef3b", ledger: "assets/app.ledger.js?v=e5276f89", hr: "assets/app.hr.js?v=5f6a7705", calendar: "assets/app.cal.js?v=fe5b55c5", automation: "assets/app.auto.js?v=bac7f2ed", risk: "assets/app.risk.js?v=b1a6388b", intel: "assets/app.intel.js?v=c1ac8a9f", twin: "assets/app.twin.js?v=4490da6d", continuity: "assets/app.continuity.js?v=92363545", story: "assets/app.story.js?v=c248643e", team: "assets/app.team.js?v=4c6a7bda", pcal: "assets/app.pcal.js?v=18abe440", docs: "assets/app.docs.js?v=d0fdb987" };
+const LAZY_BUNDLES = { or: "assets/app.or.js?v=2921ef3b", ledger: "assets/app.ledger.js?v=e5276f89", hr: "assets/app.hr.js?v=5f6a7705", calendar: "assets/app.cal.js?v=fe5b55c5", automation: "assets/app.auto.js?v=bac7f2ed", risk: "assets/app.risk.js?v=b1a6388b", intel: "assets/app.intel.js?v=c1ac8a9f", twin: "assets/app.twin.js?v=4490da6d", continuity: "assets/app.continuity.js?v=92363545", story: "assets/app.story.js?v=c248643e", team: "assets/app.team.js?v=20223884", pcal: "assets/app.pcal.js?v=18abe440", docs: "assets/app.docs.js?v=d0fdb987", companies: "assets/app.team.js?v=20223884" };
 const LAZY_LOADED = {};
 function bundleReady(name) {
   if (!LAZY_BUNDLES[name] || LAZY_LOADED[name]) return true;
@@ -3753,7 +3931,7 @@ function loadBundle(name, cb) {
   const src = LAZY_BUNDLES[name];
   const el = document.createElement("script");
   el.src = src;
-  el.onload = () => { LAZY_LOADED[name] = true; cb(); };
+  el.onload = () => { Object.keys(LAZY_BUNDLES).forEach((k) => { if (LAZY_BUNDLES[k] === src) LAZY_LOADED[k] = true; }); cb(); };
   el.onerror = () => { toast(t("common.load_error"), "err"); };
   document.head.appendChild(el);
 }
@@ -3802,6 +3980,7 @@ function renderPage(focusId) {
     team: () => (typeof viewTeam === "function" ? viewTeam() : ""),
     pcal: () => (typeof viewPcal === "function" ? viewPcal() : ""),
     docs: () => (typeof viewDocs === "function" ? viewDocs() : ""),
+    companies: () => (typeof viewCompanies === "function" ? viewCompanies() : ""),
     ledger: () => (typeof viewLedger === "function" ? viewLedger(r.p1) : "")
   };
   const page = document.getElementById("page");
