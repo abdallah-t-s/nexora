@@ -1,0 +1,212 @@
+/* ---- minex.js ---- */
+const MINEX = {
+  MS_DAY: 86400000,
+  ms(at) { const n = Date.parse(at); return isFinite(n) ? n : null; },
+  act(e) { return e.act + (e.f ? ":" + String(e.f).split(",")[0] : ""); },
+
+  cases(evlog) {
+    const by = {};
+    (Array.isArray(evlog) ? evlog : []).forEach((e) => {
+      if (!e || !e.at || !e.coll || !e.id) return;
+      const key = e.coll + "|" + e.id;
+      if (!by[key]) by[key] = { key: key, coll: e.coll, id: e.id, events: [] };
+      by[key].events.push({ at: e.at, ms: this.ms(e.at), act: this.act(e), f: e.f || "" });
+    });
+    return Object.keys(by).map((k) => {
+      const c = by[k];
+      c.events.sort((a, b) => (a.ms || 0) - (b.ms || 0));
+      const timed = c.events.filter((x) => x.ms !== null);
+      c.start = timed.length ? timed[0].ms : null;
+      c.end = timed.length ? timed[timed.length - 1].ms : null;
+      c.dur = c.start !== null && c.end !== null ? c.end - c.start : null;
+      c.path = c.events.map((x) => x.act).join(" › ");
+      return c;
+    }).sort((a, b) => (b.end || 0) - (a.end || 0));
+  },
+
+  variants(cases) {
+    const by = {};
+    (cases || []).forEach((c) => {
+      if (!by[c.path]) by[c.path] = { path: c.path, count: 0, durs: [] };
+      by[c.path].count++;
+      if (c.dur !== null) by[c.path].durs.push(c.dur);
+    });
+    const total = (cases || []).length || 1;
+    return Object.keys(by).map((k) => {
+      const v = by[k];
+      const sorted = v.durs.slice().sort((a, b) => a - b);
+      return {
+        path: v.path, count: v.count, share: v.count / total,
+        avg: sorted.length ? sorted.reduce((a, b) => a + b, 0) / sorted.length : null,
+        median: sorted.length ? sorted[Math.floor(sorted.length / 2)] : null
+      };
+    }).sort((a, b) => b.count - a.count);
+  },
+
+  transitions(cases) {
+    const by = {};
+    (cases || []).forEach((c) => {
+      for (let i = 1; i < c.events.length; i++) {
+        const a = c.events[i - 1], b = c.events[i];
+        if (a.ms === null || b.ms === null) continue;
+        const key = a.act + " › " + b.act;
+        if (!by[key]) by[key] = { key: key, from: a.act, to: b.act, count: 0, gaps: [] };
+        by[key].count++;
+        by[key].gaps.push(Math.max(0, b.ms - a.ms));
+      }
+    });
+    return Object.keys(by).map((k) => {
+      const t2 = by[k];
+      return { from: t2.from, to: t2.to, count: t2.count, avg: t2.gaps.reduce((a, b) => a + b, 0) / t2.gaps.length };
+    }).sort((a, b) => b.avg - a.avg);
+  },
+
+  rework(cases) {
+    return (cases || []).map((c) => {
+      const seen = {};
+      let extra = 0;
+      c.events.forEach((e) => { if (seen[e.act]) extra++; else seen[e.act] = true; });
+      return { key: c.key, coll: c.coll, id: c.id, extra: extra, path: c.path, distinct: Object.keys(seen).length };
+    }).filter((x) => x.extra > 0).sort((a, b) => b.extra - a.extra);
+  },
+
+  stalled(cases, nowISO, days) {
+    const now = this.ms(nowISO) || Date.now();
+    const cut = (days === undefined ? 7 : days) * this.MS_DAY;
+    return (cases || []).filter((c) => c.events.length === 1 && c.start !== null && now - c.start > cut)
+      .map((c) => ({ key: c.key, coll: c.coll, id: c.id, at: c.events[0].at, days: Math.floor((now - c.start) / this.MS_DAY) }))
+      .sort((a, b) => b.days - a.days);
+  },
+
+  summary(evlog, nowISO) {
+    const cases = this.cases(evlog);
+    const variants = this.variants(cases);
+    const transitions = this.transitions(cases);
+    const rework = this.rework(cases);
+    const stalled = this.stalled(cases, nowISO, 7);
+    const durs = cases.map((c) => c.dur).filter((d) => d !== null).sort((a, b) => a - b);
+    const out = {
+      events: (Array.isArray(evlog) ? evlog : []).length,
+      cases: cases.length,
+      variants: variants.length,
+      median: durs.length ? durs[Math.floor(durs.length / 2)] : null,
+      avg: durs.length ? durs.reduce((a, b) => a + b, 0) / durs.length : null,
+      rework: rework.length,
+      reworkShare: cases.length ? rework.length / cases.length : 0,
+      stalled: stalled.length,
+      casesList: cases, variantsList: variants, transitions: transitions, reworkList: rework, stalledList: stalled,
+      topVariants: variants.slice(0, 8),
+      slowest: transitions.filter((x) => x.count > 1).slice(0, 6),
+      ops: []
+    };
+    if (out.slowest.length) out.ops.push({ code: "bottleneck", from: out.slowest[0].from, to: out.slowest[0].to, ms: out.slowest[0].avg, n: out.slowest[0].count });
+    if (rework.length) out.ops.push({ code: "rework", n: rework.length, share: out.reworkShare });
+    if (stalled.length) out.ops.push({ code: "stalled", n: stalled.length });
+    if (variants.length > 1) out.ops.push({ code: "variants", n: variants.length, top: variants[0].share });
+    return out;
+  }
+};
+if (typeof module !== "undefined" && module.exports) module.exports = MINEX;
+
+/* ---- app24.js ---- */
+const MN_T = {
+  title: ["التنقيب في العمليات", "Process mining"],
+  sub: ["العمليات الحقيقية من سجل الأحداث: المسارات اللي حصلت فعلًا، ونسب كل مسار، وزمن الدورة، وأبطأ انتقال، والخطوات المتكررة، والسجلات اللي ما اتحركتش تاني.", "The real processes from the event log: the paths that actually happened, each one's share, cycle time, the slowest transition, repeated steps, and records that never moved again."],
+  eventsL: ["أحداث", "Events"], casesL: ["حالات", "Cases"], variantsL: ["مسارات", "Paths"],
+  medianL: ["زمن الدورة الوسيط", "Median cycle time"], reworkL: ["حالات فيها تكرار", "Cases with rework"], stalledL: ["سجلات واقفة", "Stalled records"],
+  pathsL: ["المسارات الحقيقية", "Real paths"], pathL: ["المسار", "Path"], shareL: ["النسبة", "Share"], avgL: ["المتوسط", "Average"], countL: ["عدد", "Count"],
+  bottleneckL: ["أبطأ الانتقالات", "Slowest transitions"], fromL: ["من", "From"], toL: ["إلى", "To"], waitL: ["متوسط الانتظار", "Average wait"],
+  reworkCard: ["التكرار", "Rework"], stalledCard: ["سجلات ما اتحركتش", "Records that never moved"],
+  opsL: ["فرص التحسين", "Improvement opportunities"],
+  op_bottleneck: ["أبطأ انتقال بين خطوتين هو الأهم للتحسين:", "The slowest transition between two steps is the first thing to fix:"],
+  op_rework: ["حالات بترجع تعيد خطوة اتعملت قبل كده.", "Cases that repeat a step they already did."],
+  op_stalled: ["سجلات اتكتبت ووقفت، مفيش عليها أي حركة بعد كده.", "Records written and then never touched again."],
+  op_variants: ["المسار الأكثر تكرارًا بيغطي من الحالات. الباقي مسارات مختلفة، وده يعني إن الإجراء مش واحد.", "The most common path covers of the cases. The rest are different paths, which means the procedure is not one."],
+  noEvents: ["مفيش أحداث متسجلة لسه. السجل بيبدأ يمتلي أول ما تكتب أو تعدّل أي سجل في أي وحدة.", "No events recorded yet. The log fills up as soon as you write or change any record in any module."],
+  noRework: ["مفيش تكرار في الحالات المسجلة.", "No repeated steps in the recorded cases."],
+  noStalled: ["مفيش سجلات واقفة أكتر من ٧ أيام.", "No records sitting untouched for more than 7 days."],
+  noSlow: ["مش كفاية أحداث لقياس الانتظار بين الخطوات.", "Not enough events to measure the wait between steps."],
+  hoursL: ["ساعة", "h"], daysL: ["يوم", "day"], minL: ["دقيقة", "min"],
+  caseL: ["الحالة", "Case"], stepL: ["خطوة زيادة", "Extra steps"],
+  ceiling: ["الحد الحقيقي: ده سجل الجهاز ده بس، من اللحظة اللي اتضاف فيها السجل. سجلات الأنظمة التانية، والتغذية الحية، ومقارنة المسار بالإجراء المعتمد آليًا محتاجين سيرفر.", "The real ceiling: this is this device's own log, from the moment it was added. Logs from other systems, a live feed, and checking a path against the approved procedure automatically need a server."]
+};
+function mn(k) { const v = MN_T[k]; return v ? (APP.lang === "ar" ? v[0] : v[1]) : k; }
+if (typeof I18N !== "undefined") {
+  const MN_NOTE = {
+    ar: "العمليات الحقيقية محسوبة من سجل أحداث محلي بيتسجل مع كل كتابة أو تعديل على أي سجل: المسارات ونسبها وزمن الدورة وأبطأ انتقال والتكرار والسجلات الواقفة. السجل للجهاز ده بس ومن لحظة إضافته، وسجلات الأنظمة التانية والتغذية الحية ومقارنة المسار بالإجراء المعتمد آليًا محتاجين سيرفر.",
+    en: "The real processes are computed from a local event log that records every write or change to any record: paths and their shares, cycle time, the slowest transition, rework and stalled records. The log is this device's own and starts when it was added; logs from other systems, a live feed and automatic checks against an approved procedure need a server."
+  };
+  Object.keys(MN_NOTE).forEach(function (lang) { if (I18N[lang]) I18N[lang]["note.mining"] = MN_NOTE[lang]; });
+}
+function mnNum(n, d) {
+  if (n === null || n === undefined || !isFinite(n)) return "—";
+  const s = (Number(n) || 0).toFixed(d || 0).split(".");
+  s[0] = s[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  return s.join(".");
+}
+function mnPct(v) { return v === null || v === undefined ? "—" : mnNum(v * 100, 0) + "%"; }
+function mnDur(ms) {
+  if (ms === null || ms === undefined || !isFinite(ms)) return "—";
+  const m = Math.round(ms / 60000);
+  if (m < 60) return mnNum(m, 0) + " " + mn("minL");
+  const h = ms / 3600000;
+  if (h < 48) return mnNum(h, 1) + " " + mn("hoursL");
+  return mnNum(ms / 86400000, 1) + " " + mn("daysL");
+}
+function mnBar(v, color) {
+  return '<span style="display:block;height:6px;border-radius:3px;background:' + (color || "var(--cyan)") + ";width:" + Math.max(2, Math.min(100, Math.round((v || 0) * 100))) + '%"></span>';
+}
+
+function viewMining() {
+  const ev = Array.isArray(DB.data.evlog) ? DB.data.evlog : [];
+  const s = MINEX.summary(ev, new Date().toISOString());
+  const head = '<div class="page-head"><div><h1>' + esc(mn("title")) + '</h1><p class="sub">' + esc(mn("sub")) + "</p></div></div>";
+
+  if (!s.events) return head + '<div class="note" style="margin-top:14px">' + icon("info", 15) + "<span>" + esc(mn("noEvents")) + "</span></div>" +
+    '<div class="note" style="margin-top:12px">' + icon("info", 15) + "<span>" + esc(mn("ceiling")) + "</span></div>";
+
+  const tiles = '<div class="grid g3" style="gap:12px">' +
+    '<div class="kpi"><div class="kpi-label">' + esc(mn("eventsL")) + '</div><div class="kpi-val num">' + esc(mnNum(s.events, 0)) + "</div></div>" +
+    '<div class="kpi"><div class="kpi-label">' + esc(mn("casesL")) + '</div><div class="kpi-val num">' + esc(mnNum(s.cases, 0)) + "</div></div>" +
+    '<div class="kpi"><div class="kpi-label">' + esc(mn("variantsL")) + '</div><div class="kpi-val num">' + esc(mnNum(s.variants, 0)) + "</div></div>" +
+    '<div class="kpi"><div class="kpi-label">' + esc(mn("medianL")) + '</div><div class="kpi-val num">' + esc(mnDur(s.median)) + "</div></div>" +
+    '<div class="kpi"><div class="kpi-label">' + esc(mn("reworkL")) + '</div><div class="kpi-val num">' + esc(mnNum(s.rework, 0)) + '<span class="small muted"> ' + esc(mnPct(s.reworkShare)) + "</span></div></div>" +
+    '<div class="kpi"><div class="kpi-label">' + esc(mn("stalledL")) + '</div><div class="kpi-val num">' + esc(mnNum(s.stalled, 0)) + "</div></div></div>";
+
+  const varRows = s.topVariants.length ? s.topVariants.map((v) =>
+    "<tr><td><bdi>" + esc(v.path) + '</bdi></td><td style="text-align:end">' + esc(mnNum(v.count, 0)) + '</td><td style="width:130px"><span class="small">' + esc(mnPct(v.share)) + "</span>" + mnBar(v.share) +
+    '</td><td style="text-align:end">' + esc(mnDur(v.avg)) + '</td><td style="text-align:end">' + esc(mnDur(v.median)) + "</td></tr>").join("")
+    : '<tr><td colspan="5" class="muted small">' + esc(mn("noEvents")) + "</td></tr>";
+  const varCard = '<section class="card" style="padding:14px;margin-top:14px"><b style="font-size:13px">' + esc(mn("pathsL")) + "</b>" +
+    '<div class="table-wrap" style="margin-top:10px"><table class="tbl"><thead><tr><th>' + esc(mn("pathL")) + '</th><th style="text-align:end">' + esc(mn("countL")) +
+    "</th><th>" + esc(mn("shareL")) + '</th><th style="text-align:end">' + esc(mn("avgL")) + '</th><th style="text-align:end">' + esc(mn("medianL")) + "</th></tr></thead><tbody>" + varRows + "</tbody></table></div></section>";
+
+  const slowRows = s.slowest.length ? s.slowest.map((t2) =>
+    "<tr><td><bdi>" + esc(t2.from) + '</bdi></td><td><bdi>' + esc(t2.to) + '</bdi></td><td style="text-align:end">' + esc(mnNum(t2.count, 0)) + '</td><td style="text-align:end">' + esc(mnDur(t2.avg)) + "</td></tr>").join("")
+    : '<tr><td colspan="4" class="muted small">' + esc(mn("noSlow")) + "</td></tr>";
+  const slowCard = '<section class="card" style="padding:14px;margin-top:14px"><b style="font-size:13px">' + esc(mn("bottleneckL")) + "</b>" +
+    '<div class="table-wrap" style="margin-top:10px"><table class="tbl"><thead><tr><th>' + esc(mn("fromL")) + "</th><th>" + esc(mn("toL")) +
+    '</th><th style="text-align:end">' + esc(mn("countL")) + '</th><th style="text-align:end">' + esc(mn("waitL")) + "</th></tr></thead><tbody>" + slowRows + "</tbody></table></div></section>";
+
+  const rw = s.reworkList.slice(0, 10);
+  const rwRows = rw.length ? rw.map((r) => "<tr><td><bdi>" + esc(r.coll + " · " + r.id) + '</bdi></td><td style="text-align:end">' + esc(mnNum(r.extra, 0)) + '</td><td><bdi class="small muted">' + esc(r.path) + "</bdi></td></tr>").join("")
+    : '<tr><td colspan="3" class="muted small">' + esc(mn("noRework")) + "</td></tr>";
+  const st = s.stalledList.slice(0, 10);
+  const stRows = st.length ? st.map((r) => "<tr><td><bdi>" + esc(r.coll + " · " + r.id) + '</bdi></td><td style="text-align:end">' + esc(mnNum(r.days, 0)) + "</td></tr>").join("")
+    : '<tr><td colspan="2" class="muted small">' + esc(mn("noStalled")) + "</td></tr>";
+  const sideCard = '<div class="grid g2" style="gap:12px;margin-top:14px">' +
+    '<section class="card" style="padding:14px"><b style="font-size:13px">' + esc(mn("reworkCard")) + '</b><div class="table-wrap" style="margin-top:10px"><table class="tbl"><thead><tr><th>' + esc(mn("caseL")) + '</th><th style="text-align:end">' + esc(mn("stepL")) + "</th><th></th></tr></thead><tbody>" + rwRows + "</tbody></table></div></section>" +
+    '<section class="card" style="padding:14px"><b style="font-size:13px">' + esc(mn("stalledCard")) + '</b><div class="table-wrap" style="margin-top:10px"><table class="tbl"><thead><tr><th>' + esc(mn("caseL")) + '</th><th style="text-align:end">' + esc(mn("daysL")) + "</th></tr></thead><tbody>" + stRows + "</tbody></table></div></section></div>";
+
+  const ops = s.ops.length ? s.ops.map((o) => {
+    let txt = mn("op_" + o.code);
+    if (o.code === "bottleneck") txt += " " + esc(o.from) + " › " + esc(o.to) + " — " + mnDur(o.ms);
+    if (o.code === "rework") txt += " " + mnNum(o.n, 0) + " (" + mnPct(o.share) + ")";
+    if (o.code === "stalled") txt += " " + mnNum(o.n, 0);
+    if (o.code === "variants") txt = txt.replace("من الحالات", mnPct(o.top) + " " + (APP.lang === "ar" ? "من الحالات" : "of the cases"));
+    return '<div class="row" style="gap:8px;align-items:flex-start;padding:6px 0"><span style="color:var(--warn);margin-top:2px">' + icon("zap", 14) + '</span><span class="small">' + txt + "</span></div>";
+  }).join("") : '<div class="small muted">' + esc(mn("noSlow")) + "</div>";
+  const opsCard = '<section class="card" style="padding:14px;margin-top:14px"><b style="font-size:13px">' + esc(mn("opsL")) + "</b>" + ops + "</section>";
+
+  return head + tiles + varCard + slowCard + sideCard + opsCard + '<div class="note" style="margin-top:12px">' + icon("info", 15) + "<span>" + esc(mn("ceiling")) + "</span></div>";
+}
