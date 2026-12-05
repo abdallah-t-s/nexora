@@ -906,5 +906,30 @@ ok("Ops: steps with no standard time are named instead of divided by zero", OX.s
 ok("Ops: the summary counts every procedure and the whole store", (function () { const s = OX.summary([opsProc], opsRuns); return s.procedures === 1 && s.runs === 3 && s.units === 18 && Math.abs(s.hours - 47 / 60) < 1e-9 && s.bottlenecks === 1; })());
 ok("Ops: an empty store summarises to zero, not to NaN", (function () { const s = OX.summary([], []); return s.procedures === 0 && s.perUnit === 0 && s.defectRate === 0 && s.hours === 0; })());
 
+/* ------------------------------- strategy -------------------------------- */
+const STG = require(path.join(root, "src/js/stratx.js"));
+ok("Strategy: a KPI moving up is measured from its baseline to its target", STG.kpiProgress({ baseline: 0, target: 100, current: 50 }) === 0.5);
+ok("Strategy: a KPI meant to fall is measured the same way", Math.abs(STG.kpiProgress({ baseline: 100, target: 0, current: 60, direction: "down" }) - 0.4) < 1e-9);
+ok("Strategy: a KPI with no current value has no progress", STG.kpiProgress({ baseline: 0, target: 10, current: "" }) === null);
+ok("Strategy: a baseline equal to the target cannot carry a percentage", STG.kpiProgress({ baseline: 5, target: 5, current: 7 }) === null);
+ok("Strategy: progress is clamped, so overshooting reads as done", STG.kpiProgress({ baseline: 0, target: 10, current: 30 }) === 1);
+ok("Strategy: the expected pace follows the plan window", Math.abs(STG.timeProgress("2026-01-01", "2026-12-31", "2026-07-02") - 0.5) < 0.02);
+ok("Strategy: a window with no end has no expected pace", STG.timeProgress("2026-01-01", "", "2026-07-02") === null);
+ok("Strategy: a KPI ahead of the pace is on track, one behind it is behind", (function () { const tp = 0.5; return STG.kpiStatus({ baseline: 0, target: 100, current: 60 }, tp) === "ontrack" && STG.kpiStatus({ baseline: 0, target: 100, current: 20 }, tp) === "behind"; })());
+ok("Strategy: a KPI that reached its target is achieved whatever the pace", STG.kpiStatus({ baseline: 0, target: 10, current: 10 }, 0.2) === "achieved");
+ok("Strategy: an objective averages its KPIs and skips the unmeasured ones", (function () { const o = STG.objectiveProgress("o1", [{ objectiveId: "o1", baseline: 0, target: 100, current: 50 }, { objectiveId: "o1", baseline: 0, target: 100, current: "" }]); return Math.abs(o.progress - 0.5) < 1e-9 && o.measured === 1 && o.total === 2; })());
+ok("Strategy: an objective with nothing measurable reports null, not zero", STG.objectiveProgress("o9", []).progress === null);
+ok("Strategy: the plan weights the objectives that have something measured", (function () { const objs = [{ id: "a", weight: 3 }, { id: "b", weight: 1 }, { id: "c", weight: 5 }]; const kpis = [{ objectiveId: "a", baseline: 0, target: 100, current: 100 }, { objectiveId: "b", baseline: 0, target: 100, current: 0 }, { objectiveId: "c", baseline: 0, target: 10, current: "" }]; const p = STG.planProgress(objs, kpis); return Math.abs(p.progress - 0.75) < 1e-9 && p.measured === 2 && p.objectives === 3; })());
+ok("Strategy: an empty plan has no progress rather than NaN", STG.planProgress([], []).progress === null);
+ok("Strategy: the gap is what is left to the target in the KPI's own unit", (function () { const g = STG.gap({ baseline: 0, target: 100, current: 40 }); return g.remaining === 60 && g.share === 0.6; })());
+ok("Strategy: a falling KPI measures its gap in the falling direction", (function () { const g = STG.gap({ baseline: 100, target: 20, current: 70, direction: "down" }); return g.remaining === 50 && Math.abs(g.share - 0.625) < 1e-9; })());
+ok("Strategy: budget spent and overruns come from the initiatives", (function () { const b = STG.budget([{ budget: 100, spent: 40 }, { budget: 50, spent: 80 }, { budget: 0, spent: 10 }]); return b.planned === 150 && b.spent === 130 && b.over === 1; })());
+ok("Strategy: the review counts every KPI into exactly one status", (function () { const kpis = [{ baseline: 0, target: 10, current: 10 }, { baseline: 0, target: 10, current: 5 }, { baseline: 0, target: 10, current: 1 }, { baseline: 0, target: 10, current: "" }]; const r = STG.review([], kpis, [], "2026-01-01", "2026-12-31", "2026-07-01"); const total = Object.keys(r.counts).reduce(function (a, k) { return a + r.counts[k]; }, 0); return total === 4 && r.counts.achieved === 1 && r.counts.behind >= 1 && r.counts.nodata === 1; })());
+ok("Strategy: the review names a late initiative with its count", (function () { const r = STG.review([{ id: "o1" }], [], [{ objectiveId: "o1", end: "2026-11-01", progress: 50 }], "2026-01-01", "2026-12-31", "2026-12-06"); return r.findings.some(function (f) { return f.code === "late" && f.value === 1; }); })());
+ok("Strategy: the review names an initiative with no objective", (function () { const r = STG.review([{ id: "o1" }], [], [{ objectiveId: "gone", end: "2027-01-01", progress: 10 }], "", "", "2026-12-06"); return r.findings.some(function (f) { return f.code === "orphan"; }); })());
+ok("Strategy: the review names an objective with no KPI", (function () { const r = STG.review([{ id: "o1" }, { id: "o2" }], [{ objectiveId: "o1", baseline: 0, target: 1, current: 1 }], [], "", "", "2026-12-06"); return r.findings.some(function (f) { return f.code === "noKpi" && f.value === 1; }); })());
+ok("Strategy: a plan past its window says so", (function () { const r = STG.review([], [], [], "2026-01-01", "2026-06-30", "2026-12-06"); return r.findings.some(function (f) { return f.code === "windowEnded"; }); })());
+ok("Strategy: an empty plan raises no findings", STG.review([], [], [], "", "", "2026-12-06").findings.length === 0);
+
 console.log("\nTESTS pass=" + pass + " fail=" + fail);
 if (fail) { console.log("failed: " + failures.join(" | ")); process.exit(1); }
