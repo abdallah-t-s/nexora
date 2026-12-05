@@ -127,6 +127,7 @@ var DOCS_T = {
         "Text files read on this device, kept searchable, and linked to your notes."],
   add: ["أضف مستند", "Add a document"],
   pick: ["اختار ملف نصي", "Choose a text file"],
+  noFile: ["مافيش ملف مختار", "No file chosen"],
   note: ["الملاحظة", "Note"],
   unfiled: ["من غير ملاحظة", "No note"],
   files: ["مستندات", "Documents"],
@@ -214,7 +215,8 @@ function viewDocs() {
   const form = card(dc("add"), "",
     '<div class="row" style="gap:8px;flex-wrap:wrap">' +
     '<select class="input" id="doc_note" aria-label="' + esc(dc("note")) + '" style="max-width:240px">' + noteOpts + "</select>" +
-    '<input class="input" id="doc_file" type="file" accept=".txt,.md,.csv,.tsv,.json,.log,text/plain" aria-label="' + esc(dc("pick")) + '" style="max-width:260px">' +
+    '<label class="btn btn-ghost" style="cursor:pointer">' + esc(dc("pick")) + '<input id="doc_file" type="file" accept=".txt,.md,.csv,.tsv,.json,.log,text/plain" style="display:none"></label>' +
+    '<span class="small muted" id="doc_file_name" style="align-self:center">' + esc(dc("noFile")) + '</span>' +
     '<button class="btn btn-primary" data-act="doc-add">' + esc(dc("add")) + "</button></div>");
 
   const search = card(dc("search"), "",
@@ -249,6 +251,13 @@ document.addEventListener("input", function (e) {
   DOCS_UI.q = el.value;
   const box = document.getElementById("doc_res");
   if (box) box.innerHTML = docsResultsHTML();
+});
+
+document.addEventListener("change", function (e) {
+  if (!e.target || e.target.id !== "doc_file") return;
+  const span = document.getElementById("doc_file_name");
+  const f = e.target.files && e.target.files[0];
+  if (span) span.textContent = f ? f.name : dc("noFile");
 });
 
 document.addEventListener("click", function (e) {
