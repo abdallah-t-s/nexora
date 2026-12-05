@@ -262,14 +262,11 @@ document.addEventListener("click", function (e) {
     const noteSel = document.getElementById("doc_note");
     const file = inp && inp.files && inp.files[0];
     if (!file) { toast(dc("rName"), "err"); return; }
-    const reader = new FileReader();
-    reader.onload = function () {
-      const r = DOCX.add(store, { name: file.name, text: String(reader.result || ""), noteId: noteSel ? noteSel.value : "" });
+    trackRead(readFileText(file).then(function (txt) {
+      const r = DOCX.add(store, { name: file.name, text: txt, noteId: noteSel ? noteSel.value : "" });
       if (!r.ok) { toast(dcReason(r.reason), "err"); return; }
       docsPersist(dc("added"));
-    };
-    reader.onerror = function () { toast(dc("rName"), "err"); };
-    reader.readAsText(file);
+    }).catch(function () { toast(dc("rName"), "err"); }));
     return;
   }
   if (act === "doc-del") {
