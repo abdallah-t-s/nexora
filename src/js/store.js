@@ -111,6 +111,7 @@ const Store = {
     }
     if (!per || !per.tasks) per = seedPersonal();
     this.personal = per;
+    this._ensurePersonal();
     /* companies: a registry, the active id, and one dataset per company */
     const loaded = await this.loadCompanies();
     let biz = loaded;
@@ -275,6 +276,7 @@ const Store = {
     this.data = legacy && legacy.customers ? legacy : seedDB();
     const legacyP = this.readLegacy("personal");
     this.personal = legacyP && legacyP.tasks ? legacyP : seedPersonal();
+    this._ensurePersonal();
     this._ensure();
     if (this.storage !== "indexeddb") this.storage = "localstorage";
     this._dirty = { business: true, personal: true };
@@ -313,6 +315,13 @@ const Store = {
       if (typeof toast === "function" && typeof t === "function") toast(t("store.full"), "err");
       return false;
     }
+  },
+
+  /* The personal store carries its own collections; an old saved document has none
+     of the learning ones, so they are filled the same way the business ones are. */
+  _ensurePersonal() {
+    if (!this.personal) return;
+    ["studyPlans", "lnotes", "resources", "skills"].forEach((k) => { if (!Array.isArray(this.personal[k])) this.personal[k] = []; });
   },
 
   /* Every collection a view may write to must exist, even in an old saved document. */
@@ -387,6 +396,7 @@ const Store = {
   reset() {
     if (!this.allow("reset")) return false;
     this.data = seedDB(); this._ensure(); if (typeof Tenancy !== "undefined") Tenancy.applyTo(this.data); this.personal = seedPersonal();
+    this._ensurePersonal();
     this._dirty = { business: true, personal: true };
     this.persistNow();
     this.emit();
@@ -439,8 +449,13 @@ const Store = {
         settings: p.settings || { budget: 0 },
         tasks: p.tasks, goals: p.goals,
         habits: Array.isArray(p.habits) ? p.habits : [],
-        expenses: Array.isArray(p.expenses) ? p.expenses : []
+        expenses: Array.isArray(p.expenses) ? p.expenses : [],
+        studyPlans: Array.isArray(p.studyPlans) ? p.studyPlans : [],
+        lnotes: Array.isArray(p.lnotes) ? p.lnotes : [],
+        resources: Array.isArray(p.resources) ? p.resources : [],
+        skills: Array.isArray(p.skills) ? p.skills : []
       };
+      this._ensurePersonal();
       this._dirty.personal = true;
     }
     /* a multi-company backup carries every company; restore all of them, not only the open one */
