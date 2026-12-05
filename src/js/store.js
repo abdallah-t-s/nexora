@@ -26,9 +26,12 @@
    - personal collections stay a separate, permission-scoped resource.
    ========================================================================== */
 const Store = {
-  keys: { business: "nexora.db.v1", personal: "nexora.personal.v1" },
+  /* one dataset per company, plus a registry of companies and the active id */
+  keys: { business: "nexora.db.v1", personal: "nexora.personal.v1", companies: "nexora.companies.v1", active: "nexora.active.v1" },
   idb: { name: "nexora", store: "kv", version: 1, db: null },
   storage: "memory",
+  companies: [],
+  activeId: null,
   migrated: false,
   data: null,
   personal: null,
@@ -76,6 +79,16 @@ const Store = {
       } catch (e) { resolve(false); }
     });
   },
+  idbDelete(key) {
+    return new Promise((resolve) => {
+      if (!this.idb.db) return resolve(false);
+      try {
+        const rq = this.idb.db.transaction(this.idb.store, "readwrite").objectStore(this.idb.store).delete(key);
+        rq.onsuccess = () => resolve(true);
+        rq.onerror = () => resolve(false);
+      } catch (e) { resolve(false); }
+    });
+  },
 
   /* --------------------------------- boot ---------------------------------- */
   readLegacy(kind) {
@@ -86,31 +99,173 @@ const Store = {
   },
   async init() {
     const db = await this.idbOpen();
-    let biz = null, per = null;
+    let per = null;
     if (db) {
       this.storage = "indexeddb";
-      biz = await this.idbGet("business");
       per = await this.idbGet("personal");
     }
     /* one-time migration from the localStorage store used by v0.1 */
-    if (!biz || !biz.customers) {
-      const legacy = this.readLegacy("business");
-      if (legacy && legacy.customers) { biz = legacy; this.migrated = true; }
-    }
     if (!per || !per.tasks) {
       const legacyP = this.readLegacy("personal");
       if (legacyP && legacyP.tasks) { per = legacyP; this.migrated = true; }
     }
-    if (!biz || !biz.customers) biz = seedDB();
     if (!per || !per.tasks) per = seedPersonal();
+    this.personal = per;
+    /* companies: a registry, the active id, and one dataset per company */
+    const loaded = await this.loadCompanies();
+    let biz = loaded;
+    if (!biz || !biz.customers) {
+      const legacy = this.readLegacy("business");
+      if (legacy && legacy.customers) { biz = legacy; this.migrated = true; }
+    }
+    if (!biz || !biz.customers) biz = seedDB();
     /* every record, seeded or loaded, carries company_id / owner_id / role_scope */
     if (typeof Tenancy !== "undefined") biz = Tenancy.applyTo(biz);
     this.data = biz;
     this._ensure();
-    this.personal = per;
+    this.registerActive();
     this._dirty = { business: true, personal: true };
     await this.persistNow();
     return this.data;
+  },
+
+  /* ------------------------------ companies -------------------------------- */
+  /* One business dataset per company, keyed by the company id. The personal space is
+     the user's own and stays shared across companies on purpose. */
+  bizKey(id) { return "business:" + (id || this.activeId || "cmp_nexora_001"); },
+  readBiz(id) { try { const raw = localStorage.getItem(this.keys.business + ":" + id); return raw ? JSON.parse(raw) : null; } catch (e) { return null; } },
+  readReg() { try { const raw = localStorage.getItem(this.keys.companies); return raw ? JSON.parse(raw) : null; } catch (e) { return null; } },
+  readActive() { try { return localStorage.getItem(this.keys.active) || null; } catch (e) { return null; } },
+  async writeReg() {
+    if (this.storage === "indexeddb" && this.idb.db) { await this.idbPut("companies", this.companies); return; }
+    try { localStorage.setItem(this.keys.companies, JSON.stringify(this.companies)); } catch (e) {}
+  },
+  async writeActive() {
+    if (this.storage === "indexeddb" && this.idb.db) { await this.idbPut("activeCompany", this.activeId); return; }
+    try { localStorage.setItem(this.keys.active, String(this.activeId || "")); } catch (e) {}
+  },
+  /* Load the registry and the active company's dataset. The first run of this build over
+     an older store finds one unsuffixed dataset and turns it into company #1. */
+  async loadCompanies() {
+    const idb = this.storage === "indexeddb" && this.idb.db;
+    let reg = idb ? await this.idbGet("companies") : this.readReg();
+    if (!Array.isArray(reg) || !reg.length) {
+      const old = idb ? await this.idbGet("business") : this.readLegacy("business");
+      if (old && old.customers) {
+        if (typeof Tenancy !== "undefined") Tenancy.applyTo(old);
+        const id = (old.company && old.company.id) || (typeof Tenancy !== "undefined" ? Tenancy.company.id : "cmp_nexora_001");
+        const entry = { id: id, name: (old.company && old.company.name) || "NEXORA", nameEn: (old.company && old.company.nameEn) || "NEXORA", createdAt: old.createdAt || todayISO() };
+        old.company = { id: id, name: entry.name, nameEn: entry.nameEn, owner_id: (old.company && old.company.owner_id) || undefined };
+        this.companies = [entry];
+        this.activeId = id;
+        await this.writeReg();
+        await this.writeActive();
+        if (idb) { await this.idbPut(this.bizKey(id), old); await this.idbDelete("business"); }
+        else { try { localStorage.setItem(this.keys.business + ":" + id, JSON.stringify(old)); localStorage.removeItem(this.keys.business); } catch (e) {} }
+        this.migrated = true;
+        this.syncTenancy();
+        return old;
+      }
+      this.companies = [];
+      this.activeId = null;
+      return null;
+    }
+    this.companies = reg;
+    const act = (idb ? await this.idbGet("activeCompany") : this.readActive()) || reg[0].id;
+    this.activeId = reg.some((c) => c.id === act) ? act : reg[0].id;
+    const data = idb ? await this.idbGet(this.bizKey(this.activeId)) : this.readBiz(this.activeId);
+    this.syncTenancy();
+    return data || null;
+  },
+  syncTenancy() {
+    const c = this.companies.find((x) => x.id === this.activeId);
+    if (c && typeof Tenancy !== "undefined") Tenancy.company = { id: c.id, name: c.name, nameEn: c.nameEn };
+  },
+  /* make sure the loaded dataset has a company id and an entry in the registry */
+  registerActive() {
+    if (!this.data) return;
+    if (!this.data.company) this.data.company = {};
+    if (!this.data.company.id) this.data.company.id = this.activeId || (typeof Tenancy !== "undefined" ? Tenancy.company.id : "cmp_nexora_001");
+    const id = this.data.company.id;
+    this.activeId = id;
+    const name = this.data.company.name || "NEXORA";
+    const nameEn = this.data.company.nameEn || name;
+    const found = this.companies.find((c) => c.id === id);
+    if (found) { found.name = name; found.nameEn = nameEn; }
+    else this.companies.push({ id: id, name: name, nameEn: nameEn, createdAt: todayISO() });
+    this.syncTenancy();
+    this.writeReg();
+    this.writeActive();
+  },
+  companyList() { return this.companies.map((c) => ({ id: c.id, name: c.name, nameEn: c.nameEn })); },
+  activeCompany() { return this.activeId; },
+  emptyBiz(entry) {
+    const biz = { version: 1, createdAt: todayISO(), company: { id: entry.id, name: entry.name, nameEn: entry.nameEn } };
+    const colls = (typeof Tenancy !== "undefined" && Tenancy.collections) || ["customers", "tasks", "invoices"];
+    colls.forEach((k) => { biz[k] = []; });
+    return biz;
+  },
+  async addCompany(name, nameEn) {
+    if (!this.allow("manage_settings")) return null;
+    const nm = String(name || "").trim();
+    if (!nm) return null;
+    const entry = { id: "cmp_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: nm, nameEn: String(nameEn || nm).trim(), createdAt: todayISO() };
+    this.companies.push(entry);
+    await this.writeReg();
+    const biz = this.emptyBiz(entry);
+    if (this.storage === "indexeddb" && this.idb.db) await this.idbPut(this.bizKey(entry.id), biz);
+    else { try { localStorage.setItem(this.keys.business + ":" + entry.id, JSON.stringify(biz)); } catch (e) {} }
+    this.emit();
+    return entry.id;
+  },
+  async renameCompany(id, name, nameEn) {
+    if (!this.allow("manage_settings")) return false;
+    const c = this.companies.find((x) => x.id === id);
+    if (!c) return false;
+    const nm = String(name || "").trim();
+    if (!nm) return false;
+    c.name = nm;
+    c.nameEn = String(nameEn || nm).trim();
+    if (id === this.activeId && this.data && this.data.company) { this.data.company.name = c.name; this.data.company.nameEn = c.nameEn; this._dirty.business = true; }
+    this.syncTenancy();
+    await this.writeReg();
+    await this.persistNow();
+    this.emit();
+    return true;
+  },
+  async deleteCompany(id) {
+    if (!this.allow("delete")) return { ok: false, reason: "denied" };
+    if (this.companies.length <= 1) return { ok: false, reason: "last" };
+    const c = this.companies.find((x) => x.id === id);
+    if (!c) return { ok: false, reason: "missing" };
+    if (id === this.activeId) {
+      const other = this.companies.find((x) => x.id !== id);
+      await this.switchCompany(other.id);
+    }
+    this.companies = this.companies.filter((x) => x.id !== id);
+    if (this.storage === "indexeddb" && this.idb.db) await this.idbDelete(this.bizKey(id));
+    else { try { localStorage.removeItem(this.keys.business + ":" + id); } catch (e) {} }
+    await this.writeReg();
+    this.emit();
+    return { ok: true };
+  },
+  async switchCompany(id) {
+    if (id === this.activeId) return true;
+    const entry = this.companies.find((x) => x.id === id);
+    if (!entry) return false;
+    await this.persistNow();
+    const idb = this.storage === "indexeddb" && this.idb.db;
+    const next = idb ? await this.idbGet(this.bizKey(id)) : this.readBiz(id);
+    this.activeId = id;
+    this.data = next && next.customers ? next : this.emptyBiz(entry);
+    this._ensure();
+    if (typeof Tenancy !== "undefined") Tenancy.applyTo(this.data);
+    this.syncTenancy();
+    await this.writeActive();
+    this._dirty.business = true;
+    await this.persistNow();
+    this.emit();
+    return true;
   },
   /* Synchronous snapshot, used only if init() could not run (no IndexedDB). */
   load() {
@@ -138,14 +293,14 @@ const Store = {
   async persistNow() {
     const jobs = [];
     if (this.storage === "indexeddb" && this.idb.db) {
-      if (this._dirty.business) jobs.push(this.idbPut("business", this.data));
+      if (this._dirty.business) jobs.push(this.idbPut(this.bizKey(this.data && this.data.company && this.data.company.id), this.data));
       if (this._dirty.personal) jobs.push(this.idbPut("personal", this.personal));
       const ok = (await Promise.all(jobs)).every((x) => x !== false);
       if (ok) { this._dirty.business = false; this._dirty.personal = false; this.saveFailed = false; return true; }
       this.storage = "localstorage"; /* IndexedDB write failed: fall back */
     }
     try {
-      if (this._dirty.business) localStorage.setItem(this.keys.business, JSON.stringify(this.data));
+      if (this._dirty.business) localStorage.setItem(this.keys.business + ":" + (this.data && this.data.company && this.data.company.id), JSON.stringify(this.data));
       if (this._dirty.personal) localStorage.setItem(this.keys.personal, JSON.stringify(this.personal));
       if (this.storage === "memory") this.storage = "localstorage";
       this._dirty.business = false;
@@ -224,8 +379,26 @@ const Store = {
   /* -------------------------------- backup --------------------------------- */
   exportJSON() {
     return JSON.stringify({
-      app: "nexora", schema: 1, storage: this.storage, exportedAt: new Date().toISOString(),
-      business: this.data, personal: this.personal
+      app: "nexora", schema: 2, storage: this.storage, exportedAt: new Date().toISOString(),
+      business: this.data, personal: this.personal,
+      companies: this.companies, active: this.activeId
+    }, null, 2);
+  },
+  /* A backup has to hold every company, not only the open one, or switching after a restore
+     would find empty companies. This reads the other datasets from storage first. */
+  async exportAllJSON() {
+    const businesses = {};
+    const idb = this.storage === "indexeddb" && this.idb.db;
+    for (const c of this.companies) {
+      if (c.id === this.activeId) { businesses[c.id] = this.data; continue; }
+      const d = idb ? await this.idbGet(this.bizKey(c.id)) : this.readBiz(c.id);
+      businesses[c.id] = d || this.emptyBiz(c);
+    }
+    if (!this.companies.length && this.data) businesses[(this.data.company && this.data.company.id) || "cmp_nexora_001"] = this.data;
+    return JSON.stringify({
+      app: "nexora", schema: 2, storage: this.storage, exportedAt: new Date().toISOString(),
+      business: this.data, personal: this.personal,
+      companies: this.companies, active: this.activeId, businesses: businesses
     }, null, 2);
   },
   importJSON(text) {
@@ -254,12 +427,27 @@ const Store = {
       };
       this._dirty.personal = true;
     }
+    /* a multi-company backup carries every company; restore all of them, not only the open one */
+    if (Array.isArray(parsed.companies) && parsed.companies.length) {
+      this.companies = parsed.companies.filter((c) => c && c.id).map((c) => ({ id: c.id, name: c.name || "NEXORA", nameEn: c.nameEn || c.name || "NEXORA", createdAt: c.createdAt || todayISO() }));
+      this.activeId = parsed.active && this.companies.some((c) => c.id === parsed.active) ? parsed.active : this.companies[0].id;
+      const all = parsed.businesses || {};
+      if (all[this.activeId] && Array.isArray(all[this.activeId].customers)) { this.data = all[this.activeId]; this._ensure(); }
+      Object.keys(all).forEach((k) => { if (k !== this.activeId) this._restoreBiz(k, all[k]); });
+    }
+    this.registerActive();
     this._dirty.business = true;
     this.persistNow();
     this.emit();
     return { ok: true, counts: need.reduce((a, k) => { a[k] = filled[k].length; return a; }, {}) };
   },
 
+  /* write another company's dataset back during a restore */
+  _restoreBiz(id, biz) {
+    if (!biz) return;
+    if (this.storage === "indexeddb" && this.idb.db) { this.idbPut(this.bizKey(id), biz); return; }
+    try { localStorage.setItem(this.keys.business + ":" + id, JSON.stringify(biz)); } catch (e) {}
+  },
   bytes() {
     let n = 0;
     try { n = JSON.stringify(this.data || {}).length + JSON.stringify(this.personal || {}).length; } catch (e) {}
