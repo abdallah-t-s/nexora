@@ -336,7 +336,7 @@ const Store = {
   /* Every collection a view may write to must exist, even in an old saved document. */
   _ensure() {
     ["customers", "leads", "projects", "tasks", "invoices", "expenses", "employees", "inventory", "notes",
-      "purchases", "attendance", "leaves", "appointments", "notifications", "automations", "autoLog", "risks", "scenarios", "stories", "members", "procedures", "opsRuns", "objectives", "kpis", "initiatives"].forEach((k) => { if (!Array.isArray(this.data[k])) this.data[k] = []; });
+      "purchases", "attendance", "leaves", "appointments", "notifications", "automations", "autoLog", "workflows", "wfRuns", "risks", "scenarios", "stories", "members", "procedures", "opsRuns", "objectives", "kpis", "initiatives"].forEach((k) => { if (!Array.isArray(this.data[k])) this.data[k] = []; });
     /* A store created before the HR register existed has employees but no attendance.
        Fill the starter register once, from the same generator the first-run seed uses. */
     if (!this.data.stratPlan || typeof this.data.stratPlan !== "object" || Array.isArray(this.data.stratPlan)) this.data.stratPlan = {};
@@ -444,7 +444,7 @@ const Store = {
     if (!biz || !Array.isArray(biz.customers) || !Array.isArray(biz.tasks) || !Array.isArray(biz.projects)) {
       return { ok: false, reason: "shape" };
     }
-    const need = ["customers", "leads", "projects", "tasks", "invoices", "expenses", "employees", "inventory", "notes", "purchases", "attendance", "leaves", "appointments", "notifications", "automations", "autoLog", "risks", "scenarios", "stories", "members", "procedures", "opsRuns", "objectives", "kpis", "initiatives"];
+    const need = ["customers", "leads", "projects", "tasks", "invoices", "expenses", "employees", "inventory", "notes", "purchases", "attendance", "leaves", "appointments", "notifications", "automations", "autoLog", "workflows", "wfRuns", "risks", "scenarios", "stories", "members", "procedures", "opsRuns", "objectives", "kpis", "initiatives"];
     const filled = {};
     need.forEach((k) => { filled[k] = Array.isArray(biz[k]) ? biz[k] : []; });
     filled.company = biz.company || { name: "NEXORA", nameEn: "NEXORA" };
