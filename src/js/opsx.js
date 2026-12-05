@@ -118,6 +118,9 @@ const OPSX = {
     }
     const eff = this.efficiency(proc, use);
     if (eff.measurable && eff.variancePct >= 15) out.push({ code: "slow", value: Math.round(eff.variancePct) });
+    /* far faster than the standard is a finding too: the standard is probably wrong,
+       and a plan built on it would be wrong with it */
+    if (eff.measurable && eff.variancePct <= -50) out.push({ code: "fast", value: Math.round(Math.abs(eff.variancePct)) });
     const q = this.quality(use);
     const band = this.qualityBand(q.rate);
     if (band === "bad") out.push({ code: "quality", value: Number(q.rate.toFixed(1)) });
