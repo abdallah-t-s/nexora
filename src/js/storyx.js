@@ -15,7 +15,7 @@ function storyTags(v) { return (Array.isArray(v) ? v : String(v || "").split(","
 function storyNew(title, owner) {
   var now = new Date().toISOString();
   return { id: storyId("sty"), title: String(title || "").trim() || "Untitled", createdAt: now, updated: now,
-    components: [], links: [], branches: [{ id: "main", name: "main", parent: null, from: null }], timeline: [], versions: [],
+    components: [], blobs: {}, links: [], branches: [{ id: "main", name: "main", parent: null, from: null }], timeline: [], versions: [],
     members: owner ? [{ user: owner, role: "owner" }] : [] };
 }
 
@@ -29,6 +29,7 @@ function storyAddComponent(st, d) {
     category: String(d.category || "").trim(), tags: storyTags(d.tags), body: String(d.body || ""), layer: Number(d.layer) || 0,
     branch: st.branches.some(function (b) { return b.id === d.branch; }) ? d.branch : "main", props: d.props && typeof d.props === "object" ? d.props : {},
     createdAt: new Date().toISOString() };
+  c.media = []; if (Array.isArray(d.media)) d.media.forEach(function (m) { var v = storyCheckMedia(m); if (v.ok && c.media.length < STORY_MAX_MEDIA) c.media.push(storyPutBlob(st, v.media)); });
   st.components.push(c); st.updated = c.createdAt;
   return { ok: true, component: c };
 }
@@ -53,7 +54,7 @@ function storyRemoveComponent(st, id) {
   st.links = st.links.filter(function (l) { return l.from !== id && l.to !== id; });
   st.timeline = st.timeline.filter(function (t) { return t.component !== id; });
   st.branches.forEach(function (b) { if (b.from === id) b.from = null; });
-  st.updated = new Date().toISOString();
+  storyGC(st); st.updated = new Date().toISOString();
   return { ok: true, linksRemoved: ln - st.links.length };
 }
 
@@ -89,6 +90,7 @@ function storyMerge(st, aId, bId) {
   if (b.body && a.body.indexOf(b.body) < 0) a.body = a.body ? a.body + "\n\n" + b.body : b.body;
   if (!a.category) a.category = b.category;
   a.props = Object.assign({}, b.props, a.props);
+  a.media = (a.media || []).concat((b.media || []).filter(function (m) { return !(a.media || []).some(function (x) { return x.hash === m.hash; }); })).slice(0, STORY_MAX_MEDIA);
   st.links.forEach(function (l) { if (l.from === bId) l.from = aId; if (l.to === bId) l.to = aId; });
   var seen = {}, kept = [];
   st.links.forEach(function (l) {
@@ -210,7 +212,7 @@ function storyFacets(st) {
 function storySnapshot(st, label) {
   var copy = JSON.parse(JSON.stringify({ title: st.title, components: st.components, links: st.links, branches: st.branches, timeline: st.timeline, members: st.members }));
   var v = { id: storyId("ver"), at: new Date().toISOString(), label: String(label || "").trim(), data: copy };
-  st.versions.push(v); while (st.versions.length > STORY_MAX_VERSIONS) st.versions.shift();
+  st.versions.push(v); while (st.versions.length > STORY_MAX_VERSIONS) st.versions.shift(); storyGC(st);
   return { ok: true, version: v };
 }
 /* Restoring saves the current state first, so a restore can itself be undone. */
@@ -245,8 +247,10 @@ function storyExport(st, part) {
   return JSON.stringify({ format: STORY_FORMAT, schema: 1, part: !full, title: st.title, exportedAt: new Date().toISOString(),
     components: comps, links: st.links.filter(function (l) { return keep[l.from] && keep[l.to]; }),
     branches: full ? st.branches : [{ id: "main", name: "main", parent: null, from: null }],
-    timeline: st.timeline.filter(function (t) { return keep[t.component]; }), versions: full ? st.versions : [] }, null, 2);
+    timeline: st.timeline.filter(function (t) { return keep[t.component]; }), versions: full ? st.versions : [], blobs: storyExportBlobs(st, comps) }, null, 2);
 }
+function storyImportMedia(list, blobs) { return (Array.isArray(list) ? list : []).map(function (m) { return m && blobs && typeof blobs[m.hash] === "string" ? { kind: m.kind, name: m.name, data: blobs[m.hash] } : null; }).filter(Boolean); }
+function storyExportBlobs(st, comps) { var out = {}; comps.forEach(function (c) { (c.media || []).forEach(function (m) { if ((st.blobs || {})[m.hash]) out[m.hash] = st.blobs[m.hash]; }); }); return out; }
 /* Import always creates fresh ids, so importing twice never collides. */
 function storyImport(text) {
   var p; try { p = JSON.parse(text); } catch (e) { return { ok: false, reason: "parse" }; }
@@ -258,7 +262,7 @@ function storyImport(text) {
   });
   p.components.forEach(function (c) {
     if (!c || typeof c !== "object" || !c.id || !String(c.name || "").trim()) { skipped++; return; }
-    var r = storyAddComponent(st, { type: c.type, name: c.name, customType: c.customType, category: c.category, tags: c.tags, body: c.body, layer: c.layer, props: c.props });
+    var r = storyAddComponent(st, { type: c.type, name: c.name, customType: c.customType, category: c.category, tags: c.tags, body: c.body, layer: c.layer, props: c.props, media: storyImportMedia(c.media, p.blobs) });
     r.component.branch = bmap[c.branch] || "main"; map[c.id] = r.component.id;
   });
   (Array.isArray(p.branches) ? p.branches : []).forEach(function (b) { if (b && b.from && map[b.from] && bmap[b.id] && bmap[b.id] !== "main") storyBranchGet(st, bmap[b.id]).from = map[b.from]; });
@@ -290,4 +294,61 @@ function storyHealth(st) {
   st.timeline.forEach(function (t) { if (!ids[t.component]) issues.push({ kind: "timeline", id: t.id }); });
   st.components.forEach(function (c) { if (!storyBranchGet(st, c.branch)) issues.push({ kind: "branch", id: c.id }); });
   return { ok: !issues.length, issues: issues };
+}
+
+/* ---- media: images (including drawings) and audio. The bytes live once in st.blobs as data URLs, keyed by a
+   fingerprint; components and versions only hold small references, so versions do not copy the files. ---- */
+var STORY_MAX_MEDIA = 4, STORY_IMAGE_CAP = 600 * 1024, STORY_AUDIO_CAP = 1500 * 1024, STORY_TOTAL_CAP = 12 * 1024 * 1024;
+function storyDataBytes(url) { var i = String(url).indexOf(","); return i < 0 ? 0 : Math.floor((String(url).length - i - 1) * 0.75); }
+function storyBlobKey(data) { var h = 0x811c9dc5; for (var i = 0; i < data.length; i++) { h ^= data.charCodeAt(i); h = (h + ((h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24))) >>> 0; } return h.toString(16) + "-" + data.length; }
+function storyCheckMedia(m) {
+  if (!m || typeof m.data !== "string") return { ok: false, reason: "media" };
+  var mt = /^data:(image|audio)\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=]+$/i.exec(m.data);
+  if (!mt) return { ok: false, reason: "media" };
+  var kind = mt[1].toLowerCase(), size = storyDataBytes(m.data);
+  if (size > (kind === "image" ? STORY_IMAGE_CAP : STORY_AUDIO_CAP)) return { ok: false, reason: "size" };
+  return { ok: true, media: { kind: kind, name: String(m.name || kind).slice(0, 80), data: m.data, size: size } };
+}
+function storyPutBlob(st, v) { st.blobs = st.blobs || {}; var k = storyBlobKey(v.data); st.blobs[k] = v.data; return { kind: v.kind, name: v.name, size: v.size, hash: k }; }
+/* Drop blobs that no component and no version refers to any more. */
+function storyGC(st) {
+  var used = {}; function mark(list) { (list || []).forEach(function (c) { (c.media || []).forEach(function (m) { used[m.hash] = true; }); }); }
+  mark(st.components); (st.versions || []).forEach(function (v) { mark(v.data.components); });
+  Object.keys(st.blobs || {}).forEach(function (k) { if (!used[k]) delete st.blobs[k]; });
+}
+function storyMediaBytes(st) { var seen = {}, n = 0; st.components.forEach(function (c) { (c.media || []).forEach(function (m) { if (!seen[m.hash]) { seen[m.hash] = true; n += m.size || 0; } }); }); return n; }
+function storyAttach(st, id, m) {
+  var c = storyGet(st, id); if (!c) return { ok: false, reason: "missing" };
+  c.media = c.media || [];
+  if (c.media.length >= STORY_MAX_MEDIA) return { ok: false, reason: "count" };
+  var v = storyCheckMedia(m); if (!v.ok) return v;
+  if (storyMediaBytes(st) + v.media.size > STORY_TOTAL_CAP) return { ok: false, reason: "total" };
+  var ref = storyPutBlob(st, v.media); c.media.push(ref); st.updated = new Date().toISOString(); return { ok: true, media: ref };
+}
+function storyDetach(st, id, index) {
+  var c = storyGet(st, id); if (!c || !c.media || !c.media[index]) return { ok: false, reason: "missing" };
+  c.media.splice(index, 1); storyGC(st); st.updated = new Date().toISOString(); return { ok: true };
+}
+function storyMediaData(st, m) { return (st.blobs || {})[m.hash] || ""; }
+function storyFirstImage(st, c) { var m = (c.media || []).filter(function (x) { return x.kind === "image" && storyMediaData(st, x); })[0]; return m ? storyMediaData(st, m) : ""; }
+function storyAudio(st, c) { return (c.media || []).filter(function (x) { return x.kind === "audio" && storyMediaData(st, x); }).map(function (x) { return { name: x.name, data: storyMediaData(st, x) }; }); }
+
+/* ---- stage position of a component in the preview, in percent of the stage ---- */
+function storyStage(c) {
+  var p = c.props || {}, cl = function (v, d, lo, hi) { v = Number(v); return isNaN(v) ? d : Math.max(lo, Math.min(hi, v)); };
+  return { x: cl(p.x, 50, 0, 100), y: cl(p.y, 50, 0, 100), w: cl(p.w, 30, 5, 100) };
+}
+function storySetStage(st, id, x, y, w) {
+  var c = storyGet(st, id); if (!c) return { ok: false, reason: "missing" };
+  c.props = c.props || {}; var s = storyStage({ props: { x: x, y: y, w: w } });
+  c.props.x = s.x; c.props.y = s.y; c.props.w = s.w; st.updated = new Date().toISOString(); return { ok: true, stage: s };
+}
+/* Moving a timeline item keeps its length; the start never goes below zero. Optionally change the duration (at least 1). */
+function storyMoveItem(st, itemId, start, duration) {
+  var t = null; st.timeline.forEach(function (x) { if (x.id === itemId) t = x; });
+  if (!t) return { ok: false, reason: "missing" };
+  var s = Math.round(Number(start)); if (isNaN(s)) return { ok: false, reason: "range" };
+  t.start = Math.max(0, s);
+  if (duration !== undefined) { var d = Math.round(Number(duration)); if (!(d >= 1)) return { ok: false, reason: "range" }; t.duration = d; }
+  st.updated = new Date().toISOString(); return { ok: true, item: t };
 }
