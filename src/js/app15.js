@@ -86,7 +86,7 @@ function viewDocs() {
   const head = '<div class="page-head"><div><h1>' + esc(dc("title")) + '</h1><p class="sub">' + esc(dc("sub")) + "</p></div></div>";
   const kpis = '<div class="grid g4">' +
     kpi(dc("files"), String(st.files), st.max + (APP.lang === "ar" ? " الحد" : " max")) +
-    kpi(dc("size"), st.kb + " KB", String(st.chars) + (APP.lang === "ar" ? " حرف" : " chars")) +
+    kpi(dc("size"), '<bdi dir="ltr">' + st.kb + " KB</bdi>", String(st.chars) + (APP.lang === "ar" ? " حرف" : " chars")) +
     kpi(dc("covered"), String(st.notes), String(notes.length) + (APP.lang === "ar" ? " ملاحظة" : " notes")) +
     kpi(dc("kinds"), String(Object.keys(st.kinds).length), Object.keys(st.kinds).map(function (k) { return k + ":" + st.kinds[k]; }).join(" · ") || "—") +
     "</div>";
