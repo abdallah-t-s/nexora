@@ -265,7 +265,7 @@ function renderBell() {
 /* ---------------- render + wiring ---------------- */
 /* Code-split bundles: the OR screens and their maths are fetched the first time
    the OR route is opened, so the first paint never pays for them. */
-const LAZY_BUNDLES = { or: "assets/app.or.js", ledger: "assets/app.ledger.js", hr: "assets/app.hr.js", calendar: "assets/app.cal.js", automation: "assets/app.auto.js", risk: "assets/app.risk.js", intel: "assets/app.intel.js", twin: "assets/app.twin.js", continuity: "assets/app.continuity.js", story: "assets/app.story.js" };
+const LAZY_BUNDLES = { or: "assets/app.or.js", ledger: "assets/app.ledger.js", hr: "assets/app.hr.js", calendar: "assets/app.cal.js", automation: "assets/app.auto.js", risk: "assets/app.risk.js", intel: "assets/app.intel.js", twin: "assets/app.twin.js", continuity: "assets/app.continuity.js", story: "assets/app.story.js", team: "assets/app.team.js" };
 const LAZY_LOADED = {};
 function bundleReady(name) {
   if (!LAZY_BUNDLES[name] || LAZY_LOADED[name]) return true;
@@ -278,6 +278,7 @@ function bundleReady(name) {
   if (name === "intel") return typeof viewIntel === "function";
   if (name === "twin") return typeof viewTwin === "function";
   if (name === "continuity") return typeof viewContinuity === "function";
+  if (name === "team") return typeof viewTeam === "function";
   if (name === "story") return typeof viewStoryMode === "function";
   return true;
 }
@@ -325,6 +326,7 @@ function renderPage(focusId) {
     ai: viewAI, bi: viewBI, twin: () => (typeof viewTwin === "function" ? viewTwin() : ""), automation: () => (typeof viewAutomation === "function" ? viewAutomation() : ""), risk: () => (typeof viewRisk === "function" ? viewRisk() : ""), intel: () => (typeof viewIntel === "function" ? viewIntel() : ""), settings: viewSettings, calendar: () => (typeof viewCalendar === "function" ? viewCalendar() : ""), knowledge: viewKnowledge,
     story: () => (typeof viewStoryMode === "function" ? viewStoryMode() : ""),
     continuity: () => (typeof viewContinuity === "function" ? viewContinuity() : ""),
+    team: () => (typeof viewTeam === "function" ? viewTeam() : ""),
     ledger: () => (typeof viewLedger === "function" ? viewLedger(r.p1) : "")
   };
   const page = document.getElementById("page");
@@ -373,7 +375,7 @@ document.addEventListener("click", (e) => {
   else if (act === "edit") openRecordForm(tgt.dataset.schema, tgt.dataset.id);
   else if (act === "del") deleteRecord(tgt.dataset.schema, tgt.dataset.id);
   else if (act === "go") location.hash = tgt.dataset.href.replace(/^#/, "");
-  else if (act === "pay") { DB.update("invoices", tgt.dataset.id, { status: "paid" }); toast(t("common.saved")); }
+  else if (act === "pay") { if (!DB.allow("write")) return; DB.update("invoices", tgt.dataset.id, { status: "paid" }); toast(t("common.saved")); }
   else if (act === "po-draft") {
     const po = createPurchaseFromReorder();
     toast(po ? t("inv.po.title") + ": " + po.lines.length : t("inv.po.nothing"));
@@ -401,6 +403,7 @@ document.addEventListener("click", (e) => {
     renderPage();
   }
   else if (act === "stage") {
+    if (!DB.allow("write")) return;
     const l = DB.data.leads.find((x) => x.id === tgt.dataset.id);
     const i = STAGES.indexOf(l.stage) + Number(tgt.dataset.dir);
     if (i >= 0 && i < STAGES.length) { DB.update("leads", l.id, { stage: STAGES[i], probability: STAGES[i] === "won" ? 100 : STAGES[i] === "lost" ? 0 : l.probability }); }
@@ -453,7 +456,7 @@ document.addEventListener("click", (e) => {
     toast(t("common.export_done"));
   }
   else if (act === "resetdemo") {
-    confirmDialog(t("common.reset_demo"), t("common.reset_demo_q"), () => { DB.reset(); toast(t("common.reset_done")); });
+    confirmDialog(t("common.reset_demo"), t("common.reset_demo_q"), () => { if (!DB.reset()) return; toast(t("common.reset_done")); });
   }
 });
 
@@ -473,14 +476,14 @@ document.addEventListener("change", (e) => {
     const rd = new FileReader();
     rd.onload = () => {
       const res = DB.importJSON(String(rd.result || ""));
-      toast(res.ok ? t("set.import_ok") : t("set.import_err"), res.ok ? "ok" : "err");
+      if (res.reason !== "denied") toast(res.ok ? t("set.import_ok") : t("set.import_err"), res.ok ? "ok" : "err");
       if (res.ok) renderPage();
     };
     rd.onerror = () => toast(t("set.import_err"), "err");
     rd.readAsText(f);
     return;
   }
-  if (el.dataset && el.dataset.act === "taskStatus") { DB.update("tasks", el.dataset.id, { status: el.value }); toast(t("common.saved")); return; }
+  if (el.dataset && el.dataset.act === "taskStatus") { if (!DB.allow("write")) { renderPage(); return; } DB.update("tasks", el.dataset.id, { status: el.value }); toast(t("common.saved")); return; }
   if (el.id === "taskStatus") { UI.taskStatus = el.value; renderPage(); return; }
   if (el.id === "taskPriority") { UI.taskPriority = el.value; renderPage(); return; }
   if (el.id === "taskProject") { UI.taskProject = el.value; renderPage(); return; }
@@ -501,6 +504,8 @@ async function init() {
     try { await Promise.race([DB.init(), new Promise((r) => setTimeout(r, 2500))]); } catch (e) {}
   }
   if (!DB.data || !DB.data.customers) DB.load();
+  if (typeof Tenancy !== "undefined" && Tenancy.applyRole) Tenancy.applyRole();
+  DB.onDeny = () => toast(t("team.denied") + " (" + Tenancy.roles[Tenancy.role()][APP.lang] + ")", "err");
   applyTheme();
   document.getElementById("root").innerHTML = shellHTML();
   DB.on(() => renderPage());
