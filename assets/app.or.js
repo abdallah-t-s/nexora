@@ -1,5 +1,4 @@
 /* ---- app3.js ---- */
-/* ============ NEXORA app part 3: Operations Research centre ============ */
 const OR_TABS = ["lp", "transport", "assign", "eoq", "cpm", "forecast", "queue", "knapsack", "game", "decision", "sim", "network"];
 
 function orDefaults(tab) {
@@ -36,7 +35,6 @@ const OR_ACTIVITIES = () => [
 function resultBlock(title, body) { return '<div class="result-block"><h4>' + esc(title) + "</h4>" + body + "</div>"; }
 function kv(k, v) { return '<div class="row-between small" style="padding:7px 0;border-bottom:1px solid var(--line)"><span class="muted">' + esc(k) + '</span><b class="num">' + v + "</b></div>"; }
 
-/* ---------- LP ---------- */
 function orLPView() {
   const inp = orInputs("lp"); const res = OR_STATE.lp.result;
   const products = OR_PRODUCTS(), resources = OR_RESOURCES();
@@ -69,7 +67,6 @@ function orLPView() {
   return '<div class="or-grid">' + form + out + "</div>";
 }
 
-/* ---------- Transportation ---------- */
 function orTransportView() {
   const inp = orInputs("transport"); const res = OR_STATE.transport.result;
   const S = [L("مستودع القاهرة", "Cairo warehouse"), L("مستودع الإسكندرية", "Alexandria warehouse"), L("مستودع الدلتا", "Delta warehouse")];
@@ -98,7 +95,6 @@ function orTransportView() {
   return '<div class="or-grid">' + form + out + "</div>";
 }
 
-/* ---------- Assignment ---------- */
 function orAssignView() {
   const inp = orInputs("assign"); const res = OR_STATE.assign.result;
   const P = [L("منى", "Mona"), L("كريم", "Karim"), L("سارة", "Sara"), L("عمر", "Omar")];
@@ -119,7 +115,6 @@ function orAssignView() {
   return '<div class="or-grid">' + form + out + "</div>";
 }
 
-/* ---------- EOQ ---------- */
 function orEOQView() {
   const inp = orInputs("eoq"); const res = OR_STATE.eoq.result;
   const f = (k, label, step) => '<div class="field"><label>' + esc(label) + '</label><input class="input" type="number" step="' + (step || "any") + '" data-or="' + k + '" value="' + inp[k] + '"></div>';
@@ -144,7 +139,6 @@ function orEOQView() {
   return '<div class="or-grid">' + form + out + "</div>";
 }
 
-/* ---------- CPM ---------- */
 function orCPMView() {
   const inp = orInputs("cpm"); const res = OR_STATE.cpm.result;
   const acts = OR_ACTIVITIES();
@@ -177,7 +171,6 @@ function orCPMView() {
   return '<div class="or-grid">' + form + out + "</div>";
 }
 
-/* ---------- Forecast ---------- */
 function orForecastView() {
   const inp = orInputs("forecast"); const res = OR_STATE.forecast.result;
   const d = DB.data;
@@ -211,7 +204,6 @@ function orForecastView() {
   return '<div class="or-grid">' + form + out + "</div>";
 }
 
-/* ---------- Queue ---------- */
 function orQueueView() {
   const inp = orInputs("queue"); const res = OR_STATE.queue.result;
   const form = '<div class="card"><div class="card-h"><div><div class="card-title">' + esc(t("or.q.title")) + '</div><div class="card-sub">' + esc(t("or.q.sub")) + "</div></div></div>" +
@@ -234,7 +226,6 @@ function orQueueView() {
   return '<div class="or-grid">' + form + out + "</div>";
 }
 
-/* ---------- Integer programming: 0-1 knapsack, exact by dynamic programming ---------- */
 function orNums(str) {
   return String(str == null ? "" : str).split(/[,\s;]+/).filter(function (x) { return x !== ""; }).map(Number).filter(function (v) { return isFinite(v); });
 }
@@ -273,7 +264,6 @@ function orKnapView() {
   return '<div class="or-grid">' + form + out + "</div>";
 }
 
-/* ---------- Game theory: two-player zero-sum ---------- */
 function orGameView() {
   const inp = orInputs("game"); const res = OR_STATE.game.result;
   const form = '<div class="card"><div class="card-h"><div><div class="card-title">' + esc(t("or.g.title")) + '</div><div class="card-sub">' + esc(t("or.g.sub")) + "</div></div></div>" +
@@ -298,7 +288,6 @@ function orGameView() {
   return '<div class="or-grid">' + form + out + "</div>";
 }
 
-/* ---------- Decision theory ---------- */
 function orDecisionView() {
   const inp = orInputs("decision"); const res = OR_STATE.decision.result;
   const form = '<div class="card"><div class="card-h"><div><div class="card-title">' + esc(t("or.d.title")) + '</div><div class="card-sub">' + esc(t("or.d.sub")) + "</div></div></div>" +
@@ -324,7 +313,6 @@ function orDecisionView() {
   return '<div class="or-grid">' + form + out + "</div>";
 }
 
-/* ---------- Monte Carlo simulation ---------- */
 function orSimView() {
   const inp = orInputs("sim"); const res = OR_STATE.sim.result;
   const field = function (key, label, step) {
@@ -354,7 +342,6 @@ function orSimView() {
   return '<div class="or-grid">' + form + out + "</div>";
 }
 
-/* ---------- Network optimisation ---------- */
 function orNetView() {
   const inp = orInputs("network"); const res = OR_STATE.network.result;
   const form = '<div class="card"><div class="card-h"><div><div class="card-title">' + esc(t("or.n.title")) + '</div><div class="card-sub">' + esc(t("or.n.sub")) + "</div></div></div>" +
@@ -396,7 +383,6 @@ function viewOR(sub) {
   return head + body + notBuilt;
 }
 
-/* ---------- solve handler ---------- */
 function orSolve(tab) {
   const q = (sel) => Array.prototype.slice.call(document.querySelectorAll(sel));
   const inp = orInputs(tab);
