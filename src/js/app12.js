@@ -1,0 +1,202 @@
+/* ==========================================================================
+   NEXORA Story Mode screen (own bundle, assets/app.story.js). All logic is in
+   storyx.js; this file draws it and wires the buttons. Stories live in
+   DB.data.stories, so backup, import, tenancy and storage all apply to them.
+   ========================================================================== */
+var STORY = { id: "", tab: "components", sel: "", branch: "main", q: "", type: "", tag: "", cat: "", limit: 60, drag: "", time: 0 };
+var STORY_LIB = [
+  { type: "character", ar: "البطل", en: "The hero", tags: "hero,lead", bar: "شخصية رئيسية بهدف واضح وعيب يعطلها.", ben: "A lead with a clear goal and a flaw that gets in the way." },
+  { type: "character", ar: "المرشد", en: "The mentor", tags: "mentor", bar: "حد أكبر بيدّي البطل أداة أو نصيحة وبعدين يختفي.", ben: "An older figure who gives the hero a tool or advice, then steps aside." },
+  { type: "character", ar: "الخصم", en: "The rival", tags: "rival,antagonist", bar: "حد عايز نفس الحاجة بطريقة مختلفة.", ben: "Someone who wants the same thing by a different road." },
+  { type: "place", ar: "مدينة قديمة", en: "Old city", tags: "city,urban", bar: "شوارع ضيقة، أسواق، وبيوت متلاصقة.", ben: "Narrow streets, markets, and houses packed together." },
+  { type: "place", ar: "صحراء", en: "Desert", tags: "desert,remote", bar: "مساحة مفتوحة، مفيش مياه، والمسافات بتخدع.", ben: "Open space, no water, and distances that lie." },
+  { type: "background", ar: "فجر", en: "Dawn", tags: "light,morning", bar: "ضوء رمادي بيتحول لدهبي.", ben: "Grey light turning gold." },
+  { type: "background", ar: "ليل ممطر", en: "Rainy night", tags: "night,rain", bar: "أنوار الشارع منعكسة على الأسفلت المبلول.", ben: "Street lights reflected on wet asphalt." },
+  { type: "tool", ar: "خريطة", en: "Map", tags: "navigation", bar: "ناقصها جزء، والجزء ده هو الأهم.", ben: "A part is missing, and it is the part that matters." },
+  { type: "tool", ar: "مفتاح", en: "Key", tags: "access", bar: "بيفتح حاجة مش واضح إيه هي.", ben: "Opens something nobody can name yet." },
+  { type: "effect", ar: "ضباب", en: "Fog", tags: "atmosphere", bar: "الرؤية بتقل والصوت بيتغير.", ben: "Sight shrinks and sound changes." },
+  { type: "effect", ar: "برق", en: "Lightning flash", tags: "storm", bar: "لحظة كشف قصيرة.", ben: "A short moment of reveal." },
+  { type: "sound", ar: "خطوات على حصى", en: "Steps on gravel", tags: "footsteps", bar: "بطيئة وبعدين أسرع.", ben: "Slow, then faster." },
+  { type: "music", ar: "ثيمة التوتر", en: "Tension theme", tags: "tension", bar: "وتر منخفض متكرر يعلى تدريجيًا.", ben: "A low repeating string that swells." },
+  { type: "scene", ar: "المقدمة", en: "Opening scene", tags: "opening", bar: "نشوف حياة البطل العادية قبل ما تتغير.", ben: "We see the hero's ordinary life before it changes." },
+  { type: "scene", ar: "نقطة التحول", en: "Turning point", tags: "plot", bar: "قرار مفيش رجوع بعده.", ben: "A decision with no way back." },
+  { type: "chapter", ar: "الفصل الأول", en: "Chapter one", tags: "chapter", bar: "", ben: "" }
+];
+function stStories() { DB.data.stories = Array.isArray(DB.data.stories) ? DB.data.stories : []; return DB.data.stories; }
+function stCur() { const l = stStories(); for (let i = 0; i < l.length; i++) if (l[i].id === STORY.id) return l[i]; return null; }
+function stSave() { DB.save(); renderPage(); }
+function stCan(act) { const s = stCur(); return !s || storyCan(s, Tenancy.user.id, act); }
+function stTypeName(ty) { const m = { character: ["شخصية", "Character"], background: ["خلفية", "Background"], tool: ["أداة", "Tool"], effect: ["مؤثر", "Effect"], sound: ["صوت", "Sound"], music: ["موسيقى", "Music"], place: ["مكان", "Place"], scene: ["مشهد", "Scene"], chapter: ["فصل", "Chapter"], timeline: ["تايم لاين", "Timeline"], custom: ["مخصص", "Custom"] }; return L(m[ty][0], m[ty][1]); }
+function stReason(r) { const m = { name: ["الاسم مطلوب", "A name is required"], self: ["مينفعش تربط المكون بنفسه", "A component cannot link to itself"], duplicate: ["الربط ده موجود", "That link already exists"], type: ["الدمج بين نفس النوع بس", "Merge works within one type"], same: ["ده نفس المكون", "That is the same component"], range: ["المدى مش صحيح", "Invalid range"], main: ["الفرع الرئيسي مينفعش يتحذف", "The main branch cannot be deleted"], denied: ["مفيش صلاحية", "Not allowed"], missing: ["مش موجود", "Not found"], parent: ["الفرع الأب مش موجود", "Parent branch not found"], role: ["دور مش معروف", "Unknown role"] }; return m[r] ? L(m[r][0], m[r][1]) : String(r); }
+function stOpt(val, label, cur) { return '<option value="' + esc(val) + '"' + (val === cur ? " selected" : "") + ">" + esc(label) + "</option>"; }
+function stVal(id) { const el = document.getElementById(id); return el ? el.value : ""; }
+function stDownload(name, text) { const b = new Blob([text], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
+
+/* ---------------------------------- list ---------------------------------- */
+function viewStoryList() {
+  const list = stStories();
+  const cards = list.length ? '<div class="grid g3">' + list.map((s) => '<div class="card"><div class="card-title">' + esc(s.title) + '</div><div class="card-sub">' + esc(s.components.length + " " + L("مكون", "components") + " · " + s.branches.length + " " + L("فرع", "branches") + " · " + s.versions.length + " " + L("نسخة", "versions")) + '</div><div class="card-sub">' + esc(fmtDate(s.updated)) + '</div><div class="row" style="gap:8px;margin-top:12px"><button class="btn btn-primary btn-sm" data-act="st-open" data-id="' + esc(s.id) + '">' + esc(L("افتح", "Open")) + '</button><button class="btn btn-ghost btn-sm" data-act="st-del" data-id="' + esc(s.id) + '">' + esc(L("احذف", "Delete")) + "</button></div></div>").join("") + "</div>"
+    : emptyState(L("مفيش قصص لسه", "No stories yet"), L("ابدأ قصة جديدة أو استورد ملف قصة.", "Start a new story or import a story file."), "book");
+  return '<div class="page-head"><div><h1>' + esc(L("وضع القصة", "Story Mode")) + '</h1><p class="sub">' + esc(L("قصة مكتوبة ومرسومة من مكونات منفصلة: شخصيات، أماكن، مشاهد وفصول، مربوطة ومتفرعة.", "A story built from separate components: characters, places, scenes and chapters, linked and branching.")) + "</p></div></div>" +
+    card(L("قصة جديدة", "New story"), "", '<div class="row" style="gap:10px;flex-wrap:wrap"><input id="st_title" class="input" style="max-width:300px" placeholder="' + esc(L("عنوان القصة", "Story title")) + '"><button class="btn btn-primary" data-act="st-new">' + esc(L("إنشاء", "Create")) + '</button><span class="spacer"></span><label class="btn btn-ghost" style="cursor:pointer">' + esc(L("استيراد ملف قصة", "Import a story file")) + '<input id="st_import" type="file" accept="application/json,.json" style="display:none"></label></div>') +
+    '<div style="margin-top:16px">' + cards + "</div>";
+}
+
+/* ---------------------------------- story --------------------------------- */
+function stFiltered(s) {
+  const vis = {}; storyBranchView(s, STORY.branch).forEach((c) => { vis[c.id] = true; });
+  return storySearch(s, { q: STORY.q, type: STORY.type, tag: STORY.tag, category: STORY.cat }).filter((c) => vis[c.id]);
+}
+function stComponentsTab(s) {
+  const items = stFiltered(s), fac = storyFacets(s), shown = items.slice(0, STORY.limit), w = stCan("write");
+  const filters = '<div class="toolbar" style="flex-wrap:wrap;gap:10px"><input id="st_q" class="input search-input" placeholder="' + esc(L("ابحث بالاسم أو النص", "Search name or text")) + '" value="' + esc(STORY.q) + '">' +
+    '<select id="st_ftype" class="input" style="max-width:160px"><option value="">' + esc(L("كل الأنواع", "All types")) + "</option>" + STORY_TYPES.map((x) => stOpt(x, stTypeName(x), STORY.type)).join("") + "</select>" +
+    '<select id="st_ftag" class="input" style="max-width:160px"><option value="">' + esc(L("كل الوسوم", "All tags")) + "</option>" + Object.keys(fac.tags).sort().map((x) => stOpt(x, x + " (" + fac.tags[x] + ")", STORY.tag)).join("") + "</select>" +
+    '<select id="st_fcat" class="input" style="max-width:160px"><option value="">' + esc(L("كل الفئات", "All categories")) + "</option>" + Object.keys(fac.categories).sort().map((x) => stOpt(x, x, STORY.cat)).join("") + "</select>" +
+    '<span class="small muted">' + esc(items.length + " / " + s.components.length) + "</span></div>";
+  const add = w ? card(L("إضافة مكون", "Add a component"), "", '<div class="row" style="gap:10px;flex-wrap:wrap"><select id="sc_type" class="input" style="max-width:150px">' + STORY_TYPES.map((x) => stOpt(x, stTypeName(x), "character")).join("") + '</select><input id="sc_name" class="input" style="max-width:220px" placeholder="' + esc(L("الاسم", "Name")) + '"><input id="sc_custom" class="input" style="max-width:150px" placeholder="' + esc(L("نوع مخصص", "Custom type")) + '"><input id="sc_cat" class="input" style="max-width:130px" placeholder="' + esc(L("فئة", "Category")) + '"><input id="sc_tags" class="input" style="max-width:170px" placeholder="' + esc(L("وسوم بفاصلة", "Tags, comma separated")) + '"><button class="btn btn-primary" data-act="st-add">' + esc(L("إضافة", "Add")) + '</button></div><textarea id="sc_body" class="input" rows="2" style="margin-top:10px;width:100%" placeholder="' + esc(L("وصف أو نص", "Description or text")) + '"></textarea>') : "";
+  const grid = shown.length ? '<div class="grid g3" id="stGrid">' + shown.map((c) => '<div class="card" draggable="' + (w ? "true" : "false") + '" data-cid="' + esc(c.id) + '" style="' + (c.id === STORY.sel ? "outline:2px solid var(--accent);" : "") + 'cursor:grab"><div class="row-between"><span class="badge b-muted">' + esc(c.type === "custom" && c.customType ? c.customType : stTypeName(c.type)) + '</span><span class="small muted">L' + c.layer + "</span></div>" +
+    '<div class="card-title" style="margin-top:8px">' + esc(c.name) + '</div><p class="small muted" style="margin:6px 0">' + esc(c.body.slice(0, 90)) + "</p>" +
+    '<div class="row" style="gap:5px;flex-wrap:wrap;margin-bottom:8px">' + c.tags.map((x) => '<span class="badge b-muted">' + esc(x) + "</span>").join("") + '</div><div class="row" style="gap:6px"><button class="btn btn-ghost btn-sm" data-act="st-sel" data-id="' + esc(c.id) + '">' + esc(L("تعديل وربط", "Edit and link")) + "</button>" + (w ? '<button class="btn btn-ghost btn-sm" data-act="st-rm" data-id="' + esc(c.id) + '">' + esc(L("حذف", "Delete")) + "</button>" : "") + "</div></div>").join("") + "</div>" +
+    (items.length > shown.length ? '<div style="text-align:center;margin-top:12px"><button class="btn btn-ghost" data-act="st-more">' + esc(L("اعرض أكتر", "Show more")) + " (" + (items.length - shown.length) + ")</button></div>" : "") : emptyState(L("مفيش مكونات مطابقة", "No matching components"), "", "book");
+  const tools = '<div class="row" style="gap:8px;margin:12px 0;flex-wrap:wrap"><button class="btn btn-ghost btn-sm" data-act="st-automerge">' + esc(L("دمج تلقائي للمتكرر", "Auto-merge duplicates")) + '</button><button class="btn btn-ghost btn-sm" data-act="st-exportres">' + esc(L("تصدير النتائج الحالية", "Export these results")) + '</button><label class="btn btn-ghost btn-sm" style="cursor:pointer">' + esc(L("استيراد مكونات", "Import components")) + '<input id="st_importparts" type="file" accept="application/json,.json" style="display:none"></label><span class="small muted">' + esc(L("اسحب مكون وسيبه فوق مكون تاني من نفس النوع لدمجهم.", "Drag a component onto another of the same type to merge them.")) + "</span></div>";
+  return filters + tools + add + '<div style="margin-top:16px">' + grid + "</div>" + stSelPanel(s);
+}
+function stSelPanel(s) {
+  const c = storyGet(s, STORY.sel); if (!c) return "";
+  const w = stCan("write"), links = storyLinksOf(s, c.id);
+  const others = s.components.filter((x) => x.id !== c.id);
+  return '<div style="margin-top:16px" id="stPanel">' + card(L("تعديل: ", "Edit: ") + c.name, "",
+    '<div class="row" style="gap:10px;flex-wrap:wrap"><input id="se_name" class="input" style="max-width:220px" value="' + esc(c.name) + '"><select id="se_type" class="input" style="max-width:150px">' + STORY_TYPES.map((x) => stOpt(x, stTypeName(x), c.type)).join("") + '</select><input id="se_cat" class="input" style="max-width:130px" value="' + esc(c.category) + '" placeholder="' + esc(L("فئة", "Category")) + '"><input id="se_tags" class="input" style="max-width:200px" value="' + esc(c.tags.join(", ")) + '"><input id="se_layer" class="input" type="number" style="max-width:90px" value="' + c.layer + '" title="' + esc(L("الطبقة", "Layer")) + '"></div>' +
+    '<textarea id="se_body" class="input" rows="4" style="margin-top:10px;width:100%">' + esc(c.body) + "</textarea>" +
+    (w ? '<div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn btn-primary btn-sm" data-act="st-saveedit">' + esc(L("حفظ التعديل", "Save changes")) + '</button><select id="se_branch" class="input" style="max-width:180px">' + s.branches.map((b) => stOpt(b.id, b.name, c.branch)).join("") + '</select><button class="btn btn-ghost btn-sm" data-act="st-tobranch">' + esc(L("انقل للفرع", "Move to branch")) + "</button></div>" : "") +
+    '<h4 style="margin:16px 0 8px">' + esc(L("الروابط", "Links")) + "</h4>" +
+    (links.length ? "<ul class='small'>" + links.map((x) => "<li>" + esc(x.link.kind + " → " + x.other.name + " (" + stTypeName(x.other.type) + ")") + (w ? ' <button class="btn btn-ghost btn-sm" data-act="st-unlink" data-id="' + esc(x.link.id) + '">×</button>' : "") + "</li>").join("") + "</ul>" : '<p class="small muted">' + esc(L("مفيش روابط", "No links")) + "</p>") +
+    (w && others.length ? '<div class="row" style="gap:8px;flex-wrap:wrap"><select id="sl_to" class="input" style="max-width:240px">' + others.map((x) => stOpt(x.id, x.name + " (" + stTypeName(x.type) + ")", "")).join("") + '</select><input id="sl_kind" class="input" style="max-width:160px" placeholder="' + esc(L("نوع الرابط", "Link kind")) + '"><button class="btn btn-ghost btn-sm" data-act="st-link">' + esc(L("اربط", "Link")) + '</button><button class="btn btn-ghost btn-sm" data-act="st-mergeinto">' + esc(L("ادمج المختار هنا", "Merge selected into this")) + "</button></div>" : "")) + "</div>";
+}
+function stEditorTab(s) {
+  const end = Math.max(10, storyTimelineEnd(s)), layers = storyLayers(s, STORY.branch), w = stCan("write");
+  const at = Math.min(STORY.time, end), frame = storyFrameAt(s, at, STORY.branch);
+  const bars = layers.length ? layers.map((x) => '<div class="row" style="gap:8px;align-items:center;margin:4px 0"><span class="small muted" style="width:130px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">L' + x.c.layer + " · " + esc(x.c.name) + '</span><div style="position:relative;flex:1;height:22px;background:var(--surface-2,#1b2140);border-radius:6px"><div title="' + esc(x.c.name) + '" style="position:absolute;inset-inline-start:' + (x.item.start / end * 100) + "%;width:" + Math.max(2, x.item.duration / end * 100) + '%;height:100%;border-radius:6px;background:linear-gradient(90deg,#7545E8,#00C9E8)"></div></div><span class="small muted">' + x.item.start + "–" + (x.item.start + x.item.duration) + "</span>" + (w ? '<button class="btn btn-ghost btn-sm" data-act="st-unplace" data-id="' + esc(x.item.id) + '">×</button>' : "") + "</div>").join("") : '<p class="small muted">' + esc(L("التايم لاين فاضي. حط مكونات عليه من تحت.", "The timeline is empty. Place components on it below.")) + "</p>";
+  const place = w ? '<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:12px"><select id="tl_c" class="input" style="max-width:240px">' + storyBranchView(s, STORY.branch).map((c) => stOpt(c.id, c.name + " (" + stTypeName(c.type) + ")", STORY.sel)).join("") + '</select><input id="tl_s" class="input" type="number" min="0" style="max-width:90px" value="0" title="' + esc(L("البداية", "Start")) + '"><input id="tl_d" class="input" type="number" min="1" style="max-width:90px" value="5" title="' + esc(L("المدة", "Duration")) + '"><button class="btn btn-primary btn-sm" data-act="st-place">' + esc(L("حطّ على التايم لاين", "Place on timeline")) + "</button></div>" : "";
+  const writer = w ? card(L("صندوق الكتابة", "Writing box"), L("اكتب مشهد أو فصل جديد، أو عدّل نص المكون المختار.", "Write a new scene or chapter, or edit the selected component's text."),
+    '<div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:8px"><select id="wr_type" class="input" style="max-width:130px">' + stOpt("scene", stTypeName("scene"), "scene") + stOpt("chapter", stTypeName("chapter"), "scene") + '</select><input id="wr_name" class="input" style="max-width:240px" placeholder="' + esc(L("عنوان", "Title")) + '"></div><textarea id="wr_body" class="input" rows="5" style="width:100%" placeholder="' + esc(L("اكتب هنا...", "Write here...")) + '"></textarea><button class="btn btn-primary btn-sm" style="margin-top:8px" data-act="st-write">' + esc(L("أضف للقصة", "Add to story")) + "</button>") : "";
+  const preview = card(L("معاينة", "Preview"), "",
+    '<div class="row" style="gap:10px;align-items:center"><input id="st_time" type="range" min="0" max="' + end + '" step="1" value="' + at + '" style="flex:1"><span class="small muted">t = ' + at + " / " + end + "</span></div>" +
+    '<div id="stFrame" style="margin-top:10px;min-height:60px">' + stFrameHTML(frame) + '</div><h4 style="margin:14px 0 6px">' + esc(L("النص المكتوب", "Written text")) + '</h4><pre class="small" id="stText" style="white-space:pre-wrap;margin:0;font-family:inherit">' + esc(storyText(s, STORY.branch) || L("لسه مفيش مشاهد أو فصول", "No scenes or chapters yet")) + "</pre>");
+  return writer + '<div style="margin-top:16px">' + card(L("التايم لاين والطبقات", "Timeline and layers"), L("الطبقة الأقل بتترسم الأول. غيّر طبقة المكون من شاشة التعديل.", "Lower layers draw first. Change a component's layer in its edit panel."), bars + place) + '</div><div style="margin-top:16px">' + preview + "</div>";
+}
+function stFrameHTML(frame) {
+  if (!frame.length) return '<p class="small muted">' + esc(L("مفيش حاجة على الشاشة في اللحظة دي", "Nothing on screen at this moment")) + "</p>";
+  return frame.map((x) => '<div class="card" style="margin:6px 0;padding:10px"><b>' + esc(x.c.name) + '</b> <span class="small muted">' + esc(stTypeName(x.c.type) + " · L" + x.c.layer) + "</span>" + (x.c.body ? '<div class="small">' + esc(x.c.body.slice(0, 160)) + "</div>" : "") + "</div>").join("");
+}
+function stBranchesTab(s) {
+  const tree = storyBranchTree(s), w = stCan("write");
+  return card(L("الفروع", "Branches"), L("كل خط قصة ممكن يتفرع لأكتر من فرع، وكل فرع ممكن يتفرع.", "Every storyline can split into several branches, and each branch can split again."),
+    '<div class="table-wrap"><table class="tbl"><thead><tr><th>' + esc(L("الفرع", "Branch")) + "</th><th>" + esc(L("مكونات", "Components")) + "</th><th>" + esc(L("بيتفرع من", "Splits from")) + "</th><th></th></tr></thead><tbody>" +
+    tree.map((x) => { const f = x.branch.from ? storyGet(s, x.branch.from) : null; return "<tr><td style='padding-inline-start:" + (12 + x.depth * 22) + "px'><b>" + esc(x.branch.name) + (x.branch.id === STORY.branch ? " ✓" : "") + "</b></td><td>" + x.count + "</td><td>" + esc(f ? f.name : "—") + '</td><td><button class="btn btn-ghost btn-sm" data-act="st-viewbranch" data-id="' + esc(x.branch.id) + '">' + esc(L("اعرض", "View")) + "</button>" + (w && x.branch.id !== "main" ? ' <button class="btn btn-ghost btn-sm" data-act="st-rmbranch" data-id="' + esc(x.branch.id) + '">' + esc(L("احذف", "Delete")) + "</button>" : "") + "</td></tr>"; }).join("") + "</tbody></table></div>" +
+    (w ? '<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:14px"><input id="sb_name" class="input" style="max-width:220px" placeholder="' + esc(L("اسم الفرع", "Branch name")) + '"><select id="sb_parent" class="input" style="max-width:200px">' + s.branches.map((b) => stOpt(b.id, b.name, STORY.branch)).join("") + '</select><select id="sb_from" class="input" style="max-width:220px"><option value="">' + esc(L("من غير نقطة تفرع", "No split point")) + "</option>" + s.components.filter((c) => c.type === "scene" || c.type === "chapter").map((c) => stOpt(c.id, c.name, "")).join("") + '</select><button class="btn btn-primary btn-sm" data-act="st-addbranch">' + esc(L("إضافة فرع", "Add branch")) + "</button></div>" : ""));
+}
+function stVersionsTab(s) {
+  const w = stCan("write"), vs = s.versions.slice().reverse();
+  return card(L("الإصدارات", "Versions"), L("خد نسخة قبل أي تغيير كبير. الرجوع لنسخة بيحفظ الحالة الحالية الأول، فتقدر تتراجع.", "Save a copy before a big change. Restoring saves the current state first, so you can undo it."),
+    (w ? '<div class="row" style="gap:8px;margin-bottom:14px"><input id="sv_label" class="input" style="max-width:260px" placeholder="' + esc(L("اسم النسخة", "Version label")) + '"><button class="btn btn-primary btn-sm" data-act="st-snap">' + esc(L("احفظ نسخة", "Save version")) + "</button></div>" : "") +
+    (vs.length ? '<div class="table-wrap"><table class="tbl"><thead><tr><th>' + esc(L("التاريخ", "Date")) + "</th><th>" + esc(L("الاسم", "Label")) + "</th><th>" + esc(L("الفرق عن الحالي", "Change from now")) + "</th><th></th></tr></thead><tbody>" + vs.map((v) => { const d = storyDiff(s, v.id); return "<tr><td>" + esc(new Date(v.at).toLocaleString(isAr() ? "ar-EG" : "en-GB")) + "</td><td>" + esc(v.label || "—") + "</td><td class='small'>+" + d.added.length + " / −" + d.removed.length + " / ~" + d.changed.length + "</td><td>" + (w ? '<button class="btn btn-ghost btn-sm" data-act="st-restore" data-id="' + esc(v.id) + '">' + esc(L("ارجع لها", "Restore")) + "</button>" : "") + "</td></tr>"; }).join("") + "</tbody></table></div>" : '<p class="small muted">' + esc(L("مفيش نسخ محفوظة", "No saved versions")) + "</p>"));
+}
+function stLibraryTab(s) {
+  const w = stCan("write");
+  return card(L("مكتبة المحتوى الجاهز", "Ready content library"), L("قوالب بداية مكتوبة لـ NEXORA. أضفها وعدّل عليها زي أي مكون. مش محتوى مرخّص من حد.", "Starter templates written for NEXORA. Add them and edit them like any component. Not third-party content."),
+    '<div class="grid g3">' + STORY_LIB.map((x, i) => '<div class="card"><span class="badge b-muted">' + esc(stTypeName(x.type)) + '</span><div class="card-title" style="margin-top:8px">' + esc(L(x.ar, x.en)) + '</div><p class="small muted">' + esc(L(x.bar, x.ben)) + "</p>" + (w ? '<button class="btn btn-ghost btn-sm" data-act="st-lib" data-i="' + i + '">' + esc(L("أضف للقصة", "Add to story")) + "</button>" : "") + "</div>").join("") + "</div>");
+}
+function stMembersTab(s) {
+  const mine = Tenancy.user.id, can = storyCan(s, mine, "manage"), roleName = { owner: ["مالك", "Owner"], editor: ["محرر", "Editor"], viewer: ["قارئ", "Viewer"] };
+  return card(L("الأعضاء والصلاحيات", "Members and permissions"), L("الصلاحيات بتتطبق محليًا على القصة. تعدد المستخدمين الحقيقي (حسابات ومزامنة) محتاج سيرفر.", "Permissions are enforced locally per story. Real multi-user (accounts and sync) needs a server."),
+    '<div class="table-wrap"><table class="tbl"><thead><tr><th>' + esc(L("المستخدم", "User")) + "</th><th>" + esc(L("الدور", "Role")) + "</th></tr></thead><tbody>" + (s.members.length ? s.members.map((m) => "<tr><td>" + esc(m.user) + (m.user === mine ? " (" + L("أنت", "you") + ")" : "") + "</td><td>" + esc(L(roleName[m.role][0], roleName[m.role][1])) + "</td></tr>").join("") : '<tr><td colspan="2" class="small muted">' + esc(L("القصة من غير قائمة أعضاء: متاحة لأي حد على المتصفح ده.", "This story has no member list: open to whoever uses this browser.")) + "</td></tr>") + "</tbody></table></div>" +
+    (can ? '<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:14px"><input id="sm_user" class="input" style="max-width:220px" placeholder="' + esc(L("معرّف المستخدم", "User id")) + '"><select id="sm_role" class="input" style="max-width:140px">' + Object.keys(roleName).map((r) => stOpt(r, L(roleName[r][0], roleName[r][1]), "editor")).join("") + '</select><button class="btn btn-primary btn-sm" data-act="st-invite">' + esc(L("أضف أو غيّر الدور", "Add or change role")) + "</button></div>" : ""));
+}
+function viewStory() {
+  const s = stCur(); if (!s) { STORY.id = ""; return viewStoryList(); }
+  const tabs = [["components", L("المكونات", "Components")], ["editor", L("المحرر", "Editor")], ["branches", L("الفروع", "Branches")], ["versions", L("الإصدارات", "Versions")], ["library", L("المكتبة", "Library")], ["members", L("الأعضاء", "Members")]];
+  const body = { components: stComponentsTab, editor: stEditorTab, branches: stBranchesTab, versions: stVersionsTab, library: stLibraryTab, members: stMembersTab }[STORY.tab](s);
+  const hlt = storyHealth(s);
+  return '<div class="page-head"><div><h1>' + esc(s.title) + '</h1><p class="sub">' + esc(s.components.length + " " + L("مكون", "components") + " · " + s.links.length + " " + L("رابط", "links") + " · " + L("الفرع: ", "Branch: ") + ((storyBranchGet(s, STORY.branch) || {}).name || "main") + (hlt.ok ? "" : " · " + L("فيه روابط مكسورة", "broken references found"))) + '</p></div><div class="page-actions"><button class="btn btn-ghost" data-act="st-back">' + esc(L("كل القصص", "All stories")) + '</button><button class="btn btn-ghost" data-act="st-export">' + esc(L("تصدير القصة", "Export story")) + "</button></div></div>" +
+    '<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:16px">' + tabs.map((x) => '<button class="btn ' + (STORY.tab === x[0] ? "btn-primary" : "btn-ghost") + ' btn-sm" data-act="st-tab" data-id="' + x[0] + '">' + esc(x[1]) + "</button>").join("") + "</div>" + body;
+}
+function viewStoryMode() { return STORY.id && stCur() ? viewStory() : viewStoryList(); }
+
+/* --------------------------------- events --------------------------------- */
+function stDo(r, okMsg) { if (r && r.ok === false) { toast(stReason(r.reason), "err"); return false; } DB.save(); if (okMsg) toast(okMsg); renderPage(); return true; }
+document.addEventListener("click", (e) => {
+  const el = e.target.closest ? e.target.closest("[data-act^='st-']") : null; if (!el) return;
+  const act = el.dataset.act, id = el.dataset.id, s = stCur();
+  if (act === "st-new") { const n = storyNew(stVal("st_title") || L("قصة جديدة", "New story"), Tenancy.user.id); n.company_id = DB.data.company && DB.data.company.id; stStories().push(n); STORY.id = n.id; STORY.tab = "components"; STORY.branch = "main"; STORY.sel = ""; stSave(); return; }
+  if (act === "st-open") { STORY.id = id; STORY.tab = "components"; STORY.branch = "main"; STORY.sel = ""; renderPage(); return; }
+  if (act === "st-back") { STORY.id = ""; renderPage(); return; }
+  if (act === "st-del") { if (!window.confirm(L("تحذف القصة كلها؟", "Delete the whole story?"))) return; DB.data.stories = stStories().filter((x) => x.id !== id); stSave(); return; }
+  if (!s) return;
+  const w = (a) => { if (!storyCan(s, Tenancy.user.id, a || "write")) { toast(stReason("denied"), "err"); return false; } return true; };
+  if (act === "st-tab") { STORY.tab = id; renderPage(); return; }
+  if (act === "st-sel") { STORY.sel = id; renderPage(); const p = document.getElementById("stPanel"); if (p && p.scrollIntoView) p.scrollIntoView({ block: "nearest" }); return; }
+  if (act === "st-more") { STORY.limit += 60; renderPage(); return; }
+  if (act === "st-export") { if (!w("export")) return; stDownload("story-" + s.id + ".json", storyExport(s)); return; }
+  if (act === "st-exportres") { if (!w("export")) return; stDownload("story-parts-" + s.id + ".json", storyExport(s, { ids: stFiltered(s).map((c) => c.id) })); return; }
+  if (!w()) return;
+  if (act === "st-add") { stDo(storyAddComponent(s, { type: stVal("sc_type"), name: stVal("sc_name"), customType: stVal("sc_custom"), category: stVal("sc_cat"), tags: stVal("sc_tags"), body: stVal("sc_body"), branch: STORY.branch }), L("اتضاف", "Added")); return; }
+  if (act === "st-rm") { storyRemoveComponent(s, id); if (STORY.sel === id) STORY.sel = ""; stDo({}, L("اتحذف", "Deleted")); return; }
+  if (act === "st-saveedit") { stDo(storyUpdateComponent(s, STORY.sel, { name: stVal("se_name"), type: stVal("se_type"), category: stVal("se_cat"), tags: stVal("se_tags"), layer: stVal("se_layer"), body: stVal("se_body") }), L("اتحفظ", "Saved")); return; }
+  if (act === "st-tobranch") { stDo(storyMoveToBranch(s, STORY.sel, stVal("se_branch"))); return; }
+  if (act === "st-link") { stDo(storyLink(s, STORY.sel, stVal("sl_to"), stVal("sl_kind")), L("اتربط", "Linked")); return; }
+  if (act === "st-unlink") { stDo(storyUnlink(s, id)); return; }
+  if (act === "st-mergeinto") { storySnapshot(s, "before merge"); stDo(storyMerge(s, STORY.sel, stVal("sl_to")), L("اندمجوا", "Merged")); return; }
+  if (act === "st-automerge") { storySnapshot(s, "before auto-merge"); const r = storyAutoMerge(s); stDo({}, r.merged + " " + L("دمج", "merged")); return; }
+  if (act === "st-lib") { const x = STORY_LIB[Number(el.dataset.i)]; if (x) stDo(storyAddComponent(s, { type: x.type, name: L(x.ar, x.en), tags: x.tags, body: L(x.bar, x.ben), branch: STORY.branch }), L("اتضاف", "Added")); return; }
+  if (act === "st-place") { stDo(storyPlace(s, stVal("tl_c"), stVal("tl_s"), stVal("tl_d"))); return; }
+  if (act === "st-unplace") { stDo(storyUnplace(s, id)); return; }
+  if (act === "st-write") { const r = storyAddComponent(s, { type: stVal("wr_type"), name: stVal("wr_name"), body: stVal("wr_body"), branch: STORY.branch }); if (r.ok) { const end = storyTimelineEnd(s); storyPlace(s, r.component.id, end, 5); } stDo(r, L("اتضاف", "Added")); return; }
+  if (act === "st-viewbranch") { STORY.branch = id; renderPage(); return; }
+  if (act === "st-addbranch") { stDo(storyAddBranch(s, stVal("sb_name"), stVal("sb_parent"), stVal("sb_from")), L("اتضاف فرع", "Branch added")); return; }
+  if (act === "st-rmbranch") { if (STORY.branch === id) STORY.branch = "main"; stDo(storyRemoveBranch(s, id)); return; }
+  if (act === "st-snap") { stDo(storySnapshot(s, stVal("sv_label")), L("اتحفظت نسخة", "Version saved")); return; }
+  if (act === "st-restore") { stDo(storyRestore(s, id), L("اترجعت النسخة", "Version restored")); return; }
+  if (act === "st-invite") { const r = storyInvite(s, Tenancy.user.id, stVal("sm_user").trim(), stVal("sm_role")); if (!stVal("sm_user").trim()) { toast(stReason("name"), "err"); return; } stDo(r); return; }
+});
+document.addEventListener("change", (e) => {
+  const el = e.target; if (!el || !el.id) return;
+  if (el.id === "st_ftype") { STORY.type = el.value; STORY.limit = 60; renderPage(); }
+  else if (el.id === "st_ftag") { STORY.tag = el.value; STORY.limit = 60; renderPage(); }
+  else if (el.id === "st_fcat") { STORY.cat = el.value; STORY.limit = 60; renderPage(); }
+  else if (el.id === "st_import" || el.id === "st_importparts") {
+    const f = el.files && el.files[0]; if (!f) return; const parts = el.id === "st_importparts";
+    const rd = new FileReader();
+    rd.onload = () => {
+      const r = storyImport(String(rd.result || "")); if (!r.ok) { toast(L("الملف مش قصة صالحة", "Not a valid story file"), "err"); return; }
+      const cur = stCur();
+      if (parts && cur) {
+        const idmap = {}; r.story.components.forEach((c) => { const a = storyAddComponent(cur, c); a.component.branch = "main"; idmap[c.id] = a.component.id; });
+        r.story.links.forEach((l) => storyLink(cur, idmap[l.from], idmap[l.to], l.kind));
+        DB.save(); toast(r.imported + " " + L("مكون اتستورد", "components imported")); renderPage();
+      } else { r.story.company_id = DB.data.company && DB.data.company.id; r.story.members = [{ user: Tenancy.user.id, role: "owner" }]; stStories().push(r.story); STORY.id = r.story.id; DB.save(); toast(r.imported + " " + L("مكون اتستورد", "components imported")); renderPage(); }
+    };
+    rd.readAsText(f);
+  }
+});
+document.addEventListener("input", (e) => {
+  const el = e.target; if (!el || !el.id) return;
+  if (el.id === "st_q") { STORY.q = el.value; STORY.limit = 60; renderPage("st_q"); }
+  else if (el.id === "st_time") {
+    const s = stCur(); if (!s) return; STORY.time = Number(el.value) || 0;
+    const f = document.getElementById("stFrame"); if (f) f.innerHTML = stFrameHTML(storyFrameAt(s, STORY.time, STORY.branch));
+  }
+});
+document.addEventListener("dragstart", (e) => { const c = e.target.closest && e.target.closest("[data-cid]"); if (!c) return; STORY.drag = c.dataset.cid; try { e.dataTransfer.setData("text/plain", STORY.drag); e.dataTransfer.effectAllowed = "move"; } catch (x) {} });
+document.addEventListener("dragover", (e) => { if (STORY.drag && e.target.closest && e.target.closest("[data-cid]")) e.preventDefault(); });
+document.addEventListener("drop", (e) => {
+  const t = e.target.closest && e.target.closest("[data-cid]"); const s = stCur(); if (!t || !s || !STORY.drag) return;
+  e.preventDefault(); const from = STORY.drag; STORY.drag = "";
+  if (!storyCan(s, Tenancy.user.id, "write")) { toast(stReason("denied"), "err"); return; }
+  if (from === t.dataset.cid) return;
+  storySnapshot(s, "before merge");
+  const r = storyMerge(s, t.dataset.cid, from);
+  if (!r.ok) { s.versions.pop(); toast(stReason(r.reason), "err"); return; }
+  DB.save(); toast(L("اندمجوا", "Merged")); renderPage();
+});
