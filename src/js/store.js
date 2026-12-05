@@ -199,6 +199,15 @@ const Store = {
     this.writeActive();
   },
   companyList() { return this.companies.map((c) => ({ id: c.id, name: c.name, nameEn: c.nameEn })); },
+  /* Any company's dataset, not only the open one. The holding screen reads them all
+     without switching, so its numbers come from the same records the company screens use. */
+  async readCompanyDataset(id) {
+    if (!id) return null;
+    if (id === this.activeId) return this.data;
+    const idb = this.storage === "indexeddb" && this.idb.db;
+    const d = idb ? await this.idbGet(this.bizKey(id)) : this.readBiz(id);
+    return d || null;
+  },
   activeCompany() { return this.activeId; },
   emptyBiz(entry) {
     const biz = { version: 1, createdAt: todayISO(), company: { id: entry.id, name: entry.name, nameEn: entry.nameEn } };
