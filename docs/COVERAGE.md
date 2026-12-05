@@ -106,7 +106,7 @@ and the backup carries both.
 | 9.3 | Predictive intelligence | Working | Forecast plus computed risk findings |
 | 9.4 | Digital twin | Limited | A monthly cash-flow model with levers and printed assumptions, a lever-impact table and saved scenarios compared side by side. Stays Limited: the cost split is an assumption, with no seasonality or market data |
 | 9.5 | Risk management | Working | A real register: likelihood x impact scoring, a 5x5 matrix, money exposure and computed bands, in its own bundle. Alerts when a risk changes need a server |
-| 9.6 | Strategic planning | Needs a server | |
+| 9.6 | Strategic planning | Limited | Its own screen and bundle: the vision and the plan window, weighted objectives, KPIs with a baseline, a target, a current value and a direction (some measures are meant to fall), initiatives with an owner, a budget, what was spent and a percent done. Computed from those records: each KPI's progress from baseline to target, its status against the pace the plan window implies, each objective's weighted progress, the plan's progress over the objectives that have something measurable, the remaining gap in the KPI's own unit and as a share of the distance, budget used and overruns, and a review that names behind, achieved, no-current-value, over-budget, late and unlinked findings with the count behind each. Ceiling: KPI values are typed rather than pulled from other systems, planning is single-user, and review cycles do not schedule themselves; the screen says all of that | `stratx.js`, `app20.js` |
 | 9.7 | Customer intelligence | Working | RFM scores and segments from invoices, a churn risk score (silence vs own rhythm, falling spend, overdue share), concentration and HHI, in its own bundle. Customers with no invoices are labelled as having no history. Alerts when a customer goes quiet need a server |
 | 9.8–9.12, 9.14, 9.16–9.18 | Competitive intelligence, quality, contracts, procurement, innovation, global BI, industry intelligence, marketplace, ESG | Needs a server | Outside data and accounts |
 | 9.13 | Business continuity | Limited | Own screen: data health check (row problems, duplicate ids), backup download with last-backup date, restore that inspects the file first, shows a per-collection change table and saves a safety copy before replacing anything; written recovery path. Stays Limited: no cloud or second-device copy, no scheduled backups (needs a server) | `contx.js`, `app11.js` |
@@ -130,8 +130,8 @@ systems 10 to 15). `python3 docs/count_coverage.py` derives these numbers from t
 `--check` fails if they drift from it, and the build runs that check.
 
 - Working: 38 modules (51%).
-- Limited: 11, each with its ceiling stated on screen and in `MODULE_STATE`.
-- Needs a server: 26, each named as not built rather than mocked.
+- Limited: 12, each with its ceiling stated on screen and in `MODULE_STATE`.
+- Needs a server: 25, each named as not built rather than mocked.
 
 Separately, the app has 25 screens, and each one states its own status in `MODULE_STATE`: 12
 complete and 13 limited. That is a per-screen count, not the per-module count above.
