@@ -502,6 +502,37 @@ const autoBad = JSON.parse(call('JSON.stringify(ruleRun({ id:"aut_bad", trigger:
 ok("Automation: an invalid rule runs nothing and says so", autoBad.invalid === true && autoBad.created === 0, JSON.stringify(autoBad));
 ok("Automation: a disabled rule is skipped by the runner", call('(function(){setAutomation("aut_low_stock", false); var before = DB.data.tasks.length; runAutomations(); return DB.data.tasks.length === before;})()') === true);
 
+
+/* ------------------------------ risk register ------------------------------ */
+console.log("\n-- Risk register");
+ok("Risk: score is likelihood times impact", call("riskScore({likelihood:3,impact:4})") === 12);
+ok("Risk: the scale is clamped to 1..5", call("riskScore({likelihood:9,impact:0})") === 5 && call("riskScore({likelihood:0,impact:9})") === 5);
+ok("Risk: a missing score falls back to the lowest cell", call("riskScore({})") === 1);
+ok("Risk: band boundaries are critical 20, high 12, medium 6", call("riskBand(25)") === "critical" && call("riskBand(20)") === "critical" && call("riskBand(19)") === "high" && call("riskBand(12)") === "high" && call("riskBand(11)") === "medium" && call("riskBand(6)") === "medium" && call("riskBand(5)") === "low");
+ok("Risk: expected loss weights cost by likelihood", call("riskExpected({likelihood:4,impact:2,cost:1000})") === 800 && call("riskExpected({likelihood:1,impact:5,cost:1000})") === 200);
+vm.runInContext(`
+DB.data.risks = [
+  { id: "r1", title: "A", category: "fin", likelihood: 5, impact: 5, cost: 100000, status: "open", mitigation: "insurance" },
+  { id: "r2", title: "B", category: "ops", likelihood: 3, impact: 4, cost: 50000, status: "mitigating", mitigation: "" },
+  { id: "r3", title: "C", category: "fin", likelihood: 1, impact: 2, cost: 10000, status: "open", mitigation: "policy" },
+  { id: "r4", title: "D", category: "ops", likelihood: 5, impact: 5, cost: 900000, status: "closed", mitigation: "" }
+];
+`, ctx);
+const riskS = JSON.parse(call("JSON.stringify(riskStats(DB.data.risks))"));
+ok("Risk: closed risks leave the live counts", riskS.total === 4 && riskS.live === 3 && riskS.closed === 1, JSON.stringify({ total: riskS.total, live: riskS.live }));
+ok("Risk: bands count the live risks", riskS.band.critical === 1 && riskS.band.high === 1 && riskS.band.low === 1 && riskS.band.medium === 0, JSON.stringify(riskS.band));
+ok("Risk: points are the sum of scores", riskS.points === 25 + 12 + 2, riskS.points);
+ok("Risk: average score is points over live", Math.abs(riskS.avg - 39 / 3) < 1e-9, riskS.avg);
+ok("Risk: expected loss sums the weighted costs", riskS.expected === 100000 + 30000 + 2000, riskS.expected);
+ok("Risk: only live costs are counted", riskS.cost === 160000, riskS.cost);
+ok("Risk: mitigations are counted", riskS.mitigations === 2, riskS.mitigations);
+ok("Risk: categories are ordered by expected loss", riskS.byCategory[0].category === "fin" && riskS.byCategory[0].expected === 102000, JSON.stringify(riskS.byCategory[0]));
+ok("Risk: the top list starts with the worst live risk", riskS.top[0].id === "r1" && riskS.top.length === 3, riskS.top.map(function (r) { return r.id; }).join(","));
+const matrix = JSON.parse(call("JSON.stringify(riskMatrix(DB.data.risks))"));
+ok("Risk: the matrix has five rows from likelihood 5 down to 1", matrix.length === 5 && matrix[0].likelihood === 5 && matrix[4].likelihood === 1);
+ok("Risk: the matrix places live risks in their cell", matrix[0].cells[4].count === 1 && matrix[2].cells[3].count === 1 && matrix[4].cells[1].count === 1, JSON.stringify(matrix[0].cells[4]));
+ok("Risk: a closed risk is not in the matrix", call("riskMatrix(DB.data.risks).reduce(function (s, r) { return s + r.cells.reduce(function (a, c) { return a + c.count; }, 0); }, 0)") === 3);
+
 console.log("\n-- Per-module result");
 Object.keys(byModule).forEach((m) => console.log("  " + m.padEnd(16) + " pass=" + byModule[m].pass + " fail=" + byModule[m].fail));
 console.log("\nTESTS pass=" + pass + " fail=" + fail);
