@@ -24,7 +24,12 @@ const MN_T = {
   noSlow: ["مش كفاية أحداث لقياس الانتظار بين الخطوات.", "Not enough events to measure the wait between steps."],
   hoursL: ["ساعة", "h"], daysL: ["يوم", "day"], minL: ["دقيقة", "min"],
   caseL: ["الحالة", "Case"], stepL: ["خطوة زيادة", "Extra steps"],
-  ceiling: ["الحد الحقيقي: ده سجل الجهاز ده بس، من اللحظة اللي اتضاف فيها السجل. سجلات الأنظمة التانية، والتغذية الحية، ومقارنة المسار بالإجراء المعتمد آليًا محتاجين سيرفر.", "The real ceiling: this is this device's own log, from the moment it was added. Logs from other systems, a live feed, and checking a path against the approved procedure automatically need a server."]
+  confL: ["مطابقة المسار للإجراء", "Path against the procedure"],
+  confSub: ["كل تشغيل لسير عمل مقارن بالخطوات المعرّفة بالترتيب. التشغيل النظيف خلّص كل خطوة زي ما هي معرّفة؛ أي خطوة اتخطت أو فشلت أو مستنية موافقة أو مرفوضة هي انحراف.", "Every workflow run against the steps defined, in order. A clean run finished every step as defined; a step skipped, failed, waiting for approval or rejected is a deviation."],
+  confRateL: ["نسبة المطابقة", "Conformance"], cleanL: ["تشغيل نظيف", "Clean runs"], runsL: ["تشغيل", "Runs"],
+  devL: ["انحرافات", "Deviations"], confEmpty: ["مفيش تشغيل لسير عمل لسه، فمفيش مطابقة تتحسب.", "No workflow runs yet, so no conformance to compute."],
+  noRunsAtAll: ["—", "—"],
+  ceiling: ["الحد الحقيقي: ده سجل الجهاز ده بس، من اللحظة اللي اتضاف فيها السجل. سجلات الأنظمة التانية والتغذية الحية محتاجين سيرفر، والمطابقة هنا بتتقاس على سير عمل معرّف في المنصة نفسها، مش على إجراء موثّق بره.", "The real ceiling: this is this device's own log, from the moment it was added. Logs from other systems and a live feed need a server, and conformance here is measured against a workflow defined inside the platform, not against a procedure documented elsewhere."]
 };
 function mn(k) { const v = MN_T[k]; return v ? (APP.lang === "ar" ? v[0] : v[1]) : k; }
 if (typeof I18N !== "undefined") {
@@ -95,6 +100,20 @@ function viewMining() {
     '<section class="card" style="padding:14px"><b style="font-size:13px">' + esc(mn("reworkCard")) + '</b><div class="table-wrap" style="margin-top:10px"><table class="tbl"><thead><tr><th>' + esc(mn("caseL")) + '</th><th style="text-align:end">' + esc(mn("stepL")) + "</th><th></th></tr></thead><tbody>" + rwRows + "</tbody></table></div></section>" +
     '<section class="card" style="padding:14px"><b style="font-size:13px">' + esc(mn("stalledCard")) + '</b><div class="table-wrap" style="margin-top:10px"><table class="tbl"><thead><tr><th>' + esc(mn("caseL")) + '</th><th style="text-align:end">' + esc(mn("daysL")) + "</th></tr></thead><tbody>" + stRows + "</tbody></table></div></section></div>";
 
+  const conf = MINEX.conformance(DB.data.wfRuns || [], DB.data.workflows || []);
+  const confRows = conf.list.length ? conf.list.map((c) =>
+    "<tr><td><bdi>" + esc(c.name || c.id) + '</bdi></td><td style="text-align:end">' + esc(mnNum(c.runs, 0)) + '</td><td style="text-align:end">' + esc(mnNum(c.clean, 0)) +
+    '</td><td style="width:130px"><span class="small">' + esc(mnPct(c.rate)) + "</span>" + mnBar(c.rate, c.rate === 1 ? "var(--ok)" : "var(--warn)") +
+    '</td><td style="text-align:end">' + esc(mnNum(c.skipped, 0)) + '</td><td style="text-align:end">' + esc(mnNum(c.failed, 0)) +
+    '</td><td style="text-align:end">' + esc(mnNum(c.waiting, 0)) + '</td><td style="text-align:end">' + esc(mnNum(c.rejected, 0)) + "</td></tr>").join("")
+    : '<tr><td colspan="8" class="muted small">' + esc(mn("confEmpty")) + "</td></tr>";
+  const confCard = '<section class="card" style="padding:14px;margin-top:14px"><div class="row-between" style="gap:10px;flex-wrap:wrap;align-items:baseline"><b style="font-size:13px">' + esc(mn("confL")) + "</b>" +
+    '<span class="small muted">' + esc(conf.total ? mn("confRateL") + ": " + mnPct(conf.rate) + " · " + conf.clean + "/" + conf.total : "") + "</span></div>" +
+    '<p class="small" style="margin:8px 0 0;color:var(--text-soft)">' + esc(mn("confSub")) + "</p>" +
+    '<div class="table-wrap" style="margin-top:10px"><table class="tbl"><thead><tr><th>' + esc(mn("nameL")) + '</th><th style="text-align:end">' + esc(mn("runsL")) +
+    '</th><th style="text-align:end">' + esc(mn("cleanL")) + "</th><th>" + esc(mn("confRateL")) + '</th><th style="text-align:end">' + esc(mn("st_skipped")) +
+    '</th><th style="text-align:end">' + esc(mn("st_failed")) + '</th><th style="text-align:end">' + esc(mn("st_waiting")) + '</th><th style="text-align:end">' + esc(mn("st_rejected")) + "</th></tr></thead><tbody>" + confRows + "</tbody></table></div></section>";
+
   const ops = s.ops.length ? s.ops.map((o) => {
     let txt = mn("op_" + o.code);
     if (o.code === "bottleneck") txt += " " + esc(o.from) + " › " + esc(o.to) + " — " + mnDur(o.ms);
@@ -105,5 +124,5 @@ function viewMining() {
   }).join("") : '<div class="small muted">' + esc(mn("noSlow")) + "</div>";
   const opsCard = '<section class="card" style="padding:14px;margin-top:14px"><b style="font-size:13px">' + esc(mn("opsL")) + "</b>" + ops + "</section>";
 
-  return head + tiles + varCard + slowCard + sideCard + opsCard + '<div class="note" style="margin-top:12px">' + icon("info", 15) + "<span>" + esc(mn("ceiling")) + "</span></div>";
+  return head + tiles + varCard + confCard + slowCard + sideCard + opsCard + '<div class="note" style="margin-top:12px">' + icon("info", 15) + "<span>" + esc(mn("ceiling")) + "</span></div>";
 }
