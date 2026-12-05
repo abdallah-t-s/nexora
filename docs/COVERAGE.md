@@ -88,7 +88,7 @@ assistant (the same local engine). Not built: 8.7 learning and knowledge (needs 
 | 9.6 | Strategic planning | Needs a server | |
 | 9.7 | Customer intelligence | Working | RFM scores and segments from invoices, a churn risk score (silence vs own rhythm, falling spend, overdue share), concentration and HHI, in its own bundle. Customers with no invoices are labelled as having no history. Alerts when a customer goes quiet need a server |
 | 9.8–9.12, 9.14, 9.16–9.18 | Competitive intelligence, quality, contracts, procurement, innovation, global BI, industry intelligence, marketplace, ESG | Needs a server | Outside data and accounts |
-| 9.13 | Business continuity | Limited | Full backup, restore and a tested recovery path |
+| 9.13 | Business continuity | Limited | Own screen: data health check (row problems, duplicate ids), backup download with last-backup date, restore that inspects the file first, shows a per-collection change table and saves a safety copy before replacing anything; written recovery path. Stays Limited: no cloud or second-device copy, no scheduled backups (needs a server) | `contx.js`, `app11.js` |
 | 9.15 | Multi-company & holding | Needs a server | The data model carries company and owner fields |
 
 ## 10–15. Platform systems
