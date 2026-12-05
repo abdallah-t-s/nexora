@@ -111,6 +111,19 @@ const SCHEMAS = {
       { k: "reason", labelKey: "hr.lv.f.reason", type: "text" }
     ]
   },
+  automations: {
+    coll: "automations", prefix: "aut", titleKey: "au.new", editKey: "au.edit",
+    defaults: { enabled: true, priority: "high", param: 0 },
+    onSave: (c) => { const err = typeof ruleCheck === "function" ? ruleCheck(c) : ""; if (err) { toast(err, "err"); return false; } return true; },
+    fields: [
+      { k: "name", labelKey: "au.f.name", type: "text", req: true },
+      { k: "trigger", labelKey: "au.f.trigger", type: "select", opts: ["invoice_overdue", "invoice_amount", "stock_low", "task_overdue", "leave_pending", "customer_idle", "expense_large", "project_deadline"], optPrefix: "au.tr." },
+      { k: "param", labelKey: "au.f.param", type: "number" },
+      { k: "action", labelKey: "au.f.action", type: "select", opts: ["create_task", "create_note", "raise_priority"], optPrefix: "au.ac." },
+      { k: "title", labelKey: "au.f.title", type: "text" },
+      { k: "priority", labelKey: "au.f.priority", type: "select", opts: ["low", "medium", "high", "urgent"], optPrefix: "task.pri." }
+    ]
+  },
   invoices: {
     coll: "invoices", prefix: "inv", titleKey: "fin.new_invoice", editKey: "fin.invoice",
     fields: [
