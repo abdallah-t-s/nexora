@@ -112,3 +112,7 @@ The honest summary: the business core, the operations-research engine, the local
 layer and the personal space are real and tested. Everything that needs accounts, outside data
 or a language model is named as missing, and `docs/SEAMS.md` says what a backend has to
 implement to close it.
+
+## Added after the spec: Story Mode
+
+Story Mode was requested after the numbered list, so it is counted on its own and not in the totals above. Status: **Limited**. Components, links, merge (drag and drop and automatic), branches, writing box, timeline with layers and preview, versions, export and import of a whole story or parts, search, a library of 16 templates and per-story roles all work and are tested. Not built: drawing, images or audio on components, playback, and real multi-user. See `docs/STORY.md`. Code: `storyx.js`, `app12.js`.
