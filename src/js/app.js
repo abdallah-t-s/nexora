@@ -227,7 +227,7 @@ const NAV = [
   { group: "nav.group.intel", items: [
     { id: "bi", icon: "bars" }, { id: "twin", icon: "cube" }, { id: "or", icon: "sigma" }, { id: "ai", icon: "sparkles" }, { id: "intel", icon: "users" }, { id: "risk", icon: "shield" }, { id: "automation", icon: "zap" }
   ] },
-  { group: "nav.group.personal", items: [{ id: "personal", icon: "heart" }, { id: "story", icon: "sparkles" }] },
+  { group: "nav.group.personal", items: [{ id: "personal", icon: "heart" }, { id: "pcal", icon: "calendar" }, { id: "story", icon: "sparkles" }] },
   { group: "nav.group.system", items: [{ id: "continuity", icon: "shield" }, { id: "team", icon: "users" }, { id: "settings", icon: "settings" }] }
 ];
 
@@ -250,8 +250,9 @@ const MODULE_STATE = {
   personal: "complete", settings: "complete", calendar: "limited", knowledge: "limited",
   projects: "limited", finance: "limited", hr: "limited", inventory: "limited",
   ai: "limited", automation: "limited", risk: "complete", intel: "complete", bi: "complete", twin: "limited"
-, ledger: "limited", continuity: "limited", story: "limited", team: "limited" };
+, ledger: "limited", continuity: "limited", story: "limited", team: "limited", pcal: "complete" };
 function moduleNote(name) {
+  if (!nxStarted()) return "";
   const st = MODULE_STATE[name];
   if (!st) return "";
   const ic = st === "complete" ? "checkCircle" : st === "limited" ? "alert" : "info";
@@ -375,6 +376,13 @@ function openRecordForm(schemaKey, id) {
       closeModal(); toast(t("common.saved"));
     }
   });
+  /* a read-only role is told before it fills the form, not after it presses save */
+  if (!s.personal && typeof Tenancy !== "undefined" && !Tenancy.can("write")) {
+    const b = document.querySelector("#overlay [data-submit='1']");
+    if (b) { b.disabled = true; b.setAttribute("aria-disabled", "true"); }
+    const mb = document.querySelector("#overlay .modal-b");
+    if (mb) mb.insertAdjacentHTML("afterbegin", '<p class="small muted">' + esc(L("الدور الحالي للقراءة بس، فمينفعش تحفظ من هنا. غيّر الدور من شاشة الفريق والصلاحيات.", "The current role is read-only, so this cannot be saved here. Change the role on the Team and roles screen.")) + "</p>");
+  }
 }
 function deleteRecord(schemaKey, id) {
   const s = SCHEMAS[schemaKey];
@@ -390,6 +398,19 @@ function deleteRecord(schemaKey, id) {
 }
 
 /* computed helpers live in domain.js */
+
+function demoChip() {
+  return '<div class="note" style="margin-bottom:10px">' + icon("alert", 15) + "<span>" + esc(L("اللي بتشوفه ده مثال جاهز، مش بياناتك.", "What you see is a ready example, not your data.")) +
+    '</span><button class="btn btn-ghost btn-sm" style="margin-inline-start:8px" data-act="demo-clear">' + esc(L("امسح المثال وابدأ ببياناتي", "Clear the sample and start with my data")) + "</button></div>";
+}
+
+/* ---------------- first run ---------------- */
+function viewStart() {
+  return '<div class="page-head"><div><div class="card-title">' + esc(L("أهلاً في نيكسورا", "Welcome to NEXORA")) + '</div>' +
+    '<div class="card-sub">' + esc(L("المنصة شغالة على جهازك وبياناتك مش بتطلع منه. ابدأ ببياناتك الحقيقية، أو شوف مثال جاهز الأول وامسحه وقت ما تحب.", "The platform runs on your device and your data never leaves it. Start with your own data, or look at a ready example first and clear it whenever you like.")) + "</div></div></div>" +
+    '<div class="row" style="gap:10px;flex-wrap:wrap"><button class="btn btn-primary" data-act="start-mine">' + esc(L("ابدأ ببياناتي", "Start with my data")) + "</button>" +
+    '<button class="btn btn-ghost" data-act="start-demo">' + esc(L("شوف مثال جاهز", "See a ready example")) + "</button></div>";
+}
 
 /* ---------------- dashboard ---------------- */
 function kpi(label, value, foot, trend, spark) {
