@@ -336,7 +336,7 @@ const Store = {
   /* Every collection a view may write to must exist, even in an old saved document. */
   _ensure() {
     ["customers", "leads", "projects", "tasks", "invoices", "expenses", "employees", "inventory", "notes",
-      "purchases", "attendance", "leaves", "appointments", "notifications", "automations", "autoLog", "workflows", "wfRuns", "risks", "scenarios", "stories", "members", "procedures", "opsRuns", "objectives", "kpis", "initiatives"].forEach((k) => { if (!Array.isArray(this.data[k])) this.data[k] = []; });
+      "purchases", "attendance", "leaves", "appointments", "notifications", "automations", "autoLog", "workflows", "wfRuns", "evlog", "risks", "scenarios", "stories", "members", "procedures", "opsRuns", "objectives", "kpis", "initiatives"].forEach((k) => { if (!Array.isArray(this.data[k])) this.data[k] = []; });
     /* A store created before the HR register existed has employees but no attendance.
        Fill the starter register once, from the same generator the first-run seed uses. */
     if (!this.data.stratPlan || typeof this.data.stratPlan !== "object" || Array.isArray(this.data.stratPlan)) this.data.stratPlan = {};
@@ -385,23 +385,31 @@ const Store = {
     if (typeof nxStarted === "function" && nxStarted() === "demo") nxStart("mine");
     if (!Array.isArray(this.data[coll])) this.data[coll] = [];
     if (typeof Tenancy !== "undefined") Tenancy.stamp(rec);
-    this.data[coll].unshift(rec); this.flush(); return rec;
+    this.data[coll].unshift(rec); this._ev(coll, rec.id, "created", ""); this.flush(); return rec;
   },
   update(coll, id, patch) {
     if (!this.allow("write")) return false;
     if (typeof nxStarted === "function" && nxStarted() === "demo") nxStart("mine");
     const list = this.data[coll]; const i = list.findIndex((x) => x.id === id);
-    if (i > -1) { list[i] = Object.assign({}, list[i], patch); this.flush(); }
+    if (i > -1) { list[i] = Object.assign({}, list[i], patch); this._ev(coll, id, "updated", Object.keys(patch || {}).slice(0, 4).join(",")); this.flush(); }
     return i > -1;
   },
   remove(coll, id) {
     if (!this.allow("delete")) return false;
     if (typeof nxStarted === "function" && nxStarted() === "demo") nxStart("mine");
     const list = this.data[coll]; const i = list.findIndex((x) => x.id === id);
-    if (i > -1) { list.splice(i, 1); this.flush(); }
+    if (i > -1) { list.splice(i, 1); this._ev(coll, id, "removed", ""); this.flush(); }
     return i > -1;
   },
 
+  /* One line in one place: every write to a record leaves a real timestamped event, which
+     is what the process-mining screen reads. Capped, so the log cannot grow without limit. */
+  _ev(coll, id, act, f) {
+    if (!this.data || !coll || !id) return;
+    if (!Array.isArray(this.data.evlog)) this.data.evlog = [];
+    this.data.evlog.push({ at: new Date().toISOString(), coll: coll, id: id, act: act, f: f || "" });
+    if (this.data.evlog.length > 2000) this.data.evlog = this.data.evlog.slice(-2000);
+  },
   reset() {
     if (!this.allow("reset")) return false;
     this.data = seedDB(); this._ensure(); if (typeof Tenancy !== "undefined") Tenancy.applyTo(this.data); this.personal = seedPersonal();
@@ -444,7 +452,7 @@ const Store = {
     if (!biz || !Array.isArray(biz.customers) || !Array.isArray(biz.tasks) || !Array.isArray(biz.projects)) {
       return { ok: false, reason: "shape" };
     }
-    const need = ["customers", "leads", "projects", "tasks", "invoices", "expenses", "employees", "inventory", "notes", "purchases", "attendance", "leaves", "appointments", "notifications", "automations", "autoLog", "workflows", "wfRuns", "risks", "scenarios", "stories", "members", "procedures", "opsRuns", "objectives", "kpis", "initiatives"];
+    const need = ["customers", "leads", "projects", "tasks", "invoices", "expenses", "employees", "inventory", "notes", "purchases", "attendance", "leaves", "appointments", "notifications", "automations", "autoLog", "workflows", "wfRuns", "evlog", "risks", "scenarios", "stories", "members", "procedures", "opsRuns", "objectives", "kpis", "initiatives"];
     const filled = {};
     need.forEach((k) => { filled[k] = Array.isArray(biz[k]) ? biz[k] : []; });
     filled.company = biz.company || { name: "NEXORA", nameEn: "NEXORA" };
