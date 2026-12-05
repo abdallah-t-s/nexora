@@ -237,6 +237,8 @@ vm.runInContext(fixture, ctx);
 vm.runInContext(fs.readFileSync(path.join(root, "src/js/domain.js"), "utf8"), ctx);
 vm.runInContext(fs.readFileSync(path.join(root, "src/js/auto.js"), "utf8"), ctx);
 vm.runInContext(fs.readFileSync(path.join(root, "src/js/intel.js"), "utf8"), ctx);
+vm.runInContext(fs.readFileSync(path.join(root, "src/js/twin.js"), "utf8"), ctx);
+vm.runInContext(fs.readFileSync(path.join(root, "src/js/twinx.js"), "utf8"), ctx);
 const call = (expr) => vm.runInContext(expr, ctx);
 
 ok("Finance: revenue sums only paid invoices in range", close(call("businessTotals().revenue"), 1500), call("businessTotals().revenue"));
@@ -574,6 +576,26 @@ ok("Intel: a customer with no invoices has no history and no churn score", call(
 ok("Intel: tied values share one score instead of inflating it", call('JSON.stringify([0,0,0,0,5].map(rfmQuintiles([0,0,0,0,5], true)))') === "[2,2,2,2,5]" || call('rfmQuintiles([0,0,0,0,5], true)(0)') <= 2);
 ok("Intel: the input data is not mutated", call("CI_INV.length") === 6 && call("CI_INV[0].amount") === 1000 && call("CI_CUST[0].name") === "A");
 ok("Intel: an empty base returns zeroes instead of throwing", call('JSON.stringify(customerIntel([], [], "2026-06-30"))') === JSON.stringify({ rows: [], segments: {}, churn: { none: 0, low: 0, medium: 0, high: 0 }, billed: 0, count: 0, top1: 0, top5: 0, hhi: 0, atRiskValue: 0, active90: 0 }));
+
+console.log("\n-- Digital twin extras");
+vm.runInContext(`
+var TWB = { revenue: 1000, expenses: 600, variableShare: 0.5, outstanding: 300, collectionRate: 0.5 };
+var TWS = twinSensitivity({ price: 0, growth: 0, expense: 0, collect: 0.5, months: 6 }, TWB);
+var TWC = twinCompare([{ id: "a", name: "Up", inputs: { price: 0.1, growth: 0, expense: 0, collect: 0.5, months: 6 } }, { id: "b", name: "Flat", inputs: {} }], TWB);
+`, ctx);
+const tws = JSON.parse(call("JSON.stringify(TWS)")), twc = JSON.parse(call("JSON.stringify(TWC)"));
+const twl = function (k) { return tws.filter(function (r) { return r.lever === k; })[0]; };
+ok("Twin: a price rise lifts net cash by price x months x revenue", close(twl("price").delta, 1000 * 0.1 * 6, 1e-6), twl("price").delta);
+ok("Twin: an expense rise lowers net cash by the expense total times the step", close(twl("expense").delta, -(600 * 0.1 * 6), 1e-6), twl("expense").delta);
+ok("Twin: better collection adds the receivable share it moves", close(twl("collect").delta, 300 * 0.2, 1e-6), twl("collect").delta);
+ok("Twin: faster volume growth helps when revenue exceeds variable cost", twl("growth").delta > 0, twl("growth").delta);
+ok("Twin: levers come back ordered by size of effect", Math.abs(tws[0].delta) >= Math.abs(tws[1].delta) && Math.abs(tws[2].delta) >= Math.abs(tws[3].delta));
+ok("Twin: collection is capped at 100 percent", call('twinSensitivity({collect:0.95,months:3},TWB).filter(function(r){return r.lever==="collect"})[0].step') <= 0.05 + 1e-9);
+ok("Twin: a saved scenario is recomputed against the baseline", close(twc[0].delta, 600, 1e-6) && twc[0].total > twc[1].total, JSON.stringify(twc[0]));
+ok("Twin: an empty scenario equals the baseline", close(twc[1].delta, 0, 1e-6), twc[1].delta);
+ok("Twin: months are clamped to 1..24", call('twinClean({months:99},TWB).months') === 24 && call('twinClean({months:-5},TWB).months') === 1);
+ok("Twin: sensitivity does not change the inputs", call('(function(){var p={price:0.2,months:6};twinSensitivity(p,TWB);return p.price===0.2&&p.growth===undefined;})()') === true);
+
 
 console.log("\n-- Per-module result");
 Object.keys(byModule).forEach((m) => console.log("  " + m.padEnd(16) + " pass=" + byModule[m].pass + " fail=" + byModule[m].fail));
