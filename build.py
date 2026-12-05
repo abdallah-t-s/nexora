@@ -198,6 +198,7 @@ def build_app():
     caljs = bundle_js(["app7.js"])
     autojs = bundle_js(["auto.js"])
     riskjs = bundle_js(["app8.js"])
+    inteljs = bundle_js(["intel.js", "app9.js"])
     _, cssh = write_asset("app.css", css)
     _, coreh = write_asset("app.core.js", core)
     _, orh = write_asset("app.or.js", orjs)
@@ -206,13 +207,14 @@ def build_app():
     write_asset("app.cal.js", caljs)
     write_asset("app.auto.js", autojs)
     write_asset("app.risk.js", riskjs)
+    write_asset("app.intel.js", inteljs)
     html = APP_SHELL.format(
         title="NEXORA — المنصة | Platform",
         desc="منصة نيكسورا: مركز قيادة، CRM، مشروعات، مالية، موارد بشرية، مخزون، وبحوث عمليات.",
         cssv=cssh, jsv=coreh)
     p = OUT / "app.html"
     p.write_text(html, encoding="utf-8")
-    return p, len(html), {"css": len(css), "core": len(core), "or": len(orjs), "orhash": orh, "ledger": len(ledgerjs), "hr": len(hrjs), "cal": len(caljs), "auto": len(autojs), "risk": len(riskjs)}
+    return p, len(html), {"css": len(css), "core": len(core), "or": len(orjs), "orhash": orh, "ledger": len(ledgerjs), "hr": len(hrjs), "cal": len(caljs), "auto": len(autojs), "risk": len(riskjs), "intel": len(inteljs)}
 
 
 if __name__ == "__main__":
