@@ -41,6 +41,13 @@ for (let i = 1; i <= 12; i++) q("#st_pad").dispatchEvent(smPtr("pointermove", 20
 D().dispatchEvent(smPtr("pointerup", 200, 140));
 const smPix = ev("(function(){var c=document.getElementById('st_pad');var d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;var n=0;for(var i=3;i<d.length;i+=4)if(d[i]>0)n++;return n;})()");
 ok("Media: drawing with the pointer puts ink on the pad", smPix > 200, smPix);
+const smPixOf = () => ev("(function(){var c=document.getElementById('st_pad');var d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;var n=0;for(var i=3;i<d.length;i+=4)if(d[i]>0)n++;return n;})()");
+click("[data-act='st-padundo']");
+ok("Media: undo takes the last stroke off the pad", smPixOf() === 0, smPixOf());
+smCv.dispatchEvent(smPtr("pointerdown", 20, 20));
+for (let i = 1; i <= 12; i++) q("#st_pad").dispatchEvent(smPtr("pointermove", 20 + i * 15, 20 + i * 10));
+D().dispatchEvent(smPtr("pointerup", 200, 140));
+ok("Media: drawing again after undo puts ink back", smPixOf() > 200);
 click("[data-act='st-padsave']"); await wait(600);
 ok("Media: saving the drawing attaches a PNG image", ev("stCur().components[0].media.length") === 2 && ev("stCur().components[0].media[1].name") === "drawing.png" && ev("storyMediaData(stCur(),stCur().components[0].media[1]).indexOf('data:image/png')") === 0);
 
@@ -59,6 +66,17 @@ ok("Media: an actor with an image draws the image at its stage position", qa("#s
 ok("Media: an actor without an image draws its name", q("#stFrame .st-actor:nth-child(2)").textContent.indexOf("Hall") > -1);
 setv("#st_time", "9"); await wait(300);
 ok("Media: later the stage holds only what is still on", qa("#stFrame .st-stage .st-actor").length === 1);
+
+/* dragging an actor on the stage */
+setv("#st_time", "5"); await wait(300);
+const smAct = q("#stFrame .st-actor"); const smAid = smAct.dataset.actor; const smSr = smAct.parentNode.getBoundingClientRect();
+smAct.dispatchEvent(new (W().PointerEvent)("pointerdown", { bubbles: true, clientX: smSr.left + smSr.width * 0.25, clientY: smSr.top + smSr.height * 0.7, pointerId: 3 }));
+D().dispatchEvent(new (W().PointerEvent)("pointermove", { bubbles: true, clientX: smSr.left + smSr.width * 0.6, clientY: smSr.top + smSr.height * 0.4, pointerId: 3 }));
+D().dispatchEvent(new (W().PointerEvent)("pointerup", { bubbles: true, clientX: smSr.left + smSr.width * 0.6, clientY: smSr.top + smSr.height * 0.4, pointerId: 3 }));
+await wait(400);
+const smGx = ev("(function(){var c=stCur().components.filter(function(c){return c.id==='" + smAid + "'})[0];return c.props.x+','+c.props.y;})()");
+ok("Media: dragging an actor saves its new stage position", smGx === "60,40", smGx);
+ok("Media: the actor is drawn at the new position", q("#stFrame .st-actor").style.left === "60%" && q("#stFrame .st-actor").style.top === "40%");
 
 /* draggable timeline bars */
 const smBar = q("[data-tl]"); const smTr = smBar.parentNode; const smW = smTr.getBoundingClientRect().width, smEnd = Number(smTr.dataset.end);
