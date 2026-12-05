@@ -233,8 +233,34 @@ const I18N = {
     "ai.works_list": "محرك بحوث العمليات بيحسب فعليًا (Simplex، Hungarian، CPM، EOQ، تنبؤ)، والتحليلات في لوحة القيادة محسوبة من بياناتك. ده التحليل الحقيقي المتاح الآن.",
     "ai.planned": "المخطط بعد نسخة السيرفر",
     "ai.planned_list": "مساعد مركزي، محلل، مخطط، وكلاء متخصصون، حوكمة وصلاحيات للوكلاء، RAG على مستنداتك، وتحويل التوصيات لمهام.",
-    "auto.title": "الأتمتة والتكامل", "auto.lead": "قواعد محلية.",
-    "auto.why": "الأتمتة الحقيقية محتاجة مشغّل مسارات عمل (workflow engine) وwebhooks وواجهات API — كلها سيرفر. اللي موجود هنا هو الشكل المستقبلي بس، ومش هعرضه كأنه شغال.",
+    "auto.title": "الأتمتة والتكامل", "auto.lead": "قواعد حقيقية على بياناتك المحلية.",
+    "auto.why": "التشغيل في الخلفية والجدولة والـWebhooks والإيميل محتاجين سيرفر. اللي هنا بيشتغل على بياناتك المحلية لما تدوس تشغيل.",
+    "au.title": "الأتمتة والتكامل", "au.sub": "قواعد بتبنيها بنفسك على بياناتك المحلية: شرط، ورقم، وإجراء. بتشتغل لما تدوس تشغيل.",
+    "au.new": "قاعدة جديدة", "au.run": "شغّل القواعد", "au.edit": "تعديل القاعدة",
+    "au.on": "مفعّلة", "au.off": "متوقفة", "au.invalid": "تركيبة مش صحيحة",
+    "au.bad_trigger": "شرط مش معروف", "au.bad_action": "إجراء مش معروف", "au.empty": "مفيش قواعد",
+    "au.k.rules": "قواعد", "au.k.rules_foot": "محفوظة في بياناتك",
+    "au.k.on": "مفعّلة", "au.k.on_foot": "الباقي متوقف لحد ما تفتحه",
+    "au.k.matched": "مطابق دلوقتي", "au.k.matched_foot": "محسوب من بياناتك في اللحظة دي",
+    "au.k.last": "آخر تشغيل", "au.k.last_foot": "بالتاريخ المحلي",
+    "au.col.rule": "القاعدة", "au.col.matches": "مطابق", "au.col.last": "آخر تشغيل", "au.col.state": "الحالة",
+    "au.rules": "القواعد", "au.rules_sub": "لكل قاعدة شرط وإجراء. عدد المطابق بيتحسب من بياناتك دلوقتي، مش رقم محفوظ.",
+    "au.log": "سجل التنفيذ", "au.log_sub": "آخر ١٢ تشغيل، ومعاهم عدد المطابق واللي اتخطى لأنه متكرر.",
+    "au.log.empty": "لسه مفيش تشغيل. فعّل قاعدة ودوس شغّل القواعد.",
+    "au.server": "اللي محتاج سيرفر",
+    "au.server_note": "التشغيل في الخلفية، والجدولة، والـWebhooks، والإيميل. تاب المتصفح مينفعش يشتغل وهو مقفول، فالقواعد بتشتغل بس لما تدوس تشغيل. نقطة الربط جاهزة في api.js.",
+    "au.unit.days": "يوم", "au.unit.money": "جنيه",
+    "au.f.name": "اسم القاعدة", "au.f.trigger": "الشرط", "au.f.param": "الرقم في الشرط", "au.f.action": "الإجراء",
+    "au.f.title": "عنوان السجل (اختياري، {name} بيتحوّل للاسم)", "au.f.priority": "أولوية المهمة", "au.f.enabled": "مفعّلة",
+    "au.tr.invoice_overdue": "فاتورة غير مسددة عدّى ميعادها",
+    "au.tr.invoice_amount": "فاتورة غير مسددة بقيمة",
+    "au.tr.stock_low": "صنف عند حد إعادة الطلب أو أقل",
+    "au.tr.task_overdue": "مهمة لسه مخلصتش وعدّى ميعادها",
+    "au.tr.leave_pending": "طلب إجازة مستني قرار",
+    "au.tr.customer_idle": "عميل من غير فاتورة بقاله",
+    "au.tr.expense_large": "مصروف الشهر بقيمة",
+    "au.tr.project_deadline": "مشروع ميعاده جاي خلال",
+    "au.ac.create_task": "افتح مهمة", "au.ac.create_note": "اكتب ملاحظة", "au.ac.raise_priority": "ارفع الأولوية لعاجل",
     "set.title": "الإعدادات", "set.sub": "المظهر واللغة والبيانات.",
     "set.appearance": "المظهر واللغة", "set.data": "بياناتك", "set.data_sub": "كل البيانات متخزنة في متصفحك على الجهاز ده. مفيش سيرفر ولا حساب.",
     "set.about": "عن النسخة", "set.about_txt": "نسخة 1.0 — تطبيق ويب ثابت يعمل بالكامل في المتصفح. عربي/إنجليزي، RTL/LTR، وبيانات محلية. النسخة السحابية (حسابات، قاعدة بيانات مشتركة، AI حقيقي) هي المرحلة الجاية.",
@@ -487,8 +513,34 @@ const I18N = {
     "ai.works_list": "The operations research engine computes for real (simplex, Hungarian, CPM, EOQ, forecasting), and the dashboard analytics are computed from your data. That is the real analysis available now.",
     "ai.planned": "Planned after the server version",
     "ai.planned_list": "A central assistant, analyst, planner, specialised agents, agent governance and permissions, retrieval over your documents, and turning recommendations into tasks.",
-    "auto.title": "Automation & Integration", "auto.lead": "Local rules.",
-    "auto.why": "Real automation needs a workflow engine, webhooks and API access — all server-side. What exists here is the future shape only, and it will not be presented as working.",
+    "auto.title": "Automation & Integration", "auto.lead": "Real rules over your local data.",
+    "auto.why": "Background runs, scheduling, webhooks and email need a server. What exists here runs on your local data when you press Run.",
+    "au.title": "Automation & Integration", "au.sub": "Rules you build yourself over your local data: a condition, a number, an action. They run when you press Run.",
+    "au.new": "New rule", "au.run": "Run rules", "au.edit": "Edit rule",
+    "au.on": "On", "au.off": "Off", "au.invalid": "Invalid pair",
+    "au.bad_trigger": "Unknown trigger", "au.bad_action": "Unknown action", "au.empty": "No rules yet",
+    "au.k.rules": "Rules", "au.k.rules_foot": "Kept in your data",
+    "au.k.on": "Enabled", "au.k.on_foot": "The rest stay off until you turn them on",
+    "au.k.matched": "Matching now", "au.k.matched_foot": "Computed from your data this moment",
+    "au.k.last": "Last run", "au.k.last_foot": "Local date",
+    "au.col.rule": "Rule", "au.col.matches": "Matches", "au.col.last": "Last run", "au.col.state": "State",
+    "au.rules": "Rules", "au.rules_sub": "Each rule has a condition and an action. The match count is computed from your data now, not a stored number.",
+    "au.log": "Run log", "au.log_sub": "The last 12 runs, with how many matched and how many were skipped as already done.",
+    "au.log.empty": "Nothing has run yet. Turn a rule on and press Run rules.",
+    "au.server": "What needs a server",
+    "au.server_note": "Background runs, scheduling, webhooks and email. A browser tab cannot run while it is closed, so rules run only when you press Run. The seam is ready in api.js.",
+    "au.unit.days": "days", "au.unit.money": "EGP",
+    "au.f.name": "Rule name", "au.f.trigger": "Condition", "au.f.param": "Number in the condition", "au.f.action": "Action",
+    "au.f.title": "Record title (optional, {name} becomes the match)", "au.f.priority": "Task priority", "au.f.enabled": "Enabled",
+    "au.tr.invoice_overdue": "Unpaid invoice past its due date",
+    "au.tr.invoice_amount": "Unpaid invoice worth",
+    "au.tr.stock_low": "Item at or below its reorder point",
+    "au.tr.task_overdue": "Unfinished task past its due date",
+    "au.tr.leave_pending": "Leave request waiting for a decision",
+    "au.tr.customer_idle": "Customer with no invoice for over",
+    "au.tr.expense_large": "Expense this month worth",
+    "au.tr.project_deadline": "Project due within",
+    "au.ac.create_task": "Create a task", "au.ac.create_note": "Write a note", "au.ac.raise_priority": "Raise priority to urgent",
     "set.title": "Settings", "set.sub": "Appearance, language and data.",
     "set.appearance": "Appearance & language", "set.data": "Your data", "set.data_sub": "Everything is stored in this browser on this device. No server, no account.",
     "set.about": "About this version", "set.about_txt": "Version 1.0 — a static web app that runs entirely in the browser. Arabic/English, RTL/LTR, local data. The cloud version (accounts, shared database, real AI) is the next stage.",
@@ -542,7 +594,7 @@ Object.assign(I18N.ar, {
     "kn.count": "ملاحظة", "kn.f.title": "العنوان", "kn.f.body": "المحتوى", "kn.f.tags": "الوسوم (مفصولة بفاصلة)", "kn.f.link": "مرتبطة بـ",
   "note.knowledge": "ملاحظات نصية محلية بوسوم وربط. رفع الملفات وقاعدة معرفة مشتركة وبحث داخل المستندات محتاجين سيرفر.",
   "note.calendar": "تقويم حقيقي: مواعيد بتاريخ ووقت بداية ونهاية، والمواعيد المتعارضة بتترفض قبل الحفظ، مع مواعيد المهام والفواتير والمشروعات. التقويم المشترك والمزامنة مع Google Calendar محتاجين سيرفر وحسابات.",
-  "note.automation": "ثلاث قواعد حقيقية بتشتغل على بياناتك المحلية لما تدوس تشغيل. الجدولة والـWebhooks والإيميل والتكاملات الخارجية محتاجة سيرفر."
+  "note.automation": "قواعد حقيقية بتبنيها بنفسك على بياناتك المحلية، وبتشتغل لما تدوس تشغيل، وكل حاجة بتعملها بتظهر في المهام أو الملاحظات. التشغيل في الخلفية والجدولة والـWebhooks محتاجين سيرفر."
 });
 Object.assign(I18N.en, {
   "note.complete": "Complete",
@@ -575,7 +627,7 @@ Object.assign(I18N.en, {
     "kn.count": "notes", "kn.f.title": "Title", "kn.f.body": "Body", "kn.f.tags": "Tags (comma separated)", "kn.f.link": "Linked to",
   "note.knowledge": "Local text notes with tags and links. File uploads, a shared knowledge base and search inside documents need a server.",
   "note.calendar": "A real calendar: appointments with a date, a start and an end, where an overlapping appointment is refused before it is saved, alongside task, invoice and project dates. A shared calendar and Google Calendar sync need a server and accounts.",
-  "note.automation": "Three real rules run on your local data when you press Run. Scheduling, webhooks, email and outside integrations need a server."
+  "note.automation": "Real rules you build yourself over your local data. They run when you press Run, and everything they do shows up in Tasks or Notes. Background runs, scheduling and webhooks need a server."
 });
 
 /* ---- data.js ---- */
@@ -1264,82 +1316,6 @@ function markNotificationRead(id) {
   return true;
 }
 
-/* ---------------------------------------------------------------------------
-   Automation rules (browser version).
-   Each rule reads the local data and either creates a task or changes one. A
-   rule is idempotent: the tasks it creates carry an autoKey, so running it twice
-   never creates a duplicate. Rules run only when the user presses Run now, because
-   a browser tab cannot run in the background. Scheduled runs, webhooks, email and
-   outside services need a server.
-   -------------------------------------------------------------------------- */
-const AUTO_RULES = [
-  { key: "overdue_invoice", icon: "wallet",
-    ar: "فاتورة متأخرة ← مهمة تحصيل", en: "Overdue invoice → collection task",
-    dAr: "لكل فاتورة غير مسدّدة عدّى ميعادها، تتفتح مهمة تحصيل عاجلة.", dEn: "For every unpaid invoice past its due date, an urgent collection task is created." },
-  { key: "low_stock", icon: "box",
-    ar: "مخزون تحت الحد ← مهمة إعادة طلب", en: "Low stock → reorder task",
-    dAr: "لكل صنف كميته عند حد إعادة الطلب أو أقل، تتفتح مهمة إعادة طلب.", dEn: "For every item at or below its reorder point, a reorder task is created." },
-  { key: "escalate_task", icon: "clock",
-    ar: "مهمة متأخرة ← رفع الأولوية", en: "Overdue task → raise priority",
-    dAr: "أي مهمة لسه مخلصتش وعدّى ميعادها بتتحوّل لأولوية عاجلة.", dEn: "Any unfinished task past its due date is raised to urgent priority." }
-];
-function automationList() {
-  if (!Array.isArray(DB.data.automations)) DB.data.automations = [];
-  let added = false;
-  AUTO_RULES.forEach((r) => {
-    if (!DB.data.automations.some((a) => a.key === r.key)) {
-      const rec = { id: "aut_" + r.key, key: r.key, enabled: false };
-      if (typeof Tenancy !== "undefined") Tenancy.stamp(rec);
-      DB.data.automations.push(rec); added = true;
-    }
-  });
-  if (added) DB.save();
-  return DB.data.automations;
-}
-function setAutomation(key, enabled) {
-  const a = automationList().filter((x) => x.key === key)[0];
-  if (!a) return false;
-  a.enabled = !!enabled; DB.save(); return true;
-}
-function runAutomations() {
-  const today = todayISO(); const rules = automationList();
-  const on = (k) => rules.some((a) => a.key === k && a.enabled);
-  const res = { created: 0, changed: 0, ran: 0 };
-  const log = (rule, text) => {
-    if (!Array.isArray(DB.data.autoLog)) DB.data.autoLog = [];
-    const rec = { id: "alg_" + Date.now().toString(36) + "_" + DB.data.autoLog.length, rule: rule, text: text, at: new Date().toISOString() };
-    if (typeof Tenancy !== "undefined") Tenancy.stamp(rec);
-    DB.data.autoLog.unshift(rec);
-    if (DB.data.autoLog.length > 60) DB.data.autoLog.length = 60;
-  };
-  const mk = (key, title, priority, desc) => {
-    if (DB.data.tasks.some((x) => x.autoKey === key)) return false;
-    const rec = { id: "tsk_auto_" + Date.now().toString(36) + "_" + res.created, title: title, projectId: "", assignee: "", due: today, status: "todo", priority: priority, desc: desc, autoKey: key };
-    if (typeof Tenancy !== "undefined") Tenancy.stamp(rec);
-    DB.data.tasks.unshift(rec); res.created++; return true;
-  };
-  if (on("overdue_invoice")) {
-    res.ran++;
-    DB.data.invoices.filter((i) => i.status !== "paid" && i.due && i.due < today).forEach((i) => {
-      if (mk("inv:" + i.id, L("تحصيل الفاتورة ", "Collect invoice ") + i.number, "urgent", i.customer || "")) log("overdue_invoice", L("اتفتحت مهمة تحصيل للفاتورة ", "Collection task created for invoice ") + i.number);
-    });
-  }
-  if (on("low_stock")) {
-    res.ran++;
-    DB.data.inventory.filter((i) => Number(i.qty) <= Number(i.reorder)).forEach((i) => {
-      if (mk("stk:" + i.id, L("إعادة طلب: ", "Reorder: ") + pick(i, "name"), "high", i.sku || "")) log("low_stock", L("اتفتحت مهمة إعادة طلب لـ ", "Reorder task created for ") + pick(i, "name"));
-    });
-  }
-  if (on("escalate_task")) {
-    res.ran++;
-    DB.data.tasks.filter((x) => x.status !== "done" && x.due && x.due < today && x.priority !== "urgent").forEach((x) => {
-      x.priority = "urgent"; res.changed++; log("escalate_task", L("اتحوّلت المهمة لأولوية عاجلة: ", "Task raised to urgent: ") + x.title);
-    });
-  }
-  if (res.created || res.changed) DB.save();
-  return res;
-}
-
 /* Customer 360: one customer with everything the other modules hold about them.
    Records are linked by customer name (invoices, projects) and company (leads),
    because that is how the local data model references a customer. */
@@ -2021,6 +1997,11 @@ const API = {
   },
   listIntegrations() {
     return [];
+  },
+  /* Honest stub: a rule can only run while the tab is open. Scheduled and
+     background runs need a server scheduler calling this seam. */
+  automationHook() {
+    return Promise.reject(new Error("SCHEDULED_RUNS_NEED_A_SERVER"));
   }
 };
 
@@ -2906,6 +2887,19 @@ const SCHEMAS = {
       { k: "reason", labelKey: "hr.lv.f.reason", type: "text" }
     ]
   },
+  automations: {
+    coll: "automations", prefix: "aut", titleKey: "au.new", editKey: "au.edit",
+    defaults: { enabled: true, priority: "high", param: 0 },
+    onSave: (c) => { const err = typeof ruleCheck === "function" ? ruleCheck(c) : ""; if (err) { toast(err, "err"); return false; } return true; },
+    fields: [
+      { k: "name", labelKey: "au.f.name", type: "text", req: true },
+      { k: "trigger", labelKey: "au.f.trigger", type: "select", opts: ["invoice_overdue", "invoice_amount", "stock_low", "task_overdue", "leave_pending", "customer_idle", "expense_large", "project_deadline"], optPrefix: "au.tr." },
+      { k: "param", labelKey: "au.f.param", type: "number" },
+      { k: "action", labelKey: "au.f.action", type: "select", opts: ["create_task", "create_note", "raise_priority"], optPrefix: "au.ac." },
+      { k: "title", labelKey: "au.f.title", type: "text" },
+      { k: "priority", labelKey: "au.f.priority", type: "select", opts: ["low", "medium", "high", "urgent"], optPrefix: "task.pri." }
+    ]
+  },
   invoices: {
     coll: "invoices", prefix: "inv", titleKey: "fin.new_invoice", editKey: "fin.invoice",
     fields: [
@@ -3718,27 +3712,6 @@ function viewNotBuilt(kind) {
 }
 
 
-function viewAutomation() {
-  const rules = automationList(); const logs = DB.data.autoLog || [];
-  const ruleCard = AUTO_RULES.map((r) => {
-    const a = rules.filter((x) => x.key === r.key)[0];
-    return '<div class="row-between" style="gap:14px;padding:12px 0;border-top:1px solid var(--line)"><div class="row" style="gap:11px;align-items:flex-start">' + icon(r.icon, 18) +
-      '<div><div style="font-weight:600;font-size:13.5px">' + esc(L(r.ar, r.en)) + '</div><div class="small muted" style="margin-top:3px">' + esc(L(r.dAr, r.dEn)) + "</div></div></div>" +
-      '<button class="chip' + (a.enabled ? " is-active" : "") + '" data-act="autotoggle" data-key="' + r.key + '">' + esc(a.enabled ? L("مفعّلة", "On") : L("متوقفة", "Off")) + "</button></div>";
-  }).join("");
-  return '<div class="page-head"><div><h1>' + esc(t("auto.title")) + '</h1><p class="sub">' + esc(L("قواعد حقيقية بتشتغل على بياناتك المحلية لما تدوس تشغيل.", "Real rules that run on your local data when you press Run.")) + '</p></div>' +
-    '<button class="btn btn-primary" data-act="autorun">' + icon("zap", 15) + esc(L("شغّل القواعد دلوقتي", "Run rules now")) + "</button></div>" +
-    '<div class="grid g2">' +
-      card(L("القواعد", "Rules"), L("فعّل اللي عايزه ثم شغّل.", "Turn on what you need, then run."), '<div>' + ruleCard + "</div>") +
-      card(L("سجل التنفيذ", "Run log"), "", logs.length ? '<div class="stack" style="gap:8px">' + logs.slice(0, 12).map((g) =>
-        '<div class="small" style="display:flex;gap:9px"><span class="muted">' + esc(fmtDate(g.at.slice(0, 10))) + "</span><span>" + esc(g.text) + "</span></div>").join("") + "</div>"
-        : '<p class="small muted">' + esc(L("لسه مفيش تنفيذ. فعّل قاعدة وشغّلها.", "Nothing has run yet. Turn a rule on and run it.")) + "</p>") +
-    "</div>" +
-    '<div style="margin-top:16px">' + card(L("اللي محتاج سيرفر", "What needs a server"), "", '<div class="note warn">' + icon("alert", 16) + "<span>" +
-      esc(L("التشغيل التلقائي في الخلفية، الجدولة، الـWebhooks، الإيميل، وربط خدمات خارجية. تبويب المتصفح مينفعش يشتغل وهو مقفول، فالقواعد هنا بتشتغل بس لما تدوس تشغيل.", "Background and scheduled runs, webhooks, email and outside services. A browser tab cannot run while closed, so rules here run only when you press Run.")) + "</span></div>") + "</div>";
-}
-
-
 /* ---------------- AI / insights (local, computed) ---------------- */
 function renderAnswer(res) {
   if (!res) return "";
@@ -3927,7 +3900,7 @@ function renderBell() {
 /* ---------------- render + wiring ---------------- */
 /* Code-split bundles: the OR screens and their maths are fetched the first time
    the OR route is opened, so the first paint never pays for them. */
-const LAZY_BUNDLES = { or: "assets/app.or.js", ledger: "assets/app.ledger.js", hr: "assets/app.hr.js", calendar: "assets/app.cal.js" };
+const LAZY_BUNDLES = { or: "assets/app.or.js", ledger: "assets/app.ledger.js", hr: "assets/app.hr.js", calendar: "assets/app.cal.js", automation: "assets/app.auto.js" };
 const LAZY_LOADED = {};
 function bundleReady(name) {
   if (!LAZY_BUNDLES[name] || LAZY_LOADED[name]) return true;
@@ -3935,6 +3908,7 @@ function bundleReady(name) {
   if (name === "ledger") return typeof viewLedger === "function";
   if (name === "hr") return typeof viewHR === "function";
   if (name === "calendar") return typeof viewCalendar === "function";
+  if (name === "automation") return typeof viewAutomation === "function";
   return true;
 }
 function loadBundle(name, cb) {
@@ -3978,7 +3952,7 @@ function renderPage(focusId) {
     dashboard: viewDashboard, crm: () => (r.p1 === "customer" ? viewCustomer(r.p2) : viewCRM(r.p1)), projects: () => viewProjects(r.p1, r.p2),
     tasks: viewTasks, finance: () => viewFinance(r.p1), hr: () => (typeof viewHR === "function" ? viewHR(r.p1) : ""), inventory: viewInventory,
     or: () => viewOR(r.p1), personal: () => viewPersonal(r.p1),
-    ai: viewAI, bi: viewBI, twin: viewTwin, automation: viewAutomation, settings: viewSettings, calendar: () => (typeof viewCalendar === "function" ? viewCalendar() : ""), knowledge: viewKnowledge,
+    ai: viewAI, bi: viewBI, twin: viewTwin, automation: () => (typeof viewAutomation === "function" ? viewAutomation() : ""), settings: viewSettings, calendar: () => (typeof viewCalendar === "function" ? viewCalendar() : ""), knowledge: viewKnowledge,
     ledger: () => (typeof viewLedger === "function" ? viewLedger(r.p1) : "")
   };
   const page = document.getElementById("page");
@@ -4091,12 +4065,12 @@ document.addEventListener("click", (e) => {
     const box = document.getElementById("aiAnswer"); if (box) box.innerHTML = renderAnswer(answerQuery(inp.value)) || '<p class="small muted">' + esc(L("اكتب سؤال.", "Type a question.")) + "</p>";
   }
   else if (act === "autotoggle") {
-    const a = automationList().filter((x) => x.key === tgt.dataset.key)[0];
+    const a = automationList().filter((x) => x.id === tgt.dataset.key)[0];
     setAutomation(tgt.dataset.key, !(a && a.enabled)); renderPage();
   }
   else if (act === "autorun") {
     const r = runAutomations();
-    toast(r.ran ? L(r.created + " مهمة اتفتحت، " + r.changed + " اتعدّلت", r.created + " tasks created, " + r.changed + " changed") : L("مفيش قاعدة مفعّلة", "No rule is turned on"));
+    toast(r.rules ? L(r.created + " اتفتح، " + r.changed + " اتعدّل، " + r.skipped + " متكرر اتخطى", r.created + " created, " + r.changed + " changed, " + r.skipped + " already done") : L("مفيش قاعدة مفعّلة", "No rule is turned on"));
     renderPage();
   }
   else if (act === "export") {
