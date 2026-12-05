@@ -220,7 +220,7 @@ const SCHEMAS = {
 /* ---------------- shell ---------------- */
 const NAV = [
   { group: "nav.group.business", items: [
-    { id: "dashboard", icon: "grid" }, { id: "crm", icon: "users" }, { id: "projects", icon: "folder" },
+    { id: "dashboard", icon: "grid" }, { id: "search", icon: "search" }, { id: "crm", icon: "users" }, { id: "projects", icon: "folder" },
     { id: "tasks", icon: "check" }, { id: "calendar", icon: "clock" }, { id: "knowledge", icon: "book" }, { id: "docs", icon: "folder" }, { id: "finance", icon: "wallet" }, { id: "ledger", icon: "wallet" }, { id: "hr", icon: "briefcase" },
     { id: "inventory", icon: "box" }
   ] },
@@ -244,7 +244,7 @@ const MODULE_STATE = {
   personal: "complete", settings: "complete", calendar: "limited", knowledge: "limited",
   projects: "limited", finance: "limited", hr: "limited", inventory: "limited",
   ai: "limited", automation: "limited", risk: "complete", intel: "complete", bi: "complete", twin: "limited"
-, ledger: "limited", continuity: "limited", story: "limited", team: "limited", pcal: "complete", docs: "complete", companies: "complete" };
+, ledger: "limited", search: "limited", continuity: "limited", story: "limited", team: "limited", pcal: "complete", docs: "complete", companies: "complete" };
 function moduleNote(name) {
   if (!nxStarted()) return "";
   const st = MODULE_STATE[name];
