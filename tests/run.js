@@ -974,5 +974,37 @@ ok("Learn: the summary adds the hours and leaves out what is done", (function ()
 })());
 ok("Learn: an empty summary is zero, not NaN", (function () { const s = LNX.summary([], [], [], [], "2026-12-06"); return s.plans === 0 && s.hoursLeft === 0 && s.atTarget === 0; })());
 
+/* ------------------------------- holding ---------------------------------- */
+const HDX = require(path.join(root, "src/js/holdx.js"));
+const hdA = { invoices: [{ amount: 100, status: "paid" }, { amount: 40, status: "sent", due: "2026-01-01" }], expenses: [{ amount: 30 }], customers: [{}, {}], tasks: [{ status: "done" }, { status: "open" }], inventory: [{ qty: 2, cost: 50 }], employees: [{}], projects: [{}] };
+const hdM = HDX.metrics(hdA, "2026-12-06");
+ok("Holding: revenue counts paid invoices only", hdM.revenue === 100, JSON.stringify(hdM));
+ok("Holding: expenses add up and the net is revenue minus expenses", hdM.expenses === 30 && hdM.net === 70);
+ok("Holding: unpaid money is outstanding, and past due is overdue", hdM.outstanding === 40 && hdM.overdue === 40);
+ok("Holding: stock value is quantity times cost", hdM.stock === 100);
+ok("Holding: open tasks count the ones not done", hdM.openTasks === 1);
+ok("Holding: records counts the rows in the collections that carry data", hdM.records === 10, String(hdM.records));
+ok("Holding: a missing dataset is zero, not NaN", (function () { const z = HDX.metrics(null, "2026-12-06"); return z.revenue === 0 && z.net === 0 && z.records === 0; })());
+ok("Holding: an unpaid invoice not yet due is not overdue", HDX.metrics({ invoices: [{ amount: 5, status: "sent", due: "2027-01-01" }] }, "2026-12-06").overdue === 0);
+
+const hdC = HDX.compute([{ id: "a", name: "A", data: { invoices: [{ amount: 100, status: "paid" }], expenses: [{ amount: 20 }] } }, { id: "b", name: "B", data: { invoices: [{ amount: 300, status: "paid" }], expenses: [{ amount: 400 }] } }], "2026-12-06");
+ok("Holding: the totals are the sum of the companies", hdC.totals.revenue === 400 && hdC.totals.expenses === 420 && hdC.totals.net === -20);
+ok("Holding: shares are the part of collected revenue and add to one", close(hdC.rows[0].share, 0.25) && close(hdC.rows[1].share, 0.75) && close(hdC.rows[0].share + hdC.rows[1].share, 1));
+ok("Holding: the concentration index is the sum of squared shares", close(hdC.hhi, 0.25 * 0.25 + 0.75 * 0.75));
+ok("Holding: one company has an index of exactly one", HDX.compute([{ id: "a", name: "A", data: { invoices: [{ amount: 10, status: "paid" }] } }], "2026-12-06").hhi === 1);
+ok("Holding: two even companies have an index of a half", close(HDX.compute([{ id: "a", name: "A", data: { invoices: [{ amount: 10, status: "paid" }] } }, { id: "b", name: "B", data: { invoices: [{ amount: 10, status: "paid" }] } }], "2026-12-06").hhi, 0.5));
+ok("Holding: the largest company is the one with the most collected revenue", hdC.top.id === "b");
+ok("Holding: a company that spends more than it collected is named", hdC.findings.some(function (f) { return f.code === "loss" && f.id === "b" && f.n === 100; }));
+ok("Holding: a group that spends more than it collected is named", hdC.findings.some(function (f) { return f.code === "holdingLoss" && f.n === 20; }));
+ok("Holding: a dominant company is named with its share", hdC.findings.some(function (f) { return f.code === "dominates" && f.id === "b" && close(f.share, 0.75); }));
+ok("Holding: a concentrated group is named with its index", hdC.findings.some(function (f) { return f.code === "concentrated" && close(f.hhi, 0.625); }));
+ok("Holding: a company with no records is named", HDX.compute([{ id: "e", name: "E", data: null }], "2026-12-06").findings.some(function (f) { return f.code === "empty"; }));
+ok("Holding: a company with expenses and no revenue is named", HDX.compute([{ id: "x", name: "X", data: { expenses: [{ amount: 10 }] } }], "2026-12-06").findings.some(function (f) { return f.code === "expenseNoRevenue" && f.n === 10; }));
+ok("Holding: no collected revenue means no shares and it says so", (function () {
+  const r = HDX.compute([{ id: "a", name: "A", data: { expenses: [{ amount: 5 }] } }], "2026-12-06");
+  return r.rows[0].share === 0 && r.findings.some(function (f) { return f.code === "noRevenue"; }) && !r.findings.some(function (f) { return f.code === "concentrated"; });
+})());
+ok("Holding: one company raises no concentration finding", !HDX.compute([{ id: "a", name: "A", data: { invoices: [{ amount: 10, status: "paid" }] } }], "2026-12-06").findings.some(function (f) { return f.code === "concentrated"; }));
+
 console.log("\nTESTS pass=" + pass + " fail=" + fail);
 if (fail) { console.log("failed: " + failures.join(" | ")); process.exit(1); }
