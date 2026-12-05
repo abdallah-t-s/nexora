@@ -243,6 +243,7 @@ vm.runInContext(fs.readFileSync(path.join(root, "src/js/contx.js"), "utf8"), ctx
 vm.runInContext(fs.readFileSync(path.join(root, "src/js/storyx.js"), "utf8"), ctx);
 vm.runInContext(fs.readFileSync(path.join(root, "src/js/teamx.js"), "utf8"), ctx);
 vm.runInContext(fs.readFileSync(path.join(root, "src/js/pcalx.js"), "utf8"), ctx);
+vm.runInContext(fs.readFileSync(path.join(root, "src/js/docx.js"), "utf8"), ctx);
 const call = (expr) => vm.runInContext(expr, ctx);
 
 ok("Finance: revenue sums only paid invoices in range", close(call("businessTotals().revenue"), 1500), call("businessTotals().revenue"));
@@ -773,6 +774,26 @@ ok("PCal: the busiest day of the week is the one with the most minutes", call('(
 ok("PCal: upcoming skips what already started today and sorts the rest", call('(function(){var s=[];PCAL.add(s,{title:"Gone",date:"2026-03-02",start:"08:00",end:"09:00"});PCAL.add(s,{title:"Soon",date:"2026-03-02",start:"18:00",end:"19:00"});PCAL.add(s,{title:"Tomorrow",date:"2026-03-03",start:"09:00",end:"10:00"});PCAL.add(s,{title:"Far",date:"2026-04-20",start:"09:00",end:"10:00"});var u=PCAL.upcoming(s,"2026-03-02T12:00",7);return u.length===2&&u[0].title==="Soon"&&u[1].title==="Tomorrow";})()') === true);
 ok("PCal: month stats count events, minutes and clashing events", call('(function(){var s=[];PCAL.add(s,{title:"A",date:"2026-03-02",start:"09:00",end:"10:00"});PCAL.add(s,{title:"B",date:"2026-03-02",start:"09:30",end:"10:30"});PCAL.add(s,{title:"C",date:"2026-04-02",start:"09:00",end:"10:00"});var st=PCAL.stats(s,"2026-03-15");return st.count===2&&st.minutes===120&&st.hours===2&&st.clashy===2;})()') === true);
 ok("PCal: a day shows the personal tasks due on it", call('PCAL.tasksOn([{id:"t1",title:"Renew",due:"2026-03-02"},{id:"t2",title:"Other",due:"2026-03-03"}],"2026-03-02").length') === 1);
+
+/* ---------------- documents and knowledge (module 4.10) ---------------- */
+ok("Docs: the extension decides the kind", call('DOCX.kind("a.MD")==="md"&&DOCX.kind("b.csv")==="csv"&&DOCX.kind("c.json")==="json"&&DOCX.kind("d.txt")==="txt"') === true);
+ok("Docs: an unknown extension is its own kind", call('DOCX.kind("scan.pdf")==="other"&&DOCX.label("scan.pdf")==="pdf"') === true);
+ok("Docs: a file with no extension has no kind", call('DOCX.kind("README")==="other"') === true);
+ok("Docs: a supported text file is accepted", call('DOCX.accept("notes.md","# title\\nbody").ok') === true);
+ok("Docs: an unsupported type is refused", call('DOCX.accept("scan.pdf","%PDF-1.4").reason') === "type");
+ok("Docs: an empty file is refused", call('DOCX.accept("a.txt","   \\n  ").reason') === "empty");
+ok("Docs: a file over the character limit is refused, not truncated", call('DOCX.accept("a.txt", new Array(DOCX.MAX_CHARS + 2).join("x")).reason') === "big");
+ok("Docs: a binary file is refused", call('DOCX.accept("a.txt","abc\\u0000def").reason') === "binary");
+ok("Docs: an added file keeps its text, size and kind", call('(function(){var s=[];var r=DOCX.add(s,{name:" notes.md ",text:"line1\\r\\nline2",noteId:"n1"},"2026-03-02");return r.ok&&s.length===1&&s[0].kind==="md"&&s[0].chars===11&&s[0].text.indexOf("\\r")===-1&&s[0].noteId==="n1"&&s[0].added==="2026-03-02";})()') === true);
+ok("Docs: the library refuses a file past its limit", call('(function(){var s=[];for(var i=0;i<DOCX.MAX_FILES;i++)s.push({id:"d"+i,text:"x",chars:1});return DOCX.add(s,{name:"a.txt",text:"more"}).reason;})()') === "full");
+ok("Docs: deleting removes one file and reports a missing one", call('(function(){var s=[];var a=DOCX.add(s,{name:"a.txt",text:"one"}).doc;var b=DOCX.add(s,{name:"b.txt",text:"two"}).doc;var ok1=DOCX.remove(s,a.id).ok;return ok1&&s.length===1&&s[0].id===b.id&&DOCX.remove(s,"nope").reason==="missing";})()') === true);
+ok("Docs: search finds a word inside the text and counts the hits", call('(function(){var s=[];DOCX.add(s,{name:"a.md",text:"the invoice is late. invoice again. invoice"});DOCX.add(s,{name:"b.md",text:"nothing here"});var r=DOCX.search(s,"invoice");return r.length===1&&r[0].hits===3&&r[0].snippet.indexOf("invoice")>-1;})()') === true);
+ok("Docs: search needs two letters", call('DOCX.search([{id:"d",name:"a.txt",text:"abc"}],"a").length') === 0);
+ok("Docs: search matches the file name as well as the text", call('(function(){var s=[];DOCX.add(s,{name:"quarterly-report.csv",text:"a,b,c"});var r=DOCX.search(s,"quarterly");return r.length===1&&r[0].hits===0;})()') === true);
+ok("Docs: files are filtered by their note", call('(function(){var s=[];DOCX.add(s,{name:"a.txt",text:"x",noteId:"n1"});DOCX.add(s,{name:"b.txt",text:"y",noteId:"n2"});return DOCX.forNote(s,"n1").length===1&&DOCX.forNote(s,"").length===0;})()') === true);
+ok("Docs: a file whose note was deleted is listed as an orphan", call('(function(){var s=[];DOCX.add(s,{name:"a.txt",text:"x",noteId:"n1"});DOCX.add(s,{name:"b.txt",text:"y"});return DOCX.orphans(s,[{id:"n2"}]).length===1&&DOCX.orphans(s,[{id:"n1"}]).length===0;})()') === true);
+ok("Docs: stats add up the characters and the kinds", call('(function(){var s=[];DOCX.add(s,{name:"a.md",text:"12345",noteId:"n1"});DOCX.add(s,{name:"b.csv",text:"123",noteId:"n1"});var st=DOCX.stats(s);return st.files===2&&st.chars===8&&st.kinds.md===1&&st.kinds.csv===1&&st.notes===1;})()') === true);
+ok("Docs: the snippet keeps the words around the match", call('(function(){var t=new Array(50).join("x")+" needle "+new Array(50).join("y");var c=DOCX.context(t,50,6);return c.indexOf("needle")>-1&&c.length<120;})()') === true);
 
 console.log("\nTESTS pass=" + pass + " fail=" + fail);
 if (fail) { console.log("failed: " + failures.join(" | ")); process.exit(1); }
