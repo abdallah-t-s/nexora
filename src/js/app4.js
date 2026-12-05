@@ -235,6 +235,7 @@ function searchAll(q) {
   push(t("fin.tab.invoices"), d.invoices.filter((i) => (i.number + " " + i.customer).toLowerCase().includes(s)).map((i) => ({ label: i.number, sub: i.customer + " · " + fmtMoney(i.amount, true), href: "#/finance/invoices" })));
   push(t("nav.hr"), d.employees.filter((e) => (e.name + " " + (e.nameEn || "") + " " + (e.role || "")).toLowerCase().includes(s)).map((e) => ({ label: pick(e, "name"), sub: e.role || "", href: "#/hr" })));
   push(t("nav.knowledge"), (d.notes || []).filter((n) => ((n.title || "") + " " + (n.body || "") + " " + (n.tags || "")).toLowerCase().includes(s)).map((n) => ({ label: n.title, sub: (n.tags || ""), href: "#/knowledge" })));
+  push(t("nav.docs"), (d.docfiles || []).filter((f) => ((f.name || "") + " " + (f.text || "")).toLowerCase().includes(s)).map((f) => ({ label: f.name, sub: (f.kind || "") + " · " + Math.round((f.chars || 0) / 1024 * 10) / 10 + " KB", href: "#/docs" })), "#/docs");
   push(t("nav.inventory"), d.inventory.filter((i) => (i.name + " " + (i.nameEn || "") + " " + (i.sku || "")).toLowerCase().includes(s)).map((i) => ({ label: pick(i, "name"), sub: i.sku || "", href: "#/inventory" })));
   return out;
 }
@@ -265,23 +266,14 @@ function renderBell() {
 /* ---------------- render + wiring ---------------- */
 /* Code-split bundles: the OR screens and their maths are fetched the first time
    the OR route is opened, so the first paint never pays for them. */
-const LAZY_BUNDLES = { or: "assets/app.or.js", ledger: "assets/app.ledger.js", hr: "assets/app.hr.js", calendar: "assets/app.cal.js", automation: "assets/app.auto.js", risk: "assets/app.risk.js", intel: "assets/app.intel.js", twin: "assets/app.twin.js", continuity: "assets/app.continuity.js", story: "assets/app.story.js", team: "assets/app.team.js", pcal: "assets/app.pcal.js" };
+const LAZY_BUNDLES = { or: "assets/app.or.js", ledger: "assets/app.ledger.js", hr: "assets/app.hr.js", calendar: "assets/app.cal.js", automation: "assets/app.auto.js", risk: "assets/app.risk.js", intel: "assets/app.intel.js", twin: "assets/app.twin.js", continuity: "assets/app.continuity.js", story: "assets/app.story.js", team: "assets/app.team.js", pcal: "assets/app.pcal.js", docs: "assets/app.docs.js" };
 const LAZY_LOADED = {};
 function bundleReady(name) {
   if (!LAZY_BUNDLES[name] || LAZY_LOADED[name]) return true;
-  if (name === "or") return typeof viewOR === "function";
-  if (name === "ledger") return typeof viewLedger === "function";
-  if (name === "hr") return typeof viewHR === "function";
-  if (name === "calendar") return typeof viewCalendar === "function";
-  if (name === "automation") return typeof viewAutomation === "function";
-  if (name === "risk") return typeof viewRisk === "function";
-  if (name === "intel") return typeof viewIntel === "function";
-  if (name === "twin") return typeof viewTwin === "function";
-  if (name === "continuity") return typeof viewContinuity === "function";
-  if (name === "team") return typeof viewTeam === "function";
-  if (name === "story") return typeof viewStoryMode === "function";
-  if (name === "pcal") return typeof viewPcal === "function";
-  return true;
+  // one rule for every bundle: view + the capitalised bundle name, with the two that
+  // were named before that rule as the exceptions
+  const fn = name === "or" ? "viewOR" : name === "story" ? "viewStoryMode" : "view" + name.charAt(0).toUpperCase() + name.slice(1);
+  return typeof window[fn] === "function";
 }
 function loadBundle(name, cb) {
   const src = LAZY_BUNDLES[name];
@@ -329,6 +321,7 @@ function renderPage(focusId) {
     continuity: () => (typeof viewContinuity === "function" ? viewContinuity() : ""),
     team: () => (typeof viewTeam === "function" ? viewTeam() : ""),
     pcal: () => (typeof viewPcal === "function" ? viewPcal() : ""),
+    docs: () => (typeof viewDocs === "function" ? viewDocs() : ""),
     ledger: () => (typeof viewLedger === "function" ? viewLedger(r.p1) : "")
   };
   const page = document.getElementById("page");
