@@ -35,7 +35,7 @@ const I18N = {
     "nav.dashboard": "مركز القيادة", "nav.calendar": "التقويم", "nav.knowledge": "المعرفة", "nav.crm": "العملاء والمبيعات", "nav.projects": "المشروعات",
     "nav.tasks": "المهام", "nav.finance": "المالية", "nav.ledger": "الدفتر", "ledger.title": "الدفتر المحاسبي", "ledger.tab.tb": "ميزان المراجعة", "ledger.tab.pl": "الأرباح والخسائر", "ledger.tab.bs": "الميزانية", "ledger.postings": "حسابات متحركة", "ledger.accounts": "حساب", "ledger.debits": "إجمالي المدين", "ledger.credits": "إجمالي الدائن", "ledger.total": "إجمالي", "ledger.period": "من القيود المسجلة", "ledger.balanced": "متوازن", "ledger.unbalanced": "غير متوازن", "ledger.account": "الحساب", "ledger.debit": "مدين", "ledger.credit": "دائن", "ledger.balance": "الرصيد", "ledger.revenue": "الإيرادات", "ledger.expense": "المصروفات", "ledger.net": "صافي الربح", "ledger.margin": "هامش الربح", "ledger.assets": "الأصول", "ledger.liabilities": "الالتزامات", "ledger.equity": "حقوق الملكية", "ledger.check": "الأصول = الالتزامات + حقوق الملكية", "ledger.tb_note": "ميزان مراجعة بالقيود المزدوجة: مجموع المدين لازم يساوي مجموع الدائن.", "ledger.pl_note": "الإيرادات ناقص المصروفات من نفس القيود.", "ledger.bs_note": "الأصول والالتزامات وحقوق الملكية بما فيها ربح الفترة.", "ledger.empty": "مفيش قيود بعد", "ledger.empty_hint": "أضف فاتورة أو مصروف من المالية، والقيود بتتسجل تلقائيًا.", "ledger.type.asset": "أصول", "ledger.type.liability": "التزامات", "ledger.type.equity": "حقوق ملكية", "ledger.type.income": "إيرادات", "ledger.type.expense": "مصروفات", "ledger.sub": "كل فاتورة ومصروف بيتسجلوا طرفين متساويين، وميزان المراجعة والأرباح والميزانية كلهم محسوبين من نفس القيود.", "nav.hr": "الموارد البشرية",
     "nav.inventory": "المخزون", "nav.or": "بحوث العمليات", "nav.personal": "حياة شخصية",
-    "nav.ai": "الذكاء والتحليلات", "nav.bi": "لوحات التحليل", "nav.twin": "التوأم الرقمي", "nav.automation": "الأتمتة والتكامل", "nav.risk": "المخاطر", "nav.intel": "ذكاء العملاء", "nav.settings": "الإعدادات",
+    "nav.ai": "الذكاء والتحليلات", "nav.bi": "لوحات التحليل", "nav.twin": "التوأم الرقمي", "nav.continuity": "استمرارية الأعمال", "nav.automation": "الأتمتة والتكامل", "nav.risk": "المخاطر", "nav.intel": "ذكاء العملاء", "nav.settings": "الإعدادات",
     "nav.eco": "المنظومة", "nav.group.business": "منظومة الأعمال", "nav.group.intel": "الذكاء والقرار",
     "nav.group.personal": "المساحة الشخصية", "nav.group.system": "النظام",
 
@@ -288,7 +288,7 @@ const I18N = {
 
     "nav.dashboard": "Command Center", "nav.calendar": "Calendar", "nav.knowledge": "Knowledge", "nav.crm": "CRM & Sales", "nav.projects": "Projects",
     "nav.tasks": "Tasks", "nav.finance": "Finance", "nav.ledger": "Ledger", "ledger.title": "General ledger", "ledger.tab.tb": "Trial balance", "ledger.tab.pl": "Profit & loss", "ledger.tab.bs": "Balance sheet", "ledger.postings": "accounts in use", "ledger.accounts": "accounts", "ledger.debits": "Total debits", "ledger.credits": "Total credits", "ledger.total": "total", "ledger.period": "from posted entries", "ledger.balanced": "Balanced", "ledger.unbalanced": "Not balanced", "ledger.account": "Account", "ledger.debit": "Debit", "ledger.credit": "Credit", "ledger.balance": "Balance", "ledger.revenue": "Revenue", "ledger.expense": "Expenses", "ledger.net": "Net profit", "ledger.margin": "Net margin", "ledger.assets": "Assets", "ledger.liabilities": "Liabilities", "ledger.equity": "Equity", "ledger.check": "Assets = liabilities + equity", "ledger.tb_note": "Double-entry trial balance: total debits must equal total credits.", "ledger.pl_note": "Revenue minus expenses, from the same entries.", "ledger.bs_note": "Assets, liabilities and equity including the period result.", "ledger.empty": "No entries yet", "ledger.empty_hint": "Add an invoice or an expense in Finance and the entries post automatically.", "ledger.type.asset": "asset", "ledger.type.liability": "liability", "ledger.type.equity": "equity", "ledger.type.income": "income", "ledger.type.expense": "expense", "ledger.sub": "Every invoice and expense is posted twice, and the trial balance, profit and loss and balance sheet are all derived from those same entries.", "nav.hr": "HR", "nav.inventory": "Inventory",
-    "nav.or": "Operations Research", "nav.personal": "Personal Life", "nav.ai": "AI & Insights", "nav.bi": "BI Dashboards", "nav.twin": "Digital Twin",
+    "nav.or": "Operations Research", "nav.personal": "Personal Life", "nav.ai": "AI & Insights", "nav.bi": "BI Dashboards", "nav.twin": "Digital Twin", "nav.continuity": "Continuity",
     "nav.automation": "Automation", "nav.risk": "Risk", "nav.intel": "Customer intel", "nav.settings": "Settings", "nav.eco": "Ecosystem",
     "nav.group.business": "Business OS", "nav.group.intel": "Intelligence & Decisions",
     "nav.group.personal": "Personal space", "nav.group.system": "System",
@@ -534,6 +534,7 @@ Object.assign(I18N.ar, {
     "cal.appt.none": "مفيش مواعيد في اليوم ده", "cal.appt.count": "موعد",
     "cal.appt.clash": "الموعد بيتعارض مع موعد تاني", "cal.appt.bad_time": "وقت الموعد مش صحيح: لازم النهاية بعد البداية",
     "cal.kind.appt": "موعد",
+  "note.continuity": "نسخ احتياطي واستعادة كاملين على جهازك: فحص النسخة قبل الاستعادة ونسخة أمان تلقائية. الحفظ على سحابة أو جهاز تاني محتاج سيرفر.",
   "note.twin": "نموذج تدفق نقدي شهري بافتراضات ظاهرة على الشاشة. مش توقع للسوق ومبني على بياناتك المحلية بس.",
   "note.ai": "تحليلات محسوبة محليًا من بياناتك (اتجاه، شذوذ، تركّز، توقع) وسؤال لغة طبيعية محدود بأسئلة معروفة. مش نموذج لغوي: ده محتاج سيرفر ومفتاح API.",
     "kn.title": "المعرفة والمستندات", "kn.sub": "ملاحظات ومستندات نصية محفوظة على جهازك، بوسوم وربط بعميل أو مشروع.",
@@ -567,6 +568,7 @@ Object.assign(I18N.en, {
     "cal.appt.none": "No appointments that day", "cal.appt.count": "appointments",
     "cal.appt.clash": "That appointment overlaps another one", "cal.appt.bad_time": "The time is not valid: the end must come after the start",
     "cal.kind.appt": "Appointment",
+  "note.continuity": "Full backup and restore on this device: the file is inspected before restoring and a safety copy is saved first. Syncing to a cloud or another device needs a server.",
   "note.twin": "A monthly cash-flow model with its assumptions shown on screen. Not a market forecast, and built only on your local data.",
   "note.ai": "Insights computed locally from your data (trend, anomalies, concentration, forecast) and a natural-language bar limited to known questions. Not a language model: that needs a server and an API key.",
     "kn.title": "Knowledge & documents", "kn.sub": "Text notes stored on your device, with tags and a link to a customer or project.",
