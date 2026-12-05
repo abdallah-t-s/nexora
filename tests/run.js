@@ -821,6 +821,7 @@ ok("Search: category counts are computed before the category filter", (function 
 ok("Search: an empty box returns no results and no groups", SX.query(sxRecs, " ", { company: "co1" }).total === 0);
 ok("Search: suggestions are real titles, never invented ones", (function () { const s = SX.suggest(sxRecs, "شركة", 5, { company: "co1" }); return s.length === 1 && s[0] === "شركة النيل للتقنية"; })(), JSON.stringify(SX.suggest(sxRecs, "شركة", 5, { company: "co1" })));
 ok("Search: suggestions need two letters", SX.suggest(sxRecs, "n", 5, { company: "co1" }).length === 0);
+ok("Search: a suggestion also answers to the record's other-language name", (function () { const rs = [{ id: "z", type: "customers", title: "شركة النيل للتقنية", tags: "Nile Tech", company_id: "co1", scope: "work" }]; const s2 = SX.suggest(rs, "nile", 5, { company: "co1" }); return s2.length === 1 && s2[0] === "شركة النيل للتقنية"; })(), JSON.stringify(SX.suggest([{ id: "z", type: "customers", title: "شركة النيل للتقنية", tags: "Nile Tech", company_id: "co1", scope: "work" }], "nile", 5, { company: "co1" })));
 
 console.log("\nTESTS pass=" + pass + " fail=" + fail);
 if (fail) { console.log("failed: " + failures.join(" | ")); process.exit(1); }
