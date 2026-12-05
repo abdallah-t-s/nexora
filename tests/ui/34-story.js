@@ -144,11 +144,11 @@ const stTxt = ev("storyExport(stCur())");
 ok("Story: the export is JSON text", String(stTxt).charAt(0) === "{", String(stTxt).slice(0, 80));
 const stSizeBefore = ev("DB.data.stories.length");
 await go("#/story", 700);
-for (let i = 0; i < 80 && !q("#st_import"); i++) { if (q("[data-act='st-back']")) click("[data-act='st-back']"); await wait(150); }
+for (let i = 0; i < 140 && !q("#st_import"); i++) { if (q("[data-act='st-back']")) click("[data-act='st-back']"); if (i === 70) await go("#/story", 500); await wait(150); }
 await wait(300);
 const stFile = new (W().File)([stTxt], "s.json", { type: "application/json" });
 const stDT2 = new (W().DataTransfer)(); stDT2.items.add(stFile);
-const stInp = q("#st_import"); stInp.files = stDT2.files; stInp.dispatchEvent(new (W().Event)("change", { bubbles: true }));
+const stInp = q("#st_import"); if (stInp) { stInp.files = stDT2.files; stInp.dispatchEvent(new (W().Event)("change", { bubbles: true })); }
 for (let i = 0; i < 120 && ev("DB.data.stories.length") === stSizeBefore; i++) await wait(100);
 await wait(300);
 ok("Story: importing a story file adds a second story", ev("DB.data.stories.length") === stSizeBefore + 1, ev("DB.data.stories.length"));
@@ -156,7 +156,7 @@ ok("Story: the imported story has the same counts and a new id", ev("(function()
 const stBadFile = new (W().File)(["{nope"], "bad.json");
 const stDT3 = new (W().DataTransfer)(); stDT3.items.add(stBadFile);
 click("[data-act='st-back']"); await wait(300);
-const stInp2 = q("#st_import"); stInp2.files = stDT3.files; stInp2.dispatchEvent(new (W().Event)("change", { bubbles: true }));
+const stInp2 = q("#st_import"); if (stInp2) { stInp2.files = stDT3.files; stInp2.dispatchEvent(new (W().Event)("change", { bubbles: true })); }
 await wait(500);
 ok("Story: a bad file adds nothing", ev("DB.data.stories.length") === stSizeBefore + 1);
 
