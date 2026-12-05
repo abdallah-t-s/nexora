@@ -870,7 +870,39 @@ ok("Plans: no stored plan means no limit", PL.check(null, "members", 999).ok ===
 ok("Plans: a module outside the plan is not allowed", PL.allowsModule(PL.resolve("starter"), "or") === false && PL.allowsModule(PL.resolve("starter"), "tasks") === true);
 ok("Plans: the missing list names the modules outside the plan", PL.missing(PL.resolve("starter"), ["dashboard", "or", "crm"]).join(",") === "or,crm");
 ok("Plans: every plan includes the base modules", (function () { return PL.PLANS.every(function (p) { return PL.BASE.every(function (m) { return p.modules.indexOf(m) > -1; }); }); })());
-ok("Plans: the top plan includes every module the platform has", (function () { const nav = ["dashboard", "search", "notifications", "tasks", "calendar", "personal", "pcal", "settings", "plans", "crm", "projects", "docs", "knowledge", "finance", "ledger", "hr", "inventory", "bi", "risk", "team", "intel", "automation", "continuity", "twin", "story", "or", "ai", "companies"]; return PL.missing(PL.resolve("enterprise"), nav).length === 0; })());
+ok("Plans: the top plan includes every module the platform has", (function () { const nav = ["dashboard", "search", "notifications", "tasks", "calendar", "personal", "pcal", "settings", "plans", "crm", "projects", "docs", "knowledge", "finance", "ledger", "hr", "inventory", "operations", "bi", "risk", "team", "intel", "automation", "continuity", "twin", "story", "or", "ai", "companies"]; return PL.missing(PL.resolve("enterprise"), nav).length === 0; })());
+
+/* ------------------------------ operations -------------------------------- */
+const OX = require(path.join(root, "src/js/opsx.js"));
+ok("Ops: steps parse one per line with a colon, a comma or a space", (function () {
+  const st = OX.parseSteps("قص: 5\nخياطة, 10\nكي 3\nتغليف");
+  return st.length === 4 && st[0].targetMin === 5 && st[1].targetMin === 10 && st[2].targetMin === 3 && st[3].name === "تغليف" && st[3].targetMin === 0;
+})());
+ok("Ops: Arabic-Indic digits and the Arabic decimal separator read as numbers", OX.toNumber("٥") === 5 && OX.toNumber("٢٫٥") === 2.5 && OX.toNumber("abc") === 0);
+ok("Ops: the standard time is the sum of the step targets", OX.standardMinutes({ stepsText: "a: 4\nb: 6" }) === 10);
+ok("Ops: a blank procedure has no steps and no standard time", OX.steps({ stepsText: "" }).length === 0 && OX.standardMinutes({}) === 0);
+const opsProc = { id: "p1", stepsText: "قص: 5\nخياطة: 10\nكي: 3" };
+const opsRuns = [
+  { procedureId: "p1", quantity: 10, defectQty: 1, stageMin: [8, 14, 2] },
+  { procedureId: "p1", quantity: 5, defectQty: 0, stageMin: [6, 12, 2] },
+  { procedureId: "p2", quantity: 3, defectQty: 0, stageMin: [1, 1, 1] }
+];
+ok("Ops: a run's minutes are the sum of its step minutes", OX.runMinutes(opsRuns[0]) === 24);
+ok("Ops: only the procedure's own runs are counted", OX.runsFor("p1", opsRuns).length === 2);
+ok("Ops: cycle time divides the minutes by the units", (function () { const c = OX.cycle(OX.runsFor("p1", opsRuns)); return c.units === 15 && c.totalMin === 44 && Math.abs(c.perUnit - 44 / 15) < 1e-9 && c.runs === 2; })());
+ok("Ops: the bottleneck is the step with the largest share", (function () { const st = OX.stageStats(opsProc, OX.usableRuns(OX.runsFor("p1", opsRuns))); return st.bottleneckIndex === 1 && st.rows[1].bottleneck === true && st.rows[0].bottleneck === false && Math.round(st.rows[1].share) === 59; })());
+ok("Ops: a step with the same time as another does not steal the bottleneck", (function () { const st = OX.stageStats({ stepsText: "a: 1\nb: 1" }, [{ quantity: 1, stageMin: [3, 3] }]); return st.bottleneckIndex === 0; })());
+ok("Ops: the defect rate is defects over units", (function () { const q = OX.quality(OX.runsFor("p1", opsRuns)); return q.units === 15 && q.defects === 1 && Math.abs(q.rate - 100 / 15) < 1e-9 && OX.qualityBand(q.rate) === "bad"; })());
+ok("Ops: the quality band moves with the rate", OX.qualityBand(1) === "good" && OX.qualityBand(3) === "watch" && OX.qualityBand(9) === "bad");
+ok("Ops: actual against standard is measured per unit", (function () { const e = OX.efficiency({ id: "p1", stepsText: "a: 5" }, [{ procedureId: "p1", quantity: 10, stageMin: [60] }]); return e.standardPerUnit === 5 && e.actualPerUnit === 6 && Math.abs(e.variancePct - 20) < 1e-9 && e.measurable === true; })());
+ok("Ops: a run with no units is left out of the per-unit figures", (function () { const r = [{ procedureId: "p1", quantity: 0, stageMin: [10] }, { procedureId: "p1", quantity: 2, stageMin: [10] }]; const c = OX.cycle(r); return c.units === 2 && c.perUnit === 5 && OX.usableRuns(r).length === 1; })());
+ok("Ops: a procedure with no runs raises the untested suggestion", (function () { const s = OX.suggestions({ id: "p9", stepsText: "a: 5" }, opsRuns); return s.filter(function (x) { return x.code === "untested"; }).length === 1; })());
+ok("Ops: the bottleneck suggestion carries the share that fired it", (function () { const s = OX.suggestions(opsProc, OX.runsFor("p1", opsRuns)); const b = s.filter(function (x) { return x.code === "bottleneck"; })[0]; return b && b.value === 59 && b.stage === "خياطة"; })());
+ok("Ops: a defect rate above the limit raises the quality suggestion", OX.suggestions(opsProc, OX.runsFor("p1", opsRuns)).some(function (x) { return x.code === "quality"; }));
+ok("Ops: a procedure inside every limit raises no suggestion", (function () { const clean = { id: "c1", stepsText: "a: 10\nb: 10\nc: 10\nd: 10" }; const r = [{ procedureId: "c1", quantity: 10, defectQty: 0, stageMin: [10, 10, 10, 10] }]; return OX.suggestions(clean, r).length === 0; })());
+ok("Ops: steps with no standard time are named instead of divided by zero", OX.suggestions({ id: "z", stepsText: "a\nb" }, []).some(function (x) { return x.code === "noTargets"; }));
+ok("Ops: the summary counts every procedure and the whole store", (function () { const s = OX.summary([opsProc], opsRuns); return s.procedures === 1 && s.runs === 3 && s.units === 18 && Math.abs(s.hours - 47 / 60) < 1e-9 && s.bottlenecks === 1; })());
+ok("Ops: an empty store summarises to zero, not to NaN", (function () { const s = OX.summary([], []); return s.procedures === 0 && s.perUnit === 0 && s.defectRate === 0 && s.hours === 0; })());
 
 console.log("\nTESTS pass=" + pass + " fail=" + fail);
 if (fail) { console.log("failed: " + failures.join(" | ")); process.exit(1); }
