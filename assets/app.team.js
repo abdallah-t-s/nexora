@@ -1,9 +1,4 @@
 /* ---- teamx.js ---- */
-/* ==========================================================================
-   NEXORA team and roles logic (own bundle, assets/app.team.js).
-   Pure functions over a list of members and the role table. No screen code.
-   A member here is a label on this device: a name and a role. It cannot sign in.
-   ========================================================================== */
 var TEAM_ROLES = ["owner", "admin", "member", "viewer"];
 var TEAM_ACTIONS = ["read", "write", "delete", "manage_users", "manage_settings", "export", "import", "reset"];
 
@@ -11,7 +6,6 @@ function teamRoleCan(roles, role, action) {
   var r = roles && roles[role];
   return !!r && r.can.indexOf(action) !== -1;
 }
-/* roles x actions table: [{role, cells:[{action, yes}]}] */
 function teamMatrix(roles) {
   return TEAM_ROLES.filter(function (k) { return roles[k]; }).map(function (k) {
     return { role: k, cells: TEAM_ACTIONS.map(function (a) { return { action: a, yes: teamRoleCan(roles, k, a) }; }) };
@@ -57,7 +51,6 @@ function teamRemove(list, id) {
   list.splice(i, 1);
   return { ok: true };
 }
-/* counts per role among active members */
 function teamCounts(list) {
   var c = { owner: 0, admin: 0, member: 0, viewer: 0, inactive: 0 };
   list.forEach(function (m) { if (m.active === false) c.inactive++; else if (c[m.role] !== undefined) c[m.role]++; });
@@ -65,11 +58,6 @@ function teamCounts(list) {
 }
 
 /* ---- app13.js ---- */
-/* ==========================================================================
-   NEXORA team and roles screen (own bundle, assets/app.team.js).
-   Members are labels kept on this device. The role this browser acts as is
-   enforced by the store for the core records. Logic: teamx.js.
-   ========================================================================== */
 function tmMembers() { DB.data.members = Array.isArray(DB.data.members) ? DB.data.members : []; return DB.data.members; }
 function tmRoleName(k) { const r = Tenancy.roles[k]; return r ? r[APP.lang] || r.en : k; }
 function tmActionName(a) {
