@@ -1,0 +1,24 @@
+  section("insights-ai");
+  /* 20. insights engine and question bar */
+  const insj = JSON.parse(ev("JSON.stringify(computeInsights())"));
+  ok("Insights: engine returns findings from the seed data", insj.length >= 3, insj.length);
+  ok("Insights: every finding has text in both languages, a severity and numeric evidence", insj.every(function(i){return i.ar && i.en && ["high","med","low","info"].indexOf(i.severity) > -1 && Object.keys(i.evidence).length > 0;}));
+  const agg = JSON.parse(ev("JSON.stringify((function(){var t=todayISO();var late=DB.data.invoices.filter(function(i){return i.status!=='paid'&&i.due&&i.due<t;});var open=DB.data.invoices.filter(function(i){return i.status!=='paid';});return {n:late.length,sum:late.reduce(function(a,i){return a+Number(i.amount);},0),open:open.reduce(function(a,i){return a+Number(i.amount);},0)};})())"));
+  const aging = insj.filter(function(i){return i.id === "aging";})[0];
+  ok("Insights: overdue invoice evidence equals an independent sum", agg.n === 0 ? !aging : (aging && aging.evidence.overdueCount === agg.n && aging.evidence.overdue === agg.sum && aging.evidence.outstanding === agg.open), JSON.stringify(aging && aging.evidence) + " vs " + JSON.stringify(agg));
+  const mgn = insj.filter(function(i){return i.id === "margin";})[0];
+  ok("Insights: margin evidence equals revenue minus expenses over revenue", !mgn || Math.abs(mgn.evidence.margin - (mgn.evidence.revenue - mgn.evidence.expenses) / mgn.evidence.revenue) < 1e-9);
+  ok("Insights: findings are ordered by severity", insj.every(function(i, k){var o={high:0,med:1,low:2,info:3};return k === 0 || o[insj[k-1].severity] <= o[i.severity];}));
+  ok("Stats: z-scores of [1,2,3] are symmetric around 0", ev("JSON.stringify(Stats.z([1,2,3]).map(function(x){return Math.round(x*1000)/1000;}))") === "[-1.225,0,1.225]", ev("JSON.stringify(Stats.z([1,2,3]))"));
+  ok("Stats: slope of a straight line is exact", ev("Stats.slope([2,4,6,8]).slope") === 2);
+  const qa1 = JSON.parse(ev("JSON.stringify(answerQuery('الفواتير المتأخرة'))"));
+  ok("Query: Arabic overdue invoices question maps to the overdue intent with the real count", qa1.intent === "overdue_invoices" && qa1.rows[0][1] === String(agg.n), JSON.stringify(qa1.rows[0]));
+  ok("Query: English revenue question maps to revenue", ev("answerQuery('what is our revenue?').intent") === "revenue");
+  ok("Query: a diacritic and hamza variant still matches", ev("answerQuery('إيراد').intent") === "revenue");
+  ok("Query: nonsense is reported as not understood, not answered", ev("answerQuery('blah blah').intent") === "unknown");
+  ok("Query: empty input returns nothing", ev("answerQuery('   ')") === null);
+  await go("#/ai", 700);
+  ok("AI page: question bar and insight list render", !!q("#aiq") && qa("a[href^='#/']").length > 8 && qa(".badge").length >= 3, qa(".badge").length);
+  setv("#aiq", "top customers");
+  click("[data-act=aiask]"); await wait(200);
+  ok("AI page: asking renders a computed answer with a link", (q("#aiAnswer") || {}).innerHTML.indexOf("num") > -1 && !!q("#aiAnswer a"));
