@@ -20,14 +20,31 @@ var STORY_LIB = [
   { type: "music", ar: "ثيمة التوتر", en: "Tension theme", tags: "tension", bar: "وتر منخفض متكرر يعلى تدريجيًا.", ben: "A low repeating string that swells." },
   { type: "scene", ar: "المقدمة", en: "Opening scene", tags: "opening", bar: "نشوف حياة البطل العادية قبل ما تتغير.", ben: "We see the hero's ordinary life before it changes." },
   { type: "scene", ar: "نقطة التحول", en: "Turning point", tags: "plot", bar: "قرار مفيش رجوع بعده.", ben: "A decision with no way back." },
-  { type: "chapter", ar: "الفصل الأول", en: "Chapter one", tags: "chapter", bar: "", ben: "" }
+  { type: "chapter", ar: "الفصل الأول", en: "Chapter one", tags: "chapter", bar: "", ben: "" },
+  { type: "character", ar: "الصديق المخلص", en: "The loyal friend", tags: "friend,support", bar: "بيقف مع البطل حتى لما يغلط.", ben: "Stands by the hero even when the hero is wrong." },
+  { type: "character", ar: "الغريب", en: "The stranger", tags: "mystery", bar: "يظهر في وقت غريب ومعاه معلومة ناقصة.", ben: "Appears at a strange time with half the information." },
+  { type: "character", ar: "الطفل الفضولي", en: "The curious child", tags: "child", bar: "بيسأل السؤال اللي الكل بيتجنبه.", ben: "Asks the question everyone avoids." },
+  { type: "place", ar: "قرية على النيل", en: "Village on the Nile", tags: "village,river", bar: "بيوت طين، مراكب، وليل هادي.", ben: "Mud-brick houses, boats and a quiet night." },
+  { type: "place", ar: "سفينة", en: "Ship", tags: "sea,travel", bar: "عالم صغير مقفول وسط ماية.", ben: "A small closed world in open water." },
+  { type: "place", ar: "مكتبة مهجورة", en: "Abandoned library", tags: "books,quiet", bar: "تراب، رفوف مكسورة، وكتاب واحد مفتوح.", ben: "Dust, broken shelves and one open book." },
+  { type: "background", ar: "غروب", en: "Sunset", tags: "light,evening", bar: "برتقالي ثقيل وضلال طويلة.", ben: "Heavy orange and long shadows." },
+  { type: "background", ar: "عاصفة رملية", en: "Sandstorm", tags: "weather,desert", bar: "الشمس بقت قرص باهت.", ben: "The sun turns into a pale disc." },
+  { type: "tool", ar: "رسالة قديمة", en: "Old letter", tags: "clue", bar: "الخط مبهم والتاريخ مقطوع.", ben: "Faded handwriting and a torn date." },
+  { type: "tool", ar: "كاميرا", en: "Camera", tags: "evidence", bar: "فيها صورة واحدة محدش فاكر مين صوّرها.", ben: "One photo nobody remembers taking." },
+  { type: "effect", ar: "مطر", en: "Rain", tags: "weather", bar: "بيغطي أي صوت تاني.", ben: "Covers every other sound." },
+  { type: "sound", ar: "جرس باب", en: "Doorbell", tags: "interrupt", bar: "في أسوأ لحظة ممكنة.", ben: "At the worst possible moment." },
+  { type: "music", ar: "ثيمة الأمل", en: "Hope theme", tags: "hope", bar: "بيانو بسيط يعلى لما الحل يقرب.", ben: "Simple piano that swells as the answer nears." },
+  { type: "scene", ar: "المواجهة", en: "Confrontation", tags: "climax", bar: "الاتنين في نفس الأوضة ومحدش هيتراجع.", ben: "Both in one room and neither will back down." },
+  { type: "scene", ar: "الخاتمة", en: "Ending", tags: "ending", bar: "اللي اتغير في البطل بيبان من حاجة صغيرة.", ben: "What changed in the hero shows in something small." },
+  { type: "chapter", ar: "الفصل الأخير", en: "Final chapter", tags: "chapter", bar: "", ben: "" }
 ];
 function stStories() { DB.data.stories = Array.isArray(DB.data.stories) ? DB.data.stories : []; return DB.data.stories; }
 function stCur() { const l = stStories(); for (let i = 0; i < l.length; i++) if (l[i].id === STORY.id) return l[i]; return null; }
 function stSave() { DB.save(); renderPage(); }
 function stCan(act) { const s = stCur(); return !s || storyCan(s, Tenancy.user.id, act); }
 function stTypeName(ty) { const m = { character: ["شخصية", "Character"], background: ["خلفية", "Background"], tool: ["أداة", "Tool"], effect: ["مؤثر", "Effect"], sound: ["صوت", "Sound"], music: ["موسيقى", "Music"], place: ["مكان", "Place"], scene: ["مشهد", "Scene"], chapter: ["فصل", "Chapter"], timeline: ["تايم لاين", "Timeline"], custom: ["مخصص", "Custom"] }; return L(m[ty][0], m[ty][1]); }
-function stReason(r) { const m = { name: ["الاسم مطلوب", "A name is required"], self: ["مينفعش تربط المكون بنفسه", "A component cannot link to itself"], duplicate: ["الربط ده موجود", "That link already exists"], type: ["الدمج بين نفس النوع بس", "Merge works within one type"], same: ["ده نفس المكون", "That is the same component"], range: ["المدى مش صحيح", "Invalid range"], main: ["الفرع الرئيسي مينفعش يتحذف", "The main branch cannot be deleted"], denied: ["مفيش صلاحية", "Not allowed"], missing: ["مش موجود", "Not found"], parent: ["الفرع الأب مش موجود", "Parent branch not found"], role: ["دور مش معروف", "Unknown role"] }; return m[r] ? L(m[r][0], m[r][1]) : String(r); }
+function stReason(r) { const m = { name: ["الاسم مطلوب", "A name is required"], self: ["مينفعش تربط المكون بنفسه", "A component cannot link to itself"], duplicate: ["الربط ده موجود", "That link already exists"], type: ["الدمج بين نفس النوع بس", "Merge works within one type"], same: ["ده نفس المكون", "That is the same component"], range: ["المدى مش صحيح", "Invalid range"], main: ["الفرع الرئيسي مينفعش يتحذف", "The main branch cannot be deleted"], denied: ["مفيش صلاحية", "Not allowed"], missing: ["مش موجود", "Not found"], parent: ["الفرع الأب مش موجود", "Parent branch not found"], role: ["دور مش معروف", "Unknown role"], media: ["الملف مش صورة أو صوت صالح", "Not a valid image or audio file"], size: ["الملف أكبر من الحد المسموح (صورة 600 ك.ب، صوت 1.5 م.ب)", "File is over the limit (image 600 KB, audio 1.5 MB)"], count: ["الحد الأقصى 4 ملفات للمكون", "At most 4 files per component"], total: ["وصلت للحد الأقصى لملفات القصة (12 م.ب)", "The story reached its file limit (12 MB)"] }; return m[r] ? L(m[r][0], m[r][1]) : String(r); }
+function stThumb(s, c) { const im = storyFirstImage(s, c); const au = storyAudio(s, c).length; return (im ? '<img alt="" class="st-thumb" src="' + im + '" style="width:100%;height:84px;object-fit:cover;border-radius:8px;margin-top:6px">' : "") + (au ? '<div class="small muted">♪ ' + au + "</div>" : ""); }
 function stOpt(val, label, cur) { return '<option value="' + esc(val) + '"' + (val === cur ? " selected" : "") + ">" + esc(label) + "</option>"; }
 function stVal(id) { const el = document.getElementById(id); return el ? el.value : ""; }
 function stDownload(name, text) { const b = new Blob([text], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
@@ -56,7 +73,7 @@ function stComponentsTab(s) {
     '<span class="small muted">' + esc(items.length + " / " + s.components.length) + "</span></div>";
   const add = w ? card(L("إضافة مكون", "Add a component"), "", '<div class="row" style="gap:10px;flex-wrap:wrap"><select id="sc_type" class="input" style="max-width:150px">' + STORY_TYPES.map((x) => stOpt(x, stTypeName(x), "character")).join("") + '</select><input id="sc_name" class="input" style="max-width:220px" placeholder="' + esc(L("الاسم", "Name")) + '"><input id="sc_custom" class="input" style="max-width:150px" placeholder="' + esc(L("نوع مخصص", "Custom type")) + '"><input id="sc_cat" class="input" style="max-width:130px" placeholder="' + esc(L("فئة", "Category")) + '"><input id="sc_tags" class="input" style="max-width:170px" placeholder="' + esc(L("وسوم بفاصلة", "Tags, comma separated")) + '"><button class="btn btn-primary" data-act="st-add">' + esc(L("إضافة", "Add")) + '</button></div><textarea id="sc_body" class="input" rows="2" style="margin-top:10px;width:100%" placeholder="' + esc(L("وصف أو نص", "Description or text")) + '"></textarea>') : "";
   const grid = shown.length ? '<div class="grid g3" id="stGrid">' + shown.map((c) => '<div class="card" draggable="' + (w ? "true" : "false") + '" data-cid="' + esc(c.id) + '" style="' + (c.id === STORY.sel ? "outline:2px solid var(--accent);" : "") + 'cursor:grab"><div class="row-between"><span class="badge b-muted">' + esc(c.type === "custom" && c.customType ? c.customType : stTypeName(c.type)) + '</span><span class="small muted">L' + c.layer + "</span></div>" +
-    '<div class="card-title" style="margin-top:8px">' + esc(c.name) + '</div><p class="small muted" style="margin:6px 0">' + esc(c.body.slice(0, 90)) + "</p>" +
+    '<div class="card-title" style="margin-top:8px">' + esc(c.name) + '</div>' + stThumb(s, c) + '<p class="small muted" style="margin:6px 0">' + esc(c.body.slice(0, 90)) + "</p>" +
     '<div class="row" style="gap:5px;flex-wrap:wrap;margin-bottom:8px">' + c.tags.map((x) => '<span class="badge b-muted">' + esc(x) + "</span>").join("") + '</div><div class="row" style="gap:6px"><button class="btn btn-ghost btn-sm" data-act="st-sel" data-id="' + esc(c.id) + '">' + esc(L("تعديل وربط", "Edit and link")) + "</button>" + (w ? '<button class="btn btn-ghost btn-sm" data-act="st-rm" data-id="' + esc(c.id) + '">' + esc(L("حذف", "Delete")) + "</button>" : "") + "</div></div>").join("") + "</div>" +
     (items.length > shown.length ? '<div style="text-align:center;margin-top:12px"><button class="btn btn-ghost" data-act="st-more">' + esc(L("اعرض أكتر", "Show more")) + " (" + (items.length - shown.length) + ")</button></div>" : "") : emptyState(L("مفيش مكونات مطابقة", "No matching components"), "", "book");
   const tools = '<div class="row" style="gap:8px;margin:12px 0;flex-wrap:wrap"><button class="btn btn-ghost btn-sm" data-act="st-automerge">' + esc(L("دمج تلقائي للمتكرر", "Auto-merge duplicates")) + '</button><button class="btn btn-ghost btn-sm" data-act="st-exportres">' + esc(L("تصدير النتائج الحالية", "Export these results")) + '</button><label class="btn btn-ghost btn-sm" style="cursor:pointer">' + esc(L("استيراد مكونات", "Import components")) + '<input id="st_importparts" type="file" accept="application/json,.json" style="display:none"></label><span class="small muted">' + esc(L("اسحب مكون وسيبه فوق مكون تاني من نفس النوع لدمجهم.", "Drag a component onto another of the same type to merge them.")) + "</span></div>";
@@ -70,25 +87,35 @@ function stSelPanel(s) {
     '<div class="row" style="gap:10px;flex-wrap:wrap"><input id="se_name" class="input" style="max-width:220px" value="' + esc(c.name) + '"><select id="se_type" class="input" style="max-width:150px">' + STORY_TYPES.map((x) => stOpt(x, stTypeName(x), c.type)).join("") + '</select><input id="se_cat" class="input" style="max-width:130px" value="' + esc(c.category) + '" placeholder="' + esc(L("فئة", "Category")) + '"><input id="se_tags" class="input" style="max-width:200px" value="' + esc(c.tags.join(", ")) + '"><input id="se_layer" class="input" type="number" style="max-width:90px" value="' + c.layer + '" title="' + esc(L("الطبقة", "Layer")) + '"></div>' +
     '<textarea id="se_body" class="input" rows="4" style="margin-top:10px;width:100%">' + esc(c.body) + "</textarea>" +
     (w ? '<div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn btn-primary btn-sm" data-act="st-saveedit">' + esc(L("حفظ التعديل", "Save changes")) + '</button><select id="se_branch" class="input" style="max-width:180px">' + s.branches.map((b) => stOpt(b.id, b.name, c.branch)).join("") + '</select><button class="btn btn-ghost btn-sm" data-act="st-tobranch">' + esc(L("انقل للفرع", "Move to branch")) + "</button></div>" : "") +
+    stMediaPanel(s, c, w) +
     '<h4 style="margin:16px 0 8px">' + esc(L("الروابط", "Links")) + "</h4>" +
     (links.length ? "<ul class='small'>" + links.map((x) => "<li>" + esc(x.link.kind + " → " + x.other.name + " (" + stTypeName(x.other.type) + ")") + (w ? ' <button class="btn btn-ghost btn-sm" data-act="st-unlink" data-id="' + esc(x.link.id) + '">×</button>' : "") + "</li>").join("") + "</ul>" : '<p class="small muted">' + esc(L("مفيش روابط", "No links")) + "</p>") +
     (w && others.length ? '<div class="row" style="gap:8px;flex-wrap:wrap"><select id="sl_to" class="input" style="max-width:240px">' + others.map((x) => stOpt(x.id, x.name + " (" + stTypeName(x.type) + ")", "")).join("") + '</select><input id="sl_kind" class="input" style="max-width:160px" placeholder="' + esc(L("نوع الرابط", "Link kind")) + '"><button class="btn btn-ghost btn-sm" data-act="st-link">' + esc(L("اربط", "Link")) + '</button><button class="btn btn-ghost btn-sm" data-act="st-mergeinto">' + esc(L("ادمج المختار هنا", "Merge selected into this")) + "</button></div>" : "")) + "</div>";
 }
+function stMediaPanel(s, c, w) {
+  const st = storyStage(c), list = (c.media || []).map((m, i) => '<div class="row" style="gap:8px;align-items:center;margin:6px 0">' + (m.kind === "image" ? '<img alt="" class="st-media" src="' + storyMediaData(s, m) + '" style="height:48px;border-radius:6px">' : '<audio class="st-media" controls preload="none" src="' + storyMediaData(s, m) + '" style="height:36px"></audio>') + '<span class="small muted">' + esc(m.name + " · " + Math.round(m.size / 1024) + " KB") + "</span>" + (w ? '<button class="btn btn-ghost btn-sm" data-act="st-detach" data-i="' + i + '">×</button>' : "") + "</div>").join("");
+  return '<h4 style="margin:16px 0 8px">' + esc(L("صور وصوت ورسم", "Images, audio and drawing")) + '</h4>' + (list || '<p class="small muted">' + esc(L("مفيش ملفات", "No files")) + "</p>") +
+    (w ? '<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px"><label class="btn btn-ghost btn-sm" style="cursor:pointer">' + esc(L("إضافة صورة أو صوت", "Add image or audio")) + '<input id="se_media" type="file" accept="image/*,audio/*" style="display:none"></label><span class="small muted">' + esc(L("حتى 4 ملفات، صورة 600 ك.ب وصوت 1.5 م.ب", "Up to 4 files, image 600 KB, audio 1.5 MB")) + "</span></div>" +
+    '<div style="margin-top:12px"><canvas id="st_pad" width="360" height="220" style="background:#f4f1ea;border-radius:10px;touch-action:none;max-width:100%;cursor:crosshair"></canvas><div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center"><input id="st_ink" type="color" value="#1a1a2e" title="' + esc(L("اللون", "Colour")) + '"><input id="st_brush" type="range" min="1" max="24" value="4" title="' + esc(L("حجم الفرشاة", "Brush size")) + '"><button class="btn btn-ghost btn-sm" data-act="st-padclear">' + esc(L("امسح", "Clear")) + '</button><button class="btn btn-primary btn-sm" data-act="st-padsave">' + esc(L("احفظ الرسمة كصورة", "Save drawing as image")) + "</button></div></div>" +
+    '<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center"><span class="small muted">' + esc(L("مكانه على المسرح %", "Stage position %")) + '</span><input id="se_x" class="input" type="number" min="0" max="100" style="max-width:80px" value="' + st.x + '" title="x"><input id="se_y" class="input" type="number" min="0" max="100" style="max-width:80px" value="' + st.y + '" title="y"><input id="se_w" class="input" type="number" min="5" max="100" style="max-width:80px" value="' + st.w + '" title="' + esc(L("العرض", "Width")) + '"><button class="btn btn-ghost btn-sm" data-act="st-stage">' + esc(L("حفظ المكان", "Save position")) + "</button></div>" : "");
+}
 function stEditorTab(s) {
   const end = Math.max(10, storyTimelineEnd(s)), layers = storyLayers(s, STORY.branch), w = stCan("write");
   const at = Math.min(STORY.time, end), frame = storyFrameAt(s, at, STORY.branch);
-  const bars = layers.length ? layers.map((x) => '<div class="row" style="gap:8px;align-items:center;margin:4px 0"><span class="small muted" style="width:130px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">L' + x.c.layer + " · " + esc(x.c.name) + '</span><div style="position:relative;flex:1;height:22px;background:var(--surface-2,#1b2140);border-radius:6px"><div title="' + esc(x.c.name) + '" style="position:absolute;inset-inline-start:' + (x.item.start / end * 100) + "%;width:" + Math.max(2, x.item.duration / end * 100) + '%;height:100%;border-radius:6px;background:linear-gradient(90deg,#7545E8,#00C9E8)"></div></div><span class="small muted">' + x.item.start + "–" + (x.item.start + x.item.duration) + "</span>" + (w ? '<button class="btn btn-ghost btn-sm" data-act="st-unplace" data-id="' + esc(x.item.id) + '">×</button>' : "") + "</div>").join("") : '<p class="small muted">' + esc(L("التايم لاين فاضي. حط مكونات عليه من تحت.", "The timeline is empty. Place components on it below.")) + "</p>";
+  const bars = layers.length ? layers.map((x) => '<div class="row" style="gap:8px;align-items:center;margin:4px 0"><span class="small muted" style="width:130px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">L' + x.c.layer + " · " + esc(x.c.name) + '</span><div class="st-track" data-end="' + end + '" style="position:relative;flex:1;height:22px;background:var(--surface-2,#1b2140);border-radius:6px"><div title="' + esc(x.c.name) + '" data-tl="' + esc(x.item.id) + '" data-start="' + x.item.start + '" style="touch-action:none;cursor:grab;position:absolute;inset-inline-start:' + (x.item.start / end * 100) + "%;width:" + Math.max(2, x.item.duration / end * 100) + '%;height:100%;border-radius:6px;background:linear-gradient(90deg,#7545E8,#00C9E8)"></div></div><span class="small muted">' + x.item.start + "–" + (x.item.start + x.item.duration) + "</span>" + (w ? '<button class="btn btn-ghost btn-sm" data-act="st-unplace" data-id="' + esc(x.item.id) + '">×</button>' : "") + "</div>").join("") : '<p class="small muted">' + esc(L("التايم لاين فاضي. حط مكونات عليه من تحت.", "The timeline is empty. Place components on it below.")) + "</p>";
   const place = w ? '<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:12px"><select id="tl_c" class="input" style="max-width:240px">' + storyBranchView(s, STORY.branch).map((c) => stOpt(c.id, c.name + " (" + stTypeName(c.type) + ")", STORY.sel)).join("") + '</select><input id="tl_s" class="input" type="number" min="0" style="max-width:90px" value="0" title="' + esc(L("البداية", "Start")) + '"><input id="tl_d" class="input" type="number" min="1" style="max-width:90px" value="5" title="' + esc(L("المدة", "Duration")) + '"><button class="btn btn-primary btn-sm" data-act="st-place">' + esc(L("حطّ على التايم لاين", "Place on timeline")) + "</button></div>" : "";
   const writer = w ? card(L("صندوق الكتابة", "Writing box"), L("اكتب مشهد أو فصل جديد، أو عدّل نص المكون المختار.", "Write a new scene or chapter, or edit the selected component's text."),
     '<div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:8px"><select id="wr_type" class="input" style="max-width:130px">' + stOpt("scene", stTypeName("scene"), "scene") + stOpt("chapter", stTypeName("chapter"), "scene") + '</select><input id="wr_name" class="input" style="max-width:240px" placeholder="' + esc(L("عنوان", "Title")) + '"></div><textarea id="wr_body" class="input" rows="5" style="width:100%" placeholder="' + esc(L("اكتب هنا...", "Write here...")) + '"></textarea><button class="btn btn-primary btn-sm" style="margin-top:8px" data-act="st-write">' + esc(L("أضف للقصة", "Add to story")) + "</button>") : "";
   const preview = card(L("معاينة", "Preview"), "",
     '<div class="row" style="gap:10px;align-items:center"><input id="st_time" type="range" min="0" max="' + end + '" step="1" value="' + at + '" style="flex:1"><span class="small muted">t = ' + at + " / " + end + "</span></div>" +
-    '<div id="stFrame" style="margin-top:10px;min-height:60px">' + stFrameHTML(frame) + '</div><h4 style="margin:14px 0 6px">' + esc(L("النص المكتوب", "Written text")) + '</h4><pre class="small" id="stText" style="white-space:pre-wrap;margin:0;font-family:inherit">' + esc(storyText(s, STORY.branch) || L("لسه مفيش مشاهد أو فصول", "No scenes or chapters yet")) + "</pre>");
+    '<div id="stFrame" style="margin-top:10px;min-height:60px">' + stFrameHTML(s, frame) + '</div><h4 style="margin:14px 0 6px">' + esc(L("النص المكتوب", "Written text")) + '</h4><pre class="small" id="stText" style="white-space:pre-wrap;margin:0;font-family:inherit">' + esc(storyText(s, STORY.branch) || L("لسه مفيش مشاهد أو فصول", "No scenes or chapters yet")) + "</pre>");
   return writer + '<div style="margin-top:16px">' + card(L("التايم لاين والطبقات", "Timeline and layers"), L("الطبقة الأقل بتترسم الأول. غيّر طبقة المكون من شاشة التعديل.", "Lower layers draw first. Change a component's layer in its edit panel."), bars + place) + '</div><div style="margin-top:16px">' + preview + "</div>";
 }
-function stFrameHTML(frame) {
-  if (!frame.length) return '<p class="small muted">' + esc(L("مفيش حاجة على الشاشة في اللحظة دي", "Nothing on screen at this moment")) + "</p>";
-  return frame.map((x) => '<div class="card" style="margin:6px 0;padding:10px"><b>' + esc(x.c.name) + '</b> <span class="small muted">' + esc(stTypeName(x.c.type) + " · L" + x.c.layer) + "</span>" + (x.c.body ? '<div class="small">' + esc(x.c.body.slice(0, 160)) + "</div>" : "") + "</div>").join("");
+function stFrameHTML(s, frame) {
+  const stage = '<div class="st-stage" style="position:relative;aspect-ratio:16/9;width:100%;max-width:640px;background:linear-gradient(160deg,#0b1230,#17204a);border-radius:12px;overflow:hidden;border:1px solid var(--border,#26305f)">' + frame.map((x, i) => { const g = storyStage(x.c), im = storyFirstImage(s, x.c); return '<div class="st-actor" data-actor="' + esc(x.c.id) + '" style="position:absolute;left:' + g.x + "%;top:" + g.y + "%;width:" + g.w + "%;transform:translate(-50%,-50%);z-index:" + (i + 1) + ';text-align:center">' + (im ? '<img alt="' + esc(x.c.name) + '" src="' + im + '" style="width:100%;display:block;border-radius:6px">' : '<div style="background:rgba(117,69,232,.55);border-radius:8px;padding:4px 6px;font-size:12px;line-height:1.3">' + esc(x.c.name) + "</div>") + "</div>"; }).join("") + "</div>";
+  const audio = frame.reduce((a, x) => a.concat(storyAudio(s, x.c).map((m) => '<div class="row" style="gap:8px;align-items:center;margin-top:6px"><span class="small muted">' + esc(x.c.name) + '</span><audio controls preload="none" src="' + m.data + '" style="height:32px"></audio></div>')), []).join("");
+  if (!frame.length) return stage + '<p class="small muted">' + esc(L("مفيش حاجة على الشاشة في اللحظة دي", "Nothing on screen at this moment")) + "</p>";
+  return stage + audio + frame.map((x) => '<div class="card" style="margin:6px 0;padding:10px"><b>' + esc(x.c.name) + '</b> <span class="small muted">' + esc(stTypeName(x.c.type) + " · L" + x.c.layer) + "</span>" + (x.c.body ? '<div class="small">' + esc(x.c.body.slice(0, 160)) + "</div>" : "") + "</div>").join("");
 }
 function stBranchesTab(s) {
   const tree = storyBranchTree(s), w = stCan("write");
@@ -153,6 +180,10 @@ document.addEventListener("click", (e) => {
   if (act === "st-place") { stDo(storyPlace(s, stVal("tl_c"), stVal("tl_s"), stVal("tl_d"))); return; }
   if (act === "st-unplace") { stDo(storyUnplace(s, id)); return; }
   if (act === "st-write") { const r = storyAddComponent(s, { type: stVal("wr_type"), name: stVal("wr_name"), body: stVal("wr_body"), branch: STORY.branch }); if (r.ok) { const end = storyTimelineEnd(s); storyPlace(s, r.component.id, end, 5); } stDo(r, L("اتضاف", "Added")); return; }
+  if (act === "st-detach") { stDo(storyDetach(s, STORY.sel, Number(el.dataset.i))); return; }
+  if (act === "st-stage") { stDo(storySetStage(s, STORY.sel, stVal("se_x"), stVal("se_y"), stVal("se_w")), L("اتحفظ", "Saved")); return; }
+  if (act === "st-padclear") { const cv = document.getElementById("st_pad"); if (cv) cv.getContext("2d").clearRect(0, 0, cv.width, cv.height); STORY.padInk = false; return; }
+  if (act === "st-padsave") { const cv = document.getElementById("st_pad"); if (!cv || !STORY.padInk) { toast(L("ارسم حاجة الأول", "Draw something first"), "err"); return; } stDo(storyAttach(s, STORY.sel, { name: "drawing.png", data: cv.toDataURL("image/png") }), L("اتحفظت الرسمة", "Drawing saved")); STORY.padInk = false; return; }
   if (act === "st-viewbranch") { STORY.branch = id; renderPage(); return; }
   if (act === "st-addbranch") { stDo(storyAddBranch(s, stVal("sb_name"), stVal("sb_parent"), stVal("sb_from")), L("اتضاف فرع", "Branch added")); return; }
   if (act === "st-rmbranch") { if (STORY.branch === id) STORY.branch = "main"; stDo(storyRemoveBranch(s, id)); return; }
@@ -165,7 +196,12 @@ document.addEventListener("change", (e) => {
   if (el.id === "st_ftype") { STORY.type = el.value; STORY.limit = 60; renderPage(); }
   else if (el.id === "st_ftag") { STORY.tag = el.value; STORY.limit = 60; renderPage(); }
   else if (el.id === "st_fcat") { STORY.cat = el.value; STORY.limit = 60; renderPage(); }
-  else if (el.id === "st_import" || el.id === "st_importparts") {
+  else if (el.id === "se_media") {
+    const f = el.files && el.files[0], s = stCur(); if (!f || !s || !STORY.sel) return;
+    if (!storyCan(s, Tenancy.user.id, "write")) { toast(stReason("denied"), "err"); return; }
+    const rd = new FileReader(); rd.onload = () => { const r = storyAttach(s, STORY.sel, { name: f.name, data: String(rd.result || "") }); if (!r.ok) { toast(stReason(r.reason), "err"); return; } DB.save(); toast(L("اتضاف الملف", "File added")); renderPage(); };
+    rd.readAsDataURL(f);
+  } else if (el.id === "st_import" || el.id === "st_importparts") {
     const f = el.files && el.files[0]; if (!f) return; const parts = el.id === "st_importparts";
     const rd = new FileReader();
     rd.onload = () => {
@@ -185,7 +221,7 @@ document.addEventListener("input", (e) => {
   if (el.id === "st_q") { STORY.q = el.value; STORY.limit = 60; renderPage("st_q"); }
   else if (el.id === "st_time") {
     const s = stCur(); if (!s) return; STORY.time = Number(el.value) || 0;
-    const f = document.getElementById("stFrame"); if (f) f.innerHTML = stFrameHTML(storyFrameAt(s, STORY.time, STORY.branch));
+    const f = document.getElementById("stFrame"); if (f) f.innerHTML = stFrameHTML(s, storyFrameAt(s, STORY.time, STORY.branch));
   }
 });
 document.addEventListener("dragstart", (e) => { const c = e.target.closest && e.target.closest("[data-cid]"); if (!c) return; STORY.drag = c.dataset.cid; try { e.dataTransfer.setData("text/plain", STORY.drag); e.dataTransfer.effectAllowed = "move"; } catch (x) {} });
@@ -199,4 +235,28 @@ document.addEventListener("drop", (e) => {
   const r = storyMerge(s, t.dataset.cid, from);
   if (!r.ok) { s.versions.pop(); toast(stReason(r.reason), "err"); return; }
   DB.save(); toast(L("اندمجوا", "Merged")); renderPage();
+});
+
+/* drawing pad: pointer events on the canvas; the pad is reset whenever the page redraws */
+document.addEventListener("pointerdown", (e) => {
+  const cv = e.target && e.target.id === "st_pad" ? e.target : null;
+  if (cv) {
+    const r = cv.getBoundingClientRect(), k = cv.width / r.width, ctx = cv.getContext("2d");
+    STORY.pad = { cv, ctx, k, rx: r.left, ry: r.top }; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = stVal("st_ink") || "#1a1a2e"; ctx.lineWidth = Number(stVal("st_brush")) || 4;
+    ctx.beginPath(); const x = (e.clientX - r.left) * k, y = (e.clientY - r.top) * k; ctx.moveTo(x, y); ctx.lineTo(x + 0.01, y + 0.01); ctx.stroke(); STORY.padInk = true; return;
+  }
+  const bar = e.target.closest && e.target.closest("[data-tl]");
+  if (bar) { const tr = bar.parentNode; STORY.bar = { bar, id: bar.dataset.tl, x0: e.clientX, start0: Number(bar.dataset.start), w: tr.getBoundingClientRect().width, end: Number(tr.dataset.end) || 10, moved: false, start: Number(bar.dataset.start) }; e.preventDefault(); }
+});
+document.addEventListener("pointermove", (e) => {
+  if (STORY.pad) { const p = STORY.pad; p.ctx.lineTo((e.clientX - p.rx) * p.k, (e.clientY - p.ry) * p.k); p.ctx.stroke(); return; }
+  const b = STORY.bar; if (!b) return;
+  const dir = document.documentElement.getAttribute("dir") === "rtl" ? -1 : 1;
+  const dt = Math.round((e.clientX - b.x0) * dir / Math.max(1, b.w) * b.end); const st = Math.max(0, b.start0 + dt);
+  if (st !== b.start) { b.start = st; b.moved = true; b.bar.style.insetInlineStart = (st / b.end * 100) + "%"; }
+});
+document.addEventListener("pointerup", () => {
+  if (STORY.pad) { STORY.pad = null; return; }
+  const b = STORY.bar; STORY.bar = null; if (!b) return;
+  const s = stCur(); if (b.moved && s && storyCan(s, Tenancy.user.id, "write")) { storyMoveItem(s, b.id, b.start); DB.save(); renderPage(); }
 });
