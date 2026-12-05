@@ -265,7 +265,7 @@ function renderBell() {
 /* ---------------- render + wiring ---------------- */
 /* Code-split bundles: the OR screens and their maths are fetched the first time
    the OR route is opened, so the first paint never pays for them. */
-const LAZY_BUNDLES = { or: "assets/app.or.js", ledger: "assets/app.ledger.js", hr: "assets/app.hr.js", calendar: "assets/app.cal.js", automation: "assets/app.auto.js", risk: "assets/app.risk.js", intel: "assets/app.intel.js", twin: "assets/app.twin.js", continuity: "assets/app.continuity.js", story: "assets/app.story.js", team: "assets/app.team.js" };
+const LAZY_BUNDLES = { or: "assets/app.or.js", ledger: "assets/app.ledger.js", hr: "assets/app.hr.js", calendar: "assets/app.cal.js", automation: "assets/app.auto.js", risk: "assets/app.risk.js", intel: "assets/app.intel.js", twin: "assets/app.twin.js", continuity: "assets/app.continuity.js", story: "assets/app.story.js", team: "assets/app.team.js", pcal: "assets/app.pcal.js" };
 const LAZY_LOADED = {};
 function bundleReady(name) {
   if (!LAZY_BUNDLES[name] || LAZY_LOADED[name]) return true;
@@ -280,6 +280,7 @@ function bundleReady(name) {
   if (name === "continuity") return typeof viewContinuity === "function";
   if (name === "team") return typeof viewTeam === "function";
   if (name === "story") return typeof viewStoryMode === "function";
+  if (name === "pcal") return typeof viewPcal === "function";
   return true;
 }
 function loadBundle(name, cb) {
@@ -327,11 +328,12 @@ function renderPage(focusId) {
     story: () => (typeof viewStoryMode === "function" ? viewStoryMode() : ""),
     continuity: () => (typeof viewContinuity === "function" ? viewContinuity() : ""),
     team: () => (typeof viewTeam === "function" ? viewTeam() : ""),
+    pcal: () => (typeof viewPcal === "function" ? viewPcal() : ""),
     ledger: () => (typeof viewLedger === "function" ? viewLedger(r.p1) : "")
   };
   const page = document.getElementById("page");
   if (!page) return;
-  page.innerHTML = (views[r.name] || viewDashboard)();
+  page.innerHTML = nxStarted() ? (nxStarted() === "demo" ? demoChip() : "") + (views[r.name] || viewDashboard)() : viewStart();
   const note = moduleNote(r.name);
   if (note) {
     const head = page.querySelector(".page-head");
@@ -371,6 +373,11 @@ document.addEventListener("click", (e) => {
   else if (act === "setlang") setLang(tgt.dataset.v);
   else if (act === "settheme") setTheme(tgt.dataset.v);
   else if (act === "bell") { const pop = document.getElementById("bellPop"); pop.classList.toggle("hide"); renderBell(); }
+  else if (act === "start-mine" || act === "start-demo") {
+    if (act === "start-mine") Tenancy.collections.forEach((c) => { if (Array.isArray(DB.data[c])) DB.data[c] = []; });
+    nxStart(act === "start-demo" ? "demo" : "mine"); DB.flush(); renderPage();
+  }
+  else if (act === "demo-clear") confirmDialog(L("تمسح المثال؟", "Clear the sample?"), L("هيشيل بيانات المثال كلها ويسيب الشركة والإعدادات واللغة زي ما هي، وتقدر ترجّعه من الإعدادات في أي وقت.", "This removes the sample rows and keeps the company, the settings and the language as they are. You can restore it from Settings at any time."), () => { Tenancy.collections.forEach((c) => { if (Array.isArray(DB.data[c])) DB.data[c] = []; }); nxStart("mine"); DB.flush(); toast(L("المنصة فاضية، ابدأ", "The platform is empty, go ahead")); renderPage(); });
   else if (act === "new") openRecordForm(tgt.dataset.schema);
   else if (act === "edit") openRecordForm(tgt.dataset.schema, tgt.dataset.id);
   else if (act === "del") deleteRecord(tgt.dataset.schema, tgt.dataset.id);
