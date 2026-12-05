@@ -3922,7 +3922,7 @@ function renderBell() {
 /* ---------------- render + wiring ---------------- */
 /* Code-split bundles: the OR screens and their maths are fetched the first time
    the OR route is opened, so the first paint never pays for them. */
-const LAZY_BUNDLES = { or: "assets/app.or.js?v=d66cb400", ledger: "assets/app.ledger.js?v=3db8318a", hr: "assets/app.hr.js?v=7f949b38", calendar: "assets/app.cal.js?v=b7eecd50", automation: "assets/app.auto.js?v=2fb0d8ee", risk: "assets/app.risk.js?v=02561469", intel: "assets/app.intel.js?v=24a85fa6", twin: "assets/app.twin.js?v=c9f79355", continuity: "assets/app.continuity.js?v=f265c94f", story: "assets/app.story.js?v=3345b331", team: "assets/app.team.js?v=06e615c9" };
+const LAZY_BUNDLES = { or: "assets/app.or.js?v=d66cb400", ledger: "assets/app.ledger.js?v=3db8318a", hr: "assets/app.hr.js?v=7f949b38", calendar: "assets/app.cal.js?v=b7eecd50", automation: "assets/app.auto.js?v=2fb0d8ee", risk: "assets/app.risk.js?v=02561469", intel: "assets/app.intel.js?v=24a85fa6", twin: "assets/app.twin.js?v=c9f79355", continuity: "assets/app.continuity.js?v=f265c94f", story: "assets/app.story.js?v=934761ed", team: "assets/app.team.js?v=06e615c9" };
 const LAZY_LOADED = {};
 function bundleReady(name) {
   if (!LAZY_BUNDLES[name] || LAZY_LOADED[name]) return true;
