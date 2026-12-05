@@ -130,6 +130,11 @@ function icon(name, size) {
 }
 
 /* ---------------- toasts ---------------- */
+/* first run: the platform opens empty and asks how to start. The answer is a
+   device setting, so a restored backup never decides it for the next device. */
+function nxStart(v) { try { localStorage.setItem("nexora.started", v); } catch (e) {} }
+function nxStarted() { try { return localStorage.getItem("nexora.started") || ""; } catch (e) { return "mine"; } }
+
 function toast(msg, kind) {
   let host = document.getElementById("toasts");
   if (!host) { host = document.createElement("div"); host.id = "toasts"; host.className = "toasts"; host.setAttribute("role", "status"); host.setAttribute("aria-live", "polite"); document.body.appendChild(host); }
