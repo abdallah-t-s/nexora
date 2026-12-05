@@ -186,52 +186,6 @@ function viewBI() {
       ], b.abc, { empty: t("common.no_data"), icon: "box" })) + "</div>";
 }
 
-/* ---------------- digital twin ---------------- */
-/* The collection field shows the historical rate rounded to one decimal. While the
-   user has not changed it, the exact rate is used, so "no change" really is the baseline. */
-function twinCollect(rate) {
-  const exact = twinBaseline().collectionRate * 100;
-  const el = document.getElementById("twin_collect"); if (!el) return exact;
-  const v = Number(el.value); if (isNaN(v)) return exact;
-  return v === rate ? exact : v;
-}
-function twinInputs() {
-  const g = (id, def) => { const el = document.getElementById(id); const v = el ? Number(el.value) : def; return isNaN(v) ? def : v; };
-  const rate = Number((twinBaseline().collectionRate * 100).toFixed(1));
-  return { price: g("twin_price", 0) / 100, growth: g("twin_growth", 0) / 100, expense: g("twin_expense", 0) / 100, collect: twinCollect(rate) / 100, months: g("twin_months", 6) };
-}
-function twinOutHTML(p) {
-  const r = twinRun(p); const lab = []; for (let i = 1; i <= r.months; i++) lab.push(L("ش" + i, "M" + i));
-  const money = (v) => fmtMoney(v, true);
-  const be = (m) => m ? L("الشهر " + m, "Month " + m) : L("مش في المدى ده", "not within range");
-  return '<div class="grid g4">' +
-      kpi(L("صافي التدفق (الأساس)", "Net cash flow (baseline)"), money(r.baseline.total), L("خلال " + r.months + " شهر", "over " + r.months + " months")) +
-      kpi(L("صافي التدفق (السيناريو)", "Net cash flow (scenario)"), money(r.scenario.total), L("خلال " + r.months + " شهر", "over " + r.months + " months")) +
-      kpi(L("الفرق", "Difference"), (r.delta >= 0 ? "+" : "") + money(r.delta), L("السيناريو ناقص الأساس", "scenario minus baseline")) +
-      kpi(L("نقطة التعادل التراكمي", "Cumulative break-even"), be(r.breakEven), L("الأساس: ", "Baseline: ") + be(r.baselineBreakEven)) +
-    "</div>" +
-    '<div style="margin-top:16px">' + card(L("صافي التدفق التراكمي", "Cumulative net cash flow"), "",
-      lineChart([{ name: L("الأساس", "Baseline"), color: "#00C9E8", points: r.baseline.cumulative }, { name: L("السيناريو", "Scenario"), color: "#7545E8", points: r.scenario.cumulative }], lab) +
-      legend([{ label: L("الأساس", "Baseline"), color: "#00C9E8" }, { label: L("السيناريو", "Scenario"), color: "#7545E8" }])) + "</div>";
-}
-function viewTwin() {
-  const b = twinBaseline(); const money = (v) => fmtMoney(v, true);
-  const field = (id, label, val, step) => '<label class="stack" style="gap:6px"><span class="label">' + esc(label) + '</span><input id="' + id + '" class="input" type="number" step="' + (step || 1) + '" value="' + val + '"></label>';
-  return '<div class="page-head"><div><h1>' + esc(L("التوأم الرقمي للأعمال", "Business digital twin")) + '</h1><p class="sub">' + esc(L("نموذج شهري بسيط لتدفقك النقدي. غيّر العوامل وشوف الأثر محسوبًا.", "A simple monthly model of your cash flow. Change the levers and read the computed effect.")) + "</p></div></div>" +
-    card(L("العوامل", "Levers"), L("القيم بالنسبة المئوية. صفر معناها من غير تغيير.", "Values in percent. Zero means no change."),
-      '<div class="grid g4" style="gap:14px">' +
-        field("twin_price", L("تغيير السعر %", "Price change %"), 0) + field("twin_growth", L("نمو الحجم شهريًا %", "Volume growth per month %"), 0) +
-        field("twin_expense", L("تغيير المصروفات %", "Expense change %"), 0) + field("twin_collect", L("نسبة تحصيل المستحقات خلال 3 شهور %", "Share of open receivables collected in 3 months %"), Number((b.collectionRate * 100).toFixed(1)), 0.1) +
-      "</div>" + '<div style="margin-top:12px;max-width:220px">' + field("twin_months", L("عدد الشهور", "Months"), 6) + "</div>") +
-    '<div id="twinOut" style="margin-top:16px">' + twinOutHTML(twinInputs()) + "</div>" +
-    '<div style="margin-top:16px">' + card(L("الافتراضات", "Assumptions"), "", '<div class="stack" style="gap:8px;font-size:12.5px;color:var(--text-soft)">' +
-      [L("الأساس: متوسط آخر 3 شهور. إيراد محصّل " + money(b.revenue) + " ومصروفات " + money(b.expenses) + " شهريًا.", "Baseline: average of the last 3 months. Collected revenue " + money(b.revenue) + " and expenses " + money(b.expenses) + " per month."),
-       L("المصروفات المتغيرة (أجهزة وخدمات وسفر) = " + Math.round(b.variableShare * 100) + "% من المصروفات وتتحرك مع الحجم، والباقي ثابت. ده افتراض مني مش من بياناتك.", "Variable costs (hardware, services, travel) are " + Math.round(b.variableShare * 100) + "% of expenses and move with volume, the rest is fixed. That grouping is an assumption, not in your data."),
-       L("المستحقات المفتوحة " + money(b.outstanding) + " بتتحصّل بالتساوي على 3 شهور بالنسبة اللي تحددها. الأساس بيستخدم نسبة تحصيلك التاريخية (" + Math.round(b.collectionRate * 100) + "%).", "Open receivables of " + money(b.outstanding) + " are collected evenly over 3 months at the share you set. The baseline uses your historical collection rate (" + Math.round(b.collectionRate * 100) + "%)."),
-       L("مفيش موسمية ولا سوق ولا ضرائب. ده نموذج لقرار مبدئي مش توقع.", "No seasonality, market or tax. It supports a first decision and is not a forecast.")
-      ].map((x) => '<div class="row" style="gap:9px;align-items:flex-start"><span style="color:var(--cyan)">' + icon("chevronLeft", 14) + "</span><span>" + esc(x) + "</span></div>").join("") + "</div>") + "</div>";
-}
-
 /* ---------------- settings ---------------- */
 function viewSettings() {
   const d = DB.data;
@@ -311,7 +265,7 @@ function renderBell() {
 /* ---------------- render + wiring ---------------- */
 /* Code-split bundles: the OR screens and their maths are fetched the first time
    the OR route is opened, so the first paint never pays for them. */
-const LAZY_BUNDLES = { or: "assets/app.or.js", ledger: "assets/app.ledger.js", hr: "assets/app.hr.js", calendar: "assets/app.cal.js", automation: "assets/app.auto.js", risk: "assets/app.risk.js", intel: "assets/app.intel.js" };
+const LAZY_BUNDLES = { or: "assets/app.or.js", ledger: "assets/app.ledger.js", hr: "assets/app.hr.js", calendar: "assets/app.cal.js", automation: "assets/app.auto.js", risk: "assets/app.risk.js", intel: "assets/app.intel.js", twin: "assets/app.twin.js" };
 const LAZY_LOADED = {};
 function bundleReady(name) {
   if (!LAZY_BUNDLES[name] || LAZY_LOADED[name]) return true;
@@ -322,6 +276,7 @@ function bundleReady(name) {
   if (name === "automation") return typeof viewAutomation === "function";
   if (name === "risk") return typeof viewRisk === "function";
   if (name === "intel") return typeof viewIntel === "function";
+  if (name === "twin") return typeof viewTwin === "function";
   return true;
 }
 function loadBundle(name, cb) {
@@ -365,7 +320,7 @@ function renderPage(focusId) {
     dashboard: viewDashboard, crm: () => (r.p1 === "customer" ? viewCustomer(r.p2) : viewCRM(r.p1)), projects: () => viewProjects(r.p1, r.p2),
     tasks: viewTasks, finance: () => viewFinance(r.p1), hr: () => (typeof viewHR === "function" ? viewHR(r.p1) : ""), inventory: viewInventory,
     or: () => viewOR(r.p1), personal: () => viewPersonal(r.p1),
-    ai: viewAI, bi: viewBI, twin: viewTwin, automation: () => (typeof viewAutomation === "function" ? viewAutomation() : ""), risk: () => (typeof viewRisk === "function" ? viewRisk() : ""), intel: () => (typeof viewIntel === "function" ? viewIntel() : ""), settings: viewSettings, calendar: () => (typeof viewCalendar === "function" ? viewCalendar() : ""), knowledge: viewKnowledge,
+    ai: viewAI, bi: viewBI, twin: () => (typeof viewTwin === "function" ? viewTwin() : ""), automation: () => (typeof viewAutomation === "function" ? viewAutomation() : ""), risk: () => (typeof viewRisk === "function" ? viewRisk() : ""), intel: () => (typeof viewIntel === "function" ? viewIntel() : ""), settings: viewSettings, calendar: () => (typeof viewCalendar === "function" ? viewCalendar() : ""), knowledge: viewKnowledge,
     ledger: () => (typeof viewLedger === "function" ? viewLedger(r.p1) : "")
   };
   const page = document.getElementById("page");
@@ -533,7 +488,7 @@ document.addEventListener("input", (e) => {
   else if (el.id === "crmQ") { UI.crmQ = el.value; renderPage("crmQ"); }
   else if (el.id === "gsearch") { renderSearch(el.value); }
   else if (el.id === "knQ") { UI.knQ = el.value; renderPage("knQ"); }
-  else if (el.id && el.id.indexOf("twin_") === 0) { const o = document.getElementById("twinOut"); if (o) o.innerHTML = twinOutHTML(twinInputs()); }
+  else if (el.id && el.id.indexOf("twin_") === 0) { const o = document.getElementById("twinOut"); if (o && typeof twinOutHTML === "function") o.innerHTML = twinOutHTML(twinInputs()); }
 });
 
 async function init() {
