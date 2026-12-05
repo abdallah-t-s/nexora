@@ -12,6 +12,9 @@ ok("HR: today's register lists every active employee", qa("[data-hr='today'] tbo
 ok("HR: the 30-day summary lists every active employee", qa("[data-hr='sum'] tbody tr").length === hrActive, qa("[data-hr='sum'] tbody tr").length + " vs " + hrActive);
 
 const hrEmp = ev("DB.data.employees[0].id");
+/* the demo register may already carry a row for that day (it is seeded up to today),
+   so the day is cleared first and the count is taken after the clear */
+ev(`(function(){DB.data.attendance=(DB.data.attendance||[]).filter(function(a){return !(a.empId==='${hrEmp}'&&a.date==='2026-12-06')});DB.save();return 1;})()`);
 const hrAttBefore = ev("(DB.data.attendance||[]).length");
 const hrFirst = JSON.parse(ev(`JSON.stringify(checkIn('${hrEmp}','09:12','2026-12-06'))`));
 ok("HR: a check-in on a working day is recorded", hrFirst.ok === true && hrFirst.record.date === "2026-12-06", JSON.stringify(hrFirst).slice(0, 80));
