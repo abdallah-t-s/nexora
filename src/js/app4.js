@@ -266,7 +266,7 @@ function renderBell() {
 /* ---------------- render + wiring ---------------- */
 /* Code-split bundles: the OR screens and their maths are fetched the first time
    the OR route is opened, so the first paint never pays for them. */
-const LAZY_BUNDLES = { or: "assets/app.or.js", ledger: "assets/app.ledger.js", hr: "assets/app.hr.js", calendar: "assets/app.cal.js", automation: "assets/app.auto.js", risk: "assets/app.risk.js", intel: "assets/app.intel.js", twin: "assets/app.twin.js", continuity: "assets/app.continuity.js", story: "assets/app.story.js", team: "assets/app.team.js", pcal: "assets/app.pcal.js", docs: "assets/app.docs.js", companies: "assets/app.team.js", search: "assets/app.search.js", notifications: "assets/app.notifications.js" };
+const LAZY_BUNDLES = { or: "assets/app.or.js", ledger: "assets/app.ledger.js", hr: "assets/app.hr.js", calendar: "assets/app.cal.js", automation: "assets/app.auto.js", risk: "assets/app.risk.js", intel: "assets/app.intel.js", twin: "assets/app.twin.js", continuity: "assets/app.continuity.js", story: "assets/app.story.js", team: "assets/app.team.js", pcal: "assets/app.pcal.js", docs: "assets/app.docs.js", companies: "assets/app.team.js", search: "assets/app.search.js", notifications: "assets/app.notifications.js", plans: "assets/app.plans.js" };
 const LAZY_LOADED = {};
 function bundleReady(name) {
   if (!LAZY_BUNDLES[name] || LAZY_LOADED[name]) return true;
@@ -337,10 +337,20 @@ function renderPage(focusId) {
     companies: () => (typeof viewCompanies === "function" ? viewCompanies() : ""),
     search: () => (typeof viewSearch === "function" ? viewSearch() : ""),
     notifications: () => (typeof viewNotifications === "function" ? viewNotifications() : ""),
+    plans: () => (typeof viewPlans === "function" ? viewPlans() : ""),
     ledger: () => (typeof viewLedger === "function" ? viewLedger(r.p1) : "")
   };
   const page = document.getElementById("page");
   if (!page) return;
+  /* a module the current plan does not include refuses to open and points at the plans */
+  const planMods = (DB.data && DB.data.plan && DB.data.plan.modules) || null;
+  if (planMods && planMods.indexOf(r.name) === -1) {
+    page.innerHTML = '<div class="card" style="padding:18px;max-width:560px"><b>' + esc(L("الوحدة دي مش في خطتك", "This module is not in your plan")) +
+      '</b><div class="small muted" style="margin-top:8px">' + esc(t("nav." + r.name)) +
+      '</div><a class="btn btn-primary btn-sm" style="margin-top:12px;display:inline-block" href="#/plans">' + esc(L("شوف الخطط", "See plans")) + "</a></div>";
+    document.querySelectorAll(".nav-item").forEach((a) => { const on = a.dataset.nav === r.name; a.classList.toggle("is-active", on); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+    return;
+  }
   page.innerHTML = nxStarted() ? (nxStarted() === "demo" ? demoChip() : "") + (views[r.name] || viewDashboard)() : viewStart();
   const note = moduleNote(r.name);
   if (note) {
