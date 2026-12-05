@@ -85,6 +85,8 @@ smCv.dispatchEvent(smPtr("pointerdown", 90, 60));
 D().dispatchEvent(smPtr("pointerup", 90, 60));
 const smTextPix = smPixOf();
 ok("Media: the text tool writes the typed text on the pad", smTextPix > smBeforeText + 40, smTextPix + " vs " + smBeforeText);
+const smTextLeft = ev("(function(){var c=document.getElementById('st_pad');var k=c.width/c.getBoundingClientRect().width;var d=c.getContext('2d').getImageData(Math.round(92*k),Math.round(50*k),Math.round(30*k),Math.round(20*k)).data;var n=0;for(var i=3;i<d.length;i+=4)if(d[i]>0)n++;return n;})()");
+ok("Media: the typed text starts at the click point instead of running off the edge", smTextLeft > 10, smTextLeft);
 click("[data-act='st-padundo']");
 ok("Media: undo removes the text and keeps the rectangle", smPixOf() === smRectPix, smPixOf() + " vs " + smRectPix);
 setv("#st_tool", "free");
