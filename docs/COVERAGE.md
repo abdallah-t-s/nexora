@@ -14,7 +14,7 @@ statuses only:
 | 1. Business Operating System | Working for the core modules, Limited for the rest | `app.js`, `app2.js` |
 | 2. AI Intelligence System | Limited: a local engine, no model | `insights.js`, `app4.js` (AI screen) |
 | 3. Operations Research & Optimization | Working: 12 models | `or.js`, `app3.js` |
-| 4. Automation & Integration | Limited: three local rules; the rest needs a server | `app4.js` (Automation) |
+| 4. Automation & Integration | Working for the local rule engine, Limited for the rest | `auto.js` (its own bundle) |
 | 5. Personal Life Operating System | Working for the core, Limited for the rest | `app.js` (Personal) |
 | 6. Intelligence & Ecosystem | Limited: BI, twin, prediction; the rest needs a server | `twin.js`, `app4.js` |
 
@@ -28,10 +28,10 @@ statuses only:
 | 4.4 | Project Management | Working | List, overview, Gantt, tasks, and a dependency schedule computed locally: forward and backward pass over task deps, earliest start and finish, slack per task, the critical path, and a reported loop instead of a silent one. Templates, multi-project planning and team sharing need a server | domain.js (scheduleProject), app.js (Schedule tab), 24-project-schedule.js |
 | 4.5 | Tasks & Workflow | Working | Full CRUD, filters, inline status |
 | 4.6 | Finance & Accounting | Working for the ledger | Invoices, expenses, cash flow, collection rate, and a real double-entry ledger: every invoice posts receivable against revenue, every payment posts cash against receivable, every expense posts operating cost against cash. The trial balance, profit and loss and balance sheet are all derived from those postings, an entry that does not balance is refused, and the ledger screen loads as its own bundle. An editable chart of accounts, a tax engine and payment collection need a server | `ledger.js`, `app5.js`, `26-ledger.js`, `tests/run.js` (ledger block) |
-| 4.7 | HR | Working for the register | Employees, departments, salaries, performance, a daily attendance register (check-in, check-out, hours worked, late arrivals, and absence computed against the working days in the range), and leave requests with approve or reject and a pro-rata accrued balance counted in working days. Friday and Saturday are the weekend. A payroll run with tax and insurance, and approvals between real signed-in users, need a server | `domain.js` (attendanceStats, leaveBalance, checkIn, decideLeave), `app2.js` (viewHR), `27-hr.js` |
+| 4.7 | HR | Working for the register | Employees, departments, salaries, performance, a daily attendance register (check-in, check-out, hours worked, late arrivals, and absence computed against the working days in the range), and leave requests with approve or reject and a pro-rata accrued balance counted in working days. Friday and Saturday are the weekend. A payroll run with tax and insurance, and approvals between real signed-in users, need a server | `domain.js` (attendanceStats, leaveBalance, checkIn, decideLeave), `app6.js` (viewHR, its own bundle), `27-hr.js` |
 | 4.8 | Inventory | Working for purchasing | Items, reorder points, stock value, EOQ and reorder point per item, a reorder plan that raises the suggested quantity to EOQ when the cost inputs exist, purchase orders drafted from that plan, and receiving that is the only path that moves stock (a second receive is refused). Warehouse transfers and outside supplier integrations need a server | `domain.js` (reorderPlan, receivePurchase), `app2.js` (purchase card), `25-purchases.js` |
 | 4.9 | Operations Management | Needs a server | Process data comes from outside systems; the optimisation side is the OR centre |
-| 4.10 | Documents & Knowledge | Needs a server | Needs file storage and indexing |
+| 4.10 | Documents & Knowledge | Limited | Working locally: a notes module with tags, pinning and full-text search over note bodies, kept in this browser, plus the global search over every record. The same limits as 13: no document upload, no file storage, no shared or indexed knowledge base - those need a server | `app4.js` (viewKnowledge), `app.js` (topbar search) |
 | 4.11 | Communication & Collaboration | Needs a server | Needs accounts and messaging |
 | 4.12 | Calendar & Scheduling | Working for local scheduling | A month view of task, invoice and project dates plus real appointments with a date, a start and an end. Two appointments on the same day may not overlap: the form refuses a clash instead of saving it, and the rule is one function shared by the screen and the tests. A shared calendar and Google Calendar sync need a server and accounts | `domain.js` (appointmentConflicts), `app7.js` (viewCalendar), `28-calendar.js` |
 | 4.13 | Customer Portal | Needs a server | Needs accounts and access control |
@@ -64,7 +64,7 @@ Not built: 6.4 non-linear programming, 6.16 the AI-plus-optimisation hybrid (nee
 
 | § | Module | Status | Notes |
 | --- | --- | --- | --- |
-| 7.1 | No-code automation studio | Limited | Three local rules with switches and a run log; no visual builder |
+| 7.1 | No-code automation studio | Working | A rule builder over the real data model: 8 conditions and 3 actions, each rule showing how many records it matches right now, a run log with created / changed / skipped, and a marker so a second run never duplicates. Background runs, scheduling and webhooks need a server |
 | 7.2 | Workflow engine | Needs a server | Needs background execution |
 | 7.3 | API platform | Needs a server | The seam is `API` in `api.js` |
 | 7.4 | Webhooks & events | Needs a server | |
@@ -104,9 +104,9 @@ assistant (the same local engine). Not built: 8.7 learning and knowledge (needs 
 
 ## Totals
 
-- Working: 17 modules or systems.
+- Working: 18 modules or systems.
 - Limited: 10, each with its ceiling stated on screen and in `MODULE_STATE`.
-- Needs a server: 17, each named as not built rather than mocked.
+- Needs a server: 16, each named as not built rather than mocked.
 
 The honest summary: the business core, the operations-research engine, the local intelligence
 layer and the personal space are real and tested. Everything that needs accounts, outside data
