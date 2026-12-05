@@ -92,7 +92,7 @@ and the backup carries both.
 | 8.2 | Personal tasks | Working | Same CRUD, filters and tests as the business task module |
 | 8.3 | Goals & planning | Working | On the personal store |
 | 8.4 | Habit management | Working | On the personal store |
-| 8.5 | Personal calendar | Limited | Dates only; reminders and recurring rules need a server |
+| 8.5 | Personal calendar | Working | A month grid that starts on Saturday, events with a date and a start and end time, clash detection marked on the day and on the month, a day agenda that also lists the personal tasks due that day, and moving an event a day. Events live in the personal store and travel in the backup. A reminder that fires while the app is closed needs a server, and the screen says so |
 | 8.6 | Personal finance | Working | On the personal store, separate from the business ledger |
 | 8.7 | Learning & knowledge | Needs a server | Not built; no placeholder screen exists |
 | 8.8 | Personal AI assistant | Limited | The same local engine as 5.1, on personal data; a model needs a server |
@@ -129,11 +129,11 @@ Counted over the 75 numbered modules in the specification (sections 4 to 9, then
 systems 10 to 15). `python3 docs/count_coverage.py` derives these numbers from the tables above,
 `--check` fails if they drift from it, and the build runs that check.
 
-- Working: 35 modules (47%).
-- Limited: 12, each with its ceiling stated on screen and in `MODULE_STATE`.
+- Working: 36 modules (48%).
+- Limited: 11, each with its ceiling stated on screen and in `MODULE_STATE`.
 - Needs a server: 28, each named as not built rather than mocked.
 
-Separately, the app has 22 screens, and each one states its own status in `MODULE_STATE`: 9
+Separately, the app has 23 screens, and each one states its own status in `MODULE_STATE`: 10
 complete and 13 limited. That is a per-screen count, not the per-module count above.
 
 The honest summary: the business core, the operations-research engine, the local intelligence
