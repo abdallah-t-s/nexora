@@ -1111,18 +1111,21 @@ const Store = {
   },
   add(coll, rec) {
     if (!this.allow("write")) return null;
+    if (typeof nxStarted === "function" && nxStarted() === "demo") nxStart("mine");
     if (!Array.isArray(this.data[coll])) this.data[coll] = [];
     if (typeof Tenancy !== "undefined") Tenancy.stamp(rec);
     this.data[coll].unshift(rec); this.flush(); return rec;
   },
   update(coll, id, patch) {
     if (!this.allow("write")) return false;
+    if (typeof nxStarted === "function" && nxStarted() === "demo") nxStart("mine");
     const list = this.data[coll]; const i = list.findIndex((x) => x.id === id);
     if (i > -1) { list[i] = Object.assign({}, list[i], patch); this.flush(); }
     return i > -1;
   },
   remove(coll, id) {
     if (!this.allow("delete")) return false;
+    if (typeof nxStarted === "function" && nxStarted() === "demo") nxStart("mine");
     const list = this.data[coll]; const i = list.findIndex((x) => x.id === id);
     if (i > -1) { list.splice(i, 1); this.flush(); }
     return i > -1;
@@ -1130,7 +1133,7 @@ const Store = {
 
   reset() {
     if (!this.allow("reset")) return false;
-    this.data = seedDB(); this._ensure(); this.personal = seedPersonal();
+    this.data = seedDB(); this._ensure(); if (typeof Tenancy !== "undefined") Tenancy.applyTo(this.data); this.personal = seedPersonal();
     this._dirty = { business: true, personal: true };
     this.persistNow();
     this.emit();
@@ -2195,6 +2198,11 @@ function icon(name, size) {
 }
 
 /* ---------------- toasts ---------------- */
+/* first run: the platform opens empty and asks how to start. The answer is a
+   device setting, so a restored backup never decides it for the next device. */
+function nxStart(v) { try { localStorage.setItem("nexora.started", v); } catch (e) {} }
+function nxStarted() { try { return localStorage.getItem("nexora.started") || ""; } catch (e) { return "mine"; } }
+
 function toast(msg, kind) {
   let host = document.getElementById("toasts");
   if (!host) { host = document.createElement("div"); host.id = "toasts"; host.className = "toasts"; host.setAttribute("role", "status"); host.setAttribute("aria-live", "polite"); document.body.appendChild(host); }
@@ -3253,6 +3261,19 @@ function deleteRecord(schemaKey, id) {
 
 /* computed helpers live in domain.js */
 
+function demoChip() {
+  return '<div class="note" style="margin-bottom:10px">' + icon("alert", 15) + "<span>" + esc(L("اللي بتشوفه ده مثال جاهز، مش بياناتك.", "What you see is a ready example, not your data.")) +
+    '</span><button class="btn btn-ghost btn-sm" style="margin-inline-start:8px" data-act="demo-clear">' + esc(L("امسح المثال وابدأ ببياناتي", "Clear the sample and start with my data")) + "</button></div>";
+}
+
+/* ---------------- first run ---------------- */
+function viewStart() {
+  return '<div class="page-head"><div><div class="card-title">' + esc(L("أهلاً في نيكسورا", "Welcome to NEXORA")) + '</div>' +
+    '<div class="card-sub">' + esc(L("المنصة شغالة على جهازك وبياناتك مش بتطلع منه. ابدأ ببياناتك الحقيقية، أو شوف مثال جاهز الأول وامسحه وقت ما تحب.", "The platform runs on your device and your data never leaves it. Start with your own data, or look at a ready example first and clear it whenever you like.")) + "</div></div></div>" +
+    '<div class="row" style="gap:10px;flex-wrap:wrap"><button class="btn btn-primary" data-act="start-mine">' + esc(L("ابدأ ببياناتي", "Start with my data")) + "</button>" +
+    '<button class="btn btn-ghost" data-act="start-demo">' + esc(L("شوف مثال جاهز", "See a ready example")) + "</button></div>";
+}
+
 /* ---------------- dashboard ---------------- */
 function kpi(label, value, foot, trend, spark) {
   return '<div class="kpi"><div class="kpi-label">' + esc(label) + '</div><div class="kpi-val num">' + value + "</div>" +
@@ -4023,7 +4044,7 @@ function renderPage(focusId) {
   };
   const page = document.getElementById("page");
   if (!page) return;
-  page.innerHTML = (views[r.name] || viewDashboard)();
+  page.innerHTML = nxStarted() ? (nxStarted() === "demo" ? demoChip() : "") + (views[r.name] || viewDashboard)() : viewStart();
   const note = moduleNote(r.name);
   if (note) {
     const head = page.querySelector(".page-head");
@@ -4063,6 +4084,11 @@ document.addEventListener("click", (e) => {
   else if (act === "setlang") setLang(tgt.dataset.v);
   else if (act === "settheme") setTheme(tgt.dataset.v);
   else if (act === "bell") { const pop = document.getElementById("bellPop"); pop.classList.toggle("hide"); renderBell(); }
+  else if (act === "start-mine" || act === "start-demo") {
+    if (act === "start-mine") Tenancy.collections.forEach((c) => { if (Array.isArray(DB.data[c])) DB.data[c] = []; });
+    nxStart(act === "start-demo" ? "demo" : "mine"); DB.flush(); renderPage();
+  }
+  else if (act === "demo-clear") confirmDialog(L("تمسح المثال؟", "Clear the sample?"), L("هيشيل بيانات المثال كلها ويسيب الشركة والإعدادات واللغة زي ما هي، وتقدر ترجّعه من الإعدادات في أي وقت.", "This removes the sample rows and keeps the company, the settings and the language as they are. You can restore it from Settings at any time."), () => { Tenancy.collections.forEach((c) => { if (Array.isArray(DB.data[c])) DB.data[c] = []; }); nxStart("mine"); DB.flush(); toast(L("المنصة فاضية، ابدأ", "The platform is empty, go ahead")); renderPage(); });
   else if (act === "new") openRecordForm(tgt.dataset.schema);
   else if (act === "edit") openRecordForm(tgt.dataset.schema, tgt.dataset.id);
   else if (act === "del") deleteRecord(tgt.dataset.schema, tgt.dataset.id);
