@@ -304,6 +304,16 @@ function viewKnowledge() {
   }).join("") + "</div>" : emptyState(t("kn.empty"), t("kn.sub"), "book");
   return head + toolbar + list;
 }
+/* The company record is seeded with the sample brand so the example looks like a real business.
+   Once the sample is gone the name must not stay: an empty platform showing someone else's
+   company name is placeholder data presented as real. Reset it to the neutral default. */
+function resetCompanyIdentity() {
+  if (!DB.data) return;
+  const c = DB.data.company || {};
+  DB.data.company = { id: c.id || (typeof Tenancy !== "undefined" ? Tenancy.company.id : "cmp_nexora_001"), name: "NEXORA", nameEn: "NEXORA" };
+  if (c.owner_id) DB.data.company.owner_id = c.owner_id;
+}
+
 function renderPage(focusId) {
   const r = route();
   if (!bundleReady(r.name)) {
@@ -367,10 +377,10 @@ document.addEventListener("click", (e) => {
   else if (act === "settheme") setTheme(tgt.dataset.v);
   else if (act === "bell") { const pop = document.getElementById("bellPop"); pop.classList.toggle("hide"); renderBell(); }
   else if (act === "start-mine" || act === "start-demo") {
-    if (act === "start-mine") Tenancy.collections.forEach((c) => { if (Array.isArray(DB.data[c])) DB.data[c] = []; });
+    if (act === "start-mine") { Tenancy.collections.forEach((c) => { if (Array.isArray(DB.data[c])) DB.data[c] = []; }); resetCompanyIdentity(); }
     nxStart(act === "start-demo" ? "demo" : "mine"); DB.flush(); renderPage();
   }
-  else if (act === "demo-clear") confirmDialog(L("تمسح المثال؟", "Clear the sample?"), L("هيشيل بيانات المثال كلها ويسيب الشركة والإعدادات واللغة زي ما هي، وتقدر ترجّعه من الإعدادات في أي وقت.", "This removes the sample rows and keeps the company, the settings and the language as they are. You can restore it from Settings at any time."), () => { Tenancy.collections.forEach((c) => { if (Array.isArray(DB.data[c])) DB.data[c] = []; }); nxStart("mine"); DB.flush(); toast(L("المنصة فاضية، ابدأ", "The platform is empty, go ahead")); renderPage(); });
+  else if (act === "demo-clear") confirmDialog(L("تمسح المثال؟", "Clear the sample?"), L("هيشيل بيانات المثال كلها ويرجّع اسم الشركة للاسم الافتراضي، ويسيب الإعدادات واللغة زي ما هي، وتقدر ترجّعه من الإعدادات في أي وقت.", "This removes the sample rows and puts the company name back to the default. Your settings and language stay as they are, and you can restore the sample from Settings at any time."), () => { Tenancy.collections.forEach((c) => { if (Array.isArray(DB.data[c])) DB.data[c] = []; }); resetCompanyIdentity(); nxStart("mine"); DB.flush(); toast(L("المنصة فاضية، ابدأ", "The platform is empty, go ahead")); renderPage(); });
   else if (act === "new") openRecordForm(tgt.dataset.schema);
   else if (act === "edit") openRecordForm(tgt.dataset.schema, tgt.dataset.id);
   else if (act === "del") deleteRecord(tgt.dataset.schema, tgt.dataset.id);
