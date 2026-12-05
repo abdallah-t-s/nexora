@@ -43,6 +43,12 @@ check("landing carries a small dictionary", len(kept) <= 30, "kept=%d" % len(kep
 m = re.search(r"const I18N = \{", html)
 check("i18n object present", bool(m))
 
+# The landing's language and theme buttons are the first thing anyone clicks. They call
+# functions that live in core.js, which the landing bundles, so every one of them has to be
+# in the file: a missing one throws on the first click and the page shows its crash banner.
+for fn in ["applyTheme", "landingHTML", "landingSolve", "isAr", "t", "esc"]:
+    check("landing defines " + fn, re.search(r"function %s\s*\(" % fn, html) is not None, "missing from index.html")
+
 print("landing: %d passed, %d failed  (raw=%d gzip=%d)" % (passes, len(fails), raw, gz))
 for f in fails:
     print("  FAIL " + f)
