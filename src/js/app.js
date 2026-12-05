@@ -111,6 +111,21 @@ const SCHEMAS = {
       { k: "reason", labelKey: "hr.lv.f.reason", type: "text" }
     ]
   },
+  risks: {
+    coll: "risks", prefix: "rsk", titleKey: "risk.new", editKey: "risk.edit",
+    defaults: { status: "open", likelihood: 3, impact: 3 },
+    fields: [
+      { k: "title", labelKey: "risk.f.title", type: "text", req: true },
+      { k: "category", labelKey: "risk.f.cat", type: "select", opts: ["fin", "ops", "legal", "cyber", "people", "market"], optPrefix: "risk.cat." },
+      { k: "likelihood", labelKey: "risk.f.likelihood", type: "number" },
+      { k: "impact", labelKey: "risk.f.impact", type: "number" },
+      { k: "cost", labelKey: "risk.f.cost", type: "number" },
+      { k: "owner", labelKey: "risk.f.owner", type: "text" },
+      { k: "status", labelKey: "risk.f.status", type: "select", opts: ["open", "mitigating", "closed"], optPrefix: "risk.st." },
+      { k: "mitigation", labelKey: "risk.f.mitigation", type: "textarea" },
+      { k: "review", labelKey: "risk.f.review", type: "date" }
+    ]
+  },
   automations: {
     coll: "automations", prefix: "aut", titleKey: "au.new", editKey: "au.edit",
     defaults: { enabled: true, priority: "high", param: 0 },
@@ -210,7 +225,7 @@ const NAV = [
     { id: "inventory", icon: "box" }
   ] },
   { group: "nav.group.intel", items: [
-    { id: "bi", icon: "bars" }, { id: "twin", icon: "cube" }, { id: "or", icon: "sigma" }, { id: "ai", icon: "sparkles" }, { id: "automation", icon: "zap" }
+    { id: "bi", icon: "bars" }, { id: "twin", icon: "cube" }, { id: "or", icon: "sigma" }, { id: "ai", icon: "sparkles" }, { id: "risk", icon: "shield" }, { id: "automation", icon: "zap" }
   ] },
   { group: "nav.group.personal", items: [{ id: "personal", icon: "heart" }] },
   { group: "nav.group.system", items: [{ id: "settings", icon: "settings" }] }
@@ -234,7 +249,7 @@ const MODULE_STATE = {
   dashboard: "complete", crm: "complete", tasks: "complete", or: "complete",
   personal: "complete", settings: "complete", calendar: "limited", knowledge: "limited",
   projects: "limited", finance: "limited", hr: "limited", inventory: "limited",
-  ai: "limited", automation: "limited", bi: "complete", twin: "limited"
+  ai: "limited", automation: "limited", risk: "complete", bi: "complete", twin: "limited"
 , ledger: "limited" };
 function moduleNote(name) {
   const st = MODULE_STATE[name];
