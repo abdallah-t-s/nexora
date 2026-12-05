@@ -22,17 +22,27 @@
 <div id="overlay" class="overlay"></div>
 <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
 <script>
-/* ---- i18n.js (pruned: 7 of 686 keys) ---- */
+/* ---- i18n.js (pruned: 9 of 634 keys) ---- */
 /* ============ NEXORA i18n ============ */
 const I18N = {
   ar: {
+    
+    
 
     "common.save": "حفظ", "common.cancel": "إلغاء", "common.delete": "حذف", "common.edit": "تعديل",
-    "common.add": "إضافة", "common.close": "إغلاق", "common.search": "بحث", "common.all": "الكل",
+    "common.close": "إغلاق", "common.search": "بحث", "common.all": "الكل",
     "common.loading": "جاري التحميل…", "common.no_data": "لا توجد بيانات بعد",
+    "common.crash": "حصل خطأ غير متوقع. بياناتك لسه على الجهاز ده.",
+    "store.full": "مساحة التخزين على الجهاز مليت، فالتغيير الأخير ما اتحفظش. نزّل نسخة احتياطية من الاستمرارية وامسح بيانات قديمة.", "common.reload": "إعادة تحميل",
     "common.no_data_hint": "ابدأ بإضافة أول سجل، أو استعد البيانات التجريبية من الإعدادات.",
-    "common.yes_delete": "نعم، احذف", "common.view_all": "عرض الكل", "common.count": "عدد",
-    "common.currency": "ج.م", "common.today": "اليوم", "common.days": "يوم", "common.month": "شهر",
+    "common.yes_delete": "نعم، احذف", 
+    "common.currency": "ج.م", "common.days": "يوم", "common.month": "شهر",
+    
+
+
+    
+
+    
 
 
 
@@ -40,22 +50,32 @@ const I18N = {
 
 
 
+    
 
 
 
-
-
-
+    
+    
   },
 
   en: {
+    
+    
 
     "common.save": "Save", "common.cancel": "Cancel", "common.delete": "Delete", "common.edit": "Edit",
-    "common.add": "Add", "common.close": "Close", "common.search": "Search", "common.all": "All",
+    "common.close": "Close", "common.search": "Search", "common.all": "All",
     "common.loading": "Loading…", "common.no_data": "Nothing here yet",
+    "common.crash": "Something went wrong. Your data is still on this device.",
+    "store.full": "The storage on this device is full, so the last change was not saved. Download a backup from Continuity and remove old data.", "common.reload": "Reload",
     "common.no_data_hint": "Add your first record, or restore the demo data from Settings.",
-    "common.yes_delete": "Yes, delete", "common.view_all": "View all", "common.count": "Count",
-    "common.currency": "EGP", "common.today": "Today", "common.days": "days", "common.month": "month",
+    "common.yes_delete": "Yes, delete", 
+    "common.currency": "EGP", "common.days": "days", "common.month": "month",
+    
+
+
+    
+
+    
 
 
 
@@ -63,12 +83,12 @@ const I18N = {
 
 
 
+    
 
 
 
-
-
-
+    
+    
   }
 };
 
@@ -220,6 +240,28 @@ function toast(msg, kind) {
   host.appendChild(el);
   setTimeout(() => { el.style.opacity = "0"; el.style.transform = "translateY(-6px)"; el.style.transition = "all .25s"; setTimeout(() => el.remove(), 260); }, 2800);
 }
+
+/* ---------------- last-resort error note ---------------- */
+function crashNote() {
+  let el = document.getElementById("nxCrash");
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "nxCrash";
+    el.setAttribute("role", "alert");
+    el.style.cssText = "position:fixed;inset-inline:12px;bottom:12px;z-index:9999;background:#2a1620;border:1px solid #a33;color:#ffd7d7;padding:10px 12px;border-radius:10px;font:14px system-ui,sans-serif;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap";
+    const msg = document.createElement("span");
+    msg.textContent = typeof t === "function" ? t("common.crash") : "Something went wrong. Your data is still on this device.";
+    const b = document.createElement("button");
+    b.className = "btn btn-ghost btn-sm";
+    b.textContent = typeof t === "function" ? t("common.reload") : "Reload";
+    b.onclick = () => location.reload();
+    el.appendChild(msg); el.appendChild(b);
+    document.body.appendChild(el);
+  }
+  return el;
+}
+window.addEventListener("error", () => { try { crashNote(); } catch (_) {} });
+window.addEventListener("unhandledrejection", () => { try { crashNote(); } catch (_) {} });
 
 /* ---------------- modal ---------------- */
 function openModal(opts) {
