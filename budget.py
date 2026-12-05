@@ -17,6 +17,7 @@ BUDGET = {
     "assets/app.hr.js": 6_000,
     "assets/app.cal.js": 6_000,
     "assets/app.pcal.js": 8_000,
+    "assets/app.docs.js": 8_000,
     "index.html": 45_000,
 }
 # what a phone downloads before the app is interactive
