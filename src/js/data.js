@@ -198,12 +198,20 @@ function seedDB() {
   const leaves = [];
   seedHRRegister(employees, leaves, attendance);
 
+  const risks = [
+    { id: id("rsk"), title: "تركّز الإيرادات في عميل واحد", titleEn: "Revenue concentrated in one client", category: "fin", likelihood: 4, impact: 5, cost: 180000, owner: "منى عبد الرحمن", status: "mitigating", mitigation: "خطة توسيع قاعدة العملاء لخمسة عملاء جدد في الربع", review: shift(21) },
+    { id: id("rsk"), title: "تأخر توريد من مورد رئيسي", titleEn: "Key supplier delay", category: "ops", likelihood: 3, impact: 4, cost: 90000, owner: "كريم فؤاد", status: "open", mitigation: "مورد بديل معتمد", review: shift(10) },
+    { id: id("rsk"), title: "محاولة تصيّد على بريد الفريق", titleEn: "Phishing attempt on team mail", category: "cyber", likelihood: 4, impact: 3, cost: 40000, owner: "عمر خالد", status: "mitigating", mitigation: "مصادقة ثنائية وتدريب ربع سنوي", review: shift(7) },
+    { id: id("rsk"), title: "تغيير في لوائح العمل", titleEn: "Change in labour rules", category: "legal", likelihood: 2, impact: 4, cost: 60000, owner: "داليا ناصر", status: "open", mitigation: "", review: shift(45) },
+    { id: id("rsk"), title: "خروج مطوّر رئيسي من الفريق", titleEn: "Loss of a senior developer", category: "people", likelihood: 2, impact: 3, cost: 50000, owner: "طارق حسين", status: "open", mitigation: "توثيق ونقل معرفة", review: shift(30) },
+    { id: id("rsk"), title: "انخفاض الطلب الموسمي", titleEn: "Seasonal demand drop", category: "market", likelihood: 3, impact: 2, cost: 35000, owner: "يوسف عادل", status: "closed", mitigation: "عرض موسمي جاهز", review: shift(-5) }
+  ];
   return {
     version: 1,
     createdAt: iso(now),
     company: { name: "شركة الرواد للتقنية", nameEn: "Al Rowad Technology" },
     customers, leads, projects, tasks, invoices, expenses, employees, inventory, notes,
-    attendance, leaves
+    attendance, leaves, risks
   };
 }
 
