@@ -42,10 +42,10 @@ function orLPView() {
   const form = '<div class="card"><div class="card-h"><div><div class="card-title">' + esc(t("or.lp.title")) + '</div><div class="card-sub">' + esc(t("or.lp.sub")) + "</div></div></div>" +
     '<div class="scroll-x"><table class="matrix"><thead><tr><th></th><th>' + esc(t("or.lp.available")) + "</th>" +
     products.map((p) => "<th>" + esc(p) + "</th>").join("") + "</tr></thead><tbody>" +
-    resources.map((r, i) => '<tr><th style="text-align:start">' + esc(r) + '</th><td><input type="number" data-or="avail" data-i="' + i + '" value="' + inp.avail[i] + '"></td>' +
-      products.map((_, j) => '<td><input type="number" step="any" data-or="usage" data-i="' + i + '" data-j="' + j + '" value="' + inp.usage[i][j] + '"></td>').join("") + "</tr>").join("") +
+    resources.map((r, i) => '<tr><th style="text-align:start">' + esc(r) + '</th><td><input type="number" aria-label="' + esc(r) + '" data-or="avail" data-i="' + i + '" value="' + inp.avail[i] + '"></td>' +
+      products.map((pn, j) => '<td><input type="number" step="any" aria-label="' + esc(r) + " / " + esc(pn) + '" data-or="usage" data-i="' + i + '" data-j="' + j + '" value="' + inp.usage[i][j] + '"></td>').join("") + "</tr>").join("") +
     '<tr><th style="text-align:start">' + esc(t("or.lp.profit")) + "</th><td></td>" +
-    products.map((_, j) => '<td><input type="number" data-or="profit" data-j="' + j + '" value="' + inp.profit[j] + '"></td>').join("") + "</tr>" +
+    products.map((pn, j) => '<td><input type="number" aria-label="' + esc(pn) + '" data-or="profit" data-j="' + j + '" value="' + inp.profit[j] + '"></td>').join("") + "</tr>" +
     "</tbody></table></div>" +
     '<div class="note" style="margin-top:14px">' + icon("info", 15) + "<span>" + esc(L("كل الوحدات والأرقام قابلة للتعديل. النموذج: تعظيم الربح مع عدم تجاوز الموارد المتاحة.", "Every number is editable. Model: maximise profit subject to available resources.")) + "</span></div>" +
     '<div class="row" style="margin-top:14px"><button class="btn btn-primary" data-act="orsolve" data-tab="lp">' + icon("sigma", 15) + esc(t("common.solve")) + "</button>" +
