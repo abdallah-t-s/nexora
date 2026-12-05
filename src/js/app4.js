@@ -123,27 +123,6 @@ function viewNotBuilt(kind) {
 }
 
 
-function viewAutomation() {
-  const rules = automationList(); const logs = DB.data.autoLog || [];
-  const ruleCard = AUTO_RULES.map((r) => {
-    const a = rules.filter((x) => x.key === r.key)[0];
-    return '<div class="row-between" style="gap:14px;padding:12px 0;border-top:1px solid var(--line)"><div class="row" style="gap:11px;align-items:flex-start">' + icon(r.icon, 18) +
-      '<div><div style="font-weight:600;font-size:13.5px">' + esc(L(r.ar, r.en)) + '</div><div class="small muted" style="margin-top:3px">' + esc(L(r.dAr, r.dEn)) + "</div></div></div>" +
-      '<button class="chip' + (a.enabled ? " is-active" : "") + '" data-act="autotoggle" data-key="' + r.key + '">' + esc(a.enabled ? L("مفعّلة", "On") : L("متوقفة", "Off")) + "</button></div>";
-  }).join("");
-  return '<div class="page-head"><div><h1>' + esc(t("auto.title")) + '</h1><p class="sub">' + esc(L("قواعد حقيقية بتشتغل على بياناتك المحلية لما تدوس تشغيل.", "Real rules that run on your local data when you press Run.")) + '</p></div>' +
-    '<button class="btn btn-primary" data-act="autorun">' + icon("zap", 15) + esc(L("شغّل القواعد دلوقتي", "Run rules now")) + "</button></div>" +
-    '<div class="grid g2">' +
-      card(L("القواعد", "Rules"), L("فعّل اللي عايزه ثم شغّل.", "Turn on what you need, then run."), '<div>' + ruleCard + "</div>") +
-      card(L("سجل التنفيذ", "Run log"), "", logs.length ? '<div class="stack" style="gap:8px">' + logs.slice(0, 12).map((g) =>
-        '<div class="small" style="display:flex;gap:9px"><span class="muted">' + esc(fmtDate(g.at.slice(0, 10))) + "</span><span>" + esc(g.text) + "</span></div>").join("") + "</div>"
-        : '<p class="small muted">' + esc(L("لسه مفيش تنفيذ. فعّل قاعدة وشغّلها.", "Nothing has run yet. Turn a rule on and run it.")) + "</p>") +
-    "</div>" +
-    '<div style="margin-top:16px">' + card(L("اللي محتاج سيرفر", "What needs a server"), "", '<div class="note warn">' + icon("alert", 16) + "<span>" +
-      esc(L("التشغيل التلقائي في الخلفية، الجدولة، الـWebhooks، الإيميل، وربط خدمات خارجية. تبويب المتصفح مينفعش يشتغل وهو مقفول، فالقواعد هنا بتشتغل بس لما تدوس تشغيل.", "Background and scheduled runs, webhooks, email and outside services. A browser tab cannot run while closed, so rules here run only when you press Run.")) + "</span></div>") + "</div>";
-}
-
-
 /* ---------------- AI / insights (local, computed) ---------------- */
 function renderAnswer(res) {
   if (!res) return "";
@@ -332,7 +311,7 @@ function renderBell() {
 /* ---------------- render + wiring ---------------- */
 /* Code-split bundles: the OR screens and their maths are fetched the first time
    the OR route is opened, so the first paint never pays for them. */
-const LAZY_BUNDLES = { or: "assets/app.or.js", ledger: "assets/app.ledger.js", hr: "assets/app.hr.js", calendar: "assets/app.cal.js" };
+const LAZY_BUNDLES = { or: "assets/app.or.js", ledger: "assets/app.ledger.js", hr: "assets/app.hr.js", calendar: "assets/app.cal.js", automation: "assets/app.auto.js" };
 const LAZY_LOADED = {};
 function bundleReady(name) {
   if (!LAZY_BUNDLES[name] || LAZY_LOADED[name]) return true;
@@ -340,6 +319,7 @@ function bundleReady(name) {
   if (name === "ledger") return typeof viewLedger === "function";
   if (name === "hr") return typeof viewHR === "function";
   if (name === "calendar") return typeof viewCalendar === "function";
+  if (name === "automation") return typeof viewAutomation === "function";
   return true;
 }
 function loadBundle(name, cb) {
@@ -383,7 +363,7 @@ function renderPage(focusId) {
     dashboard: viewDashboard, crm: () => (r.p1 === "customer" ? viewCustomer(r.p2) : viewCRM(r.p1)), projects: () => viewProjects(r.p1, r.p2),
     tasks: viewTasks, finance: () => viewFinance(r.p1), hr: () => (typeof viewHR === "function" ? viewHR(r.p1) : ""), inventory: viewInventory,
     or: () => viewOR(r.p1), personal: () => viewPersonal(r.p1),
-    ai: viewAI, bi: viewBI, twin: viewTwin, automation: viewAutomation, settings: viewSettings, calendar: () => (typeof viewCalendar === "function" ? viewCalendar() : ""), knowledge: viewKnowledge,
+    ai: viewAI, bi: viewBI, twin: viewTwin, automation: () => (typeof viewAutomation === "function" ? viewAutomation() : ""), settings: viewSettings, calendar: () => (typeof viewCalendar === "function" ? viewCalendar() : ""), knowledge: viewKnowledge,
     ledger: () => (typeof viewLedger === "function" ? viewLedger(r.p1) : "")
   };
   const page = document.getElementById("page");
@@ -496,12 +476,12 @@ document.addEventListener("click", (e) => {
     const box = document.getElementById("aiAnswer"); if (box) box.innerHTML = renderAnswer(answerQuery(inp.value)) || '<p class="small muted">' + esc(L("اكتب سؤال.", "Type a question.")) + "</p>";
   }
   else if (act === "autotoggle") {
-    const a = automationList().filter((x) => x.key === tgt.dataset.key)[0];
+    const a = automationList().filter((x) => x.id === tgt.dataset.key)[0];
     setAutomation(tgt.dataset.key, !(a && a.enabled)); renderPage();
   }
   else if (act === "autorun") {
     const r = runAutomations();
-    toast(r.ran ? L(r.created + " مهمة اتفتحت، " + r.changed + " اتعدّلت", r.created + " tasks created, " + r.changed + " changed") : L("مفيش قاعدة مفعّلة", "No rule is turned on"));
+    toast(r.rules ? L(r.created + " اتفتح، " + r.changed + " اتعدّل، " + r.skipped + " متكرر اتخطى", r.created + " created, " + r.changed + " changed, " + r.skipped + " already done") : L("مفيش قاعدة مفعّلة", "No rule is turned on"));
     renderPage();
   }
   else if (act === "export") {
