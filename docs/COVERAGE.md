@@ -94,7 +94,7 @@ and the backup carries both.
 | 8.4 | Habit management | Working | On the personal store |
 | 8.5 | Personal calendar | Working | A month grid that starts on Saturday, events with a date and a start and end time, clash detection marked on the day and on the month, a day agenda that also lists the personal tasks due that day, and moving an event a day. Events live in the personal store and travel in the backup. A reminder that fires while the app is closed needs a server, and the screen says so |
 | 8.6 | Personal finance | Working | On the personal store, separate from the business ledger |
-| 8.7 | Learning & knowledge | Needs a server | Not built; no placeholder screen exists |
+| 8.7 | Learning & knowledge | Limited | Own screen and bundle in the personal store: study plans made of topics with an estimated number of hours and a target date, learning notes with a topic and tags, resources with a type (book, course, video, article) and a link, and skills with a current level against a target level. Computed: each plan's progress from its ticked topics, the hours left, its status (active, overdue, done, no date) from the target date, each skill's level against its target, the knowledge base as notes grouped by topic with the untagged ones counted, and findings for overdue plans, plans with no topics, skills with no target, notes with no topic and resources pointing at a missing plan. Ceiling: courses are not pulled from outside platforms, study groups are not shared, and review reminders do not arrive on their own; the screen says so | `learnx.js`, `app21.js` |
 | 8.8 | Personal AI assistant | Limited | The same local engine as 5.1, on personal data; a model needs a server |
 
 ## 9. Intelligence & Ecosystem
@@ -130,8 +130,8 @@ systems 10 to 15). `python3 docs/count_coverage.py` derives these numbers from t
 `--check` fails if they drift from it, and the build runs that check.
 
 - Working: 38 modules (51%).
-- Limited: 12, each with its ceiling stated on screen and in `MODULE_STATE`.
-- Needs a server: 25, each named as not built rather than mocked.
+- Limited: 13, each with its ceiling stated on screen and in `MODULE_STATE`.
+- Needs a server: 24, each named as not built rather than mocked.
 
 Separately, the app has 25 screens, and each one states its own status in `MODULE_STATE`: 12
 complete and 13 limited. That is a per-screen count, not the per-module count above.
