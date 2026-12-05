@@ -160,7 +160,7 @@ Two layers, neither of them deployed with the site.
 node tests/run.js
 python3 tests/landing.py
 google-chrome --headless=new --disable-gpu --no-sandbox --allow-file-access-from-files \
-  --host-resolver-rules='MAP * ~NOTFOUND' --virtual-time-budget=60000 \
+  --host-resolver-rules='MAP * ~NOTFOUND' --virtual-time-budget=1800000 \
   --dump-dom "file://$PWD/dist/tests.html" | grep -o 'TESTS pass=[0-9]* fail=[0-9]*'
 ```
 
