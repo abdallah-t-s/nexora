@@ -92,6 +92,36 @@ const MINEX = {
       .sort((a, b) => b.days - a.days);
   },
 
+
+  /* Conformance: the path a workflow run actually took against the steps its definition
+     defines, in order. A run with every step done as defined is clean; a skipped, failed,
+     waiting or rejected step is a deviation, and the count says which kind. */
+  conformance(runs, defs) {
+    const by = {};
+    (Array.isArray(runs) ? runs : []).forEach((r) => {
+      const d = (Array.isArray(defs) ? defs : []).find((x) => x.id === r.defId);
+      if (!d) return;
+      if (!by[d.id]) by[d.id] = { id: d.id, name: d.name, runs: 0, clean: 0, skipped: 0, failed: 0, waiting: 0, rejected: 0, deviations: 0, steps: (d.steps || []).length };
+      const o = by[d.id];
+      const st = r.steps || [];
+      const skipped = st.filter((x) => x.status === "skipped").length;
+      const failed = st.filter((x) => x.status === "failed").length;
+      const waiting = st.filter((x) => x.status === "waiting").length;
+      const rejected = st.filter((x) => x.status === "rejected").length;
+      o.runs++;
+      if (skipped) o.skipped++;
+      if (failed) o.failed++;
+      if (waiting) o.waiting++;
+      if (rejected) o.rejected++;
+      const dev = skipped + failed + waiting + rejected;
+      o.deviations += dev;
+      if (!dev) o.clean++;
+    });
+    const list = Object.keys(by).map((k) => by[k]).map((o) => Object.assign(o, { rate: o.runs ? o.clean / o.runs : null })).sort((a, b) => b.runs - a.runs);
+    const total = list.reduce((a, o) => a + o.runs, 0);
+    const clean = list.reduce((a, o) => a + o.clean, 0);
+    return { list: list, total: total, clean: clean, rate: total ? clean / total : null };
+  },
   summary(evlog, nowISO) {
     const cases = this.cases(evlog);
     const variants = this.variants(cases);
