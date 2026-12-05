@@ -13,6 +13,7 @@ const I18N = {
     "common.amount": "المبلغ", "common.total": "الإجمالي", "common.notes": "ملاحظات", "common.details": "التفاصيل",
     "common.saved": "تم الحفظ", "common.deleted": "تم الحذف", "common.required": "هذا الحقل مطلوب",
     "common.loading": "جاري التحميل…", "common.no_data": "لا توجد بيانات بعد",
+    "common.crash": "حصل خطأ غير متوقع. بياناتك لسه على الجهاز ده.", "common.reload": "إعادة تحميل",
     "common.no_data_hint": "ابدأ بإضافة أول سجل، أو استعد البيانات التجريبية من الإعدادات.",
     "common.confirm_delete": "تأكيد الحذف", "common.confirm_delete_q": "هل تريد حذف هذا السجل؟ لا يمكن التراجع.",
     "common.yes_delete": "نعم، احذف", "common.view_all": "عرض الكل", "common.count": "عدد",
@@ -267,6 +268,7 @@ const I18N = {
     "common.amount": "Amount", "common.total": "Total", "common.notes": "Notes", "common.details": "Details",
     "common.saved": "Saved", "common.deleted": "Deleted", "common.required": "This field is required",
     "common.loading": "Loading…", "common.no_data": "Nothing here yet",
+    "common.crash": "Something went wrong. Your data is still on this device.", "common.reload": "Reload",
     "common.no_data_hint": "Add your first record, or restore the demo data from Settings.",
     "common.confirm_delete": "Confirm delete", "common.confirm_delete_q": "Delete this record? This cannot be undone.",
     "common.yes_delete": "Yes, delete", "common.view_all": "View all", "common.count": "Count",
@@ -2198,6 +2200,28 @@ function toast(msg, kind) {
   host.appendChild(el);
   setTimeout(() => { el.style.opacity = "0"; el.style.transform = "translateY(-6px)"; el.style.transition = "all .25s"; setTimeout(() => el.remove(), 260); }, 2800);
 }
+
+/* ---------------- last-resort error note ---------------- */
+function crashNote() {
+  let el = document.getElementById("nxCrash");
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "nxCrash";
+    el.setAttribute("role", "alert");
+    el.style.cssText = "position:fixed;inset-inline:12px;bottom:12px;z-index:9999;background:#2a1620;border:1px solid #a33;color:#ffd7d7;padding:10px 12px;border-radius:10px;font:14px system-ui,sans-serif;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap";
+    const msg = document.createElement("span");
+    msg.textContent = typeof t === "function" ? t("common.crash") : "Something went wrong. Your data is still on this device.";
+    const b = document.createElement("button");
+    b.className = "btn btn-ghost btn-sm";
+    b.textContent = typeof t === "function" ? t("common.reload") : "Reload";
+    b.onclick = () => location.reload();
+    el.appendChild(msg); el.appendChild(b);
+    document.body.appendChild(el);
+  }
+  return el;
+}
+window.addEventListener("error", () => { try { crashNote(); } catch (_) {} });
+window.addEventListener("unhandledrejection", () => { try { crashNote(); } catch (_) {} });
 
 /* ---------------- modal ---------------- */
 function openModal(opts) {
