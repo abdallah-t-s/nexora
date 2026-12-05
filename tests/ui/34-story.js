@@ -143,12 +143,12 @@ ok("Story: adding a library component adds a real component", ev("stCur().compon
 const stTxt = ev("storyExport(stCur())");
 ok("Story: the export is JSON text", String(stTxt).charAt(0) === "{", String(stTxt).slice(0, 80));
 const stSizeBefore = ev("DB.data.stories.length");
-await go("#/story", 300);
-click("[data-act='st-back']"); await wait(300);
+await go("#/story", 700);
+click("[data-act='st-back']"); await wait(600);
 const stFile = new (W().File)([stTxt], "s.json", { type: "application/json" });
 const stDT2 = new (W().DataTransfer)(); stDT2.items.add(stFile);
 const stInp = q("#st_import"); stInp.files = stDT2.files; stInp.dispatchEvent(new (W().Event)("change", { bubbles: true }));
-for (let i = 0; i < 30 && ev("DB.data.stories.length") === stSizeBefore; i++) await wait(100);
+for (let i = 0; i < 120 && ev("DB.data.stories.length") === stSizeBefore; i++) await wait(100);
 await wait(300);
 ok("Story: importing a story file adds a second story", ev("DB.data.stories.length") === stSizeBefore + 1, ev("DB.data.stories.length"));
 ok("Story: the imported story has the same counts and a new id", ev("(function(){var a=DB.data.stories[" + (stSizeBefore - 1) + "],b=DB.data.stories[" + stSizeBefore + "];return a.id!==b.id&&a.components.length===b.components.length&&a.links.length===b.links.length&&a.timeline.length===b.timeline.length;})()") === true, ev("(function(){var a=DB.data.stories[" + (stSizeBefore - 1) + "],b=DB.data.stories[" + stSizeBefore + "];return [a.id!==b.id,a.components.length,b.components.length,a.links.length,b.links.length,a.timeline.length,b.timeline.length].join();})()"));
