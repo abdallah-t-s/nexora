@@ -22,5 +22,10 @@ const API = {
   },
   listIntegrations() {
     return [];
+  },
+  /* Honest stub: a rule can only run while the tab is open. Scheduled and
+     background runs need a server scheduler calling this seam. */
+  automationHook() {
+    return Promise.reject(new Error("SCHEDULED_RUNS_NEED_A_SERVER"));
   }
 };
