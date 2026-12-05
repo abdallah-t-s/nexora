@@ -63,7 +63,7 @@ Because the whole story is one object, backup, export, import and versions treat
 
 - No audio recording, mixing or editing. Audio is attached and played with the browser's own player.
   Sound output cannot be checked by the automatic tests, only that the player and its source exist.
-- The drawing pad has a freehand brush, line, rectangle, ellipse, text and fill tools, colour, size and undo. Fill works inside a closed outline. No layers yet.
+- The drawing pad has a freehand brush, line, rectangle, ellipse, text and fill tools, colour, size and undo, on as many layers as you like. Fill works inside a closed outline. Layers can be added, switched, hidden and deleted; saving a drawing combines the visible layers in order, so hiding a layer keeps it out of the image.
 - No real multi-user: no accounts, no sync, no shared editing. The member list is the seam.
 - Stage position can be set by dragging an actor on the preview or with number fields. The drawing pad has an undo (20 steps).
 - Files live in the same browser store as everything else, so total size is limited by the browser.
