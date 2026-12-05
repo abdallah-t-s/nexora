@@ -354,12 +354,12 @@ function viewPcal() {
     const clash = PCAL.conflicts(e, dayEvents, e.id);
     const names = clash.map(function (id) { const o = dayEvents.find(function (x) { return x.id === id; }); return o ? o.title : id; }).join(", ");
     return '<div class="row-between" style="gap:10px;border-bottom:1px solid var(--line);padding:8px 0;align-items:flex-start">' +
-      '<div><b>' + esc(pcalFmtTime(e.start)) + " – " + esc(pcalFmtTime(e.end)) + "</b> · " + esc(e.title) +
+      '<div><b dir="ltr" style="unicode-bidi:isolate">' + esc(pcalFmtTime(e.start)) + " – " + esc(pcalFmtTime(e.end)) + "</b> · " + esc(e.title) +
       '<div class="small muted">' + esc(pcalDur(PCAL.duration(e))) + (e.place ? " · " + esc(e.place) : "") + (e.notes ? " · " + esc(e.notes) : "") + "</div>" +
       (names ? '<div class="small" style="color:var(--danger,#c0392b)">' + esc(pc("clashWarn") + names) + "</div>" : "") +
       "</div><div class=\"t-actions row\" style=\"gap:4px\">" +
-      '<button class="btn btn-ghost btn-sm" data-act="pcal-earlier" data-id="' + esc(e.id) + '" aria-label="' + esc(pc("earlier")) + '">−1</button>' +
-      '<button class="btn btn-ghost btn-sm" data-act="pcal-later" data-id="' + esc(e.id) + '" aria-label="' + esc(pc("later")) + '">+1</button>' +
+      '<button class="btn btn-ghost btn-sm" data-act="pcal-earlier" data-id="' + esc(e.id) + '" aria-label="' + esc(pc("earlier")) + '" dir="ltr" style="unicode-bidi:isolate">−1</button>' +
+      '<button class="btn btn-ghost btn-sm" data-act="pcal-later" data-id="' + esc(e.id) + '" aria-label="' + esc(pc("later")) + '" dir="ltr" style="unicode-bidi:isolate">+1</button>' +
       '<button class="btn btn-ghost btn-sm" data-act="pcal-edit" data-id="' + esc(e.id) + '">' + esc(pc("edit")) + "</button>" +
       '<button class="btn btn-danger btn-sm" data-act="pcal-del" data-id="' + esc(e.id) + '">' + esc(pc("del")) + "</button>" +
       "</div></div>";
@@ -370,7 +370,7 @@ function viewPcal() {
       '<a class="btn btn-ghost btn-sm" href="#/personal/tasks">' + esc(pc("edit")) + "</a></div>";
   }).join("");
   const agendaBody = (rows || taskRows) ? (rows + (taskRows ? '<div class="small muted" style="margin-top:10px">' + esc(pc("tasksDue")) + "</div>" + taskRows : "")) : '<p class="muted small">' + esc(pc("noEvents")) + "</p>";
-  const agenda = card(pc("agenda") + " · " + esc(PCAL_UI.day), "", agendaBody);
+  const agenda = card(pc("agenda") + ' · <span dir="ltr" style="unicode-bidi:isolate">' + esc(PCAL_UI.day) + "</span>", "", agendaBody);
 
   let form = "";
   if (PCAL_UI.form) {
