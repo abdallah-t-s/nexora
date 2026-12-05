@@ -1104,5 +1104,19 @@ ok("Mining: the summary names the rework share", mnS.rework === 1 && mnS.reworkS
 ok("Mining: the summary offers the rework and the stalled records as opportunities", mnS.ops.some(function (o) { return o.code === "rework"; }) && mnS.ops.some(function (o) { return o.code === "stalled"; }), JSON.stringify(mnS.ops.map(function (o) { return o.code; })));
 ok("Mining: an empty log has no numbers and no findings", (function () { const z = MNX.summary([], "2026-12-06T09:00:00.000Z"); return z.events === 0 && z.cases === 0 && z.median === null && z.ops.length === 0; })());
 
-console.log("\nTESTS pass=" + pass + " fail=" + fail);
-if (fail) { console.log("failed: " + failures.join(" | ")); process.exit(1); }
+const mnDefs = [{ id: "w1", name: "A", steps: [{ kind: "task" }, { kind: "approval" }] }];
+const mnRuns = [
+  { defId: "w1", status: "done", steps: [{ status: "done" }, { status: "done" }] },
+  { defId: "w1", status: "waiting", steps: [{ status: "done" }, { status: "waiting" }] },
+  { defId: "w1", status: "rejected", steps: [{ status: "skipped" }, { status: "rejected" }] },
+  { defId: "gone", status: "done", steps: [] }
+];
+const mnConf = MNX.conformance(mnRuns, mnDefs);
+ok("Mining: conformance counts only runs whose workflow still exists", mnConf.total === 3, String(mnConf.total));
+ok("Mining: a run with every step done as defined is clean", mnConf.clean === 1);
+ok("Mining: the conformance rate is the clean runs over all runs", mnConf.rate === 1 / 3, String(mnConf.rate));
+ok("Mining: a waiting, rejected or skipped step is counted as a deviation of its kind", (function () {
+  const o = mnConf.list[0];
+  return o.waiting === 1 && o.rejected === 1 && o.skipped === 1 && o.failed === 0 && o.deviations === 3;
+})(), JSON.stringify(mnConf.list[0]));
+ok("Mining: conformance with no runs is null, not zero", (function () { const c = MNX.conformance([], mnDefs); return c.total === 0 && c
