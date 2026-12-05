@@ -1,9 +1,4 @@
 /* ---- app8.js ---- */
-/* ============================================================================
-   NEXORA risk register — likelihood x impact scoring, a 5x5 matrix and money
-   exposure. Loaded as its own bundle (assets/app.risk.js); the maths lives in
-   domain.js so it can be tested without a DOM and moved to a server unchanged.
-   ========================================================================== */
 
 const RISK_I18N = {
   ar: {
