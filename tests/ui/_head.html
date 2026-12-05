@@ -33,5 +33,7 @@ async function run() {
     if (ev("!!(window.DB && DB.data && DB.data.customers)") === true && qa(".nav-item").length > 0) break;
     await wait(100);
   }
+  /* the app now opens on a first-run screen; the modules below test a started app */
+  ev("localStorage.setItem('nexora.started','demo');renderPage();");
   await wait(200);
 
