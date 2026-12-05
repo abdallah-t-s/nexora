@@ -312,6 +312,8 @@ function resetCompanyIdentity() {
   const c = DB.data.company || {};
   DB.data.company = { id: c.id || (typeof Tenancy !== "undefined" ? Tenancy.company.id : "cmp_nexora_001"), name: "NEXORA", nameEn: "NEXORA" };
   if (c.owner_id) DB.data.company.owner_id = c.owner_id;
+  /* the companies registry keeps its own copy of the name, so it has to follow */
+  if (typeof DB.registerActive === "function") DB.registerActive();
 }
 
 function renderPage(focusId) {
