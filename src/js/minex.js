@@ -1,0 +1,123 @@
+/* ==========================================================================
+   NEXORA process mining rules (module 9.2). Reads the event log the store keeps
+   for every record write and reports the paths that actually happened: the
+   variants, their share and cycle time, the slowest transitions, the cases that
+   repeat a step, and the cases that never moved again. Pure functions: no DOM,
+   no storage. Logs from outside systems and a live feed need a server.
+   ========================================================================== */
+const MINEX = {
+  MS_DAY: 86400000,
+  ms(at) { const n = Date.parse(at); return isFinite(n) ? n : null; },
+  act(e) { return e.act + (e.f ? ":" + String(e.f).split(",")[0] : ""); },
+
+  /* One case per record, its events in real time order. The key keeps the collection,
+     because two records in different collections can share an id shape. */
+  cases(evlog) {
+    const by = {};
+    (Array.isArray(evlog) ? evlog : []).forEach((e) => {
+      if (!e || !e.at || !e.coll || !e.id) return;
+      const key = e.coll + "|" + e.id;
+      if (!by[key]) by[key] = { key: key, coll: e.coll, id: e.id, events: [] };
+      by[key].events.push({ at: e.at, ms: this.ms(e.at), act: this.act(e), f: e.f || "" });
+    });
+    return Object.keys(by).map((k) => {
+      const c = by[k];
+      c.events.sort((a, b) => (a.ms || 0) - (b.ms || 0));
+      const timed = c.events.filter((x) => x.ms !== null);
+      c.start = timed.length ? timed[0].ms : null;
+      c.end = timed.length ? timed[timed.length - 1].ms : null;
+      c.dur = c.start !== null && c.end !== null ? c.end - c.start : null;
+      c.path = c.events.map((x) => x.act).join(" › ");
+      return c;
+    }).sort((a, b) => (b.end || 0) - (a.end || 0));
+  },
+
+  /* The real paths, with how often each one happened and how long it took. */
+  variants(cases) {
+    const by = {};
+    (cases || []).forEach((c) => {
+      if (!by[c.path]) by[c.path] = { path: c.path, count: 0, durs: [] };
+      by[c.path].count++;
+      if (c.dur !== null) by[c.path].durs.push(c.dur);
+    });
+    const total = (cases || []).length || 1;
+    return Object.keys(by).map((k) => {
+      const v = by[k];
+      const sorted = v.durs.slice().sort((a, b) => a - b);
+      return {
+        path: v.path, count: v.count, share: v.count / total,
+        avg: sorted.length ? sorted.reduce((a, b) => a + b, 0) / sorted.length : null,
+        median: sorted.length ? sorted[Math.floor(sorted.length / 2)] : null
+      };
+    }).sort((a, b) => b.count - a.count);
+  },
+
+  /* The average wait between one activity and the next, over every case. The slowest
+     transitions are where the work actually sits. */
+  transitions(cases) {
+    const by = {};
+    (cases || []).forEach((c) => {
+      for (let i = 1; i < c.events.length; i++) {
+        const a = c.events[i - 1], b = c.events[i];
+        if (a.ms === null || b.ms === null) continue;
+        const key = a.act + " › " + b.act;
+        if (!by[key]) by[key] = { key: key, from: a.act, to: b.act, count: 0, gaps: [] };
+        by[key].count++;
+        by[key].gaps.push(Math.max(0, b.ms - a.ms));
+      }
+    });
+    return Object.keys(by).map((k) => {
+      const t2 = by[k];
+      return { from: t2.from, to: t2.to, count: t2.count, avg: t2.gaps.reduce((a, b) => a + b, 0) / t2.gaps.length };
+    }).sort((a, b) => b.avg - a.avg);
+  },
+
+  /* A step repeated on the same record is rework: the count of extra events over the
+     number of distinct activities. */
+  rework(cases) {
+    return (cases || []).map((c) => {
+      const seen = {};
+      let extra = 0;
+      c.events.forEach((e) => { if (seen[e.act]) extra++; else seen[e.act] = true; });
+      return { key: c.key, coll: c.coll, id: c.id, extra: extra, path: c.path, distinct: Object.keys(seen).length };
+    }).filter((x) => x.extra > 0).sort((a, b) => b.extra - a.extra);
+  },
+
+  /* A record with one event, older than the cut-off, has not moved since it was written. */
+  stalled(cases, nowISO, days) {
+    const now = this.ms(nowISO) || Date.now();
+    const cut = (days === undefined ? 7 : days) * this.MS_DAY;
+    return (cases || []).filter((c) => c.events.length === 1 && c.start !== null && now - c.start > cut)
+      .map((c) => ({ key: c.key, coll: c.coll, id: c.id, at: c.events[0].at, days: Math.floor((now - c.start) / this.MS_DAY) }))
+      .sort((a, b) => b.days - a.days);
+  },
+
+  summary(evlog, nowISO) {
+    const cases = this.cases(evlog);
+    const variants = this.variants(cases);
+    const transitions = this.transitions(cases);
+    const rework = this.rework(cases);
+    const stalled = this.stalled(cases, nowISO, 7);
+    const durs = cases.map((c) => c.dur).filter((d) => d !== null).sort((a, b) => a - b);
+    const out = {
+      events: (Array.isArray(evlog) ? evlog : []).length,
+      cases: cases.length,
+      variants: variants.length,
+      median: durs.length ? durs[Math.floor(durs.length / 2)] : null,
+      avg: durs.length ? durs.reduce((a, b) => a + b, 0) / durs.length : null,
+      rework: rework.length,
+      reworkShare: cases.length ? rework.length / cases.length : 0,
+      stalled: stalled.length,
+      casesList: cases, variantsList: variants, transitions: transitions, reworkList: rework, stalledList: stalled,
+      topVariants: variants.slice(0, 8),
+      slowest: transitions.filter((x) => x.count > 1).slice(0, 6),
+      ops: []
+    };
+    if (out.slowest.length) out.ops.push({ code: "bottleneck", from: out.slowest[0].from, to: out.slowest[0].to, ms: out.slowest[0].avg, n: out.slowest[0].count });
+    if (rework.length) out.ops.push({ code: "rework", n: rework.length, share: out.reworkShare });
+    if (stalled.length) out.ops.push({ code: "stalled", n: stalled.length });
+    if (variants.length > 1) out.ops.push({ code: "variants", n: variants.length, top: variants[0].share });
+    return out;
+  }
+};
+if (typeof module !== "undefined" && module.exports) module.exports = MINEX;
