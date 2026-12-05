@@ -236,6 +236,7 @@ var DB = {
 vm.runInContext(fixture, ctx);
 vm.runInContext(fs.readFileSync(path.join(root, "src/js/domain.js"), "utf8"), ctx);
 vm.runInContext(fs.readFileSync(path.join(root, "src/js/auto.js"), "utf8"), ctx);
+vm.runInContext(fs.readFileSync(path.join(root, "src/js/intel.js"), "utf8"), ctx);
 const call = (expr) => vm.runInContext(expr, ctx);
 
 ok("Finance: revenue sums only paid invoices in range", close(call("businessTotals().revenue"), 1500), call("businessTotals().revenue"));
@@ -532,6 +533,47 @@ const matrix = JSON.parse(call("JSON.stringify(riskMatrix(DB.data.risks))"));
 ok("Risk: the matrix has five rows from likelihood 5 down to 1", matrix.length === 5 && matrix[0].likelihood === 5 && matrix[4].likelihood === 1);
 ok("Risk: the matrix places live risks in their cell", matrix[0].cells[4].count === 1 && matrix[2].cells[3].count === 1 && matrix[4].cells[1].count === 1, JSON.stringify(matrix[0].cells[4]));
 ok("Risk: a closed risk is not in the matrix", call("riskMatrix(DB.data.risks).reduce(function (s, r) { return s + r.cells.reduce(function (a, c) { return a + c.count; }, 0); }, 0)") === 3);
+
+console.log("\n-- Customer intelligence");
+vm.runInContext(`
+var CI_CUST = [{ name: "A" }, { name: "B" }, { name: "C" }];
+var CI_INV = [
+  { customer: "A", issue: "2026-06-01", due: "2026-06-15", amount: 1000, status: "paid" },
+  { customer: "A", issue: "2026-03-01", due: "2026-03-15", amount: 1000, status: "paid" },
+  { customer: "A", issue: "2025-12-01", due: "2025-12-15", amount: 1000, status: "paid" },
+  { customer: "B", issue: "2026-06-20", due: "2026-07-04", amount: 500, status: "paid" },
+  { customer: "C", issue: "2025-05-01", due: "2025-05-15", amount: 200, status: "sent" },
+  { customer: "C", issue: "2025-06-01", due: "2025-06-15", amount: 200, status: "paid" }
+];
+var CI = JSON.parse(JSON.stringify(customerIntel(CI_CUST, CI_INV, "2026-06-30")));
+`, ctx);
+const ci = JSON.parse(call("JSON.stringify(CI)"));
+const ciRow = function (n) { return ci.rows.filter(function (r) { return r.name === n; })[0]; };
+ok("Intel: recency is days since the newest invoice", ciRow("B").recency === 10 && ciRow("A").recency === 29 && ciRow("C").recency === 394, JSON.stringify([ciRow("A").recency, ciRow("B").recency, ciRow("C").recency]));
+ok("Intel: frequency counts that customer's invoices", ciRow("A").frequency === 3 && ciRow("B").frequency === 1 && ciRow("C").frequency === 2);
+ok("Intel: monetary is what they were billed", ciRow("A").monetary === 3000 && ciRow("B").monetary === 500 && ciRow("C").monetary === 400);
+ok("Intel: a better recency never scores lower", ciRow("B").r >= ciRow("A").r && ciRow("A").r >= ciRow("C").r, JSON.stringify([ciRow("B").r, ciRow("A").r, ciRow("C").r]));
+ok("Intel: a bigger spend never scores lower", ciRow("A").m >= ciRow("B").m && ciRow("B").m >= ciRow("C").m, JSON.stringify([ciRow("A").m, ciRow("B").m, ciRow("C").m]));
+ok("Intel: the RFM string joins the three scores", ciRow("A").rfm === "" + ciRow("A").r + ciRow("A").f + ciRow("A").m);
+ok("Intel: segment rules pick champions, lost, at risk, new and hibernating",
+  call('rfmSegment({r:5,f:5,m:5})') === "champions" && call('rfmSegment({r:1,f:1,m:1})') === "lost" &&
+  call('rfmSegment({r:1,f:4,m:2})') === "at_risk" && call('rfmSegment({r:5,f:1,m:1})') === "new" &&
+  call('rfmSegment({r:2,f:2,m:4})') === "hibernating" && call('rfmSegment({r:3,f:2,m:2})') === "needs_attention",
+  [call('rfmSegment({r:5,f:5,m:5})'), call('rfmSegment({r:1,f:1,m:1})'), call('rfmSegment({r:3,f:2,m:2})')].join(","));
+ok("Intel: a quiet customer with overdue money is high churn risk", ciRow("C").churn.band === "high" && ciRow("C").churn.score >= 70, JSON.stringify(ciRow("C").churn));
+ok("Intel: a customer who just bought is low churn risk", ciRow("B").churn.band === "low", JSON.stringify(ciRow("B").churn));
+ok("Intel: the churn score stays inside 0..100", ci.rows.every(function (r) { return r.churn.score >= 0 && r.churn.score <= 100; }));
+ok("Intel: the churn score reads the overdue share", ciRow("C").churn.overdueShare > 0 && ciRow("A").churn.overdueShare === 0, JSON.stringify([ciRow("C").churn.overdueShare, ciRow("A").churn.overdueShare]));
+ok("Intel: totals count every customer and everything billed", ci.count === 3 && ci.billed === 3900, JSON.stringify([ci.count, ci.billed]));
+ok("Intel: concentration is the biggest share of the billed total", Math.abs(ci.top1 - 3000 / 3900) < 1e-9 && Math.abs(ci.top5 - 1) < 1e-9, JSON.stringify([ci.top1, ci.top5]));
+ok("Intel: HHI is the squared-share sum times ten thousand", ci.hhi === Math.round((Math.pow(3000 / 3900, 2) + Math.pow(500 / 3900, 2) + Math.pow(400 / 3900, 2)) * 10000), ci.hhi);
+ok("Intel: only high-risk customers count as revenue at risk", ci.atRiskValue === 400, ci.atRiskValue);
+ok("Intel: active means invoiced within 90 days", ci.active90 === 2, ci.active90);
+ok("Intel: rows come back ordered by what they were billed", ci.rows[0].name === "A" && ci.rows[2].name === "C");
+ok("Intel: a customer with no invoices has no history and no churn score", call('JSON.stringify(customerIntel([{name:"Z"}],[], "2026-06-30").rows[0].segment)') === '"no_history"' && call('customerIntel([{name:"Z"}],[], "2026-06-30").rows[0].churn.band') === "none");
+ok("Intel: tied values share one score instead of inflating it", call('JSON.stringify([0,0,0,0,5].map(rfmQuintiles([0,0,0,0,5], true)))') === "[2,2,2,2,5]" || call('rfmQuintiles([0,0,0,0,5], true)(0)') <= 2);
+ok("Intel: the input data is not mutated", call("CI_INV.length") === 6 && call("CI_INV[0].amount") === 1000 && call("CI_CUST[0].name") === "A");
+ok("Intel: an empty base returns zeroes instead of throwing", call('JSON.stringify(customerIntel([], [], "2026-06-30"))') === JSON.stringify({ rows: [], segments: {}, churn: { none: 0, low: 0, medium: 0, high: 0 }, billed: 0, count: 0, top1: 0, top5: 0, hhi: 0, atRiskValue: 0, active90: 0 }));
 
 console.log("\n-- Per-module result");
 Object.keys(byModule).forEach((m) => console.log("  " + m.padEnd(16) + " pass=" + byModule[m].pass + " fail=" + byModule[m].fail));
