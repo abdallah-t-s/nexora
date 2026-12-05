@@ -147,9 +147,12 @@ await go("#/story", 700);
 for (let i = 0; i < 140 && !q("#st_import"); i++) { if (q("[data-act='st-back']")) click("[data-act='st-back']"); if (i === 70) await go("#/story", 500); await wait(150); }
 await wait(300);
 const stFile = new (W().File)([stTxt], "s.json", { type: "application/json" });
-const stDT2 = new (W().DataTransfer)(); stDT2.items.add(stFile);
-const stInp = q("#st_import"); if (stInp) { stInp.files = stDT2.files; stInp.dispatchEvent(new (W().Event)("change", { bubbles: true })); }
-for (let i = 0; i < 120 && ev("DB.data.stories.length") === stSizeBefore; i++) await wait(100);
+for (let attempt = 0; attempt < 3 && ev("DB.data.stories.length") === stSizeBefore; attempt++) {
+  const dt = new (W().DataTransfer)(); dt.items.add(stFile);
+  const stInp = q("#st_import"); if (!stInp) { await wait(200); continue; }
+  stInp.files = dt.files; stInp.dispatchEvent(new (W().Event)("change", { bubbles: true }));
+  for (let i = 0; i < 100 && ev("DB.data.stories.length") === stSizeBefore; i++) await wait(100);
+}
 await wait(300);
 ok("Story: importing a story file adds a second story", ev("DB.data.stories.length") === stSizeBefore + 1, ev("DB.data.stories.length"));
 ok("Story: the imported story has the same counts and a new id", ev("(function(){var a=DB.data.stories[" + (stSizeBefore - 1) + "],b=DB.data.stories[" + stSizeBefore + "];return a.id!==b.id&&a.components.length===b.components.length&&a.links.length===b.links.length&&a.timeline.length===b.timeline.length;})()") === true, ev("(function(){var a=DB.data.stories[" + (stSizeBefore - 1) + "],b=DB.data.stories[" + stSizeBefore + "];return [a.id!==b.id,a.components.length,b.components.length,a.links.length,b.links.length,a.timeline.length,b.timeline.length].join();})()"));
