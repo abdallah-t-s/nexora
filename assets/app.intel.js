@@ -1,9 +1,4 @@
 /* ---- intel.js ---- */
-/* ---- Customer intelligence: RFM scoring, churn risk, concentration --------
-   Pure functions over customers and invoices. No DOM, no storage: the same
-   numbers can run in a test or behind an API later. Recency is days since the
-   customer's newest invoice, frequency is how many invoices they have,
-   monetary is what they were billed in total. */
 function rfmQuintiles(values, higherIsBetter) {
   const sorted = values.slice().sort(function (a, b) { return a - b; });
   return function (v) {
@@ -29,9 +24,6 @@ function rfmSegment(s) {
   return "needs_attention";
 }
 
-/* Churn risk 0-100: how long they have been quiet against their own buying
-   rhythm, whether their spending fell over the last half year, and how much of
-   what they owe is already overdue. */
 function churnRisk(row, asOfISO) {
   const asOf = parseISODate(asOfISO || todayISO());
   const inv = (row.invoices || []).filter(function (i) { return i.issue; });
@@ -74,7 +66,6 @@ function rfmTable(customers, invoices, asOfISO) {
     b.r = R(b.recency); b.f = F(b.frequency); b.m = M(b.monetary);
     b.rfm = "" + b.r + b.f + b.m;
     if (b.frequency === 0) {
-      /* no invoices means no buying history: nothing to score, nothing to lose */
       b.r = 1; b.f = 1; b.m = 1; b.rfm = "111"; b.segment = "no_history";
       b.churn = { score: 0, band: "none", gap: 0, drop: 0, overdueShare: 0 };
     } else {
@@ -106,12 +97,6 @@ function customerIntel(customers, invoices, asOfISO) {
 }
 
 /* ---- app9.js ---- */
-/* ==========================================================================
-   NEXORA customer intelligence — RFM scoring, churn risk and concentration,
-   computed from the customer list and the invoice history. Loaded as its own
-   bundle (assets/app.intel.js); the maths lives in domain.js so it can be
-   tested without a DOM and moved to a server unchanged.
-   ========================================================================== */
 
 const INTEL_I18N = {
   ar: {
