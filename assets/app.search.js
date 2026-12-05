@@ -234,9 +234,13 @@ function sxRecords() {
       let o = null;
       try { o = map(r); } catch (e) { o = null; }
       if (!o || !o.title) return;
+      const alt = [r.nameEn, r.titleEn, r.roleEn, r.name, r.title].filter(function (v) {
+        return typeof v === "string" && v && v !== o.title;
+      }).join(" ");
       out.push({
         id: String(r.id || ""), type: type, module: module, href: o.href || "",
-        title: String(o.title), sub: o.sub || "", body: o.body || "", tags: o.tags || "",
+        title: String(o.title), sub: o.sub || "", body: o.body || "",
+        tags: [o.tags, alt].filter(Boolean).join(" "),
         company_id: r.company_id || "", scope: o.scope || "work"
       });
     });
