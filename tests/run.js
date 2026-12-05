@@ -931,5 +931,48 @@ ok("Strategy: the review names an objective with no KPI", (function () { const r
 ok("Strategy: a plan past its window says so", (function () { const r = STG.review([], [], [], "2026-01-01", "2026-06-30", "2026-12-06"); return r.findings.some(function (f) { return f.code === "windowEnded"; }); })());
 ok("Strategy: an empty plan raises no findings", STG.review([], [], [], "", "", "2026-12-06").findings.length === 0);
 
+/* ------------------------------- learning -------------------------------- */
+const LNX = require(path.join(root, "src/js/learnx.js"));
+ok("Learn: topics parse one per line with hours, a colon, a comma or a space", (function () {
+  const t = LNX.parseTopics("أساسيات: 4\nتطبيق, 6\nقراءة 2\nمراجعة");
+  return t.length === 4 && t[0].hours === 4 && t[1].hours === 6 && t[2].hours === 2 && t[3].name === "مراجعة" && t[3].hours === 0;
+})());
+ok("Learn: Arabic-Indic digits read as numbers", LNX.num("٧") === 7 && LNX.num("٢٫٥") === 2.5 && LNX.num("x") === 0);
+ok("Learn: a plan's progress is its ticked topics", (function () {
+  const p = { topics: [{ name: "a", hours: 4, done: true }, { name: "b", hours: 6, done: false }] };
+  const r = LNX.planProgress(p);
+  return r.done === 1 && r.total === 2 && r.pct === 0.5 && r.hours === 10 && r.doneHours === 4;
+})());
+ok("Learn: a plan with no topics has no percentage, not zero", LNX.planProgress({ topics: [] }).pct === null);
+ok("Learn: the days left count from the target date", LNX.daysLeft("2026-12-20", "2026-12-06") === 14 && LNX.daysLeft("2026-12-01", "2026-12-06") === -5);
+ok("Learn: a plan past its date is overdue, and a finished one is done", (function () {
+  const late = { targetDate: "2026-12-01", topics: [{ name: "a", done: false }] };
+  const fin = { targetDate: "2026-12-01", topics: [{ name: "a", done: true }] };
+  return LNX.planStatus(late, "2026-12-06") === "overdue" && LNX.planStatus(fin, "2026-12-06") === "done";
+})());
+ok("Learn: a plan with no date is neither active nor overdue", LNX.planStatus({ topics: [{ name: "a", done: false }] }, "2026-12-06") === "nodate");
+ok("Learn: a skill's progress is its level against the target", (function () { const p = LNX.skillProgress({ level: 3, target: 4 }); return p.pct === 0.75 && p.level === 3 && p.target === 4; })());
+ok("Learn: a skill with no target has no percentage", LNX.skillProgress({ level: 2, target: 0 }).pct === null);
+ok("Learn: a skill past its target is capped at one", LNX.skillProgress({ level: 6, target: 4 }).pct === 1);
+ok("Learn: the knowledge base groups notes by topic and counts the untagged", (function () {
+  const k = LNX.knowledge([{ topic: "أ" }, { topic: "أ" }, { topic: "ب" }, { topic: "" }]);
+  return k.total === 4 && k.topics.length === 2 && k.topics[0].topic === "أ" && k.topics[0].count === 2 && k.untagged === 1;
+})());
+ok("Learn: resources are counted by type and by done", (function () {
+  const r = LNX.resourcesSummary([{ type: "book", done: true }, { type: "course" }, { type: "course" }]);
+  return r.total === 3 && r.done === 1 && r.byType.course === 2 && r.byType.book === 1;
+})());
+ok("Learn: an overdue plan raises a finding with its count", LNX.suggestions([{ targetDate: "2026-12-01", topics: [{ name: "a" }] }], [], [], [], "2026-12-06").some(function (f) { return f.code === "planOverdue" && f.value === 1; }));
+ok("Learn: a plan with no topics is named", LNX.suggestions([{ topics: [] }], [], [], [], "2026-12-06").some(function (f) { return f.code === "planNoTopics"; }));
+ok("Learn: a resource pointing at a missing plan is named", LNX.suggestions([], [], [], [{ planId: "gone" }], "2026-12-06").some(function (f) { return f.code === "resourceUnlinked"; }));
+ok("Learn: notes with no topic are counted", LNX.suggestions([], [], [{ topic: "" }, { topic: "" }], [], "2026-12-06").some(function (f) { return f.code === "noteNoTopic" && f.value === 2; }));
+ok("Learn: an empty learning space raises no findings", LNX.suggestions([], [], [], [], "2026-12-06").length === 0);
+ok("Learn: the summary adds the hours and leaves out what is done", (function () {
+  const p = [{ targetDate: "2026-12-20", topics: [{ name: "a", hours: 4, done: true }, { name: "b", hours: 6 }] }];
+  const s = LNX.summary(p, [{ level: 3, target: 3 }, { level: 1, target: 4 }], [{ topic: "a" }], [{ done: true }], "2026-12-06");
+  return s.plans === 1 && s.active === 1 && s.hours === 10 && s.hoursLeft === 6 && s.atTarget === 1 && s.resourcesDone === 1;
+})());
+ok("Learn: an empty summary is zero, not NaN", (function () { const s = LNX.summary([], [], [], [], "2026-12-06"); return s.plans === 0 && s.hoursLeft === 0 && s.atTarget === 0; })());
+
 console.log("\nTESTS pass=" + pass + " fail=" + fail);
 if (fail) { console.log("failed: " + failures.join(" | ")); process.exit(1); }
