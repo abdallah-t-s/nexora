@@ -22,7 +22,7 @@
 <div id="overlay" class="overlay"></div>
 <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
 <script>
-/* ---- i18n.js (pruned: 9 of 636 keys) ---- */
+/* ---- i18n.js (pruned: 9 of 638 keys) ---- */
 /* ============ NEXORA i18n ============ */
 const I18N = {
   ar: {
@@ -99,7 +99,6 @@ Object.assign(I18N.en, {
 });
 
 /* ---- core.js ---- */
-/* ============ NEXORA core: state, i18n runtime, storage, UI kit ============ */
 const QS = new URLSearchParams(location.search);
 const APP = {
   lang: QS.get("lang") || localStorage.getItem("nexora.lang") || "ar",
@@ -124,8 +123,6 @@ function applyTheme() {
 }
 
 function L(ar, en) { return isAr() ? ar : en; }
-/* Display name: records store one Arabic string for people, companies, warehouses and
-   suppliers. In English the matching English name is shown when the data has one. */
 const NAME_EN_FIXED = { "المستودع الرئيسي": "Main warehouse", "مستودع الإسكندرية": "Alexandria warehouse", "أوفيس بلاس": "Office Plus", "تك لاين": "Tech Line", "دلتا تريد": "Delta Trade" };
 function dn(name) {
   if (!name || isAr()) return name;
@@ -178,9 +175,7 @@ function lastMonths(count) {
 function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 function uid(prefix) { return prefix + "-" + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-3); }
 
-/* storage lives in store.js (see the seam notes there) */
 
-/* ---------------- icons ---------------- */
 const ICONS = {
   grid: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
   users: "M16 20v-1.6a3.4 3.4 0 0 0-3.4-3.4H6.4A3.4 3.4 0 0 0 3 18.4V20M9.5 11.5a3.7 3.7 0 1 0 0-7.4 3.7 3.7 0 0 0 0 7.4M21 20v-1.6a3.4 3.4 0 0 0-2.6-3.3M16.2 4.2a3.7 3.7 0 0 1 0 7.2",
@@ -237,9 +232,6 @@ function icon(name, size) {
   return '<svg class="ic" width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + p + '"/></svg>';
 }
 
-/* ---------------- toasts ---------------- */
-/* first run: the platform opens empty and asks how to start. The answer is a
-   device setting, so a restored backup never decides it for the next device. */
 function nxStart(v) { try { localStorage.setItem("nexora.started", v); } catch (e) {} }
 function nxStarted() { try { return localStorage.getItem("nexora.started") || ""; } catch (e) { return "mine"; } }
 
@@ -253,7 +245,6 @@ function toast(msg, kind) {
   setTimeout(() => { el.style.opacity = "0"; el.style.transform = "translateY(-6px)"; el.style.transition = "all .25s"; setTimeout(() => el.remove(), 260); }, 2800);
 }
 
-/* ---------------- last-resort error note ---------------- */
 function crashNote() {
   let el = document.getElementById("nxCrash");
   if (!el) {
@@ -275,7 +266,6 @@ function crashNote() {
 window.addEventListener("error", () => { try { crashNote(); } catch (_) {} });
 window.addEventListener("unhandledrejection", () => { try { crashNote(); } catch (_) {} });
 
-/* ---------------- modal ---------------- */
 function openModal(opts) {
   const host = document.getElementById("overlay");
   host.innerHTML =
@@ -309,7 +299,6 @@ function closeModal() {
   host._returnFocus = null;
   setTimeout(() => { if (!host.classList.contains("open")) host.innerHTML = ""; }, 200);
 }
-/* Global shortcuts: Ctrl/Cmd+K or "/" focuses the search box, Escape leaves it. */
 document.addEventListener("keydown", (e) => {
   const t = (e.target && e.target.tagName || "").toLowerCase();
   const typing = t === "input" || t === "textarea" || t === "select" || (e.target && e.target.isContentEditable);
@@ -320,7 +309,6 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && document.activeElement === g) { g.blur(); if (g.value) { g.value = ""; renderSearch(""); } }
 });
 
-/* Keyboard handling for the dialog: Escape closes it, Tab stays inside it. */
 document.addEventListener("keydown", (e) => {
   const host = document.getElementById("overlay");
   if (!host || !host.classList.contains("open")) return;
@@ -341,7 +329,6 @@ function confirmDialog(title, body, onYes) {
   });
 }
 
-/* ---------------- small ui helpers ---------------- */
 function badge(text, kind) { return '<span class="badge ' + (kind || "b-muted") + '">' + esc(text) + "</span>"; }
 function progressBar(pct, warn) {
   const p = Math.max(0, Math.min(100, pct));
@@ -356,13 +343,9 @@ function card(title, sub, body, actions) {
 }
 
 /* ---- or.js ---- */
-/* ============ NEXORA OR engine: real solvers, computed in the browser ============ */
 const OR = (function () {
   const EPS = 1e-9;
 
-  /* ---------- Simplex (two-phase, Bland's rule) ----------
-     maximize c'x  subject to A x {<=,>=,=} b, x >= 0
-     returns {status:'optimal'|'infeasible'|'unbounded', x, z, basis} */
   function simplex(cIn, AIn, bIn, signsIn) {
     const n = cIn.length, m = AIn.length;
     const A = AIn.map((r) => r.slice());
@@ -371,7 +354,6 @@ const OR = (function () {
     for (let i = 0; i < m; i++) {
       if (b[i] < 0) { for (let j = 0; j < n; j++) A[i][j] = -A[i][j]; b[i] = -b[i]; signs[i] = signs[i] === "<=" ? ">=" : signs[i] === ">=" ? "<=" : "="; }
     }
-    // column bookkeeping
     let cols = n; const slackCol = [], artCol = [];
     for (let i = 0; i < m; i++) {
       if (signs[i] === "<=") { slackCol[i] = cols++; }
@@ -405,7 +387,6 @@ const OR = (function () {
       basis[pr] = pc;
     }
     function reduced(cost) {
-      // d_j = c_j - cB B^-1 a_j
       const d = new Array(total).fill(0);
       for (let j = 0; j < total; j++) {
         let z = 0;
@@ -433,7 +414,6 @@ const OR = (function () {
       return "iterlimit";
     }
 
-    // phase 1
     const c1 = new Array(total).fill(0);
     for (let j = 0; j < total; j++) if (isArt(j)) c1[j] = -1;
     const st1 = run(c1);
@@ -445,7 +425,6 @@ const OR = (function () {
       if (val < -1e-7) infeasible = true;
     }
     if (infeasible) return { status: "infeasible" };
-    // drive artificials out
     for (let i = 0; i < m; i++) {
       if (isArt(basis[i])) {
         let pc = -1;
@@ -453,7 +432,6 @@ const OR = (function () {
         if (pc > -1) pivot(i, pc);
       }
     }
-    // phase 2: forbid artificial columns
     const c2 = new Array(total).fill(0);
     for (let j = 0; j < n; j++) c2[j] = cIn[j];
     for (let j = 0; j < total; j++) if (isArt(j)) c2[j] = -1e7; // keep them out
@@ -465,7 +443,6 @@ const OR = (function () {
     return { status: "optimal", x, z, basis: basis.slice() };
   }
 
-  /* ---------- Hungarian algorithm (min cost, rectangular ok) ---------- */
   function hungarian(costIn) {
     let a = costIn.map((r) => r.slice());
     let transposed = false;
@@ -499,12 +476,10 @@ const OR = (function () {
     return { assign: res, transposed: false };
   }
 
-  /* ---------- Transportation (LP via simplex) ---------- */
   function transport(supply, demand, cost) {
     const S = supply.reduce((a, b) => a + b, 0), D = demand.reduce((a, b) => a + b, 0);
     if (S + 1e-9 < D) return { status: "infeasible", supply: S, demand: D };
     const I = supply.length, J = demand.length;
-    // variables x_ij
     const c = [];
     for (let i = 0; i < I; i++) for (let j = 0; j < J; j++) c.push(-cost[i][j]); // minimize => negate
     const A = [], b = [], signs = [];
@@ -526,7 +501,6 @@ const OR = (function () {
     return { status: "optimal", alloc, cost: -r.z, supply: S, demand: D };
   }
 
-  /* ---------- Normal inverse (Acklam) ---------- */
   function normInv(p) {
     const a = [-3.969683028665376e1, 2.209460984245205e2, -2.759285104469687e2, 1.38357751867269e2, -3.066479806614716e1, 2.506628277459239];
     const bq = [-5.447609879822406e1, 1.615858368580409e2, -1.556989798598866e2, 6.680131188771972e1, -1.328068155288572e1];
@@ -542,7 +516,6 @@ const OR = (function () {
     return (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q / (((((bq[0] * r + bq[1]) * r + bq[2]) * r + bq[3]) * r + bq[4]) * r + 1);
   }
 
-  /* ---------- EOQ / reorder point ---------- */
   function eoq(o) {
     const D = Math.max(0, o.demand), S = Math.max(0, o.orderCost), H = Math.max(1e-9, o.holdCost);
     const q = Math.sqrt((2 * D * S) / H);
@@ -555,7 +528,6 @@ const OR = (function () {
     return { q, orders, total, safety, rop, z, cycle: orders > 0 ? 365 / orders : 0 };
   }
 
-  /* ---------- Critical path method ---------- */
   function cpm(activities) {
     const byId = {}; activities.forEach((a) => { byId[a.id] = a; });
     const indeg = {}; const succ = {};
@@ -581,7 +553,6 @@ const OR = (function () {
     return { status: "ok", es, ef, ls, lf, float: floatv, projectEnd, critical, order };
   }
 
-  /* ---------- Forecast: linear trend + seasonal index ---------- */
   function forecast(series, periods) {
     const n = series.length;
     if (n < 4) return { status: "short" };
@@ -609,7 +580,6 @@ const OR = (function () {
     return { status: "ok", slope: b, intercept: a, fitted, forecast: out, mape, mad: mad / n, seasonalityUsed, seasonal };
   }
 
-  /* ---------- M/M/1 queue ---------- */
   function queue(lambda, mu) {
     if (mu <= lambda) return { status: "invalid" };
     const rho = lambda / mu;
@@ -620,14 +590,11 @@ const OR = (function () {
     return { status: "ok", rho, Lq, L, Wq: Wq * 60, W: W * 60, p0: 1 - rho, emptyP: 1 - rho };
   }
 
-  /* ---------- Integer programming: 0-1 knapsack, exact by dynamic programming ----------
-     Also solves the LP relaxation so the integrality gap is shown, not hidden. */
   function knapsack(weights, values, capacity) {
     const n = weights.length;
     if (!n || capacity < 0) return { status: "invalid" };
     for (let i = 0; i < n; i++) if (weights[i] < 0 || values[i] < 0) return { status: "invalid" };
     const cap = Math.floor(capacity);
-    // dp over capacity, tracking the chosen set
     const best = new Array(cap + 1).fill(0);
     const take = [];
     for (let i = 0; i <= cap; i++) take.push(new Array(n).fill(false));
@@ -645,7 +612,6 @@ const OR = (function () {
     const chosen = [];
     for (let i = 0; i < n; i++) if (take[cap][i]) chosen.push(i);
     const weight = chosen.reduce((a, i) => a + weights[i], 0);
-    // LP relaxation (continuous 0..1) gives the upper bound
     const A = [weights.slice(), new Array(n).fill(1)];
     const b = [capacity, n];
     const lp = simplex(values.slice(), A, b, ["<=", "<="]);
@@ -656,7 +622,6 @@ const OR = (function () {
     };
   }
 
-  /* ---------- Game theory: two-player zero-sum, mixed strategies by LP ---------- */
   function zeroSum(payoff) {
     const rows = payoff.length, cols = payoff[0] ? payoff[0].length : 0;
     if (!rows || !cols) return { status: "invalid" };
@@ -690,7 +655,6 @@ const OR = (function () {
     return { status: "ok", value, rowMixed, colMixed, check, saddle: rows === 1 || cols === 1 };
   }
 
-  /* ---------- Decision theory: EMV, EVPI, minimax regret ---------- */
   function decision(payoff, probs) {
     const rows = payoff.length, cols = payoff[0] ? payoff[0].length : 0;
     if (!rows || !cols || probs.length !== cols) return { status: "invalid" };
@@ -709,7 +673,6 @@ const OR = (function () {
     return { status: "ok", emv, best, evpi: Math.max(0, withPerfect - emv[best]), withPerfect, regrets, rowRegret, minimax };
   }
 
-  /* ---------- Simulation: Monte Carlo with a seeded generator (reproducible) ---------- */
   function simulate(trials, base, sd, seed) {
     const n = Math.max(1, Math.floor(trials));
     if (!isFinite(base) || !isFinite(sd) || sd < 0) return { status: "invalid" };
@@ -725,7 +688,6 @@ const OR = (function () {
     return { status: "ok", trials: n, mean, p10: q(0.1), p50: q(0.5), p90: q(0.9), worst: out[0], best: out[n - 1], lossProb: loss };
   }
 
-  /* ---------- Network optimisation: shortest path and maximum flow ---------- */
   function shortestPath(nodeCount, edges, source, sink) {
     if (!nodeCount || !edges.length) return { status: "invalid" };
     const dist = new Array(nodeCount).fill(Infinity), prev = new Array(nodeCount).fill(-1);
@@ -783,7 +745,6 @@ const OR = (function () {
 if (typeof module !== "undefined") module.exports = OR;
 
 /* ---- landing.js ---- */
-/* ============ NEXORA landing page ============ */
 const LP = { profit: [7000, 2600, 1200], usage: [[6, 3, 1], [2, 2, 1], [4, 1, 2]], avail: [480, 200, 320] };
 
 function landingSolve() {
@@ -915,7 +876,6 @@ function landingBoot() {
     const r = OR.simplex(LP.profit.slice(), LP.usage.map((x) => x.slice()), LP.avail.slice(), ["<=", "<=", "<="]);
     mockP.textContent = r.status === "optimal" ? fmtMoney(r.z, true) : "—";
   }
-  // visit counter (no account, same service the other sites use)
   fetch("https://abacus.jasoncameron.dev/hit/abdallah-nexora/views")
     .then((r) => r.json())
     .then((j) => { const el = document.getElementById("visitCount"); if (el && j && typeof j.value !== "undefined") el.textContent = NF.format(j.value); })
