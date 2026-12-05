@@ -83,7 +83,7 @@ assistant (the same local engine). Not built: 8.7 learning and knowledge (needs 
 | 9.1 | Business Intelligence | Working | Segments, aging, funnel, ABC, collection rate |
 | 9.2 | Process mining | Needs a server | Needs event logs |
 | 9.3 | Predictive intelligence | Working | Forecast plus computed risk findings |
-| 9.4 | Digital twin | Limited | A monthly cash-flow model with levers and printed assumptions |
+| 9.4 | Digital twin | Limited | A monthly cash-flow model with levers and printed assumptions, a lever-impact table and saved scenarios compared side by side. Stays Limited: the cost split is an assumption, with no seasonality or market data |
 | 9.5 | Risk management | Working | A real register: likelihood x impact scoring, a 5x5 matrix, money exposure and computed bands, in its own bundle. Alerts when a risk changes need a server |
 | 9.6 | Strategic planning | Needs a server | |
 | 9.7 | Customer intelligence | Working | RFM scores and segments from invoices, a churn risk score (silence vs own rhythm, falling spend, overdue share), concentration and HHI, in its own bundle. Customers with no invoices are labelled as having no history. Alerts when a customer goes quiet need a server |
