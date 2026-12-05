@@ -31,7 +31,7 @@ simplex engine is inlined, and that the file stays under its raw and gzip limits
 ```
 python3 tests/build_ui.py
 google-chrome --headless=new --disable-gpu --no-sandbox --allow-file-access-from-files \
-  --host-resolver-rules='MAP * ~NOTFOUND' --virtual-time-budget=180000 \
+  --host-resolver-rules='MAP * ~NOTFOUND' --virtual-time-budget=1800000 \
   --dump-dom "file://$PWD/dist/tests.html" > /tmp/tests.html
 grep -o "<title>[^<]*</title>" /tmp/tests.html
 ```
