@@ -14,6 +14,14 @@ setv("#sc_type", "character"); setv("#sc_name", "Hero"); click("[data-act='st-ad
 setv("#sc_type", "place"); setv("#sc_name", "Hall"); click("[data-act='st-add']"); await wait(350);
 const smHero = ev("stCur().components[0].id"), smHall = ev("stCur().components[1].id");
 click("[data-act='st-sel'][data-id='" + smHero + "']"); await wait(300);
+const smUnnamed = [];
+for (const tb of ["components", "editor", "branches", "versions", "library", "members"]) {
+  ev("STORY.tab='" + tb + "';renderPage()"); await wait(300);
+  const bad = ev("JSON.stringify((function(){var o=[];document.querySelectorAll('#page button,#page input,#page select,#page textarea').forEach(function(b){if(b.type==='hidden'||b.type==='file')return;var l=b.id&&document.querySelector('label[for=\"'+b.id+'\"]');var n=(b.tagName==='BUTTON'?(b.textContent||'').trim():'')||b.getAttribute('aria-label')||b.getAttribute('title')||b.getAttribute('placeholder')||(l&&l.textContent.trim())||(b.closest('label')&&b.closest('label').textContent.trim());if(!n)o.push(b.outerHTML.slice(0,70));});return o;})())");
+  JSON.parse(bad).forEach((x) => smUnnamed.push(tb + ":" + x));
+}
+ev("STORY.tab='components';renderPage()"); await wait(300);
+ok("Story a11y: every button and field on every Story Mode tab has an accessible name", smUnnamed.length === 0, smUnnamed.slice(0, 40).join(" | "));
 ok("Media: the edit panel offers a file field, a drawing pad and stage fields", !!q("#se_media") && !!q("#st_pad") && !!q("#se_x"));
 
 await smPick("#se_media", smFile(smPNG, "dot.png", "image/png"), 1);
