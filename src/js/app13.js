@@ -65,3 +65,82 @@ document.addEventListener("change", (e) => {
   if (!DB.allow("manage_users")) { renderPage(); return; }
   tmDone(teamSetRole(tmMembers(), el.dataset.tmRole, el.value), L("اتحفظ", "Saved"));
 });
+
+/* ==========================================================================
+   NEXORA companies screen (module 4.2). Several businesses on one device, each
+   with its own dataset in the store; records carry company_id and the store
+   keeps one blob per company. Real accounts, shared access and a knowledge base
+   shared between people need a server, and the screen says so.
+   ========================================================================== */
+function compCounts(biz) {
+  const cols = ["customers", "projects", "tasks", "invoices", "expenses", "employees", "inventory", "notes"];
+  return cols.reduce(function (n, k) { return n + (Array.isArray(biz && biz[k]) ? biz[k].length : 0); }, 0);
+}
+function compName(c) { return APP.lang === "ar" ? (c.name || c.nameEn) : (c.nameEn || c.name); }
+function viewCompanies() {
+  const list = DB.companyList(), act = DB.activeCompany();
+  const open = list.filter(function (c) { return c.id === act; })[0] || { name: "NEXORA", nameEn: "NEXORA" };
+  const can = Tenancy.can("manage_settings"), canDel = Tenancy.can("delete");
+  const rows = list.map(function (c) {
+    const on = c.id === act;
+    return "<tr" + (on ? ' class="is-open"' : "") + "><td><b>" + esc(compName(c)) + "</b>" + (on ? ' <span class="badge b-ok">' + esc(L("مفتوحة", "Open")) + "</span>" : "") +
+      '<div class="small muted" dir="ltr">' + esc(c.id) + "</div></td><td class=\"num\">" + (on ? String(compCounts(DB.data)) : "—") + "</td><td>" +
+      (on || !can ? "" : '<button class="btn btn-ghost btn-sm" data-act="comp-switch" data-id="' + esc(c.id) + '">' + esc(L("افتح", "Open")) + "</button> ") +
+      (canDel && list.length > 1 && !on ? '<button class="btn btn-danger btn-sm" data-act="comp-del" data-id="' + esc(c.id) + '">' + esc(L("حذف", "Delete")) + "</button>" : "") + "</td></tr>";
+  }).join("");
+  const addForm = can ? '<div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:12px">' +
+    '<input id="cp_name" class="input" style="max-width:200px" placeholder="' + esc(L("اسم الشركة", "Company name")) + '" aria-label="' + esc(L("اسم الشركة", "Company name")) + '">' +
+    '<input id="cp_name_en" class="input" style="max-width:200px" placeholder="' + esc(L("الاسم بالإنجليزي (اختياري)", "English name (optional)")) + '" aria-label="' + esc(L("الاسم بالإنجليزي", "English name")) + '">' +
+    '<button class="btn btn-primary" data-act="comp-add">' + esc(L("أضف شركة", "Add a company")) + "</button></div>"
+    : '<p class="small muted">' + esc(L("الدور الحالي مش مسموحله يضيف شركة.", "The current role cannot add a company.")) + "</p>";
+  const renameForm = can ? '<div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:12px">' +
+    '<input id="cp_rname" class="input" style="max-width:200px" value="' + esc(open.name || "") + '" aria-label="' + esc(L("اسم الشركة المفتوحة", "Open company name")) + '">' +
+    '<input id="cp_rname_en" class="input" style="max-width:200px" value="' + esc(open.nameEn || "") + '" aria-label="' + esc(L("الاسم بالإنجليزي", "English name")) + '">' +
+    '<button class="btn btn-ghost" data-act="comp-rename">' + esc(L("احفظ الاسم", "Save the name")) + "</button></div>"
+    : "";
+  return '<div class="page-head"><div><h1>' + esc(L("الشركات", "Companies")) + '</h1><p class="sub">' + esc(L("أكتر من شركة على الجهاز ده، وكل واحدة بياناتها لوحدها: عملاء ومشروعات ومهام وفواتير ومخزون وملاحظات.", "More than one business on this device, each with its own data: customers, projects, tasks, invoices, inventory and notes.")) + "</p></div></div>" +
+    '<div class="grid g4">' +
+      kpi(L("الشركات", "Companies"), String(list.length), L("على الجهاز ده", "On this device")) +
+      kpi(L("المفتوحة دلوقتي", "Open now"), esc(compName(open)), '<span dir="ltr">' + esc(open.id || "") + "</span>") +
+      kpi(L("سجلات المفتوحة", "Rows in the open one"), String(compCounts(DB.data)), L("عملاء ومشروعات ومهام وفواتير وغيرها", "customers, projects, tasks, invoices and more")) +
+      kpi(L("في النسخة الاحتياطية", "In the backup"), String(list.length), L("كل الشركات، مش المفتوحة بس", "every company, not only the open one")) +
+    "</div>" +
+    '<div class="card" style="margin-bottom:14px"><h3 style="margin-bottom:10px">' + esc(L("أضف شركة", "Add a company")) + "</h3>" + addForm +
+      '<h3 style="margin:14px 0 10px">' + esc(L("اسم الشركة المفتوحة", "The open company's name")) + "</h3>" + renameForm + "</div>" +
+    '<div class="table-wrap"><table class="tbl"><thead><tr><th>' + esc(L("الشركة", "Company")) + "</th><th>" + esc(L("سجلات", "Rows")) + "</th><th></th></tr></thead><tbody>" +
+      (rows || '<tr><td colspan="3" class="muted">' + esc(L("مفيش شركات لسه.", "No companies yet.")) + "</td></tr>") + "</tbody></table></div>" +
+    '<p class="small muted" style="margin-top:12px">' + esc(L("تبديل الشركة بيفتح بياناتها لوحدها: اللي بتكتبه في واحدة مش بيظهر في التانية. مساحة الحياة الشخصية مش بتاعة أي شركة، وبتفضل معاك. الحد الحقيقي: الشركات دي على الجهاز ده بس — الدخول بحسابات حقيقية ومشاركة الفريق في نفس الشركة محتاجين سيرفر.", "Switching a company opens its own data: what you write in one does not show in the other. The personal space belongs to no company and stays with you. The real ceiling: these companies live on this device only. Real accounts and a team sharing one company need a server.")) + "</p>";
+}
+document.addEventListener("click", function (e) {
+  const el = e.target.closest ? e.target.closest("[data-act^='comp-']") : null;
+  if (!el) return;
+  const act = el.dataset.act;
+  const val = function (id) { const n = document.getElementById(id); return n ? n.value : ""; };
+  if (act === "comp-add") {
+    DB.addCompany(val("cp_name"), val("cp_name_en")).then(function (id) {
+      if (!id) { toast(L("اكتب اسم الشركة الأول", "Type a company name first"), "err"); return; }
+      toast(L("اتضافت. افتحها من الجدول.", "Added. Open it from the table."));
+      renderPage();
+    });
+  } else if (act === "comp-switch") {
+    DB.switchCompany(el.dataset.id).then(function (done) {
+      if (!done) return;
+      toast(L("اتفتحت", "Opened"));
+      location.hash = "#/dashboard";
+      renderPage();
+    });
+  } else if (act === "comp-rename") {
+    DB.renameCompany(DB.activeCompany(), val("cp_rname"), val("cp_rname_en")).then(function (done) {
+      toast(done ? t("common.saved") : L("اكتب اسم صالح", "Type a valid name"), done ? "" : "err");
+      renderPage();
+    });
+  } else if (act === "comp-del") {
+    const id = el.dataset.id;
+    confirmDialog(L("تحذف الشركة دي؟", "Delete this company?"), L("كل سجلاتها هتتشال من الجهاز ده. اللي يرجّعها نسخة احتياطية عملتها قبل كده.", "All of its records go from this device. Only a backup you made before can bring them back."), function () {
+      DB.deleteCompany(id).then(function (r) {
+        toast(r && r.ok ? L("اتشالت", "Deleted") : L("مينفعش تحذف آخر شركة", "The last company cannot be deleted"), r && r.ok ? "" : "err");
+        renderPage();
+      });
+    });
+  }
+});
