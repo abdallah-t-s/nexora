@@ -239,6 +239,7 @@ vm.runInContext(fs.readFileSync(path.join(root, "src/js/auto.js"), "utf8"), ctx)
 vm.runInContext(fs.readFileSync(path.join(root, "src/js/intel.js"), "utf8"), ctx);
 vm.runInContext(fs.readFileSync(path.join(root, "src/js/twin.js"), "utf8"), ctx);
 vm.runInContext(fs.readFileSync(path.join(root, "src/js/twinx.js"), "utf8"), ctx);
+vm.runInContext(fs.readFileSync(path.join(root, "src/js/contx.js"), "utf8"), ctx);
 const call = (expr) => vm.runInContext(expr, ctx);
 
 ok("Finance: revenue sums only paid invoices in range", close(call("businessTotals().revenue"), 1500), call("businessTotals().revenue"));
@@ -596,6 +597,20 @@ ok("Twin: an empty scenario equals the baseline", close(twc[1].delta, 0, 1e-6), 
 ok("Twin: months are clamped to 1..24", call('twinClean({months:99},TWB).months') === 24 && call('twinClean({months:-5},TWB).months') === 1);
 ok("Twin: sensitivity does not change the inputs", call('(function(){var p={price:0.2,months:6};twinSensitivity(p,TWB);return p.price===0.2&&p.growth===undefined;})()') === true);
 
+
+console.log("\n-- Business continuity");
+var CTB = JSON.stringify({ app: "nexora", schema: 1, exportedAt: "2026-01-01T00:00:00Z", business: { customers: [{ id: "c1" }, { id: "c2" }], tasks: [{ id: "t1" }], projects: [] }, personal: { tasks: [], goals: [] } });
+var CTI = call('contInspect(' + JSON.stringify(CTB) + ', {customers:[{id:"x"}],tasks:[],projects:[]})');
+ok("Continuity: a valid backup is accepted and counted", CTI.ok === true && CTI.total === 3 && CTI.currentTotal === 1);
+ok("Continuity: the change table shows the difference per collection", CTI.diff.filter(function (d) { return d.coll === "customers"; })[0].delta === 1);
+ok("Continuity: a clean NEXORA backup is safe to restore", call('contSafe(contInspect(' + JSON.stringify(CTB) + ',{}))') === true);
+ok("Continuity: broken JSON is refused as parse", call('contInspect("{nope",{}).reason') === "parse");
+ok("Continuity: a wrong shape is refused", call('contInspect("{\\"business\\":{}}",{}).reason') === "shape");
+ok("Continuity: duplicate ids and missing ids are reported", call('contHealth({customers:[{id:"a"},{id:"a"},{name:"n"},5],tasks:[],projects:[]}).issues.map(function(i){return i.kind;}).join(",")') === "dupid,noid,badrow");
+ok("Continuity: a backup with row problems is not safe", call('contSafe(contInspect(JSON.stringify({app:"nexora",business:{customers:[{id:"a"},{id:"a"}],tasks:[],projects:[]}}),{}))') === false);
+ok("Continuity: a file not marked as NEXORA is not safe", call('contSafe(contInspect(JSON.stringify({business:{customers:[],tasks:[],projects:[]}}),{}))') === false);
+ok("Continuity: the fingerprint is stable and changes with the data", call('contHash("abc")') === call('contHash("abc")') && call('contHash("abc")') !== call('contHash("abd")'));
+ok("Continuity: inspecting does not change the live data", call('(function(){var c={customers:[{id:"x"}],tasks:[],projects:[]};contInspect(' + JSON.stringify(CTB) + ',c);return c.customers.length===1;})()') === true);
 
 console.log("\n-- Per-module result");
 Object.keys(byModule).forEach((m) => console.log("  " + m.padEnd(16) + " pass=" + byModule[m].pass + " fail=" + byModule[m].fail));
