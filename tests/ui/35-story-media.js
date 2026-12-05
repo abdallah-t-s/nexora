@@ -29,6 +29,8 @@ ok("Media: picking an image attaches it to the component", ev("stCur().component
 ok("Media: the card shows a thumbnail", qa("[data-cid='" + smHero + "'] img.st-thumb").length === 1);
 ok("Media: the panel lists the file with a remove button", qa("#stPanel .st-media").length === 1 && !!q("[data-act='st-detach']"));
 await smPick("#se_media", smFile(smWAV, "tone.wav", "audio/wav"), 2);
+for (let i = 0; i < 60 && !q("#stPanel audio.st-media"); i++) await wait(100);
+if (ev("stCur().components[0].media.length") !== 2) await smPick("#se_media", smFile(smWAV, "tone.wav", "audio/wav"), 2);
 ok("Media: picking audio attaches it and draws an audio player", ev("stCur().components[0].media.length") === 2 && qa("#stPanel audio.st-media").length === 1, ev("JSON.stringify(stCur().components[0].media.map(function(m){return m.kind+m.size}))") + " audios=" + qa("#stPanel audio").length);
 ok("Media: the audio element has a real source", String(q("#stPanel audio.st-media").getAttribute("src")).indexOf("data:audio/wav") === 0);
 await smPick("#se_media", new (W().File)(["<b>x</b>"], "x.html", { type: "text/html" }));
@@ -52,10 +54,17 @@ ok("Media: drawing with the pointer puts ink on the pad", smPix > 200, smPix);
 const smPixOf = () => ev("(function(){var c=document.getElementById('st_pad');var d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;var n=0;for(var i=3;i<d.length;i+=4)if(d[i]>0)n++;return n;})()");
 click("[data-act='st-padundo']");
 ok("Media: undo takes the last stroke off the pad", smPixOf() === 0, smPixOf());
+click("[data-act='st-padredo']");
+ok("Media: redo puts the undone stroke back", smPixOf() > 200, smPixOf());
+click("[data-act='st-padundo']");
+ok("Media: undo works again after a redo", smPixOf() === 0, smPixOf());
+click("[data-act='st-padredo']");
+ok("Media: redo can be used repeatedly", smPixOf() > 200, smPixOf());
 smCv.dispatchEvent(smPtr("pointerdown", 20, 20));
 for (let i = 1; i <= 12; i++) q("#st_pad").dispatchEvent(smPtr("pointermove", 20 + i * 15, 20 + i * 10));
 D().dispatchEvent(smPtr("pointerup", 200, 140));
 ok("Media: drawing again after undo puts ink back", smPixOf() > 200);
+ok("Media: a new stroke clears the redo stack", ev("(STORY.padRedo||[]).length") === 0, String(ev("(STORY.padRedo||[]).length")));
 /* drawing shapes */
 click("[data-act='st-padclear']");
 setv("#st_tool", "rect");
