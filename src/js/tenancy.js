@@ -22,7 +22,7 @@
 const Tenancy = {
   company: { id: "cmp_nexora_001", name: "NEXORA", nameEn: "NEXORA" },
   user: { id: "usr_owner_001", name: "المالك", nameEn: "Owner", role: "owner" },
-  collections: ["customers", "leads", "projects", "tasks", "invoices", "expenses", "employees", "inventory", "notes", "purchases", "attendance", "leaves", "appointments", "notifications", "automations", "autoLog"],
+  collections: ["customers", "leads", "projects", "tasks", "invoices", "expenses", "employees", "inventory", "notes", "purchases", "attendance", "leaves", "appointments", "notifications", "automations", "autoLog", "risks"],
 
   roles: {
     owner: { ar: "مالك", en: "Owner", can: ["read", "write", "delete", "manage_users", "manage_settings", "export", "import", "reset"] },
