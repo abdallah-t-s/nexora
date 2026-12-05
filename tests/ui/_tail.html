@@ -1,0 +1,14 @@
+  const pass = log.filter((l) => l.indexOf("PASS") === 0).length;
+  const fail = log.filter((l) => l.indexOf("FAIL") === 0).length;
+  document.title = "TESTS pass=" + pass + " fail=" + fail;
+  const sumHTML = Object.keys(sections).map((k) => "<div>MODULE " + k + " pass=" + sections[k].pass + " fail=" + sections[k].fail + "</div>").join("");
+  document.getElementById("out").innerHTML = "<h3 class='P'>pass=" + pass + " <span class='F'>fail=" + fail + "</span></h3>" + sumHTML +
+    log.map((l) => "<div class='" + (l[0] === "P" ? "P" : "F") + "'>" + l.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;") + "</div>").join("");
+  window.__done = true;
+}
+run().catch((e) => {
+  document.title = "TESTS CRASH " + e.message;
+  document.getElementById("out").textContent = "CRASH " + e.message + "\n" + log.join("\n");
+});
+</script>
+</body></html>
