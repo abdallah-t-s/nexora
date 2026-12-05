@@ -16,6 +16,8 @@ Asset URLs carry a content hash so a new build is never served from an old cache
 import hashlib
 import pathlib
 import re
+import subprocess
+import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent
 SRC = ROOT / "src"
@@ -232,3 +234,8 @@ if __name__ == "__main__":
     print("built", p1, s1, "bytes")
     print("built", p2, s2, "bytes")
     print("assets:", sizes)
+    # The percentages we report come from docs/COVERAGE.md, so the build refuses to finish if
+    # the totals there stop matching the status tables.
+    rc = subprocess.call([sys.executable, str(ROOT / "docs" / "count_coverage.py"), "--check"])
+    if rc:
+        sys.exit(rc)
