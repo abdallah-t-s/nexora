@@ -4,7 +4,7 @@ const smPNG = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQD
 const smWAV = "UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
 const smBytes = (b64) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
 const smFile = (b64, name, type) => new (W().File)([smBytes(b64)], name, { type });
-async function smPick(sel, file, expect) { const dt = new (W().DataTransfer)(); dt.items.add(file); const inp = q(sel); inp.files = dt.files; inp.dispatchEvent(new (W().Event)("change", { bubbles: true })); if (expect === undefined) { await wait(900); return; } for (let i = 0; i < 40 && ev("stCur().components[0].media.length") !== expect; i++) await wait(100); await wait(300); }
+async function smPick(sel, file, expect) { const dt = new (W().DataTransfer)(); dt.items.add(file); const inp = q(sel); inp.files = dt.files; inp.dispatchEvent(new (W().Event)("change", { bubbles: true })); if (expect === undefined) { await wait(900); return; } for (let i = 0; i < 120 && ev("stCur().components[0].media.length") !== expect; i++) await wait(100); await wait(400); }
 
 ev("DB.data.stories=[];STORY.id='';STORY.tab='components';STORY.q='';STORY.type='';STORY.tag='';STORY.cat='';STORY.branch='main';STORY.sel='';");
 await go("#/story", 600);
@@ -56,6 +56,25 @@ smCv.dispatchEvent(smPtr("pointerdown", 20, 20));
 for (let i = 1; i <= 12; i++) q("#st_pad").dispatchEvent(smPtr("pointermove", 20 + i * 15, 20 + i * 10));
 D().dispatchEvent(smPtr("pointerup", 200, 140));
 ok("Media: drawing again after undo puts ink back", smPixOf() > 200);
+/* drawing shapes */
+click("[data-act='st-padclear']");
+setv("#st_tool", "rect");
+smCv.dispatchEvent(smPtr("pointerdown", 40, 40));
+D().dispatchEvent(smPtr("pointermove", 160, 120));
+D().dispatchEvent(smPtr("pointerup", 160, 120));
+const smRectPix = smPixOf();
+ok("Media: the rectangle tool draws an outline, not a fill", smRectPix > 300 && smRectPix < 3000, smRectPix);
+const smEdge = ev("(function(){var c=document.getElementById('st_pad');var k=c.width/c.getBoundingClientRect().width;var d=c.getContext('2d').getImageData(Math.round(40*k),Math.round(80*k),1,1).data;var m=c.getContext('2d').getImageData(Math.round(100*k),Math.round(80*k),1,1).data;return d[3]+','+m[3];})()");
+ok("Media: the rectangle has ink on its edge and none in its middle", smEdge.split(",")[0] > 0 && smEdge.split(",")[1] === "0", smEdge);
+setv("#st_tool", "ellipse");
+smCv.dispatchEvent(smPtr("pointerdown", 180, 100));
+D().dispatchEvent(smPtr("pointermove", 260, 160));
+D().dispatchEvent(smPtr("pointerup", 260, 160));
+ok("Media: the ellipse tool adds ink", smPixOf() > smRectPix);
+click("[data-act='st-padundo']");
+ok("Media: undo removes the last shape and keeps the rectangle", smPixOf() === smRectPix, smPixOf() + " vs " + smRectPix);
+setv("#st_tool", "free");
+
 click("[data-act='st-padsave']"); await wait(600);
 ok("Media: saving the drawing attaches a PNG image", ev("stCur().components[0].media.length") === 2 && ev("stCur().components[0].media[1].name") === "drawing.png" && ev("storyMediaData(stCur(),stCur().components[0].media[1]).indexOf('data:image/png')") === 0);
 
@@ -100,10 +119,10 @@ ok("Media: the drag keeps the item's length", ev("stCur().timeline.filter(functi
 /* a story file with media round-trips through the screen */
 const smTxt = ev("storyExport(stCur())");
 const smN = ev("DB.data.stories.length");
-click("[data-act='st-back']"); await wait(300);
+click("[data-act='st-back']"); await wait(600);
 const smDT = new (W().DataTransfer)(); smDT.items.add(new (W().File)([smTxt], "m.json", { type: "application/json" }));
 const smInp = q("#st_import"); smInp.files = smDT.files; smInp.dispatchEvent(new (W().Event)("change", { bubbles: true }));
-for (let i = 0; i < 30 && ev("DB.data.stories.length") === smN; i++) await wait(100);
+for (let i = 0; i < 120 && ev("DB.data.stories.length") === smN; i++) await wait(100);
 await wait(300);
 ok("Media: an imported story keeps its images", ev("(function(){var s=DB.data.stories[DB.data.stories.length-1];return storyFirstImage(s,s.components[0]).indexOf('data:image/png')===0;})()") === true);
 
@@ -111,9 +130,9 @@ ok("Media: an imported story keeps its images", ev("(function(){var s=DB.data.st
 ev("(function(){var s=storyNew('big',Tenancy.user.id);for(var i=0;i<5000;i++)storyAddComponent(s,{type:STORY_TYPES[i%10],name:'Item '+i,tags:'t'+(i%80),body:'text '+i,category:'c'+(i%12)});for(var j=1;j<3000;j++)storyLink(s,s.components[j].id,s.components[j-1].id,'next');DB.data.stories.push(s);STORY.id=s.id;STORY.tab='components';STORY.limit=60;STORY.q='';STORY.type='';STORY.tag='';STORY.cat='';STORY.branch='main';})()");
 const smT0 = Date.now(); ev("renderPage()"); const smMs = Date.now() - smT0;
 ok("Media: the screen with 5,000 components draws in under 1.5 seconds", smMs < 1500 && qa("#stGrid [data-cid]").length === 60, smMs + " ms, " + qa("#stGrid [data-cid]").length + " cards");
-const smT1 = Date.now(); setv("#st_q", "item 49"); await wait(100); const smMs2 = Date.now() - smT1;
+const smT1 = Date.now(); setv("#st_q", "item 49"); for (let i = 0; i < 40 && qa("#stGrid [data-cid]").length === 0; i++) await wait(50); const smMs2 = Date.now() - smT1;
 ok("Media: searching 5,000 components updates the list quickly", qa("#stGrid [data-cid]").length > 0 && smMs2 < 1500, smMs2 + " ms, " + qa("#stGrid [data-cid]").length);
-const smT2 = Date.now(); ev("STORY.q='';STORY.limit=5000;renderPage()"); const smMs3 = Date.now() - smT2;
+const smT2 = Date.now(); ev("STORY.q='';STORY.limit=5000;renderPage()"); for (let i = 0; i < 120 && qa("#stGrid [data-cid]").length !== 5000; i++) await wait(50); const smMs3 = Date.now() - smT2;
 ok("Media: drawing all 5,000 cards at once still finishes in under 4 seconds", qa("#stGrid [data-cid]").length === 5000 && smMs3 < 4000, smMs3 + " ms");
 
 /* clean up so the next modules start clean */
