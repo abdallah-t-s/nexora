@@ -22,7 +22,7 @@
 const Tenancy = {
   company: { id: "cmp_nexora_001", name: "NEXORA", nameEn: "NEXORA" },
   user: { id: "usr_owner_001", name: "المالك", nameEn: "Owner", role: "owner" },
-  collections: ["customers", "leads", "projects", "tasks", "invoices", "expenses", "employees", "inventory", "notes", "purchases", "attendance", "leaves", "appointments", "notifications", "automations", "autoLog", "risks", "scenarios", "stories"],
+  collections: ["customers", "leads", "projects", "tasks", "invoices", "expenses", "employees", "inventory", "notes", "purchases", "attendance", "leaves", "appointments", "notifications", "automations", "autoLog", "risks", "scenarios", "stories", "members"],
 
   roles: {
     owner: { ar: "مالك", en: "Owner", can: ["read", "write", "delete", "manage_users", "manage_settings", "export", "import", "reset"] },
@@ -32,6 +32,9 @@ const Tenancy = {
   },
 
   role() { return (this.user && this.user.role) || "viewer"; },
+  /* the role this browser acts as is a device setting kept out of the backup, so a restored file cannot lock anyone out */
+  applyRole() { try { const r = localStorage.getItem("nexora.actAs"); if (r && this.roles[r]) this.user.role = r; } catch (e) {} },
+  setRole(r) { if (!this.roles[r]) return false; this.user.role = r; try { localStorage.setItem("nexora.actAs", r); } catch (e) {} return true; },
   can(action, role) {
     const r = this.roles[role || this.role()];
     return !!r && r.can.indexOf(action) !== -1;
