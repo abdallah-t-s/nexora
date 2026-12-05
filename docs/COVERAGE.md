@@ -95,7 +95,7 @@ assistant (the same local engine). Not built: 8.7 learning and knowledge (needs 
 
 | § | System | Status | Notes |
 | --- | --- | --- | --- |
-| 10 | Users, companies, roles | Limited | Roles owner/admin/member/viewer with a `can()` gate; accounts need a server |
+| 10 | Users, companies, roles | Limited | Roles owner/admin/member/viewer. Team & roles screen: member list (labels, no login), act-as role preview kept on the device, permission table. The store enforces the role for form records, status changes, reset, import and restore; other screens are not checked yet (see docs/TEAM.md). Accounts, login and real security need a server |
 | 11 | Security, privacy, trust | Limited | Data stays on the device, no secrets in the repo, full export/import; no encryption at rest and no authentication |
 | 12 | Experience and design | Working | Design tokens from the spec, RTL/LTR, responsive, keyboard access, measured contrast |
 | 13 | Search and knowledge | Limited | Global search over every record, plus a notes module with tags, pinning and full-text search over note bodies. Search inside uploaded documents and a shared knowledge base need a server |
