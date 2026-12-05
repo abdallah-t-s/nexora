@@ -1,17 +1,8 @@
 /* ---- pcalx.js ---- */
-/* ==========================================================================
-   NEXORA personal calendar logic (module 8.5). Pure functions, no page access,
-   so the node suite can test every rule directly. Events live in
-   DB.personal.events, which keeps them out of the business store and inside the
-   backup. Times are plain "HH:MM" strings on a "YYYY-MM-DD" date: no timezone
-   maths, because everything here is one person's local wall clock.
-   ========================================================================== */
 var PCAL = (function () {
   function pad(n) { return String(n).padStart(2, "0"); }
   function isoOf(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
 
-  /* A date is real only if the parts survive a round trip through Date, so
-     2026-02-31 is refused instead of sliding into March. */
   function parseISO(s) {
     const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || ""));
     if (!m) return null;
@@ -50,8 +41,6 @@ var PCAL = (function () {
     return { ok: true, conflicts: conflicts(ev, others, id) };
   }
 
-  /* Two events clash when they share a date and their minute ranges overlap.
-     Touching ranges (one ends at 10:00, the next starts at 10:00) do not. */
   function conflicts(ev, others, id) {
     const a = toMin(ev && ev.start), b = toMin(ev && ev.end);
     if (a < 0 || b < 0) return [];
@@ -120,8 +109,6 @@ var PCAL = (function () {
     });
   }
 
-  /* A month grid that starts on Saturday, the first day of the week in Egypt.
-     Cells outside the month are kept so the grid stays rectangular. */
   function monthGrid(year, month, startDow) {
     const dow = startDow === undefined ? 6 : startDow;
     const first = new Date(year, month - 1, 1);
@@ -161,9 +148,6 @@ var PCAL = (function () {
     return best && best.minutes > 0 ? best : null;
   }
 
-  /* Events still ahead of `nowISO` ("YYYY-MM-DDTHH:MM"), inside the next
-     `days` days, soonest first. Used for the in-app reminder list: nothing here
-     can fire while the app is closed. */
   function upcoming(store, nowISO, days) {
     const now = String(nowISO || "");
     const today = now.slice(0, 10);
@@ -189,8 +173,6 @@ var PCAL = (function () {
     return { count: evs.length, minutes: minutes, hours: Math.round(minutes / 6) / 10, clashy: clashes };
   }
 
-  /* Personal tasks carry a due date but no time. They are shown in the day
-     agenda as read-only rows so the calendar tells the whole story of a day. */
   function tasksOn(tasks, date) {
     return list(tasks).filter(function (t) { return t && t.due === date; });
   }
@@ -206,13 +188,6 @@ var PCAL = (function () {
 if (typeof module !== "undefined") module.exports = PCAL;
 
 /* ---- app14.js ---- */
-/* ==========================================================================
-   NEXORA personal calendar screen (module 8.5), own bundle assets/app.pcal.js.
-   Logic lives in pcalx.js; this file draws it and wires the buttons. Events are
-   kept in DB.personal.events, so they stay out of the business store, travel in
-   the backup, and never appear in a company report. All copy for this screen
-   sits in PCAL_T below, in both languages.
-   ========================================================================== */
 var PCAL_T = {
   title: ["التقويم الشخصي", "Personal calendar"],
   sub: ["مواعيدك الشخصية بتوقيت البداية والنهاية، والأيام اللي فيها تعارض بتظهر قبل ما تحفظ.",
@@ -261,7 +236,6 @@ var PCAL_T = {
   wd5: ["الأربع", "Wed"], wd6: ["الخميس", "Thu"], wd7: ["الجمعة", "Fri"],
   personalTask: ["مهمة شخصية", "Personal task"]
 };
-/* Which month and day the screen is looking at, and whether the form is open. */
 var PCAL_UI = { month: "", day: "", form: false, edit: "" };
 function pc(key) { const v = PCAL_T[key]; return v ? (APP.lang === "ar" ? v[0] : v[1]) : key; }
 function pcReason(r) {
