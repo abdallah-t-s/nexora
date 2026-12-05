@@ -1056,5 +1056,53 @@ ok("Workflow: retrying a failed step runs it and the rest", wfRetry.ok && wfRetr
 ok("Workflow: a step that already succeeded never runs twice", WFXM.retry(wfFixed, wfRetry.run, 0).ok === false && WFXM.retry(wfFixed, wfRetry.run, 0).reason === "already-done");
 ok("Workflow: retrying counts the attempts", wfRetry.run.steps[0].attempts === 2, String(wfRetry.run.steps[0].attempts));
 
+/* ------------------------------- mining ----------------------------------- */
+const MNX = require(path.join(root, "src/js/minex.js"));
+const mnLog = [
+  { at: "2026-12-01T09:00:00.000Z", coll: "tasks", id: "t1", act: "created", f: "" },
+  { at: "2026-12-01T15:00:00.000Z", coll: "tasks", id: "t1", act: "updated", f: "status,note" },
+  { at: "2026-12-03T09:00:00.000Z", coll: "tasks", id: "t1", act: "updated", f: "status" },
+  { at: "2026-12-02T09:00:00.000Z", coll: "tasks", id: "t2", act: "created", f: "" },
+  { at: "2026-12-02T10:00:00.000Z", coll: "invoices", id: "t1", act: "created", f: "" },
+  { at: "2026-11-20T09:00:00.000Z", coll: "customers", id: "c9", act: "created", f: "" }
+];
+const mnCases = MNX.cases(mnLog);
+ok("Mining: one case per record and collection", mnCases.length === 4, String(mnCases.length));
+ok("Mining: a case keeps the collection in its key", mnCases.some(function (c) { return c.key === "invoices|t1"; }));
+ok("Mining: a case's events are in time order", (function () {
+  const c = mnCases.find(function (x) { return x.key === "tasks|t1"; });
+  return c.events.length === 3 && c.events[0].act === "created" && c.events[1].act === "updated:status";
+})());
+ok("Mining: the cycle time is the first to the last event", (function () {
+  const c = mnCases.find(function (x) { return x.key === "tasks|t1"; });
+  return c.dur === 2 * 86400000;
+})());
+ok("Mining: a single event has no cycle time", (function () { const c = mnCases.find(function (x) { return x.key === "customers|c9"; }); return c.dur === 0; })());
+const mnVar = MNX.variants(mnCases);
+ok("Mining: the variants are the real paths with their share", (function () {
+  const v = mnVar.find(function (x) { return x.path === "created › updated:status › updated:status"; });
+  return !!v && v.count === 1 && v.share === 0.25;
+})(), JSON.stringify(mnVar.map(function (v) { return v.path + ":" + v.count; })));
+ok("Mining: two records with the same path land in one variant", MNX.variants(MNX.cases([{ at: "2026-12-01T09:00:00Z", coll: "a", id: "1", act: "created" }, { at: "2026-12-02T09:00:00Z", coll: "a", id: "1", act: "updated", f: "x" }, { at: "2026-12-01T09:00:00Z", coll: "a", id: "2", act: "created" }, { at: "2026-12-02T09:00:00Z", coll: "a", id: "2", act: "updated", f: "x" }])).length === 1);
+const mnTr = MNX.transitions(mnCases);
+ok("Mining: the wait between two activities is measured", (function () {
+  const t2 = mnTr.find(function (x) { return x.from === "created" && x.to === "updated:status"; });
+  return !!t2 && t2.count === 1 && t2.avg === 6 * 3600000;
+})(), JSON.stringify(mnTr.map(function (x) { return x.from + ">" + x.to + ":" + x.avg; })));
+ok("Mining: the transitions are ordered by the longest wait", mnTr[0].avg >= mnTr[mnTr.length - 1].avg);
+const mnRw = MNX.rework(mnCases);
+ok("Mining: a repeated activity counts as rework", mnRw.length === 1 && mnRw[0].key === "tasks|t1" && mnRw[0].extra === 1, JSON.stringify(mnRw));
+ok("Mining: a record with no repeat is not rework", !mnRw.some(function (x) { return x.key === "customers|c9"; }));
+const mnSt = MNX.stalled(mnCases, "2026-12-06T09:00:00.000Z", 7);
+ok("Mining: a record with one old event is stalled", mnSt.length === 1 && mnSt[0].key === "customers|c9", JSON.stringify(mnSt));
+ok("Mining: a record that moved is not stalled", !mnSt.some(function (x) { return x.key === "tasks|t2"; }));
+ok("Mining: the stalled days are counted from the event", mnSt[0].days === 16, String(mnSt[0].days));
+const mnS = MNX.summary(mnLog, "2026-12-06T09:00:00.000Z");
+ok("Mining: the summary counts the log, and records with the same path share a variant", mnS.events === 6 && mnS.cases === 4 && mnS.variants === 2, mnS.variants + " variants");
+ok("Mining: the median cycle time counts the records that never moved as zero", mnS.median === 0 && mnS.avg > 0, String(mnS.median));
+ok("Mining: the summary names the rework share", mnS.rework === 1 && mnS.reworkShare === 0.25);
+ok("Mining: the summary offers the rework and the stalled records as opportunities", mnS.ops.some(function (o) { return o.code === "rework"; }) && mnS.ops.some(function (o) { return o.code === "stalled"; }), JSON.stringify(mnS.ops.map(function (o) { return o.code; })));
+ok("Mining: an empty log has no numbers and no findings", (function () { const z = MNX.summary([], "2026-12-06T09:00:00.000Z"); return z.events === 0 && z.cases === 0 && z.median === null && z.ops.length === 0; })());
+
 console.log("\nTESTS pass=" + pass + " fail=" + fail);
 if (fail) { console.log("failed: " + failures.join(" | ")); process.exit(1); }
