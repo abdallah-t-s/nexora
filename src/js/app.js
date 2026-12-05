@@ -221,7 +221,7 @@ const SCHEMAS = {
 const NAV = [
   { group: "nav.group.business", items: [
     { id: "dashboard", icon: "grid" }, { id: "crm", icon: "users" }, { id: "projects", icon: "folder" },
-    { id: "tasks", icon: "check" }, { id: "calendar", icon: "clock" }, { id: "knowledge", icon: "book" }, { id: "finance", icon: "wallet" }, { id: "ledger", icon: "wallet" }, { id: "hr", icon: "briefcase" },
+    { id: "tasks", icon: "check" }, { id: "calendar", icon: "clock" }, { id: "knowledge", icon: "book" }, { id: "docs", icon: "folder" }, { id: "finance", icon: "wallet" }, { id: "ledger", icon: "wallet" }, { id: "hr", icon: "briefcase" },
     { id: "inventory", icon: "box" }
   ] },
   { group: "nav.group.intel", items: [
@@ -237,12 +237,6 @@ function route() {
   return { name: parts[0] || "dashboard", p1: parts[1] || "", p2: parts[2] || "" };
 }
 
-function applyTheme() {
-  document.documentElement.setAttribute("data-theme", APP.theme);
-  document.documentElement.setAttribute("lang", APP.lang);
-  document.documentElement.setAttribute("dir", isAr() ? "rtl" : "ltr");
-}
-
 /* Per-module completeness notes. Each module states on screen what is complete,
    what is limited, and what needs a server, so nothing incomplete reads as done. */
 const MODULE_STATE = {
@@ -250,7 +244,7 @@ const MODULE_STATE = {
   personal: "complete", settings: "complete", calendar: "limited", knowledge: "limited",
   projects: "limited", finance: "limited", hr: "limited", inventory: "limited",
   ai: "limited", automation: "limited", risk: "complete", intel: "complete", bi: "complete", twin: "limited"
-, ledger: "limited", continuity: "limited", story: "limited", team: "limited", pcal: "complete" };
+, ledger: "limited", continuity: "limited", story: "limited", team: "limited", pcal: "complete", docs: "complete" };
 function moduleNote(name) {
   if (!nxStarted()) return "";
   const st = MODULE_STATE[name];
