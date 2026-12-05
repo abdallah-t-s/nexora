@@ -228,7 +228,7 @@ const NAV = [
     { id: "bi", icon: "bars" }, { id: "twin", icon: "cube" }, { id: "or", icon: "sigma" }, { id: "ai", icon: "sparkles" }, { id: "intel", icon: "users" }, { id: "risk", icon: "shield" }, { id: "automation", icon: "zap" }
   ] },
   { group: "nav.group.personal", items: [{ id: "personal", icon: "heart" }] },
-  { group: "nav.group.system", items: [{ id: "settings", icon: "settings" }] }
+  { group: "nav.group.system", items: [{ id: "continuity", icon: "shield" }, { id: "settings", icon: "settings" }] }
 ];
 
 function route() {
@@ -250,7 +250,7 @@ const MODULE_STATE = {
   personal: "complete", settings: "complete", calendar: "limited", knowledge: "limited",
   projects: "limited", finance: "limited", hr: "limited", inventory: "limited",
   ai: "limited", automation: "limited", risk: "complete", intel: "complete", bi: "complete", twin: "limited"
-, ledger: "limited" };
+, ledger: "limited", continuity: "limited" };
 function moduleNote(name) {
   const st = MODULE_STATE[name];
   if (!st) return "";
