@@ -19,4 +19,11 @@ ok("Mining: the real paths are listed", /المسارات الحقيقية|Real 
 ok("Mining: a repeated step is reported as rework", ev("MINEX.rework(MINEX.cases(DB.data.evlog)).length") >= 0 && /التكرار|Rework/.test((q("#page") || D().body).innerText));
 ok("Mining: the improvement opportunities are computed, not invented", ev("MINEX.summary(DB.data.evlog,new Date().toISOString()).ops.length") >= 1);
 
+
+/* conformance needs a workflow and at least one run of it */
+ev("(function(){DB.data.workflows=[{id:'wfmn',name:'مسار تنقيب',target:'tasks',onError:'stop',steps:[{kind:'task',title:'خطوة'},{kind:'approval',text:'موافقة'}]}];DB.data.wfRuns=[{id:'runmn',defId:'wfmn',name:'مسار تنقيب',recordId:'mn1',started:todayISO(),status:'waiting',steps:[{status:'done'},{status:'waiting'}]}];DB.flush();renderPage();return 1;})()");
+await wait(600);
+ok("Mining: conformance compares each run with its workflow's steps", /مطابقة المسار|Path against the procedure/.test((q("#page") || D().body).innerText));
+ok("Mining: a run held at an approval counts as a deviation", ev("MINEX.conformance(DB.data.wfRuns,DB.data.workflows).list[0].waiting") === 1 && ev("MINEX.conformance(DB.data.wfRuns,DB.data.workflows).clean") === 0, String(ev("MINEX.conformance(DB.data.wfRuns,DB.data.workflows).rate")));
+ev("(function(){DB.data.workflows=[];DB.data.wfRuns=[];DB.flush();return 1;})()");
 ev("(function(){DB.data.evlog=[];DB.data.tasks=(DB.data.tasks||[]).filter(function(t){return t.id!=='mn1'&&t.id!=='mn2';});DB.flush();return 1;})()");
