@@ -15,6 +15,13 @@ function t(key, vars) {
   return s;
 }
 function isAr() { return APP.lang === "ar"; }
+
+function applyTheme() {
+  document.documentElement.setAttribute("data-theme", APP.theme);
+  document.documentElement.setAttribute("lang", APP.lang);
+  document.documentElement.setAttribute("dir", isAr() ? "rtl" : "ltr");
+}
+
 function L(ar, en) { return isAr() ? ar : en; }
 /* Display name: records store one Arabic string for people, companies, warehouses and
    suppliers. In English the matching English name is shown when the data has one. */
