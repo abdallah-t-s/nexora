@@ -3689,7 +3689,7 @@ function viewPersonal(sub) {
       "</div>" +
       '<div class="grid g2">' +
         card(t("per.today_tasks"), "", todayTasks.length ? '<div class="stack" style="gap:2px">' + todayTasks.map((x) =>
-          '<div class="row-between" style="padding:10px 2px;border-bottom:1px solid var(--line)"><span class="row" style="gap:10px"><input type="checkbox" data-act="ptoggle" data-id="' + x.id + '"><span style="font-size:13px">' + esc(x.title) + '</span></span>' +
+          '<div class="row-between" style="padding:10px 2px;border-bottom:1px solid var(--line)"><span class="row" style="gap:10px"><input type="checkbox" aria-label="' + esc(x.title) + '" data-act="ptoggle" data-id="' + x.id + '"><span style="font-size:13px">' + esc(x.title) + '</span></span>' +
           '<span class="small muted nowrap">' + esc(fmtDate(x.due)) + "</span></div>").join("") + "</div>" : emptyState(t("per.done_today"), "", "checkCircle")) +
         card(t("per.goals_progress"), "", goalsHTML || emptyState(t("per.empty"), "", "target")) +
       "</div>" +
@@ -3699,7 +3699,7 @@ function viewPersonal(sub) {
   if (tab === "tasks") {
     const rows = P.tasks.slice().sort((a, b) => (a.due || "").localeCompare(b.due || ""));
     return head + banner + tabs + '<div class="card card-tight">' + dataTable([
-      { label: "", render: (r) => '<input type="checkbox" data-act="ptoggle" data-id="' + r.id + '"' + (r.done ? " checked" : "") + ">" },
+      { label: "", render: (r) => '<input type="checkbox" aria-label="' + esc(r.title || r.name || "") + '" data-act="ptoggle" data-id="' + r.id + '"' + (r.done ? " checked" : "") + ">" },
       { label: t("per.f.title"), render: (r) => '<span style="' + (r.done ? "text-decoration:line-through;color:var(--muted)" : "font-weight:600") + '">' + esc(r.title) + "</span>" },
       { label: t("per.f.due"), render: (r) => '<span class="small' + (!r.done && r.due < today ? " trend-down" : " muted") + '">' + esc(fmtDate(r.due)) + "</span>" },
       { label: t("common.actions"), align: "end", render: (r) => rowActions("ptasks", r.id) }
