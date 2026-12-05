@@ -73,6 +73,20 @@ D().dispatchEvent(smPtr("pointerup", 260, 160));
 ok("Media: the ellipse tool adds ink", smPixOf() > smRectPix);
 click("[data-act='st-padundo']");
 ok("Media: undo removes the last shape and keeps the rectangle", smPixOf() === smRectPix, smPixOf() + " vs " + smRectPix);
+/* text tool */
+setv("#st_tool", "text");
+setv("#st_text", "");
+smCv.dispatchEvent(smPtr("pointerdown", 90, 60));
+D().dispatchEvent(smPtr("pointerup", 90, 60));
+ok("Media: the text tool with an empty box draws nothing", smPixOf() === smRectPix, smPixOf() + " vs " + smRectPix);
+setv("#st_text", "NEXORA");
+const smBeforeText = smPixOf();
+smCv.dispatchEvent(smPtr("pointerdown", 90, 60));
+D().dispatchEvent(smPtr("pointerup", 90, 60));
+const smTextPix = smPixOf();
+ok("Media: the text tool writes the typed text on the pad", smTextPix > smBeforeText + 40, smTextPix + " vs " + smBeforeText);
+click("[data-act='st-padundo']");
+ok("Media: undo removes the text and keeps the rectangle", smPixOf() === smRectPix, smPixOf() + " vs " + smRectPix);
 setv("#st_tool", "free");
 
 click("[data-act='st-padsave']"); await wait(600);
