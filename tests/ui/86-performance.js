@@ -22,5 +22,8 @@
   await go("#/or/lp", 700);
   const perfOrScripts = ev("[].slice.call(document.scripts).filter(function(s){return /app\\.or\\.js/.test(s.src||'');}).length");
   ok("Performance: the OR screens are a separate file the router loads on demand",
-    JSON.parse(perfLazy).mapped === "assets/app.or.js" && perfOrScripts >= 1 && ev("typeof viewOR === 'function'") === true,
+    /^assets\/app\.or\.js(\?v=[0-9a-f]+)?$/.test(JSON.parse(perfLazy).mapped) && perfOrScripts >= 1 && ev("typeof viewOR === 'function'") === true,
     "mapped=" + JSON.parse(perfLazy).mapped + " script_tags=" + perfOrScripts);
+  const perfLazyAll = ev("JSON.stringify(Object.keys(LAZY_BUNDLES||{}).map(function(k){return k+':'+LAZY_BUNDLES[k];}))");
+  const perfUnversioned = JSON.parse(perfLazyAll).filter((x) => !/\?v=[0-9a-f]+$/.test(x));
+  ok("Performance: every lazy module URL carries a build version so a cached browser cannot run old code", perfUnversioned.length === 0, perfUnversioned.join(" "));
