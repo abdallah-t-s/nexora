@@ -119,7 +119,8 @@ ok("Media: the drag keeps the item's length", ev("stCur().timeline.filter(functi
 /* a story file with media round-trips through the screen */
 const smTxt = ev("storyExport(stCur())");
 const smN = ev("DB.data.stories.length");
-click("[data-act='st-back']"); await wait(600);
+for (let i = 0; i < 80 && !q("#st_import"); i++) { if (q("[data-act='st-back']")) click("[data-act='st-back']"); await wait(150); }
+await wait(300);
 const smDT = new (W().DataTransfer)(); smDT.items.add(new (W().File)([smTxt], "m.json", { type: "application/json" }));
 const smInp = q("#st_import"); smInp.files = smDT.files; smInp.dispatchEvent(new (W().Event)("change", { bubbles: true }));
 for (let i = 0; i < 120 && ev("DB.data.stories.length") === smN; i++) await wait(100);
