@@ -76,7 +76,7 @@ pure function in `or.js` with node tests behind it.
 | § | Module | Status | Notes |
 | --- | --- | --- | --- |
 | 7.1 | No-code automation studio | Working | A rule builder over the real data model: 8 conditions and 3 actions, each rule showing how many records it matches right now, a run log with created / changed / skipped, and a marker so a second run never duplicates. Background runs, scheduling and webhooks need a server |
-| 7.2 | Workflow engine | Needs a server | Needs background execution |
+| 7.2 | Workflow engine | Limited | Own screen and its own bundle: a workflow is an ordered list of steps over one record, each step with its own condition (equals, not equal, greater, less, has a value). Step kinds: create a task (the title fills from the record), assign an owner, notify, set a field, and an approval that holds the run. A run records every step with its outcome and the reason a step was skipped or failed, stops or carries on after a failure, retries a failed step (and the steps that were skipped only because of it), never runs a step that already succeeded twice, and an approval decided by the person running it finishes or rejects the run. The tasks a run produces are added to the real task list once. Ceiling: runs start by hand, nothing outside this device is notified, and background or scheduled runs, approvals between real signed-in people and webhooks need a server | `wfx.js`, `app23.js` |
 | 7.3 | API platform | Needs a server | The seam is `API` in `api.js` |
 | 7.4 | Webhooks & events | Needs a server | |
 | 7.5 | Integrations | Needs a server | `API.listIntegrations()` returns an empty list on purpose |
@@ -130,11 +130,11 @@ systems 10 to 15). `python3 docs/count_coverage.py` derives these numbers from t
 `--check` fails if they drift from it, and the build runs that check.
 
 - Working: 38 modules (51%).
-- Limited: 14, each with its ceiling stated on screen and in `MODULE_STATE`.
-- Needs a server: 23, each named as not built rather than mocked.
+- Limited: 15, each with its ceiling stated on screen and in `MODULE_STATE`.
+- Needs a server: 22, each named as not built rather than mocked.
 
-Separately, the app has 26 screens, and each one states its own status in `MODULE_STATE`: 12
-complete and 14 limited. That is a per-screen count, not the per-module count above.
+Separately, the app has 27 screens, and each one states its own status in `MODULE_STATE`: 12
+complete and 15 limited. That is a per-screen count, not the per-module count above.
 
 The honest summary: the business core, the operations-research engine, the local intelligence
 layer and the personal space are real and tested. Everything that needs accounts, outside data
