@@ -1,0 +1,94 @@
+section("Story Mode media");
+
+const smPNG = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
+const smWAV = "UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
+const smBytes = (b64) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+const smFile = (b64, name, type) => new (W().File)([smBytes(b64)], name, { type });
+async function smPick(sel, file, expect) { const dt = new (W().DataTransfer)(); dt.items.add(file); const inp = q(sel); inp.files = dt.files; inp.dispatchEvent(new (W().Event)("change", { bubbles: true })); if (expect === undefined) { await wait(900); return; } for (let i = 0; i < 40 && ev("stCur().components[0].media.length") !== expect; i++) await wait(100); await wait(300); }
+
+ev("DB.data.stories=[];STORY.id='';STORY.tab='components';STORY.q='';STORY.type='';STORY.tag='';STORY.cat='';STORY.branch='main';STORY.sel='';");
+await go("#/story", 600);
+ev("renderPage()"); await wait(400);
+setv("#st_title", "media"); click("[data-act='st-new']"); await wait(500);
+setv("#sc_type", "character"); setv("#sc_name", "Hero"); click("[data-act='st-add']"); await wait(350);
+setv("#sc_type", "place"); setv("#sc_name", "Hall"); click("[data-act='st-add']"); await wait(350);
+const smHero = ev("stCur().components[0].id"), smHall = ev("stCur().components[1].id");
+click("[data-act='st-sel'][data-id='" + smHero + "']"); await wait(300);
+ok("Media: the edit panel offers a file field, a drawing pad and stage fields", !!q("#se_media") && !!q("#st_pad") && !!q("#se_x"));
+
+await smPick("#se_media", smFile(smPNG, "dot.png", "image/png"), 1);
+ok("Media: picking an image attaches it to the component", ev("stCur().components[0].media.length") === 1 && ev("stCur().components[0].media[0].kind") === "image");
+ok("Media: the card shows a thumbnail", qa("[data-cid='" + smHero + "'] img.st-thumb").length === 1);
+ok("Media: the panel lists the file with a remove button", qa("#stPanel .st-media").length === 1 && !!q("[data-act='st-detach']"));
+await smPick("#se_media", smFile(smWAV, "tone.wav", "audio/wav"), 2);
+ok("Media: picking audio attaches it and draws an audio player", ev("stCur().components[0].media.length") === 2 && qa("#stPanel audio.st-media").length === 1, ev("JSON.stringify(stCur().components[0].media.map(function(m){return m.kind+m.size}))") + " audios=" + qa("#stPanel audio").length);
+ok("Media: the audio element has a real source", String(q("#stPanel audio.st-media").getAttribute("src")).indexOf("data:audio/wav") === 0);
+await smPick("#se_media", new (W().File)(["<b>x</b>"], "x.html", { type: "text/html" }));
+ok("Media: a file that is not an image or audio is refused", ev("stCur().components[0].media.length") === 2);
+const smBigB64 = btoa("A".repeat(10)); /* placeholder, a real oversized file follows */
+await smPick("#se_media", new (W().File)([new Uint8Array(700 * 1024)], "big.png", { type: "image/png" }));
+ok("Media: an oversized image is refused", ev("stCur().components[0].media.length") === 2);
+click("[data-act='st-detach'][data-i='1']"); await wait(350);
+ok("Media: removing a file removes it and its data", ev("stCur().components[0].media.length") === 1 && ev("Object.keys(stCur().blobs).length") === 1);
+
+/* drawing pad */
+const smCv = q("#st_pad"); const smR = smCv.getBoundingClientRect();
+const smPtr = (type, x, y) => new (W().PointerEvent)(type, { bubbles: true, clientX: smR.left + x, clientY: smR.top + y, pointerId: 1 });
+click("[data-act='st-padsave']"); await wait(300);
+ok("Media: saving an empty pad is refused", ev("stCur().components[0].media.length") === 1);
+smCv.dispatchEvent(smPtr("pointerdown", 20, 20));
+for (let i = 1; i <= 12; i++) q("#st_pad").dispatchEvent(smPtr("pointermove", 20 + i * 15, 20 + i * 10));
+D().dispatchEvent(smPtr("pointerup", 200, 140));
+const smPix = ev("(function(){var c=document.getElementById('st_pad');var d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;var n=0;for(var i=3;i<d.length;i+=4)if(d[i]>0)n++;return n;})()");
+ok("Media: drawing with the pointer puts ink on the pad", smPix > 200, smPix);
+click("[data-act='st-padsave']"); await wait(600);
+ok("Media: saving the drawing attaches a PNG image", ev("stCur().components[0].media.length") === 2 && ev("stCur().components[0].media[1].name") === "drawing.png" && ev("storyMediaData(stCur(),stCur().components[0].media[1]).indexOf('data:image/png')") === 0);
+
+/* stage position */
+click("[data-act='st-sel'][data-id='" + smHero + "']"); await wait(300);
+setv("#se_x", "25"); setv("#se_y", "70"); setv("#se_w", "40"); click("[data-act='st-stage']"); await wait(350);
+ok("Media: the stage position is saved", ev("stCur().components[0].props.x") === 25 && ev("stCur().components[0].props.y") === 70 && ev("stCur().components[0].props.w") === 40);
+
+/* visual preview */
+click("[data-act='st-tab'][data-id='editor']"); await wait(300);
+setv("#tl_c", smHero); setv("#tl_s", "0"); setv("#tl_d", "10"); click("[data-act='st-place']"); await wait(350);
+setv("#tl_c", smHall); setv("#tl_s", "4"); setv("#tl_d", "4"); click("[data-act='st-place']"); await wait(350);
+setv("#st_time", "5"); await wait(300);
+ok("Media: the preview draws a stage with one actor per item on screen", qa("#stFrame .st-stage .st-actor").length === 2, qa("#stFrame .st-stage .st-actor").length);
+ok("Media: an actor with an image draws the image at its stage position", qa("#stFrame .st-actor img").length === 1 && q("#stFrame .st-actor").style.left === "25%" && q("#stFrame .st-actor").style.top === "70%");
+ok("Media: an actor without an image draws its name", q("#stFrame .st-actor:nth-child(2)").textContent.indexOf("Hall") > -1);
+setv("#st_time", "9"); await wait(300);
+ok("Media: later the stage holds only what is still on", qa("#stFrame .st-stage .st-actor").length === 1);
+
+/* draggable timeline bars */
+const smBar = q("[data-tl]"); const smTr = smBar.parentNode; const smW = smTr.getBoundingClientRect().width, smEnd = Number(smTr.dataset.end);
+const smDir = ev("document.documentElement.getAttribute('dir')") === "rtl" ? -1 : 1;
+const smItem = smBar.dataset.tl, smStart0 = ev("stCur().timeline.filter(function(t){return t.id==='" + smItem + "'})[0].start");
+smBar.dispatchEvent(new (W().PointerEvent)("pointerdown", { bubbles: true, clientX: 500, clientY: 300, pointerId: 2 }));
+D().dispatchEvent(new (W().PointerEvent)("pointermove", { bubbles: true, clientX: 500 + smDir * smW * 3 / smEnd, clientY: 300, pointerId: 2 }));
+D().dispatchEvent(new (W().PointerEvent)("pointerup", { bubbles: true, clientX: 500, clientY: 300, pointerId: 2 }));
+await wait(500);
+ok("Media: dragging a timeline bar moves the item by whole steps", ev("stCur().timeline.filter(function(t){return t.id==='" + smItem + "'})[0].start") === smStart0 + 3, ev("stCur().timeline.filter(function(t){return t.id==='" + smItem + "'})[0].start") + " vs " + smStart0);
+ok("Media: the drag keeps the item's length", ev("stCur().timeline.filter(function(t){return t.id==='" + smItem + "'})[0].duration") === 10);
+
+/* a story file with media round-trips through the screen */
+const smTxt = ev("storyExport(stCur())");
+const smN = ev("DB.data.stories.length");
+click("[data-act='st-back']"); await wait(300);
+const smDT = new (W().DataTransfer)(); smDT.items.add(new (W().File)([smTxt], "m.json", { type: "application/json" }));
+const smInp = q("#st_import"); smInp.files = smDT.files; smInp.dispatchEvent(new (W().Event)("change", { bubbles: true }));
+for (let i = 0; i < 30 && ev("DB.data.stories.length") === smN; i++) await wait(100);
+await wait(300);
+ok("Media: an imported story keeps its images", ev("(function(){var s=DB.data.stories[DB.data.stories.length-1];return storyFirstImage(s,s.components[0]).indexOf('data:image/png')===0;})()") === true);
+
+/* performance: 5,000 components on the screen */
+ev("(function(){var s=storyNew('big',Tenancy.user.id);for(var i=0;i<5000;i++)storyAddComponent(s,{type:STORY_TYPES[i%10],name:'Item '+i,tags:'t'+(i%80),body:'text '+i,category:'c'+(i%12)});for(var j=1;j<3000;j++)storyLink(s,s.components[j].id,s.components[j-1].id,'next');DB.data.stories.push(s);STORY.id=s.id;STORY.tab='components';STORY.limit=60;STORY.q='';STORY.type='';STORY.tag='';STORY.cat='';STORY.branch='main';})()");
+const smT0 = Date.now(); ev("renderPage()"); const smMs = Date.now() - smT0;
+ok("Media: the screen with 5,000 components draws in under 1.5 seconds", smMs < 1500 && qa("#stGrid [data-cid]").length === 60, smMs + " ms, " + qa("#stGrid [data-cid]").length + " cards");
+const smT1 = Date.now(); setv("#st_q", "item 49"); await wait(100); const smMs2 = Date.now() - smT1;
+ok("Media: searching 5,000 components updates the list quickly", qa("#stGrid [data-cid]").length > 0 && smMs2 < 1500, smMs2 + " ms, " + qa("#stGrid [data-cid]").length);
+const smT2 = Date.now(); ev("STORY.q='';STORY.limit=5000;renderPage()"); const smMs3 = Date.now() - smT2;
+ok("Media: drawing all 5,000 cards at once still finishes in under 4 seconds", qa("#stGrid [data-cid]").length === 5000 && smMs3 < 4000, smMs3 + " ms");
+
+/* clean up so the next modules start clean */
+ev("DB.data.stories=[];STORY.id='';STORY.limit=60;STORY.q='';DB.save();");
