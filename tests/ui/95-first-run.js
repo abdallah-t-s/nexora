@@ -14,6 +14,7 @@ ok("First run: the module status chip comes back once the platform is started", 
 ok("First run: the platform keeps its company and language", ev("!!DB.data.company && !!APP.lang") === true);
 ok("First run: starting with my own data resets the company name to the default", ev("DB.data.company.name") === "NEXORA", ev("DB.data.company.name"));
 ok("First run: the header shows the default name, not the example brand", document.body.innerText.indexOf("الرواد") === -1);
+ok("First run: the companies list carries the default name too, not the example brand", ev("DB.companyList()[0].name") === "NEXORA", ev("DB.companyList()[0].name"));
 
 ev("localStorage.removeItem('nexora.started');DB.reset();renderPage();"); await wait(400);
 click("[data-act='start-demo']"); await wait(500);
