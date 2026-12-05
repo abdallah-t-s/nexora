@@ -40,6 +40,7 @@ const I18N = {
     "nav.ai": "الذكاء والتحليلات", "nav.bi": "لوحات التحليل", "nav.twin": "التوأم الرقمي", "nav.continuity": "استمرارية الأعمال", "nav.pcal": "التقويم الشخصي", "nav.story": "وضع القصة", "nav.team": "الفريق والصلاحيات", "nav.companies": "الشركات", "team.denied": "الدور الحالي مش مسموحله بالعملية دي", "nav.automation": "الأتمتة والتكامل", "nav.risk": "المخاطر", "nav.intel": "ذكاء العملاء", "nav.settings": "الإعدادات", "nav.search": "البحث الشامل", "nav.notifications": "الإشعارات", "nav.plans": "الاشتراك والخطط", "nav.operations": "إدارة العمليات", "nav.strategy": "التخطيط الاستراتيجي", "nav.learning": "التعلم والمعرفة", "ops.newProc": "إجراء جديد",
   "nav.holding": "الشركات القابضة",
   "nav.workflow": "سير العمل",
+  "nav.mining": "التنقيب في العمليات",
     "nav.eco": "المنظومة", "nav.group.business": "منظومة الأعمال", "nav.group.intel": "الذكاء والقرار",
     "nav.group.personal": "المساحة الشخصية", "nav.group.system": "النظام",
 
@@ -297,6 +298,7 @@ const I18N = {
     "nav.or": "Operations Research", "nav.personal": "Personal Life", "nav.ai": "AI & Insights", "nav.bi": "BI Dashboards", "nav.twin": "Digital Twin", "nav.continuity": "Continuity", "nav.pcal": "Personal calendar", "nav.story": "Story Mode", "nav.team": "Team & roles", "nav.companies": "Companies", "team.denied": "The current role is not allowed to do this",
   "nav.holding": "Holding",
   "nav.workflow": "Workflows",
+  "nav.mining": "Process mining",
     "nav.automation": "Automation", "nav.risk": "Risk", "nav.intel": "Customer intel", "nav.settings": "Settings", "nav.search": "Central search", "nav.notifications": "Notifications", "nav.plans": "Subscription & plans", "nav.operations": "Operations", "nav.strategy": "Strategic planning", "nav.learning": "Learning & knowledge", "ops.newProc": "New procedure", "nav.eco": "Ecosystem",
     "nav.group.business": "Business OS", "nav.group.intel": "Intelligence & Decisions",
     "nav.group.personal": "Personal space", "nav.group.system": "System",
