@@ -19,7 +19,9 @@ const OR = require(path.join(root, "src/js/or.js"));
 
 let pass = 0, fail = 0;
 const failures = [];
+const byModule = {};
 function ok(name, cond, extra) {
+  const m = name.split(":")[0]; byModule[m] = byModule[m] || { pass: 0, fail: 0 }; byModule[m][cond ? "pass" : "fail"]++;
   if (cond) { pass++; console.log("PASS · " + name); }
   else { fail++; failures.push(name); console.log("FAIL · " + name + (extra === undefined ? "" : " · " + extra)); }
 }
@@ -237,5 +239,7 @@ ok("Alerts: overdue invoice alert", alertTitles.indexOf("#/finance/invoices") > 
 ok("Alerts: low stock alert", alertTitles.indexOf("#/inventory") > -1, alertTitles);
 ok("Alerts: project at risk alert", alertTitles.indexOf("#/projects") > -1, alertTitles);
 
+console.log("\n-- Per-module result");
+Object.keys(byModule).forEach((m) => console.log("  " + m.padEnd(16) + " pass=" + byModule[m].pass + " fail=" + byModule[m].fail));
 console.log("\nTESTS pass=" + pass + " fail=" + fail);
 if (fail) { console.log("failed: " + failures.join(" | ")); process.exit(1); }
