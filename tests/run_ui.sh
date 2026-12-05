@@ -7,7 +7,7 @@ set -e
 cd "$(dirname "$0")/.."
 python3 tests/build_ui.py
 OUT="${1:-/tmp/nexora-ui.html}"
-for budget in 1800000 3600000; do
+for budget in 1800000 3600000 7200000; do
   google-chrome --headless=new --disable-gpu --no-sandbox --allow-file-access-from-files \
     --host-resolver-rules='MAP * ~NOTFOUND' --virtual-time-budget=$budget \
     --dump-dom "file://$PWD/dist/tests.html" > "$OUT" 2>/dev/null
