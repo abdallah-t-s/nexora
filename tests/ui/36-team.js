@@ -37,7 +37,7 @@ await go("#/crm/customers", 600);
 click('[data-act="new"][data-schema="customers"]'); await wait(250);
 setv('#overlay input[name="name"]', "viewer made"); setv('#overlay input[name="nameEn"]', "Viewer Made");
 click("#overlay [data-submit]"); await wait(300);
-ok("Team: a viewer's form save adds nothing and records the refusal", ev("DB.data.customers.length") === tmCust0 && ev("DB.denied") === "write");
+ok("Team: a viewer's form says it is read-only, disables save and adds nothing", ev("DB.data.customers.length") === tmCust0 && !!q("#overlay [data-submit]") && q("#overlay [data-submit]").disabled === true && /قراءة/.test(q("#overlay .modal-b").textContent));
 ev("closeModal()"); await wait(300);
 const tmPaySnap = () => ev("JSON.stringify(DB.data.invoices.map(function(i){return i.status;}))");
 await go("#/finance/invoices", 700);
