@@ -1,12 +1,4 @@
 /* ---- ledger.js ---- */
-/* ============ NEXORA double-entry ledger ============
-   Every business event that touches money is posted twice: a debit and a matching credit.
-   Nothing here invents a balance. The trial balance, the profit and loss and the balance
-   sheet are all derived from the posted entries, and an entry that does not balance is
-   refused instead of being posted with a plug.
-
-   The chart of accounts is deliberately small and fixed. A real deployment would let the
-   owner edit it, which needs a server (see docs/SEAMS.md). */
 const Ledger = (function () {
   const ACCOUNTS = [
     { code: "1000", name: "النقدية والبنك", nameEn: "Cash and bank", type: "asset" },
@@ -24,7 +16,6 @@ const Ledger = (function () {
   ACCOUNTS.forEach(function (a) { byCode[a.code] = a; });
   const round2 = function (n) { return Math.round(Number(n || 0) * 100) / 100; };
 
-  /* Build a checked entry. Returns {ok:true, entry} or {ok:false, reason}. */
   function entry(date, memo, lines, ref) {
     const clean = (lines || []).filter(function (l) { return Number(l.debit || 0) || Number(l.credit || 0); });
     if (!clean.length) return { ok: false, reason: "empty" };
@@ -42,8 +33,6 @@ const Ledger = (function () {
     };
   }
 
-  /* Turn the stored records into postings: an invoice is revenue on credit, a paid invoice
-     is cash against the receivable, an expense is an operating cost paid from cash. */
   function fromData(data) {
     const out = [];
     const push = function (r) { if (r && r.ok && r.entry) out.push(r.entry); };
@@ -92,7 +81,6 @@ const Ledger = (function () {
     return { rows: rows, debit: debit, credit: credit, balanced: Math.abs(debit - credit) < 0.005 };
   }
 
-  /* Profit and loss, and the balance sheet built from the same postings. */
   function report(entries) {
     const tb = trialBalance(entries);
     const total = function (type, side) {
@@ -118,11 +106,6 @@ const Ledger = (function () {
 if (typeof module !== "undefined" && module.exports) module.exports = Ledger;
 
 /* ---- app5.js ---- */
-/* ============ Ledger screen ============
-   Loaded on demand as its own bundle so the first screen stays small. Everything shown
-   here comes from Ledger.report(), which posts the stored invoices and expenses as
-   double-entry pairs and derives the trial balance, the profit and loss and the balance
-   sheet from them. The screen never computes a total itself. */
 function viewLedger(tab) {
   const rep = Ledger.report(Ledger.fromData(DB.data));
   const t2 = tab === "pl" ? "pl" : tab === "bs" ? "bs" : "tb";
