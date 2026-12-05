@@ -228,7 +228,7 @@ const NAV = [
     { id: "bi", icon: "bars" }, { id: "twin", icon: "cube" }, { id: "or", icon: "sigma" }, { id: "ai", icon: "sparkles" }, { id: "intel", icon: "users" }, { id: "risk", icon: "shield" }, { id: "automation", icon: "zap" }
   ] },
   { group: "nav.group.personal", items: [{ id: "personal", icon: "heart" }, { id: "pcal", icon: "calendar" }, { id: "story", icon: "sparkles" }] },
-  { group: "nav.group.system", items: [{ id: "continuity", icon: "shield" }, { id: "companies", icon: "briefcase" }, { id: "team", icon: "users" }, { id: "settings", icon: "settings" }] }
+  { group: "nav.group.system", items: [{ id: "plans", icon: "wallet" }, { id: "continuity", icon: "shield" }, { id: "companies", icon: "briefcase" }, { id: "team", icon: "users" }, { id: "settings", icon: "settings" }] }
 ];
 
 function route() {
@@ -244,7 +244,7 @@ const MODULE_STATE = {
   personal: "complete", settings: "complete", calendar: "limited", knowledge: "limited",
   projects: "limited", finance: "limited", hr: "limited", inventory: "limited",
   ai: "limited", automation: "limited", risk: "complete", intel: "complete", bi: "complete", twin: "limited"
-, ledger: "limited", search: "limited", notifications: "limited", continuity: "limited", story: "limited", team: "limited", pcal: "complete", docs: "complete", companies: "complete" };
+, ledger: "limited", search: "limited", notifications: "limited", plans: "limited", continuity: "limited", story: "limited", team: "limited", pcal: "complete", docs: "complete", companies: "complete" };
 function moduleNote(name) {
   if (!nxStarted()) return "";
   const st = MODULE_STATE[name];
@@ -259,11 +259,14 @@ function moduleNote(name) {
 
 function shellHTML() {
   const r = route();
+  const planMods = (typeof DB !== "undefined" && DB.data && DB.data.plan && DB.data.plan.modules) || null;
   const nav = NAV.map((g) => '<div class="nav-group"><div class="nav-group-label">' + esc(t(g.group)) + "</div>" +
     g.items.map((it) => {
       const active = r.name === it.id ? " is-active" : "";
+      const locked = !!planMods && planMods.indexOf(it.id) === -1;
       return '<a class="nav-item' + active + '" href="#/' + it.id + '" data-nav="' + it.id + '"' + (active ? ' aria-current="page"' : "") + ">" + icon(it.icon, 17) +
-        "<span>" + esc(t("nav." + it.id)) + "</span>" + (it.soon ? '<span class="soon">' + esc(t("common.soon")) + "</span>" : "") + "</a>";
+        "<span>" + esc(t("nav." + it.id)) + "</span>" + (it.soon ? '<span class="soon">' + esc(t("common.soon")) + "</span>" : "") +
+        (locked ? '<span class="soon">' + esc(L("مش في خطتك", "Not in plan")) + "</span>" : "") + "</a>";
     }).join("") + "</div>").join("");
   return '<a class="skip-link" href="#page" data-act="skip">' + esc(L("تخطّي إلى المحتوى", "Skip to content")) + "</a>" + '<div class="app">' +
     '<aside class="sidebar" id="sidebar">' +
