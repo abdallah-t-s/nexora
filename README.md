@@ -24,9 +24,13 @@ space in one connected interface, in Arabic and English, with data stored on the
 - Operations Research centre, computed in the browser: linear programming (simplex + shadow
   prices by re-solve), transportation (LP), assignment (Hungarian), EOQ / reorder point,
   critical path (forward and backward pass), forecasting (trend + seasonality, MAPE), M/M/1 queueing.
-- Automation (limited): three local rules (overdue invoice → collection task, low stock → reorder
-  task, overdue task → urgent) with an on/off switch, a run log and no duplicates on re-run. They run
-  only when you press Run now.
+- Automation: a rule builder over your own data. Eight conditions (overdue invoice, invoice over
+  an amount, low stock, overdue task, pending leave, idle customer, large expense this month,
+  project deadline) and three actions (create a task, write a note, raise a task to urgent).
+  Each rule shows how many records it matches right now; a rule that cannot work is refused on
+  save. The run log records matched / created / changed / skipped, and every created record
+  carries a marker so a second run never duplicates. Rules run when you press Run, because a
+  browser tab cannot run while it is closed.
 - Personal Life space on a separate store, isolated from business data.
 - AI and Insights (limited): a local engine computes ten kinds of finding from your own data
   (revenue and expense trend, margin, overdue receivables, customer concentration, pipeline
@@ -45,8 +49,9 @@ space in one connected interface, in Arabic and English, with data stored on the
 Accounts, a shared database, a real language model, scheduled or background automation,
 webhooks, email and outside integrations. They need a server. The AI screen says so instead of
 faking a model: it runs the local engine and marks the part that needs an API key and a server.
-The Automation screen lists what stays server-only. See `docs/SEAMS.md` for the exact contract
-a backend has to implement.
+The Automation screen builds and runs real rules on this browser's data and names what it cannot
+do: background runs, scheduling and webhooks, with `API.automationHook()` as the seam. See
+`docs/SEAMS.md` for the exact contract a backend has to implement.
 
 ## Architecture — where the seams are
 
@@ -64,6 +69,8 @@ src/js/domain.js             calculations over stored data (KPIs, progress, aler
 src/js/api.js      API       adapter for anything that needs a server (AI, integrations, search)
 src/js/i18n.js               all copy, Arabic and English, plus per-module completeness notes
 src/js/app*.js               views and wiring (render only)
+src/js/auto.js               the automation rule engine and its screen, loaded as its own bundle
+src/js/app6.js, app7.js      HR and calendar screens, each its own bundle (app.hr.js, app.cal.js)
 src/js/insights.js           the local insights engine and the question bar
 src/js/twin.js               BI aggregates and the digital-twin projection
 src/js/or.js                 the maths: simplex, Hungarian, transportation, EOQ, CPM, forecast, queue
@@ -129,7 +136,7 @@ The source and history are in the GitHub repo, so the project itself can be rebu
 
 Two layers, neither of them deployed with the site.
 
-1. `node tests/run.js` — 84 assertions, no DOM, with a per-module pass/fail summary at the end. The OR engine (simplex, shadow prices by
+1. `node tests/run.js` — 147 assertions, no DOM, with a per-module pass/fail summary at the end. The OR engine (simplex, shadow prices by
    re-solve, Hungarian checked against brute force over every assignment, transportation
    checked against an enumeration optimum, EOQ/ROP from the closed form, CPM duration and
    critical path, forecast on a clean trend, M/M/1 queueing) and the finance and domain
@@ -137,7 +144,7 @@ Two layers, neither of them deployed with the site.
    monthly cash flow, task stats, project progress, personal budget and goals, computed
    alerts). Each expected value is computed independently inside the test, not copied from
    the code under test.
-2. `dist/tests.html` — 246 assertions driving the real pages in an iframe: CRUD on every
+2. `dist/tests.html` — 296 assertions driving the real pages in an iframe: CRUD on every
    module, pipeline moves, invoice payment, OR results rendered, personal-space isolation,
    backup round-trip and rejection of a malformed file, language and theme switching, global
    search, alerts, the tenancy/permission model, the insights engine and question bar, the BI
@@ -173,7 +180,7 @@ There are no keys or tokens in the repo; the counter uses a public hit endpoint 
 
 ## Verified behaviour
 
-- 84 unit assertions (node), 246 UI assertions (headless browser) and 14 landing build checks,
+- 147 unit assertions (node), 296 UI assertions (headless browser) and 14 landing build checks,
   all passing. They cover CRM, pipeline, tasks, finance, HR,
   inventory, all seven OR models against known answers, personal-space isolation,
   export/import round-trip and rejection of a malformed backup, language switch, theme,
