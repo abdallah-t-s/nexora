@@ -1119,4 +1119,7 @@ ok("Mining: a waiting, rejected or skipped step is counted as a deviation of its
   const o = mnConf.list[0];
   return o.waiting === 1 && o.rejected === 1 && o.skipped === 1 && o.failed === 0 && o.deviations === 3;
 })(), JSON.stringify(mnConf.list[0]));
-ok("Mining: conformance with no runs is null, not zero", (function () { const c = MNX.conformance([], mnDefs); return c.total === 0 && c
+ok("Mining: conformance with no runs is null, not zero", (function () { const c = MNX.conformance([], mnDefs); return c.total === 0 && c.rate === null; })());
+
+console.log("\nTESTS pass=" + pass + " fail=" + fail);
+if (fail) { console.log("failed: " + failures.join(" | ")); process.exit(1); }
