@@ -110,7 +110,7 @@ and the backup carries both.
 | 9.7 | Customer intelligence | Working | RFM scores and segments from invoices, a churn risk score (silence vs own rhythm, falling spend, overdue share), concentration and HHI, in its own bundle. Customers with no invoices are labelled as having no history. Alerts when a customer goes quiet need a server |
 | 9.8–9.12, 9.14, 9.16–9.18 | Competitive intelligence, quality, contracts, procurement, innovation, global BI, industry intelligence, marketplace, ESG | Needs a server | Outside data and accounts |
 | 9.13 | Business continuity | Limited | Own screen: data health check (row problems, duplicate ids), backup download with last-backup date, restore that inspects the file first, shows a per-collection change table and saves a safety copy before replacing anything; written recovery path. Stays Limited: no cloud or second-device copy, no scheduled backups (needs a server) | `contx.js`, `app11.js` |
-| 9.15 | Multi-company & holding | Needs a server | The data model carries company and owner fields |
+| 9.15 | Multi-company & holding | Limited | Own screen in its own bundle over every company on the device: collected revenue, expenses, net, receivables, overdue, customers, open tasks, projects, stock and headcount per company, the group totals, each company's share of collected revenue, a concentration index (HHI) over those shares, and findings (a company with no records, one that spends more than it collected, expenses with no revenue, money past due with its share of what is owed, a company carrying most of the group, a concentrated group, a loss at group level). Reading another company's dataset goes through the store, so the numbers come from the same records the company screens use. Stays Limited: real consolidated statements, shared accounts and permissions between companies need a server | `holdx.js`, `app22.js` |
 
 ## 10–15. Platform systems
 
@@ -130,11 +130,11 @@ systems 10 to 15). `python3 docs/count_coverage.py` derives these numbers from t
 `--check` fails if they drift from it, and the build runs that check.
 
 - Working: 38 modules (51%).
-- Limited: 13, each with its ceiling stated on screen and in `MODULE_STATE`.
-- Needs a server: 24, each named as not built rather than mocked.
+- Limited: 14, each with its ceiling stated on screen and in `MODULE_STATE`.
+- Needs a server: 23, each named as not built rather than mocked.
 
-Separately, the app has 25 screens, and each one states its own status in `MODULE_STATE`: 12
-complete and 13 limited. That is a per-screen count, not the per-module count above.
+Separately, the app has 26 screens, and each one states its own status in `MODULE_STATE`: 12
+complete and 14 limited. That is a per-screen count, not the per-module count above.
 
 The honest summary: the business core, the operations-research engine, the local intelligence
 layer and the personal space are real and tested. Everything that needs accounts, outside data
