@@ -156,7 +156,8 @@ const SEARCHX = (function () {
       if (!t) return;
       const nt = norm(t);
       if (!nt || seen[nt]) return;
-      if (nt.indexOf(nq) > -1) { seen[nt] = 1; out.push(t); }
+      const hay = r.tags ? nt + " " + norm(r.tags) : nt;
+      if (hay.indexOf(nq) > -1) { seen[nt] = 1; out.push(t); }
     });
     return out.slice(0, n || 5);
   }
