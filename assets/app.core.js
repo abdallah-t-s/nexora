@@ -1,5 +1,4 @@
 /* ---- i18n.js ---- */
-/* ============ NEXORA i18n ============ */
 const I18N = {
   ar: {
     
@@ -35,7 +34,7 @@ const I18N = {
     "common.reset_done": "تم استعادة البيانات التجريبية",
     "common.export_done": "تم تنزيل نسخة من بياناتك",
 
-    "nav.dashboard": "مركز القيادة", "nav.calendar": "التقويم", "nav.knowledge": "المعرفة", "nav.crm": "العملاء والمبيعات", "nav.projects": "المشروعات",
+    "nav.dashboard": "مركز القيادة", "nav.calendar": "التقويم", "nav.docs": "المستندات", "nav.knowledge": "المعرفة", "nav.crm": "العملاء والمبيعات", "nav.projects": "المشروعات",
     "nav.tasks": "المهام", "nav.finance": "المالية", "nav.ledger": "الدفتر", "ledger.title": "الدفتر المحاسبي", "ledger.tab.tb": "ميزان المراجعة", "ledger.tab.pl": "الأرباح والخسائر", "ledger.tab.bs": "الميزانية", "ledger.postings": "حسابات متحركة", "ledger.accounts": "حساب", "ledger.debits": "إجمالي المدين", "ledger.credits": "إجمالي الدائن", "ledger.total": "إجمالي", "ledger.period": "من القيود المسجلة", "ledger.balanced": "متوازن", "ledger.unbalanced": "غير متوازن", "ledger.account": "الحساب", "ledger.debit": "مدين", "ledger.credit": "دائن", "ledger.balance": "الرصيد", "ledger.revenue": "الإيرادات", "ledger.expense": "المصروفات", "ledger.net": "صافي الربح", "ledger.margin": "هامش الربح", "ledger.assets": "الأصول", "ledger.liabilities": "الالتزامات", "ledger.equity": "حقوق الملكية", "ledger.check": "الأصول = الالتزامات + حقوق الملكية", "ledger.tb_note": "ميزان مراجعة بالقيود المزدوجة: مجموع المدين لازم يساوي مجموع الدائن.", "ledger.pl_note": "الإيرادات ناقص المصروفات من نفس القيود.", "ledger.bs_note": "الأصول والالتزامات وحقوق الملكية بما فيها ربح الفترة.", "ledger.empty": "مفيش قيود بعد", "ledger.empty_hint": "أضف فاتورة أو مصروف من المالية، والقيود بتتسجل تلقائيًا.", "ledger.type.asset": "أصول", "ledger.type.liability": "التزامات", "ledger.type.equity": "حقوق ملكية", "ledger.type.income": "إيرادات", "ledger.type.expense": "مصروفات", "ledger.sub": "كل فاتورة ومصروف بيتسجلوا طرفين متساويين، وميزان المراجعة والأرباح والميزانية كلهم محسوبين من نفس القيود.", "nav.hr": "الموارد البشرية",
     "nav.inventory": "المخزون", "nav.or": "بحوث العمليات", "nav.personal": "حياة شخصية",
     "nav.ai": "الذكاء والتحليلات", "nav.bi": "لوحات التحليل", "nav.twin": "التوأم الرقمي", "nav.continuity": "استمرارية الأعمال", "nav.pcal": "التقويم الشخصي", "nav.story": "وضع القصة", "nav.team": "الفريق والصلاحيات", "team.denied": "الدور الحالي مش مسموحله بالعملية دي", "nav.automation": "الأتمتة والتكامل", "nav.risk": "المخاطر", "nav.intel": "ذكاء العملاء", "nav.settings": "الإعدادات",
@@ -291,7 +290,7 @@ const I18N = {
     "common.reset_done": "Demo data restored",
     "common.export_done": "A copy of your data was downloaded",
 
-    "nav.dashboard": "Command Center", "nav.calendar": "Calendar", "nav.knowledge": "Knowledge", "nav.crm": "CRM & Sales", "nav.projects": "Projects",
+    "nav.dashboard": "Command Center", "nav.calendar": "Calendar", "nav.docs": "Documents", "nav.knowledge": "Knowledge", "nav.crm": "CRM & Sales", "nav.projects": "Projects",
     "nav.tasks": "Tasks", "nav.finance": "Finance", "nav.ledger": "Ledger", "ledger.title": "General ledger", "ledger.tab.tb": "Trial balance", "ledger.tab.pl": "Profit & loss", "ledger.tab.bs": "Balance sheet", "ledger.postings": "accounts in use", "ledger.accounts": "accounts", "ledger.debits": "Total debits", "ledger.credits": "Total credits", "ledger.total": "total", "ledger.period": "from posted entries", "ledger.balanced": "Balanced", "ledger.unbalanced": "Not balanced", "ledger.account": "Account", "ledger.debit": "Debit", "ledger.credit": "Credit", "ledger.balance": "Balance", "ledger.revenue": "Revenue", "ledger.expense": "Expenses", "ledger.net": "Net profit", "ledger.margin": "Net margin", "ledger.assets": "Assets", "ledger.liabilities": "Liabilities", "ledger.equity": "Equity", "ledger.check": "Assets = liabilities + equity", "ledger.tb_note": "Double-entry trial balance: total debits must equal total credits.", "ledger.pl_note": "Revenue minus expenses, from the same entries.", "ledger.bs_note": "Assets, liabilities and equity including the period result.", "ledger.empty": "No entries yet", "ledger.empty_hint": "Add an invoice or an expense in Finance and the entries post automatically.", "ledger.type.asset": "asset", "ledger.type.liability": "liability", "ledger.type.equity": "equity", "ledger.type.income": "income", "ledger.type.expense": "expense", "ledger.sub": "Every invoice and expense is posted twice, and the trial balance, profit and loss and balance sheet are all derived from those same entries.", "nav.hr": "HR", "nav.inventory": "Inventory",
     "nav.or": "Operations Research", "nav.personal": "Personal Life", "nav.ai": "AI & Insights", "nav.bi": "BI Dashboards", "nav.twin": "Digital Twin", "nav.continuity": "Continuity", "nav.pcal": "Personal calendar", "nav.story": "Story Mode", "nav.team": "Team & roles", "team.denied": "The current role is not allowed to do this",
     "nav.automation": "Automation", "nav.risk": "Risk", "nav.intel": "Customer intel", "nav.settings": "Settings", "nav.eco": "Ecosystem",
@@ -514,7 +513,6 @@ const I18N = {
   }
 };
 
-/* ---- per-module completeness notes: what is complete, limited, or needs a server ---- */
 Object.assign(I18N.ar, {
   "note.complete": "مكتمل",
   "note.limited": "محدود",
@@ -548,6 +546,7 @@ Object.assign(I18N.ar, {
     "kn.title": "المعرفة والمستندات", "kn.sub": "ملاحظات ومستندات نصية محفوظة على جهازك، بوسوم وربط بعميل أو مشروع.",
     "kn.new": "ملاحظة جديدة", "kn.empty": "مفيش ملاحظات لسه. ابدأ بملاحظة واحدة.", "kn.search": "ابحث في الملاحظات",
     "kn.count": "ملاحظة", "kn.f.title": "العنوان", "kn.f.body": "المحتوى", "kn.f.tags": "الوسوم (مفصولة بفاصلة)", "kn.f.link": "مرتبطة بـ",
+  "note.docs": "ملفات نصية (txt، md، csv، json) بتتقرأ على جهازك وبتتخزن في مساحة الشركة، وبتدخل في النسخة الاحتياطية، وبتتفحص بكلمة من جوه النص. PDF و Word محتاجين مكتبة قراءة، والمشاركة بين الأجهزة محتاجة سيرفر.",
   "note.knowledge": "ملاحظات نصية محلية بوسوم وربط. رفع الملفات وقاعدة معرفة مشتركة وبحث داخل المستندات محتاجين سيرفر.",
   "note.calendar": "تقويم حقيقي: مواعيد بتاريخ ووقت بداية ونهاية، والمواعيد المتعارضة بتترفض قبل الحفظ، مع مواعيد المهام والفواتير والمشروعات. التقويم المشترك والمزامنة مع Google Calendar محتاجين سيرفر وحسابات.",
   "note.automation": "قواعد حقيقية بتبنيها بنفسك على بياناتك المحلية، وبتشتغل لما تدوس تشغيل، وكل حاجة بتعملها بتظهر في المهام أو الملاحظات. التشغيل في الخلفية والجدولة والـWebhooks محتاجين سيرفر."
@@ -578,6 +577,7 @@ Object.assign(I18N.en, {
     "cal.kind.appt": "Appointment",
   "note.team": "Roles and members on this device only: no accounts, login or passwords without a server. Switching the role here is a preview that blocks edits to the core records. It is not security: anyone using this browser can switch it back.",
   "note.continuity": "Full backup and restore on this device: the file is inspected before restoring and a safety copy is saved first. Syncing to a cloud or another device needs a server.",
+    "note.docs": "Text files (txt, md, csv, json) are read on your device, stored in the company space, carried in the backup, and searched by a word inside the text. PDF and Word need a parser, and sharing across devices needs a server.",
     "note.pcal": "A personal calendar on this device: events with a date, start and end times, clash detection, a day agenda, and moving an event by a day. A reminder that fires while the app is closed needs a server.",
   "note.story": "Write, link, merge, branch, version, draw, attach images and audio, and export a story of components, all on this device. Files are size-limited. No audio recording or editing, no sharing between users: that needs a server.",
   "note.twin": "A monthly cash-flow model with its assumptions shown on screen. Not a market forecast, and built only on your local data.",
@@ -591,10 +591,6 @@ Object.assign(I18N.en, {
 });
 
 /* ---- data.js ---- */
-/* ============ NEXORA demo data (dates relative to first run) ============ */
-/* The starter HR register: three weeks of working days, with a couple of late mornings
-   and two approved leaves, plus five leave requests in every state. The first-run seed
-   uses it, and so does a store that was created before the register existed, once. */
 function seedHRRegister(employees, leaves, attendance) {
   if (!employees || employees.length < 3 || !leaves || !attendance) return;
   const now = new Date();
@@ -725,10 +721,8 @@ function seedDB() {
     { id: id("tsk"), title: "مراجعة أمان التكاملات", projectId: "", assignee: "طارق حسين", due: shift(13), status: "review", priority: "high", desc: "" }
   ];
 
-  // a few tasks already finished, so project progress is not all zero
   [3, 6, 13].forEach((i) => { if (tasks[i]) tasks[i].status = "done"; });
 
-  // give every task a realistic start date for the Gantt view
   tasks.forEach((t, i) => {
     const d = new Date(t.due);
     d.setDate(d.getDate() - (5 + ((i * 3) % 12)));
@@ -850,27 +844,6 @@ function seedPersonal() {
 }
 
 /* ---- tenancy.js ---- */
-/* ============================================================================
-   NEXORA tenancy + permissions seam
-   ----------------------------------------------------------------------------
-   Phase one runs single-user in one browser, but the data model already carries
-   the fields a shared, multi-tenant deployment needs, and every permission
-   question goes through this one object. Nothing in the views decides access on
-   its own.
-
-   Records carry:
-     company_id   which tenant owns the row   (cmp_…)
-     owner_id     which user created it       (usr_…)
-     role_scope   the role that created it    (owner | admin | member | viewer)
-
-   When the server arrives:
-     - Tenancy.company / Tenancy.user are filled from the signed-in session.
-     - Tenancy.can() asks the server (or reads the role from the token) instead
-       of the local role table.
-     - Store stamps the same fields on write, and the API filters by company_id.
-   No module code changes: they already ask Tenancy.can(...) and never test roles
-   themselves.
-   ========================================================================== */
 const Tenancy = {
   company: { id: "cmp_nexora_001", name: "NEXORA", nameEn: "NEXORA" },
   user: { id: "usr_owner_001", name: "المالك", nameEn: "Owner", role: "owner" },
@@ -884,14 +857,12 @@ const Tenancy = {
   },
 
   role() { return (this.user && this.user.role) || "viewer"; },
-  /* the role this browser acts as is a device setting kept out of the backup, so a restored file cannot lock anyone out */
   applyRole() { try { const r = localStorage.getItem("nexora.actAs"); if (r && this.roles[r]) this.user.role = r; } catch (e) {} },
   setRole(r) { if (!this.roles[r]) return false; this.user.role = r; try { localStorage.setItem("nexora.actAs", r); } catch (e) {} return true; },
   can(action, role) {
     const r = this.roles[role || this.role()];
     return !!r && r.can.indexOf(action) !== -1;
   },
-  /* stamp a new record with the tenant, owner and the role that wrote it */
   stamp(rec) {
     if (!rec) return rec;
     if (!rec.company_id) rec.company_id = this.company.id;
@@ -899,8 +870,6 @@ const Tenancy = {
     if (!rec.role_scope) rec.role_scope = this.role();
     return rec;
   },
-  /* one-time pass over a loaded dataset: older records get the fields too, so
-     the model is uniform and a later server import does not need a special case */
   applyTo(db) {
     if (!db) return db;
     const self = this;
@@ -918,33 +887,6 @@ const Tenancy = {
 };
 
 /* ---- store.js ---- */
-/* ============================================================================
-   NEXORA data layer — THE SEAM
-   ----------------------------------------------------------------------------
-   Every read and write of user data in this app goes through `Store`.
-   Persistence today is IndexedDB (primary, sized for real data volume) with a
-   localStorage fallback only when IndexedDB is unavailable. A one-time
-   migration copies any data left in the old localStorage keys into IndexedDB.
-
-   To move to a real backend later, implement the same methods against an HTTP
-   API and nothing above this layer changes:
-     init()                     – open a session (async; loads or seeds)
-     load()                     – synchronous snapshot (fallback path only)
-     list(coll) / get(coll,id)  – read
-     add(coll,rec) / update(coll,id,patch) / remove(coll,id) – write
-     listPersonal(coll) …       – the personal space uses the same shape but a
-                                  separate store, so business code can never
-                                  read personal data by accident
-     exportJSON() / importJSON(text) – backup round-trip
-     on(fn) / emit()            – change notification for the UI
-     storage                    – "indexeddb" | "localstorage" | "memory"
-
-   Server implementation notes (deliberately out of scope for v1):
-   - `coll` maps to a REST resource (`/api/customers`), `id` to a row id.
-   - init() becomes a fetch of the tenant snapshot; persistNow() a PATCH.
-   - `on(fn)` becomes a websocket/poll subscription.
-   - personal collections stay a separate, permission-scoped resource.
-   ========================================================================== */
 const Store = {
   keys: { business: "nexora.db.v1", personal: "nexora.personal.v1" },
   idb: { name: "nexora", store: "kv", version: 1, db: null },
@@ -956,12 +898,9 @@ const Store = {
   _dirty: { business: false, personal: false },
   _timer: null,
 
-  /* ---------------------------- IndexedDB driver --------------------------- */
   idbOpen() {
     return new Promise((resolve) => {
       if (typeof indexedDB === "undefined") return resolve(null);
-      /* some sandboxes (file:// origins, private modes) never answer the open
-         request; never let that stall the UI */
       let settled = false;
       const done = (v) => { if (!settled) { settled = true; resolve(v); } };
       setTimeout(() => done(null), 1500);
@@ -997,7 +936,6 @@ const Store = {
     });
   },
 
-  /* --------------------------------- boot ---------------------------------- */
   readLegacy(kind) {
     try {
       const raw = localStorage.getItem(kind === "business" ? this.keys.business : this.keys.personal);
@@ -1012,7 +950,6 @@ const Store = {
       biz = await this.idbGet("business");
       per = await this.idbGet("personal");
     }
-    /* one-time migration from the localStorage store used by v0.1 */
     if (!biz || !biz.customers) {
       const legacy = this.readLegacy("business");
       if (legacy && legacy.customers) { biz = legacy; this.migrated = true; }
@@ -1023,7 +960,6 @@ const Store = {
     }
     if (!biz || !biz.customers) biz = seedDB();
     if (!per || !per.tasks) per = seedPersonal();
-    /* every record, seeded or loaded, carries company_id / owner_id / role_scope */
     if (typeof Tenancy !== "undefined") biz = Tenancy.applyTo(biz);
     this.data = biz;
     this._ensure();
@@ -1032,7 +968,6 @@ const Store = {
     await this.persistNow();
     return this.data;
   },
-  /* Synchronous snapshot, used only if init() could not run (no IndexedDB). */
   load() {
     if (this.data && this.data.customers) return this.data;
     const legacy = this.readLegacy("business");
@@ -1046,7 +981,6 @@ const Store = {
     return this.data;
   },
 
-  /* ------------------------------- persistence ----------------------------- */
   save() { this._dirty.business = true; this.schedule(); },
   savePersonal() { this._dirty.personal = true; this.schedule(); },
   flush() { this.save(); this.emit(); },
@@ -1079,17 +1013,12 @@ const Store = {
     }
   },
 
-  /* Every collection a view may write to must exist, even in an old saved document. */
   _ensure() {
     ["customers", "leads", "projects", "tasks", "invoices", "expenses", "employees", "inventory", "notes",
       "purchases", "attendance", "leaves", "appointments", "notifications", "automations", "autoLog", "risks", "scenarios", "stories", "members"].forEach((k) => { if (!Array.isArray(this.data[k])) this.data[k] = []; });
-    /* A store created before the HR register existed has employees but no attendance.
-       Fill the starter register once, from the same generator the first-run seed uses. */
     if (!this.data.attendance.length && !this.data.leaves.length && (this.data.employees || []).length >= 3 && typeof seedHRRegister === "function") {
       seedHRRegister(this.data.employees, this.data.leaves, this.data.attendance);
     }
-    /* A small real dependency network on the first project, so the schedule tab computes
-       something on first run. Added once: only when no task carries a deps array yet. */
     const first = this.data.projects && this.data.projects[0] && this.data.projects[0].id;
     const pt = first ? this.data.tasks.filter((t) => t.projectId === first) : [];
     if (pt.length >= 4 && pt.every((t) => !Array.isArray(t.deps))) {
@@ -1101,12 +1030,9 @@ const Store = {
     }
   },
 
-  /* --------------------------------- reads --------------------------------- */
   list(coll) { return (this.data[coll] || []).slice(); },
   get(coll, id) { return (this.data[coll] || []).find((x) => x.id === id) || null; },
 
-  /* -------------------------------- writes --------------------------------- */
-  /* one question for every write: may the role this browser acts as do this? A refusal tells the screen once. */
   allow(action) {
     if (typeof Tenancy === "undefined" || Tenancy.can(action)) return true;
     this.denied = action; if (this.onDeny) this.onDeny(action); return false;
@@ -1141,7 +1067,6 @@ const Store = {
     this.emit();
   },
 
-  /* -------------------------------- backup --------------------------------- */
   exportJSON() {
     return JSON.stringify({
       app: "nexora", schema: 1, storage: this.storage, exportedAt: new Date().toISOString(),
@@ -1191,15 +1116,9 @@ const Store = {
   on(fn) { this.listeners.push(fn); },
   emit() { this.listeners.forEach((fn) => { try { fn(); } catch (e) {} }); }
 };
-/* Compatibility alias: the rest of the app speaks to the store as DB. */
 const DB = Store;
 
 /* ---- domain.js ---- */
-/* ============================================================================
-   NEXORA domain layer — calculations over stored data, no DOM access.
-   Keeping these here means the UI only renders what the domain computes, and
-   the same functions can run unchanged against a server-backed store.
-   ========================================================================== */
 
 function taskStats() {
   const d = DB.data; const today = todayISO();
@@ -1251,7 +1170,6 @@ function computeAlerts() {
   return out;
 }
 
-/* Personal space calculations — separate store, never touches business data. */
 function personalStats() {
   const P = DB.personal; const today = todayISO(); const month = today.slice(0, 7);
   const spend = P.expenses.filter((e) => (e.date || "").slice(0, 7) === month).reduce((a, b) => a + Number(b.amount || 0), 0);
@@ -1261,10 +1179,6 @@ function personalStats() {
   return { spend, budget, left: budget - spend, openTasks: openTasks.length, todayTasks: openTasks.filter((x) => x.due <= today).length, goalAvg: Math.round(goalAvg) };
 }
 
-/* Notifications are stored, not recomputed from scratch: each condition the data
-   produces becomes one record with a stable key, so read state and history
-   survive a reload, and a condition that goes away is marked resolved instead of
-   silently vanishing. */
 function notificationList() {
   const stored = Array.isArray(DB.data.notifications) ? DB.data.notifications : (DB.data.notifications = []);
   const alerts = computeAlerts();
@@ -1302,12 +1216,6 @@ function markNotificationRead(id) {
   return true;
 }
 
-/* ---------------------------------------------------------------------------
-   Risk register. A risk is scored likelihood (1-5) x impact (1-5), which gives a
-   band; the money exposure of a risk is its estimated cost weighted by how likely
-   it is. Closed risks leave the live matrix and the exposure totals but stay in
-   the register, so history is not rewritten.
-   -------------------------------------------------------------------------- */
 const RISK_BANDS = [
   { k: "critical", min: 20, color: "b-danger" },
   { k: "high", min: 12, color: "b-warn" },
@@ -1327,7 +1235,6 @@ function riskBand(score) {
   for (let i = 0; i < RISK_BANDS.length; i++) if (s >= RISK_BANDS[i].min) return RISK_BANDS[i].k;
   return "low";
 }
-/* Expected loss: the estimated cost times the probability the scale implies. */
 function riskExpected(risk) {
   const cost = Number((risk && risk.cost) || 0);
   return Math.round((riskClamp(risk && risk.likelihood) / 5) * cost);
@@ -1378,9 +1285,6 @@ function riskStats(risks) {
   };
 }
 
-/* Customer 360: one customer with everything the other modules hold about them.
-   Records are linked by customer name (invoices, projects) and company (leads),
-   because that is how the local data model references a customer. */
 function customer360(id) {
   const d = DB.data; const c = d.customers.filter((x) => x.id === id)[0];
   if (!c) return null;
@@ -1401,9 +1305,6 @@ function customer360(id) {
   };
 }
 
-/* Dependency schedule for one project: forward pass (earliest start/finish) and
-   backward pass (latest start, slack), so the critical path falls out of the numbers.
-   Durations are task.days, falling back to the task's own start..due span, minimum 1. */
 function scheduleProject(projectId) {
   const all = (DB.data.tasks || []).filter((t) => t.projectId === projectId);
   const byId = {};
@@ -1462,9 +1363,6 @@ function addDaysISO(isoDate, days) {
   return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
 }
 
-/* What has to be ordered, and how much. The suggested quantity is the shortfall to the
-   reorder point, raised to the economic order quantity when the item carries the cost
-   inputs for it, so the number is computed rather than typed. */
 function reorderPlan() {
   return (DB.data.inventory || []).filter((i) => Number(i.qty) <= Number(i.reorder)).map((i) => {
     const shortfall = Math.max(0, Number(i.reorder) - Number(i.qty));
@@ -1495,8 +1393,6 @@ function createPurchaseFromReorder() {
   return po;
 }
 
-/* Receiving is the only thing that moves stock here. It refuses a second receive on the
-   same order, so stock can never be counted twice, and it reports a line whose item is gone. */
 function receivePurchase(poId) {
   const po = (DB.data.purchases || []).find((p) => p.id === poId);
   if (!po) return { ok: false, reason: "missing" };
@@ -1514,11 +1410,6 @@ function receivePurchase(poId) {
   return { ok: true, added, skipped };
 }
 
-/* ---------------- HR: attendance and leave ----------------
-   The working week here is Sunday to Thursday, so a Friday or a Saturday never counts as
-   a working day and a weekend never eats a leave day. Everything in this block is pure
-   except the three writes at the bottom: the same functions run in the browser and in the
-   node test file, so the numbers on the HR screen are the numbers the tests check. */
 const HR_WEEKEND = [5, 6];
 const LEAVE_ENTITLEMENT = 21;
 function parseISODate(isoDate) {
@@ -1551,7 +1442,6 @@ function minutesOf(hhmm) {
   if (isNaN(h) || isNaN(m) || h < 0 || h > 23 || m < 0 || m > 59) return null;
   return h * 60 + m;
 }
-/* Hours worked, to a tenth of an hour, or null when the times do not make a day. */
 function hoursBetween(inTime, outTime) {
   const a = minutesOf(inTime), b = minutesOf(outTime);
   if (a == null || b == null || b <= a) return null;
@@ -1562,7 +1452,6 @@ function isLate(rec, emp) {
   const a = minutesOf(rec && rec.in), s = minutesOf(shiftStart(emp));
   return a != null && s != null && a > s;
 }
-/* Leave is counted in working days, inclusive of both dates. */
 function leaveDays(lv) { return lv ? workdaysBetween(lv.from, lv.to) : 0; }
 function leaveDaysInRange(lv, fromISO, toISO) {
   if (!lv || !lv.from || !lv.to) return 0;
@@ -1570,9 +1459,6 @@ function leaveDaysInRange(lv, fromISO, toISO) {
   const to = lv.to < toISO ? lv.to : toISO;
   return from > to ? 0 : workdaysBetween(from, to);
 }
-/* Accrued annual allowance: the year's entitlement earned pro rata from the later of
-   1 January and the hire date, up to the month the balance is asked for. Half days are
-   the smallest unit, and only approved annual leave is deducted. */
 function leaveBalance(emp, leaves, asOfISO) {
   const asOf = asOfISO || todayISO();
   const year = asOf.slice(0, 4);
@@ -1600,13 +1486,7 @@ function leaveBalance(emp, leaves, asOfISO) {
     unpaid: sumOf("approved", "unpaid")
   };
 }
-/* The register for a date range: who showed up, who was late, who was out, and the hours
-   actually worked. Absence is a working day in the range with neither a record nor an
-   approved leave, never a guess. */
 function attendanceStats(records, employees, leaves, fromISO, toISO) {
-  /* Absence can only be claimed for days the register actually covers, so the window
-     starts at the earliest record in the range. A register with no records reports no
-     data rather than a screen full of absences. */
   const inRange = (records || []).filter((r) => r.date >= fromISO && r.date <= toISO);
   const firstRec = inRange.reduce((a, r) => (!a || r.date < a ? r.date : a), "");
   const startISO = firstRec && firstRec > fromISO ? firstRec : fromISO;
@@ -1634,7 +1514,6 @@ function attendanceStats(records, employees, leaves, fromISO, toISO) {
     noData: !firstRec
   };
 }
-/* One person's line for one date, and what the register can do next. */
 function attendanceToday(empId, records, dateISO) {
   const date = dateISO || todayISO();
   const rec = (records || []).filter((r) => r.empId === empId && r.date === date)[0] || null;
@@ -1645,7 +1524,6 @@ function pendingLeaveCount(leaves) {
   return (leaves || []).filter((l) => l.status === "pending").length;
 }
 
-/* ---- the three writes: check in, check out, decide a leave request ---- */
 function clockHHMM() {
   const d = new Date(); const p = (n) => String(n).padStart(2, "0");
   return p(d.getHours()) + ":" + p(d.getMinutes());
@@ -1674,8 +1552,6 @@ function checkOut(empId, atHHMM, dateISO) {
   Store.flush();
   return { ok: true, record: rec, hours: hours };
 }
-/* A request is decided once. Approving more days than the balance holds is allowed but
-   reported, so the screen can say so instead of the balance going quietly negative. */
 function decideLeave(id, status) {
   const lv = (DB.data.leaves || []).filter((l) => l.id === id)[0];
   if (!lv) return { ok: false, reason: "missing" };
@@ -1691,16 +1567,11 @@ function decideLeave(id, status) {
   return { ok: true, days: days, warn: warn };
 }
 
-/* ---------------- Appointments ----------------
-   A real diary entry: a date and a start and end time. Two appointments on the same day
-   may not overlap, and the check that refuses the overlap is the same function the screen
-   uses, so a clash can never be saved from the interface either. */
 function appointmentSpan(a) {
   const s = minutesOf(a && a.start), e = minutesOf(a && a.end);
   if (s == null || e == null || e <= s) return null;
   return { s: s, e: e };
 }
-/* Two spans clash when each starts before the other ends; touching ends do not clash. */
 function spansClash(x, y) { return x.s < y.e && x.e > y.s; }
 function appointmentConflicts(candidate, appointments) {
   const span = appointmentSpan(candidate);
@@ -1721,7 +1592,6 @@ function appointmentHours(a) {
   const span = appointmentSpan(a);
   return span ? Math.round((span.e - span.s) / 6) / 10 : 0;
 }
-/* Busiest day and booked hours in a month, computed from the appointments themselves. */
 function appointmentMonthStats(monthKey) {
   const mine = (DB.data.appointments || []).filter(function (a) { return String(a.date || "").slice(0, 7) === monthKey; });
   const byDay = {};
@@ -1743,18 +1613,9 @@ function removeAppointment(id) {
 }
 
 /* ---- insights.js ---- */
-/* ============================================================================
-   NEXORA local insights engine.
-   Not an AI model. Every sentence it produces comes from a template filled with a
-   number computed from the user's own data (regression, z-scores, ratios,
-   aging buckets, stock cover, the OR forecast). The evidence object next to each
-   insight holds the numbers, so a claim can always be traced and tested.
-   A real language model needs an API key and a server: see API.aiChat in api.js.
-   ========================================================================== */
 const Stats = {
   mean(a) { return a.length ? a.reduce((s, x) => s + x, 0) / a.length : 0; },
   std(a) { const m = Stats.mean(a); return a.length ? Math.sqrt(a.reduce((s, x) => s + (x - m) * (x - m), 0) / a.length) : 0; },
-  /* least-squares slope per step, and the slope as a share of the mean */
   slope(a) {
     const n = a.length; if (n < 2) return { slope: 0, rel: 0 };
     let sx = 0, sy = 0, sxx = 0, sxy = 0;
@@ -1776,7 +1637,6 @@ function computeInsights() {
   const ms = moneySeries(6);
   const monthNames = ms.months.map((m) => m.label);
 
-  /* 1. revenue trend */
   if (Stats.sum(ms.rev) > 0) {
     const tr = Stats.slope(ms.rev); const dir = tr.rel > 0.03 ? "up" : tr.rel < -0.03 ? "down" : "flat";
     add("rev_trend", dir === "down" ? "med" : "info",
@@ -1789,7 +1649,6 @@ function computeInsights() {
       { slopePerMonth: tr.slope, relative: tr.rel, series: ms.rev }, "#/finance");
   }
 
-  /* 2. margin */
   const rev6 = Stats.sum(ms.rev); const exp6 = Stats.sum(ms.exp);
   if (rev6 > 0) {
     const margin = (rev6 - exp6) / rev6;
@@ -1799,7 +1658,6 @@ function computeInsights() {
       { revenue: rev6, expenses: exp6, margin }, "#/finance");
   }
 
-  /* 3. expense anomaly by month */
   if (ms.exp.length >= 4 && Stats.std(ms.exp) > 0) {
     const zs = Stats.z(ms.exp); let k = 0; zs.forEach((z, i) => { if (z > zs[k]) k = i; });
     if (zs[k] >= 1.5) {
@@ -1810,7 +1668,6 @@ function computeInsights() {
     }
   }
 
-  /* 4. expense concentration */
   const byCat = {}; d.expenses.forEach((e) => { byCat[e.category] = (byCat[e.category] || 0) + Number(e.amount || 0); });
   const cats = Object.keys(byCat).sort((a, b) => byCat[b] - byCat[a]); const totalExp = Stats.sum(cats, (c) => byCat[c]);
   if (cats.length && totalExp > 0 && byCat[cats[0]] / totalExp >= 0.4) {
@@ -1821,7 +1678,6 @@ function computeInsights() {
       "The \"" + cn.en + "\" category is " + pct(sh) + "% of all expenses.", { category: cats[0], share: sh }, "#/finance/expenses");
   }
 
-  /* 5. receivables aging */
   const open = d.invoices.filter((i) => i.status !== "paid");
   const late = open.filter((i) => i.due && i.due < today);
   if (open.length) {
@@ -1834,7 +1690,6 @@ function computeInsights() {
       { overdueCount: late.length, overdue: lateSum, outstanding: openSum, oldestDays: oldest }, "#/finance/invoices");
   }
 
-  /* 6. customer concentration */
   const billed = {}; d.invoices.forEach((i) => { billed[i.customer] = (billed[i.customer] || 0) + Number(i.amount || 0); });
   const names = Object.keys(billed).sort((a, b) => billed[b] - billed[a]); const totalB = Stats.sum(names, (n) => billed[n]);
   if (names.length > 1 && totalB > 0 && billed[names[0]] / totalB >= 0.25) {
@@ -1845,7 +1700,6 @@ function computeInsights() {
       { customer: names[0], share: sh, amount: billed[names[0]] }, "#/crm/customers");
   }
 
-  /* 7. project budget burn vs progress */
   d.projects.filter((p) => p.status !== "done" && Number(p.budget) > 0).forEach((p) => {
     const burn = Number(p.spent || 0) / Number(p.budget); const prog = projectProgress(p).pct / 100;
     if (burn - prog > 0.25 && burn > 0.4) add("burn_" + p.id, burn > 0.9 ? "high" : "med",
@@ -1854,7 +1708,6 @@ function computeInsights() {
       { project: p.id, burn, progress: prog }, "#/projects/" + p.id);
   });
 
-  /* 8. stock cover against lead time */
   d.inventory.forEach((i) => {
     const daily = Number(i.demand || 0) / 365; if (!daily) return;
     const cover = Number(i.qty) / daily; const lead = Number(i.lead || 0);
@@ -1864,7 +1717,6 @@ function computeInsights() {
       { item: i.id, coverDays: cover, leadDays: lead }, "#/inventory");
   });
 
-  /* 9. forecast from the OR engine */
   if (typeof OR !== "undefined" && ms.rev.length >= 4 && Stats.sum(ms.rev) > 0) {
     const f = OR.forecast(ms.rev.slice(), 3);
     if (f && f.status === "ok") {
@@ -1880,7 +1732,6 @@ function computeInsights() {
   return out;
 }
 
-/* ---------------------- natural-language query -> local query ---------------------- */
 function normQ(s) {
   return String(s || "").toLowerCase().replace(/[\u064B-\u0652\u0640]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/[؟?!.,،]/g, " ").replace(/\s+/g, " ").trim();
 }
@@ -1959,14 +1810,6 @@ function answerQuery(text) {
 }
 
 /* ---- twin.js ---- */
-/* ============================================================================
-   NEXORA analytics and digital twin (browser version).
-   Pure calculations over the local data. Nothing here touches the DOM.
-   - biData():     the numbers behind the BI screen (segments, aging, funnel, ABC).
-   - twinBaseline / twinRun: a what-if cash model of the business.
-   The twin is a simple monthly model with its assumptions shown on screen. It is
-   not a forecast of the market and it knows nothing that is not in the data.
-   ========================================================================== */
 const AGING_BUCKETS = [
   { key: "current", ar: "لسه مستحقش", en: "Not due yet", min: -Infinity, max: 0 },
   { key: "d30", ar: "1-30 يوم", en: "1-30 days", min: 1, max: 30 },
@@ -1998,7 +1841,6 @@ function biData() {
   return { segments: seg, aging, stages, abc: items, collectionRate: billed ? paid / billed : 0, expenseByCategory: cat, months: ms.months, rev: ms.rev, exp: ms.exp };
 }
 
-/* Baseline: the last three months, averaged. */
 function twinBaseline() {
   const d = DB.data; const ms = moneySeries(3);
   const R = ms.rev.reduce((a, b) => a + b, 0) / (ms.rev.length || 1);
@@ -2010,10 +1852,6 @@ function twinBaseline() {
   return { revenue: R, expenses: E, variableShare: totE ? varE / totE : 0, outstanding, collectionRate: biData().collectionRate };
 }
 
-/* Run the model. p = { price, growth, expense, collect, months } with price, growth
-   and expense as fractions (0.1 = +10%), collect as the share of the open receivable
-   collected over the next 3 months. The baseline is the same model with every lever
-   at zero and collect at the historical collection rate. */
 function twinRun(p, base) {
   const b = base || twinBaseline(); const n = Math.max(1, Math.min(24, Math.round(p.months == null ? 6 : p.months)));
   const run = (price, growth, expense, collect) => {
@@ -2035,12 +1873,6 @@ function twinRun(p, base) {
 }
 
 /* ---- api.js ---- */
-/* ============================================================================
-   NEXORA API adapter — the seam for anything that will need a server.
-   Today every method resolves locally and says so. Nothing in the UI calls a
-   network service for business logic, so swapping this file for a real HTTP
-   client (fetch to /api/...) is the whole migration for AI and integrations.
-   ========================================================================== */
 const API = {
   mode: "local",              // becomes "server" when a backend exists
   capabilities: {
@@ -2049,26 +1881,21 @@ const API = {
     multiUser: false,         // single-browser storage only
     sharedDatabase: false
   },
-  /* Local search stands in for a future server-side /api/search. */
   search(query) {
     return typeof searchAll === "function" ? searchAll(query) : [];
   },
-  /* Honest stub: the UI must show "not available", never a fake answer. */
   aiChat() {
     return Promise.reject(new Error("AI_NOT_AVAILABLE_IN_STATIC_BUILD"));
   },
   listIntegrations() {
     return [];
   },
-  /* Honest stub: a rule can only run while the tab is open. Scheduled and
-     background runs need a server scheduler calling this seam. */
   automationHook() {
     return Promise.reject(new Error("SCHEDULED_RUNS_NEED_A_SERVER"));
   }
 };
 
 /* ---- core.js ---- */
-/* ============ NEXORA core: state, i18n runtime, storage, UI kit ============ */
 const QS = new URLSearchParams(location.search);
 const APP = {
   lang: QS.get("lang") || localStorage.getItem("nexora.lang") || "ar",
@@ -2093,8 +1920,6 @@ function applyTheme() {
 }
 
 function L(ar, en) { return isAr() ? ar : en; }
-/* Display name: records store one Arabic string for people, companies, warehouses and
-   suppliers. In English the matching English name is shown when the data has one. */
 const NAME_EN_FIXED = { "المستودع الرئيسي": "Main warehouse", "مستودع الإسكندرية": "Alexandria warehouse", "أوفيس بلاس": "Office Plus", "تك لاين": "Tech Line", "دلتا تريد": "Delta Trade" };
 function dn(name) {
   if (!name || isAr()) return name;
@@ -2147,9 +1972,7 @@ function lastMonths(count) {
 function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 function uid(prefix) { return prefix + "-" + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-3); }
 
-/* storage lives in store.js (see the seam notes there) */
 
-/* ---------------- icons ---------------- */
 const ICONS = {
   grid: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
   users: "M16 20v-1.6a3.4 3.4 0 0 0-3.4-3.4H6.4A3.4 3.4 0 0 0 3 18.4V20M9.5 11.5a3.7 3.7 0 1 0 0-7.4 3.7 3.7 0 0 0 0 7.4M21 20v-1.6a3.4 3.4 0 0 0-2.6-3.3M16.2 4.2a3.7 3.7 0 0 1 0 7.2",
@@ -2206,9 +2029,6 @@ function icon(name, size) {
   return '<svg class="ic" width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + p + '"/></svg>';
 }
 
-/* ---------------- toasts ---------------- */
-/* first run: the platform opens empty and asks how to start. The answer is a
-   device setting, so a restored backup never decides it for the next device. */
 function nxStart(v) { try { localStorage.setItem("nexora.started", v); } catch (e) {} }
 function nxStarted() { try { return localStorage.getItem("nexora.started") || ""; } catch (e) { return "mine"; } }
 
@@ -2222,7 +2042,6 @@ function toast(msg, kind) {
   setTimeout(() => { el.style.opacity = "0"; el.style.transform = "translateY(-6px)"; el.style.transition = "all .25s"; setTimeout(() => el.remove(), 260); }, 2800);
 }
 
-/* ---------------- last-resort error note ---------------- */
 function crashNote() {
   let el = document.getElementById("nxCrash");
   if (!el) {
@@ -2244,7 +2063,6 @@ function crashNote() {
 window.addEventListener("error", () => { try { crashNote(); } catch (_) {} });
 window.addEventListener("unhandledrejection", () => { try { crashNote(); } catch (_) {} });
 
-/* ---------------- modal ---------------- */
 function openModal(opts) {
   const host = document.getElementById("overlay");
   host.innerHTML =
@@ -2278,7 +2096,6 @@ function closeModal() {
   host._returnFocus = null;
   setTimeout(() => { if (!host.classList.contains("open")) host.innerHTML = ""; }, 200);
 }
-/* Global shortcuts: Ctrl/Cmd+K or "/" focuses the search box, Escape leaves it. */
 document.addEventListener("keydown", (e) => {
   const t = (e.target && e.target.tagName || "").toLowerCase();
   const typing = t === "input" || t === "textarea" || t === "select" || (e.target && e.target.isContentEditable);
@@ -2289,7 +2106,6 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && document.activeElement === g) { g.blur(); if (g.value) { g.value = ""; renderSearch(""); } }
 });
 
-/* Keyboard handling for the dialog: Escape closes it, Tab stays inside it. */
 document.addEventListener("keydown", (e) => {
   const host = document.getElementById("overlay");
   if (!host || !host.classList.contains("open")) return;
@@ -2310,7 +2126,6 @@ function confirmDialog(title, body, onYes) {
   });
 }
 
-/* ---------------- small ui helpers ---------------- */
 function badge(text, kind) { return '<span class="badge ' + (kind || "b-muted") + '">' + esc(text) + "</span>"; }
 function progressBar(pct, warn) {
   const p = Math.max(0, Math.min(100, pct));
@@ -2325,7 +2140,6 @@ function card(title, sub, body, actions) {
 }
 
 /* ---- charts.js ---- */
-/* ============ NEXORA charts: hand-built SVG, RTL aware, no dependencies ============ */
 const PALETTE = ["#7545E8", "#00C9E8", "#25C08A", "#E8A93A", "#F0616D", "#4C8DF6", "#9F8BFF"];
 
 function svgEl(w, h, inner, extra) {
@@ -2333,7 +2147,6 @@ function svgEl(w, h, inner, extra) {
     (extra || "") + ' role="img">' + inner + "</svg>";
 }
 
-/* Area + line chart. series: [{name, color, points:[numbers]}] labels: [] */
 function lineChart(series, labels, opts) {
   const o = Object.assign({ w: 560, h: 190, pad: 26, money: true, grid: true }, opts || {});
   const all = series.flatMap((s) => s.points);
@@ -2371,7 +2184,6 @@ function lineChart(series, labels, opts) {
   return svgEl(o.w, o.h, g + paths + ticks + maxLabel, 'style="color:var(--muted)"');
 }
 
-/* Grouped bar chart */
 function barChart(labels, series, opts) {
   const o = Object.assign({ h: 190, money: true }, opts || {});
   const w = 560, pad = 26;
@@ -2400,7 +2212,6 @@ function barChart(labels, series, opts) {
   return svgEl(w, o.h, out, 'style="color:var(--muted)"');
 }
 
-/* Donut. data: [{label, value, color}] */
 function donutChart(data, opts) {
   const o = Object.assign({ size: 168, thickness: 18, center: "" }, opts || {});
   const total = data.reduce((a, b) => a + b.value, 0);
@@ -2443,13 +2254,9 @@ function hbarList(rows) {
 }
 
 /* ---- or.js ---- */
-/* ============ NEXORA OR engine: real solvers, computed in the browser ============ */
 const OR = (function () {
   const EPS = 1e-9;
 
-  /* ---------- Simplex (two-phase, Bland's rule) ----------
-     maximize c'x  subject to A x {<=,>=,=} b, x >= 0
-     returns {status:'optimal'|'infeasible'|'unbounded', x, z, basis} */
   function simplex(cIn, AIn, bIn, signsIn) {
     const n = cIn.length, m = AIn.length;
     const A = AIn.map((r) => r.slice());
@@ -2458,7 +2265,6 @@ const OR = (function () {
     for (let i = 0; i < m; i++) {
       if (b[i] < 0) { for (let j = 0; j < n; j++) A[i][j] = -A[i][j]; b[i] = -b[i]; signs[i] = signs[i] === "<=" ? ">=" : signs[i] === ">=" ? "<=" : "="; }
     }
-    // column bookkeeping
     let cols = n; const slackCol = [], artCol = [];
     for (let i = 0; i < m; i++) {
       if (signs[i] === "<=") { slackCol[i] = cols++; }
@@ -2492,7 +2298,6 @@ const OR = (function () {
       basis[pr] = pc;
     }
     function reduced(cost) {
-      // d_j = c_j - cB B^-1 a_j
       const d = new Array(total).fill(0);
       for (let j = 0; j < total; j++) {
         let z = 0;
@@ -2520,7 +2325,6 @@ const OR = (function () {
       return "iterlimit";
     }
 
-    // phase 1
     const c1 = new Array(total).fill(0);
     for (let j = 0; j < total; j++) if (isArt(j)) c1[j] = -1;
     const st1 = run(c1);
@@ -2532,7 +2336,6 @@ const OR = (function () {
       if (val < -1e-7) infeasible = true;
     }
     if (infeasible) return { status: "infeasible" };
-    // drive artificials out
     for (let i = 0; i < m; i++) {
       if (isArt(basis[i])) {
         let pc = -1;
@@ -2540,7 +2343,6 @@ const OR = (function () {
         if (pc > -1) pivot(i, pc);
       }
     }
-    // phase 2: forbid artificial columns
     const c2 = new Array(total).fill(0);
     for (let j = 0; j < n; j++) c2[j] = cIn[j];
     for (let j = 0; j < total; j++) if (isArt(j)) c2[j] = -1e7; // keep them out
@@ -2552,7 +2354,6 @@ const OR = (function () {
     return { status: "optimal", x, z, basis: basis.slice() };
   }
 
-  /* ---------- Hungarian algorithm (min cost, rectangular ok) ---------- */
   function hungarian(costIn) {
     let a = costIn.map((r) => r.slice());
     let transposed = false;
@@ -2586,12 +2387,10 @@ const OR = (function () {
     return { assign: res, transposed: false };
   }
 
-  /* ---------- Transportation (LP via simplex) ---------- */
   function transport(supply, demand, cost) {
     const S = supply.reduce((a, b) => a + b, 0), D = demand.reduce((a, b) => a + b, 0);
     if (S + 1e-9 < D) return { status: "infeasible", supply: S, demand: D };
     const I = supply.length, J = demand.length;
-    // variables x_ij
     const c = [];
     for (let i = 0; i < I; i++) for (let j = 0; j < J; j++) c.push(-cost[i][j]); // minimize => negate
     const A = [], b = [], signs = [];
@@ -2613,7 +2412,6 @@ const OR = (function () {
     return { status: "optimal", alloc, cost: -r.z, supply: S, demand: D };
   }
 
-  /* ---------- Normal inverse (Acklam) ---------- */
   function normInv(p) {
     const a = [-3.969683028665376e1, 2.209460984245205e2, -2.759285104469687e2, 1.38357751867269e2, -3.066479806614716e1, 2.506628277459239];
     const bq = [-5.447609879822406e1, 1.615858368580409e2, -1.556989798598866e2, 6.680131188771972e1, -1.328068155288572e1];
@@ -2629,7 +2427,6 @@ const OR = (function () {
     return (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q / (((((bq[0] * r + bq[1]) * r + bq[2]) * r + bq[3]) * r + bq[4]) * r + 1);
   }
 
-  /* ---------- EOQ / reorder point ---------- */
   function eoq(o) {
     const D = Math.max(0, o.demand), S = Math.max(0, o.orderCost), H = Math.max(1e-9, o.holdCost);
     const q = Math.sqrt((2 * D * S) / H);
@@ -2642,7 +2439,6 @@ const OR = (function () {
     return { q, orders, total, safety, rop, z, cycle: orders > 0 ? 365 / orders : 0 };
   }
 
-  /* ---------- Critical path method ---------- */
   function cpm(activities) {
     const byId = {}; activities.forEach((a) => { byId[a.id] = a; });
     const indeg = {}; const succ = {};
@@ -2668,7 +2464,6 @@ const OR = (function () {
     return { status: "ok", es, ef, ls, lf, float: floatv, projectEnd, critical, order };
   }
 
-  /* ---------- Forecast: linear trend + seasonal index ---------- */
   function forecast(series, periods) {
     const n = series.length;
     if (n < 4) return { status: "short" };
@@ -2696,7 +2491,6 @@ const OR = (function () {
     return { status: "ok", slope: b, intercept: a, fitted, forecast: out, mape, mad: mad / n, seasonalityUsed, seasonal };
   }
 
-  /* ---------- M/M/1 queue ---------- */
   function queue(lambda, mu) {
     if (mu <= lambda) return { status: "invalid" };
     const rho = lambda / mu;
@@ -2707,14 +2501,11 @@ const OR = (function () {
     return { status: "ok", rho, Lq, L, Wq: Wq * 60, W: W * 60, p0: 1 - rho, emptyP: 1 - rho };
   }
 
-  /* ---------- Integer programming: 0-1 knapsack, exact by dynamic programming ----------
-     Also solves the LP relaxation so the integrality gap is shown, not hidden. */
   function knapsack(weights, values, capacity) {
     const n = weights.length;
     if (!n || capacity < 0) return { status: "invalid" };
     for (let i = 0; i < n; i++) if (weights[i] < 0 || values[i] < 0) return { status: "invalid" };
     const cap = Math.floor(capacity);
-    // dp over capacity, tracking the chosen set
     const best = new Array(cap + 1).fill(0);
     const take = [];
     for (let i = 0; i <= cap; i++) take.push(new Array(n).fill(false));
@@ -2732,7 +2523,6 @@ const OR = (function () {
     const chosen = [];
     for (let i = 0; i < n; i++) if (take[cap][i]) chosen.push(i);
     const weight = chosen.reduce((a, i) => a + weights[i], 0);
-    // LP relaxation (continuous 0..1) gives the upper bound
     const A = [weights.slice(), new Array(n).fill(1)];
     const b = [capacity, n];
     const lp = simplex(values.slice(), A, b, ["<=", "<="]);
@@ -2743,7 +2533,6 @@ const OR = (function () {
     };
   }
 
-  /* ---------- Game theory: two-player zero-sum, mixed strategies by LP ---------- */
   function zeroSum(payoff) {
     const rows = payoff.length, cols = payoff[0] ? payoff[0].length : 0;
     if (!rows || !cols) return { status: "invalid" };
@@ -2777,7 +2566,6 @@ const OR = (function () {
     return { status: "ok", value, rowMixed, colMixed, check, saddle: rows === 1 || cols === 1 };
   }
 
-  /* ---------- Decision theory: EMV, EVPI, minimax regret ---------- */
   function decision(payoff, probs) {
     const rows = payoff.length, cols = payoff[0] ? payoff[0].length : 0;
     if (!rows || !cols || probs.length !== cols) return { status: "invalid" };
@@ -2796,7 +2584,6 @@ const OR = (function () {
     return { status: "ok", emv, best, evpi: Math.max(0, withPerfect - emv[best]), withPerfect, regrets, rowRegret, minimax };
   }
 
-  /* ---------- Simulation: Monte Carlo with a seeded generator (reproducible) ---------- */
   function simulate(trials, base, sd, seed) {
     const n = Math.max(1, Math.floor(trials));
     if (!isFinite(base) || !isFinite(sd) || sd < 0) return { status: "invalid" };
@@ -2812,7 +2599,6 @@ const OR = (function () {
     return { status: "ok", trials: n, mean, p10: q(0.1), p50: q(0.5), p90: q(0.9), worst: out[0], best: out[n - 1], lossProb: loss };
   }
 
-  /* ---------- Network optimisation: shortest path and maximum flow ---------- */
   function shortestPath(nodeCount, edges, source, sink) {
     if (!nodeCount || !edges.length) return { status: "invalid" };
     const dist = new Array(nodeCount).fill(Infinity), prev = new Array(nodeCount).fill(-1);
@@ -2870,7 +2656,6 @@ const OR = (function () {
 if (typeof module !== "undefined") module.exports = OR;
 
 /* ---- app.js ---- */
-/* ============ NEXORA app: shell, router, dashboard, CRM, projects, tasks ============ */
 
 const DEPTS = {
   pm: { ar: "إدارة المشروعات", en: "PMO" }, eng: { ar: "الهندسة", en: "Engineering" },
@@ -2894,7 +2679,6 @@ const INV_BADGE = { draft: "b-muted", sent: "b-info", paid: "b-ok", overdue: "b-
 const UI = { calMonth: "", calDay: "", taskQ: "", taskStatus: "all", taskPriority: "all", taskOverdue: false, taskProject: "all", crmQ: "", invStatus: "all" };
 const OR_STATE = {};
 
-/* ---------------- schemas for generic CRUD ---------------- */
 const SCHEMAS = {
   customers: {
     coll: "customers", prefix: "cus", titleKey: "crm.new_customer", editKey: "crm.customer",
@@ -3089,11 +2873,10 @@ const SCHEMAS = {
     ] }
 };
 
-/* ---------------- shell ---------------- */
 const NAV = [
   { group: "nav.group.business", items: [
     { id: "dashboard", icon: "grid" }, { id: "crm", icon: "users" }, { id: "projects", icon: "folder" },
-    { id: "tasks", icon: "check" }, { id: "calendar", icon: "clock" }, { id: "knowledge", icon: "book" }, { id: "finance", icon: "wallet" }, { id: "ledger", icon: "wallet" }, { id: "hr", icon: "briefcase" },
+    { id: "tasks", icon: "check" }, { id: "calendar", icon: "clock" }, { id: "knowledge", icon: "book" }, { id: "docs", icon: "folder" }, { id: "finance", icon: "wallet" }, { id: "ledger", icon: "wallet" }, { id: "hr", icon: "briefcase" },
     { id: "inventory", icon: "box" }
   ] },
   { group: "nav.group.intel", items: [
@@ -3109,14 +2892,12 @@ function route() {
   return { name: parts[0] || "dashboard", p1: parts[1] || "", p2: parts[2] || "" };
 }
 
-/* Per-module completeness notes. Each module states on screen what is complete,
-   what is limited, and what needs a server, so nothing incomplete reads as done. */
 const MODULE_STATE = {
   dashboard: "complete", crm: "complete", tasks: "complete", or: "complete",
   personal: "complete", settings: "complete", calendar: "limited", knowledge: "limited",
   projects: "limited", finance: "limited", hr: "limited", inventory: "limited",
   ai: "limited", automation: "limited", risk: "complete", intel: "complete", bi: "complete", twin: "limited"
-, ledger: "limited", continuity: "limited", story: "limited", team: "limited", pcal: "complete" };
+, ledger: "limited", continuity: "limited", story: "limited", team: "limited", pcal: "complete", docs: "complete" };
 function moduleNote(name) {
   if (!nxStarted()) return "";
   const st = MODULE_STATE[name];
@@ -3162,7 +2943,6 @@ function shellHTML() {
     "</div></div>";
 }
 
-/* ---------------- generic table / form ---------------- */
 function dataTable(cols, rows, opts) {
   const o = opts || {};
   if (!rows.length) return emptyState(o.empty || t("common.no_data"), o.emptyHint, o.icon);
@@ -3228,7 +3008,6 @@ function openRecordForm(schemaKey, id) {
         patch[f.k] = v;
       });
       if (!ok) { toast(t("common.required"), "err"); return; }
-      /* a schema may veto its own save (the appointment form refuses an overlap) */
       const candidate = rec ? Object.assign({}, rec, patch) : Object.assign({}, s.defaults || {}, patch);
       if (s.onSave && s.onSave(candidate, patch) === false) return;
       if (rec) {
@@ -3242,7 +3021,6 @@ function openRecordForm(schemaKey, id) {
       closeModal(); toast(t("common.saved"));
     }
   });
-  /* a read-only role is told before it fills the form, not after it presses save */
   if (!s.personal && typeof Tenancy !== "undefined" && !Tenancy.can("write")) {
     const b = document.querySelector("#overlay [data-submit='1']");
     if (b) { b.disabled = true; b.setAttribute("aria-disabled", "true"); }
@@ -3263,14 +3041,12 @@ function deleteRecord(schemaKey, id) {
   });
 }
 
-/* computed helpers live in domain.js */
 
 function demoChip() {
   return '<div class="note" style="margin-bottom:10px">' + icon("alert", 15) + "<span>" + esc(L("اللي بتشوفه ده مثال جاهز، مش بياناتك.", "What you see is a ready example, not your data.")) +
     '</span><button class="btn btn-ghost btn-sm" style="margin-inline-start:8px" data-act="demo-clear">' + esc(L("امسح المثال وابدأ ببياناتي", "Clear the sample and start with my data")) + "</button></div>";
 }
 
-/* ---------------- first run ---------------- */
 function viewStart() {
   return '<div class="page-head"><div><div class="card-title">' + esc(L("أهلاً في نيكسورا", "Welcome to NEXORA")) + '</div>' +
     '<div class="card-sub">' + esc(L("المنصة شغالة على جهازك وبياناتك مش بتطلع منه. ابدأ ببياناتك الحقيقية، أو شوف مثال جاهز الأول وامسحه وقت ما تحب.", "The platform runs on your device and your data never leaves it. Start with your own data, or look at a ready example first and clear it whenever you like.")) + "</div></div></div>" +
@@ -3278,7 +3054,6 @@ function viewStart() {
     '<button class="btn btn-ghost" data-act="start-demo">' + esc(L("شوف مثال جاهز", "See a ready example")) + "</button></div>";
 }
 
-/* ---------------- dashboard ---------------- */
 function kpi(label, value, foot, trend, spark) {
   return '<div class="kpi"><div class="kpi-label">' + esc(label) + '</div><div class="kpi-val num">' + value + "</div>" +
     '<div class="kpi-foot">' + (trend ? trend : "") + (foot ? "<span>" + esc(foot) + "</span>" : "") + "</div>" +
@@ -3363,7 +3138,6 @@ function viewDashboard() {
     "</div>";
 }
 
-/* ---------------- CRM ---------------- */
 function viewCRM(sub) {
   const d = DB.data;
   const tab = sub === "leads" ? "leads" : "customers";
@@ -3424,7 +3198,6 @@ function viewCRM(sub) {
     '<div class="kanban">' + cols + "</div>";
 }
 
-/* ---------------- Projects ---------------- */
 function viewProjects(id, tab) {
   const d = DB.data;
   if (!id) {
@@ -3534,7 +3307,6 @@ function viewProjects(id, tab) {
   ], rows, { empty: t("proj.no_tasks"), icon: "check" }) + "</div>";
 }
 
-/* ---------------- Tasks ---------------- */
 function viewTasks() {
   const d = DB.data; const today = todayISO();
   let rows = d.tasks.slice();
@@ -3582,7 +3354,6 @@ function viewTasks() {
 }
 
 /* ---- app2.js ---- */
-/* ============ NEXORA app part 2: finance, HR, inventory ============ */
 function viewFinance(sub) {
   const d = DB.data; const today = todayISO();
   const tab = sub === "expenses" ? "expenses" : sub === "cash" ? "cash" : "invoices";
@@ -3655,8 +3426,6 @@ function viewFinance(sub) {
       "</tbody></table></div>") + "</div>";
 }
 
-/* Purchase orders: a draft is built from the reorder plan, and receiving it is the only
-   thing that moves stock. */
 function purchaseCard() {
   const pos = (DB.data.purchases || []).slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
   const plan = reorderPlan();
@@ -3677,7 +3446,6 @@ function purchaseCard() {
   return '<div class="card" style="margin-top:16px">' + head + rows + "</div>";
 }
 
-/* ---------------- Inventory ---------------- */
 function viewInventory() {
   const d = DB.data;
   const value = d.inventory.reduce((a, b) => a + Number(b.qty || 0) * Number(b.cost || 0), 0);
@@ -3715,7 +3483,6 @@ function viewInventory() {
 }
 
 /* ---- app4.js ---- */
-/* ============ NEXORA app part 4: personal space, settings, search, wiring ============ */
 function habitStreak(h) {
   let n = 0; const d = new Date();
   for (;;) {
@@ -3824,7 +3591,6 @@ function viewPersonal(sub) {
     ], rows, { empty: t("per.empty"), icon: "wallet" }) + "</div>";
 }
 
-/* ---------------- not-built pages ---------------- */
 function viewNotBuilt(kind) {
   const isAI = kind === "ai";
   return '<div class="page-head"><div><h1>' + esc(t(isAI ? "ai.title" : "auto.title")) + '</h1><p class="sub">' + esc(t(isAI ? "ai.lead" : "auto.lead")) + "</p></div></div>" +
@@ -3840,7 +3606,6 @@ function viewNotBuilt(kind) {
 }
 
 
-/* ---------------- AI / insights (local, computed) ---------------- */
 function renderAnswer(res) {
   if (!res) return "";
   if (res.intent === "unknown") {
@@ -3873,7 +3638,6 @@ function viewAI() {
 }
 
 
-/* ---------------- BI dashboards ---------------- */
 function viewBI() {
   const b = biData(); const money = (v) => fmtMoney(v, true);
   const segRows = Object.keys(b.segments).sort((x, y) => b.segments[y] - b.segments[x]).map((k) => ({ label: t("crm.seg." + k) !== "crm.seg." + k ? t("crm.seg." + k) : k, value: b.segments[k], display: money(b.segments[k]) }));
@@ -3903,7 +3667,6 @@ function viewBI() {
       ], b.abc, { empty: t("common.no_data"), icon: "box" })) + "</div>";
 }
 
-/* ---------------- settings ---------------- */
 function viewSettings() {
   const d = DB.data;
   const counts = [["customers", "crm.customers"], ["leads", "crm.leads"], ["projects", "proj.list"], ["tasks", "nav.tasks"], ["invoices", "fin.tab.invoices"], ["expenses", "fin.tab.expenses"], ["employees", "nav.hr"], ["inventory", "nav.inventory"]];
@@ -3941,7 +3704,6 @@ function viewSettings() {
         '<div class="row" style="gap:9px;align-items:flex-start;font-size:12.5px;color:var(--text-soft)"><span style="color:var(--cyan)">' + icon("chevronLeft", 14) + "</span><span>" + esc(t(k)) + "</span></div>").join("") + "</div>") + "</div>";
 }
 
-/* ---------------- global search ---------------- */
 function searchAll(q) {
   const s = q.toLowerCase(); const d = DB.data; const out = [];
   const push = (group, items, hrefBase) => { if (items.length) out.push({ group, items: items.slice(0, 5), hrefBase }); };
@@ -3952,6 +3714,7 @@ function searchAll(q) {
   push(t("fin.tab.invoices"), d.invoices.filter((i) => (i.number + " " + i.customer).toLowerCase().includes(s)).map((i) => ({ label: i.number, sub: i.customer + " · " + fmtMoney(i.amount, true), href: "#/finance/invoices" })));
   push(t("nav.hr"), d.employees.filter((e) => (e.name + " " + (e.nameEn || "") + " " + (e.role || "")).toLowerCase().includes(s)).map((e) => ({ label: pick(e, "name"), sub: e.role || "", href: "#/hr" })));
   push(t("nav.knowledge"), (d.notes || []).filter((n) => ((n.title || "") + " " + (n.body || "") + " " + (n.tags || "")).toLowerCase().includes(s)).map((n) => ({ label: n.title, sub: (n.tags || ""), href: "#/knowledge" })));
+  push(t("nav.docs"), (d.docfiles || []).filter((f) => ((f.name || "") + " " + (f.text || "")).toLowerCase().includes(s)).map((f) => ({ label: f.name, sub: (f.kind || "") + " · " + Math.round((f.chars || 0) / 1024 * 10) / 10 + " KB", href: "#/docs" })), "#/docs");
   push(t("nav.inventory"), d.inventory.filter((i) => (i.name + " " + (i.nameEn || "") + " " + (i.sku || "")).toLowerCase().includes(s)).map((i) => ({ label: pick(i, "name"), sub: i.sku || "", href: "#/inventory" })));
   return out;
 }
@@ -3979,26 +3742,12 @@ function renderBell() {
     "</div>";
 }
 
-/* ---------------- render + wiring ---------------- */
-/* Code-split bundles: the OR screens and their maths are fetched the first time
-   the OR route is opened, so the first paint never pays for them. */
-const LAZY_BUNDLES = { or: "assets/app.or.js?v=d66cb400", ledger: "assets/app.ledger.js?v=3db8318a", hr: "assets/app.hr.js?v=7f949b38", calendar: "assets/app.cal.js?v=b7eecd50", automation: "assets/app.auto.js?v=2fb0d8ee", risk: "assets/app.risk.js?v=02561469", intel: "assets/app.intel.js?v=24a85fa6", twin: "assets/app.twin.js?v=c9f79355", continuity: "assets/app.continuity.js?v=f265c94f", story: "assets/app.story.js?v=54c1d4a6", team: "assets/app.team.js?v=06e615c9", pcal: "assets/app.pcal.js?v=03b84dc2" };
+const LAZY_BUNDLES = { or: "assets/app.or.js?v=2921ef3b", ledger: "assets/app.ledger.js?v=e5276f89", hr: "assets/app.hr.js?v=5f6a7705", calendar: "assets/app.cal.js?v=fe5b55c5", automation: "assets/app.auto.js?v=bac7f2ed", risk: "assets/app.risk.js?v=b1a6388b", intel: "assets/app.intel.js?v=c1ac8a9f", twin: "assets/app.twin.js?v=4490da6d", continuity: "assets/app.continuity.js?v=92363545", story: "assets/app.story.js?v=c248643e", team: "assets/app.team.js?v=4c6a7bda", pcal: "assets/app.pcal.js?v=18abe440", docs: "assets/app.docs.js?v=258d7fd6" };
 const LAZY_LOADED = {};
 function bundleReady(name) {
   if (!LAZY_BUNDLES[name] || LAZY_LOADED[name]) return true;
-  if (name === "or") return typeof viewOR === "function";
-  if (name === "ledger") return typeof viewLedger === "function";
-  if (name === "hr") return typeof viewHR === "function";
-  if (name === "calendar") return typeof viewCalendar === "function";
-  if (name === "automation") return typeof viewAutomation === "function";
-  if (name === "risk") return typeof viewRisk === "function";
-  if (name === "intel") return typeof viewIntel === "function";
-  if (name === "twin") return typeof viewTwin === "function";
-  if (name === "continuity") return typeof viewContinuity === "function";
-  if (name === "team") return typeof viewTeam === "function";
-  if (name === "story") return typeof viewStoryMode === "function";
-  if (name === "pcal") return typeof viewPcal === "function";
-  return true;
+  const fn = name === "or" ? "viewOR" : name === "story" ? "viewStoryMode" : "view" + name.charAt(0).toUpperCase() + name.slice(1);
+  return typeof window[fn] === "function";
 }
 function loadBundle(name, cb) {
   const src = LAZY_BUNDLES[name];
@@ -4008,7 +3757,6 @@ function loadBundle(name, cb) {
   el.onerror = () => { toast(t("common.load_error"), "err"); };
   document.head.appendChild(el);
 }
-/* ============ Knowledge: local text notes ============ */
 function viewKnowledge() {
   const q = (UI.knQ || "").toLowerCase();
   let notes = (DB.data.notes || []).slice();
@@ -4046,6 +3794,7 @@ function renderPage(focusId) {
     continuity: () => (typeof viewContinuity === "function" ? viewContinuity() : ""),
     team: () => (typeof viewTeam === "function" ? viewTeam() : ""),
     pcal: () => (typeof viewPcal === "function" ? viewPcal() : ""),
+    docs: () => (typeof viewDocs === "function" ? viewDocs() : ""),
     ledger: () => (typeof viewLedger === "function" ? viewLedger(r.p1) : "")
   };
   const page = document.getElementById("page");
@@ -4223,7 +3972,6 @@ document.addEventListener("input", (e) => {
 });
 
 async function init() {
-  /* open the data layer first: IndexedDB, migrating any v0.1 localStorage data */
   if (typeof DB.init === 'function') {
     try { await Promise.race([DB.init(), new Promise((r) => setTimeout(r, 2500))]); } catch (e) {}
   }
@@ -4246,7 +3994,6 @@ document.addEventListener("click", (e) => {
 
 document.addEventListener("DOMContentLoaded", init);
 
-/* ---------------- customer 360 ---------------- */
 function viewCustomer(id) {
   const s = customer360(id);
   if (!s) return '<div class="page-head"><div><h1>' + esc(L("العميل مش موجود", "Customer not found")) + '</h1></div></div><a class="btn btn-ghost" href="#/crm/customers">' + esc(L("رجوع للعملاء", "Back to customers")) + "</a>";
