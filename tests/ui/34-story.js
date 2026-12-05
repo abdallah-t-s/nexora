@@ -134,7 +134,7 @@ ok("Story: the restore itself left an undo point", ev("stCur().versions.some(fun
 
 /* library */
 click("[data-act='st-tab'][data-id='library']"); await wait(300);
-ok("Story: the library lists ready components", qa("[data-act='st-lib']").length === 16, qa("[data-act='st-lib']").length);
+ok("Story: the library lists ready components", qa("[data-act='st-lib']").length === 32, qa("[data-act='st-lib']").length);
 const stBeforeLib = ev("stCur().components.length");
 click("[data-act='st-lib']"); await wait(350);
 ok("Story: adding a library component adds a real component", ev("stCur().components.length") === stBeforeLib + 1);
