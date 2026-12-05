@@ -70,13 +70,15 @@ const OPSX = {
   },
   qualityBand(rate) { return rate >= 5 ? "bad" : rate >= 2 ? "watch" : "good"; },
 
-  /* Average minutes per step across the usable runs, its share of the total, and
-     the one step that takes the largest share: the bottleneck. */
+  /* Average minutes per step per unit across the usable runs, its share of the total,
+     and the one step that takes the largest share: the bottleneck. Minutes per unit,
+     because the standard time is per unit too; comparing a run's total against a
+     per-unit standard would read as if the process were fifty times faster. */
   stageStats(proc, runs) {
     const steps = this.steps(proc);
     const use = this.usableRuns(runs);
     const rows = steps.map((s, i) => {
-      const sum = use.reduce((a, r) => a + this.stageMinutes(r, i), 0);
+      const sum = use.reduce((a, r) => a + this.stageMinutes(r, i) / this.quantity(r), 0);
       return { index: i, name: s.name, targetMin: s.targetMin, avgMin: use.length ? sum / use.length : 0 };
     });
     const total = rows.reduce((a, r) => a + r.avgMin, 0);
