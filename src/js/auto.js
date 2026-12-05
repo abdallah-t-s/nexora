@@ -10,6 +10,73 @@
    server; API.automationHook() in api.js is the seam for that.
    ========================================================================== */
 
+
+/* The automation copy travels with this bundle instead of the core dictionary,
+   so the first paint never pays for a screen the visitor has not opened. */
+const AUTO_I18N = {
+  ar: {
+    "au.title": "الأتمتة والتكامل", "au.sub": "قواعد بتبنيها بنفسك على بياناتك المحلية: شرط، ورقم، وإجراء. بتشتغل لما تدوس تشغيل.",
+    "au.new": "قاعدة جديدة", "au.run": "شغّل القواعد", "au.edit": "تعديل القاعدة",
+    "au.on": "مفعّلة", "au.off": "متوقفة", "au.invalid": "تركيبة مش صحيحة",
+    "au.bad_trigger": "شرط مش معروف", "au.bad_action": "إجراء مش معروف", "au.empty": "مفيش قواعد",
+    "au.k.rules": "قواعد", "au.k.rules_foot": "محفوظة في بياناتك",
+    "au.k.on": "مفعّلة", "au.k.on_foot": "الباقي متوقف لحد ما تفتحه",
+    "au.k.matched": "مطابق دلوقتي", "au.k.matched_foot": "محسوب من بياناتك في اللحظة دي",
+    "au.k.last": "آخر تشغيل", "au.k.last_foot": "بالتاريخ المحلي",
+    "au.col.rule": "القاعدة", "au.col.matches": "مطابق", "au.col.last": "آخر تشغيل", "au.col.state": "الحالة",
+    "au.rules": "القواعد", "au.rules_sub": "لكل قاعدة شرط وإجراء. عدد المطابق بيتحسب من بياناتك دلوقتي، مش رقم محفوظ.",
+    "au.log": "سجل التنفيذ", "au.log_sub": "آخر ١٢ تشغيل، ومعاهم عدد المطابق واللي اتخطى لأنه متكرر.",
+    "au.log.empty": "لسه مفيش تشغيل. فعّل قاعدة ودوس شغّل القواعد.",
+    "au.server": "اللي محتاج سيرفر",
+    "au.server_note": "التشغيل في الخلفية، والجدولة، والـWebhooks، والإيميل. تاب المتصفح مينفعش يشتغل وهو مقفول، فالقواعد بتشتغل بس لما تدوس تشغيل. نقطة الربط جاهزة في api.js.",
+    "au.unit.days": "يوم", "au.unit.money": "جنيه",
+    "au.f.name": "اسم القاعدة", "au.f.trigger": "الشرط", "au.f.param": "الرقم في الشرط", "au.f.action": "الإجراء",
+    "au.f.title": "عنوان السجل (اختياري، {name} بيتحوّل للاسم)", "au.f.priority": "أولوية المهمة", "au.f.enabled": "مفعّلة",
+    "au.tr.invoice_overdue": "فاتورة غير مسددة عدّى ميعادها",
+    "au.tr.invoice_amount": "فاتورة غير مسددة بقيمة",
+    "au.tr.stock_low": "صنف عند حد إعادة الطلب أو أقل",
+    "au.tr.task_overdue": "مهمة لسه مخلصتش وعدّى ميعادها",
+    "au.tr.leave_pending": "طلب إجازة مستني قرار",
+    "au.tr.customer_idle": "عميل من غير فاتورة بقاله",
+    "au.tr.expense_large": "مصروف الشهر بقيمة",
+    "au.tr.project_deadline": "مشروع ميعاده جاي خلال",
+    "au.ac.create_task": "افتح مهمة", "au.ac.create_note": "اكتب ملاحظة", "au.ac.raise_priority": "ارفع الأولوية لعاجل",
+  },
+  en: {
+    "au.title": "Automation & Integration", "au.sub": "Rules you build yourself over your local data: a condition, a number, an action. They run when you press Run.",
+    "au.new": "New rule", "au.run": "Run rules", "au.edit": "Edit rule",
+    "au.on": "On", "au.off": "Off", "au.invalid": "Invalid pair",
+    "au.bad_trigger": "Unknown trigger", "au.bad_action": "Unknown action", "au.empty": "No rules yet",
+    "au.k.rules": "Rules", "au.k.rules_foot": "Kept in your data",
+    "au.k.on": "Enabled", "au.k.on_foot": "The rest stay off until you turn them on",
+    "au.k.matched": "Matching now", "au.k.matched_foot": "Computed from your data this moment",
+    "au.k.last": "Last run", "au.k.last_foot": "Local date",
+    "au.col.rule": "Rule", "au.col.matches": "Matches", "au.col.last": "Last run", "au.col.state": "State",
+    "au.rules": "Rules", "au.rules_sub": "Each rule has a condition and an action. The match count is computed from your data now, not a stored number.",
+    "au.log": "Run log", "au.log_sub": "The last 12 runs, with how many matched and how many were skipped as already done.",
+    "au.log.empty": "Nothing has run yet. Turn a rule on and press Run rules.",
+    "au.server": "What needs a server",
+    "au.server_note": "Background runs, scheduling, webhooks and email. A browser tab cannot run while it is closed, so rules run only when you press Run. The seam is ready in api.js.",
+    "au.unit.days": "days", "au.unit.money": "EGP",
+    "au.f.name": "Rule name", "au.f.trigger": "Condition", "au.f.param": "Number in the condition", "au.f.action": "Action",
+    "au.f.title": "Record title (optional, {name} becomes the match)", "au.f.priority": "Task priority", "au.f.enabled": "Enabled",
+    "au.tr.invoice_overdue": "Unpaid invoice past its due date",
+    "au.tr.invoice_amount": "Unpaid invoice worth",
+    "au.tr.stock_low": "Item at or below its reorder point",
+    "au.tr.task_overdue": "Unfinished task past its due date",
+    "au.tr.leave_pending": "Leave request waiting for a decision",
+    "au.tr.customer_idle": "Customer with no invoice for over",
+    "au.tr.expense_large": "Expense this month worth",
+    "au.tr.project_deadline": "Project due within",
+    "au.ac.create_task": "Create a task", "au.ac.create_note": "Write a note", "au.ac.raise_priority": "Raise priority to urgent",
+  }
+};
+if (typeof I18N !== "undefined") {
+  Object.keys(AUTO_I18N).forEach(function (lang) {
+    if (I18N[lang]) Object.keys(AUTO_I18N[lang]).forEach(function (k) { I18N[lang][k] = AUTO_I18N[lang][k]; });
+  });
+}
+
 const AUTO_TRIGGERS = [
   { k: "invoice_overdue", icon: "wallet", param: "days", def: 0 },
   { k: "invoice_amount", icon: "wallet", param: "amount", def: 5000 },
