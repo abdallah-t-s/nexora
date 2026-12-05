@@ -41,8 +41,16 @@ Because the whole story is one object, backup, export, import and versions treat
 - **Export and import**: a whole story, or a part (the current search results, or chosen types or
   ids; links are kept only when both ends are in). Import always creates new ids, so importing
   twice never collides. Bad files are refused with no change.
-- **Library**: 16 starter templates (characters, places, backgrounds, tools, effects, sound, music,
-  scenes, a chapter). They are written for NEXORA and can be edited like any component.
+- **Images, audio and drawing**: attach an image or an audio file to a component (up to 4 per
+  component; image 600 KB, audio 1.5 MB, 12 MB per story), or draw on the built-in pad and save the
+  drawing as an image. Files are stored once per story and referenced by components and versions,
+  so a version does not copy them. Export carries the files; import restores them.
+- **Visual preview**: the preview slider draws a stage. Each component on screen at that time is
+  drawn in layer order at its stage position (x, y, width in percent), with its image or its name.
+  Audio of those components shows a player.
+- **Timeline**: drag a bar to move it in whole steps, or place components with number fields.
+- **Library**: 32 starter templates (characters, places, backgrounds, tools, effects, sound, music,
+  scenes, chapters). They are written for NEXORA and can be edited like any component.
 - **Search**: by name or text, tag, type and category, combined.
 - **Versions**: save a named copy, see what changed against the current state, restore. A restore
   saves the state it replaced first.
@@ -53,24 +61,24 @@ Because the whole story is one object, backup, export, import and versions treat
 
 ## Not built (needs more work or a server)
 
-- No drawing and no images or audio files attached to components yet. Today a component is text,
-  tags and a layer, so the "drawn" half of the idea is not there.
-- No sound or music playback.
+- No audio recording, mixing or editing. Audio is attached and played with the browser's own player.
+  Sound output cannot be checked by the automatic tests, only that the player and its source exist.
+- The drawing pad is a single freehand brush with colour and size. No layers, shapes or undo.
 - No real multi-user: no accounts, no sync, no shared editing. The member list is the seam.
-- The timeline is set by number fields, not by dragging bars.
-- A very large story is kept in the same browser store as everything else, so size is limited by
-  the browser. The screen pages the list (60 at a time) and the logic handles 5,000 components
-  with 3,000 links in well under a second in the tests.
+- Stage position is set with number fields, not by dragging actors.
+- Files live in the same browser store as everything else, so total size is limited by the browser.
+  The screen pages the list (60 at a time). Tests: 5,000 components with 3,000 links draw and search
+  in the screen in well under the time limits set in `tests/ui/35-story-media.js`.
 
 ## Where the code is
 
 | File | Role |
 | --- | --- |
 | `src/js/storyx.js` | All logic, no page access. Functions are named `story...` |
-| `src/js/app12.js` | The screen and its events |
+| `src/js/app12.js` | The screen and its events, including the drawing pad and timeline drag |
 | `assets/app.story.js` | The built bundle, loaded when the screen opens |
 | `tests/run.js` section "Story Mode" | Logic tests |
-| `tests/ui/34-story.js` | Screen tests in a real browser |
+| `tests/ui/34-story.js`, `tests/ui/35-story-media.js` | Screen tests in a real browser |
 
 To move stories to a server, replace `stStories()` and `DB.save()` in `app12.js`; `storyx.js` does
 not change.
