@@ -133,8 +133,10 @@ function opsProcPanel(procs, runs) {
 
   const sugg = OPSX.suggestions(proc, use);
   const suggHTML = sugg.length ? sugg.map((s) => {
-    const detail = s.code === "bottleneck" ? " " + esc(s.stage || "") + " — " + esc(opsNum(s.value, 0)) + "%"
-      : s.value ? " — " + esc(opsNum(s.value, 0)) + (s.code === "quality" || s.code === "qualityWatch" ? "%" : "%") : "";
+    /* every inserted value is isolated, so an Arabic step name cannot drag the
+       number and its percent to the wrong side of the line in the English screen */
+    const detail = s.code === "bottleneck" ? " <bdi>" + esc(s.stage || "") + "</bdi> — <bdi>" + esc(opsNum(s.value, 0)) + "%</bdi>"
+      : s.value ? " — <bdi>" + esc(opsNum(s.value, 0)) + "%</bdi>" : "";
     return '<div class="row" style="gap:8px;align-items:flex-start;padding:6px 0"><span style="color:var(--warn);margin-top:2px">' + icon("zap", 14) + "</span><span class=\"small\">" + esc(ops("s_" + s.code)) + "<b>" + detail + "</b></span></div>";
   }).join("") : '<div class="small muted">' + esc(ops("noSugg")) + "</div>";
 
@@ -170,9 +172,9 @@ function viewOperations() {
     const on = p.id === (UI.opsSel || (procs[0] || {}).id);
     return '<section class="card" style="padding:14px' + (on ? ";border-color:var(--cyan)" : "") + '">' +
       '<div class="row-between" style="gap:8px;align-items:flex-start"><div><div class="card-title">' + esc(p.name || "") + "</div>" +
-      '<div class="card-sub">' + esc((p.area || ops("areaNone")) + " · " + OPSX.steps(p).length + " " + ops("stepsL") + " · " + opsNum(OPSX.standardMinutes(p), 0) + " " + ops("stdShort")) + "</div></div>" +
+      '<div class="card-sub"><bdi>' + esc(p.area || ops("areaNone")) + "</bdi> · <bdi>" + esc(OPSX.steps(p).length + " " + ops("stepsL")) + "</bdi> · <bdi>" + esc(opsNum(OPSX.standardMinutes(p), 0) + " " + ops("stdShort")) + "</bdi></div></div>" +
       '<div class="t-actions"><button class="btn-quiet" data-act="ops-sel" data-id="' + esc(p.id) + '" title="' + esc(ops("stepsL")) + '">' + icon("chevronLeft", 15) + "</button>" + rowActions("procedures", p.id) + "</div></div>" +
-      '<div class="small muted" style="margin-top:8px">' + (bn ? esc(ops("longestL")) + ": " + esc(opsNum(bn.share, 0)) + "% — " + esc(bn.name) : esc(ops("s_untested"))) + "</div>" +
+      '<div class="small muted" style="margin-top:8px">' + (bn ? "<bdi>" + esc(ops("longestL")) + ": " + esc(opsNum(bn.share, 0)) + "%</bdi> — <bdi>" + esc(bn.name) + "</bdi>" : esc(ops("s_untested"))) + "</div>" +
       "</section>";
   }).join("") + "</div>" : '<div class="note" style="margin-top:14px">' + icon("info", 15) + "<span>" + esc(ops("emptyP")) + "</span></div>";
 
