@@ -61,7 +61,7 @@ const OPSX = {
     const steps = this.steps(proc);
     const use = this.usableRuns(runs);
     const rows = steps.map((s, i) => {
-      const sum = use.reduce((a, r) => a + this.stageMinutes(r, i), 0);
+      const sum = use.reduce((a, r) => a + this.stageMinutes(r, i) / this.quantity(r), 0);
       return { index: i, name: s.name, targetMin: s.targetMin, avgMin: use.length ? sum / use.length : 0 };
     });
     const total = rows.reduce((a, r) => a + r.avgMin, 0);
@@ -165,6 +165,7 @@ const OPS_T = {
   needSteps: ["الإجراء ده مفيهوش خطوات، فضيف خطواته عشان الوقت الفعلي يتسجل.", "This procedure has no steps, so add them to record actual time per step."],
   emptyP: ["مفيش إجراءات متسجلة.", "No procedures recorded yet."],
   emptyR: ["مفيش تشغيلات متسجلة.", "No runs recorded yet."],
+  perUnitNote: ["الزمن المعياري والفعلي لكل وحدة (مش لإجمالي التشغيل).", "Standard and actual time are per unit, not per run."],
   stdShort: ["دقيقة معيارية", "min standard"],
   longestL: ["أطول خطوة", "Longest step"],
   areaNone: ["من غير مجال", "No area"],
@@ -260,7 +261,8 @@ function opsProcPanel(procs, runs) {
   return '<section class="card" style="padding:14px;margin-top:14px">' +
     '<div class="row-between" style="gap:10px;align-items:center;flex-wrap:wrap"><b style="font-size:13px">' + esc(proc.name || "") + "</b>" +
     '<span class="small muted">' + esc((proc.area || "") + " · " + use.length + " " + ops("runsL")) + "</span></div>" +
-    '<div class="table-wrap" style="margin-top:10px"><table class="tbl"><thead><tr><th>' + esc(ops("stepL")) + "</th><th style=\"text-align:end\">" + esc(ops("targetL")) +
+    '<div class="small muted" style="margin-top:10px">' + esc(ops("perUnitNote")) + "</div>" +
+    '<div class="table-wrap" style="margin-top:6px"><table class="tbl"><thead><tr><th>' + esc(ops("stepL")) + "</th><th style=\"text-align:end\">" + esc(ops("targetL")) +
     '</th><th style="text-align:end">' + esc(ops("actualL")) + '</th><th style="text-align:end">' + esc(ops("shareL")) + "</th><th></th></tr></thead><tbody>" + rows + "</tbody></table></div>" +
     varLine +
     '<div style="margin-top:14px"><b class="small">' + esc(ops("suggL")) + "</b>" + suggHTML + "</div></section>";
