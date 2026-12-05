@@ -207,6 +207,7 @@ const Store = {
   },
   async addCompany(name, nameEn) {
     if (!this.allow("manage_settings")) return null;
+    if (!this.planAllows("companies", this.companies.length)) return null;
     const nm = String(name || "").trim();
     if (!nm) return null;
     const entry = { id: "cmp_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: nm, nameEn: String(nameEn || nm).trim(), createdAt: todayISO() };
@@ -346,8 +347,22 @@ const Store = {
     if (typeof Tenancy === "undefined" || Tenancy.can(action)) return true;
     this.denied = action; if (this.onDeny) this.onDeny(action); return false;
   },
+  /* the plan's limits are stored with the data, so a check never needs the plans
+     bundle loaded. No plan stored means no limit yet. */
+  planLimits() { return (this.data && this.data.plan && this.data.plan.limits) || null; },
+  planAllows(kind, count) {
+    const lim = this.planLimits();
+    if (!lim || lim[kind] == null || Number(count) < Number(lim[kind])) return true;
+    this.planDenied = kind;
+    if (typeof toast === "function") {
+      toast(L("خطتك الحالية بتسمح بـ" + lim[kind] + " " + (kind === "members" ? "عضو" : "شركة") + ". ارفع الخطة من شاشة الاشتراك.",
+              "Your plan allows " + lim[kind] + " " + (kind === "members" ? "member(s)" : "company(ies)") + ". Raise the plan from the subscription screen."), "err");
+    }
+    return false;
+  },
   add(coll, rec) {
     if (!this.allow("write")) return null;
+    if (coll === "members" && !this.planAllows("members", (this.data.members || []).length)) return null;
     if (typeof nxStarted === "function" && nxStarted() === "demo") nxStart("mine");
     if (!Array.isArray(this.data[coll])) this.data[coll] = [];
     if (typeof Tenancy !== "undefined") Tenancy.stamp(rec);
