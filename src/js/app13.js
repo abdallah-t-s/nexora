@@ -101,7 +101,7 @@ function viewCompanies() {
   return '<div class="page-head"><div><h1>' + esc(L("الشركات", "Companies")) + '</h1><p class="sub">' + esc(L("أكتر من شركة على الجهاز ده، وكل واحدة بياناتها لوحدها: عملاء ومشروعات ومهام وفواتير ومخزون وملاحظات.", "More than one business on this device, each with its own data: customers, projects, tasks, invoices, inventory and notes.")) + "</p></div></div>" +
     '<div class="grid g4">' +
       kpi(L("الشركات", "Companies"), String(list.length), L("على الجهاز ده", "On this device")) +
-      kpi(L("المفتوحة دلوقتي", "Open now"), esc(compName(open)), '<span dir="ltr">' + esc(open.id || "") + "</span>") +
+      kpi(L("المفتوحة دلوقتي", "Open now"), esc(compName(open)), open.id || "") +
       kpi(L("سجلات المفتوحة", "Rows in the open one"), String(compCounts(DB.data)), L("عملاء ومشروعات ومهام وفواتير وغيرها", "customers, projects, tasks, invoices and more")) +
       kpi(L("في النسخة الاحتياطية", "In the backup"), String(list.length), L("كل الشركات، مش المفتوحة بس", "every company, not only the open one")) +
     "</div>" +
