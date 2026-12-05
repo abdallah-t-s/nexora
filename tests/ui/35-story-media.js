@@ -73,6 +73,17 @@ D().dispatchEvent(smPtr("pointerup", 260, 160));
 ok("Media: the ellipse tool adds ink", smPixOf() > smRectPix);
 click("[data-act='st-padundo']");
 ok("Media: undo removes the last shape and keeps the rectangle", smPixOf() === smRectPix, smPixOf() + " vs " + smRectPix);
+/* fill tool */
+const smAlpha = (x, y) => ev("(function(){var c=document.getElementById('st_pad');var k=c.width/c.getBoundingClientRect().width;return c.getContext('2d').getImageData(Math.round(" + x + "*k),Math.round(" + y + "*k),1,1).data[3];})()");
+setv("#st_tool", "fill");
+const smMid0 = smAlpha(100, 80), smOut0 = smAlpha(320, 200);
+smCv.dispatchEvent(smPtr("pointerdown", 100, 80));
+D().dispatchEvent(smPtr("pointerup", 100, 80));
+const smMid1 = smAlpha(100, 80), smOut1 = smAlpha(320, 200);
+ok("Media: the fill tool colours the inside of the shape", smMid0 === 0 && smMid1 > 0, smMid0 + "->" + smMid1);
+ok("Media: the fill stays inside the shape and leaves the outside empty", smOut0 === 0 && smOut1 === 0, smOut0 + "->" + smOut1);
+click("[data-act='st-padundo']");
+ok("Media: undo removes the fill and keeps the outline", smAlpha(100, 80) === 0 && smPixOf() === smRectPix, smAlpha(100, 80) + " pix=" + smPixOf() + " vs " + smRectPix);
 /* text tool */
 setv("#st_tool", "text");
 setv("#st_text", "");
