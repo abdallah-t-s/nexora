@@ -1,0 +1,37 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>NEXORA tests</title>
+<style>body{font:13px/1.5 monospace;background:#0b1535;color:#f8faff;padding:16px} .P{color:#3ED9A4} .F{color:#FF8A93}</style>
+</head><body>
+<div id="out">running…</div>
+<iframe id="f" src="app.html?lang=ar#/dashboard" style="width:1400px;height:900px;border:0;opacity:.15"></iframe>
+<script>
+const log = [];
+let curSection = "setup"; const sections = {};
+function section(n) { curSection = n; }
+function ok(name, cond, extra) { sections[curSection] = sections[curSection] || { pass: 0, fail: 0 }; sections[curSection][cond ? "pass" : "fail"]++; log.push((cond ? "PASS" : "FAIL") + " · " + name + (extra !== undefined ? " · " + extra : "")); }
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const f = document.getElementById("f");
+const W = () => f.contentWindow;
+const D = () => f.contentDocument;
+const ev = (code) => { try { return W().eval(code); } catch (e) { return "ERR:" + e.message; } };
+function q(sel) { return D().querySelector(sel); }
+function qa(sel) { return Array.prototype.slice.call(D().querySelectorAll(sel)); }
+function click(sel) { const el = q(sel); if (!el) { log.push("FAIL · missing element " + sel); return false; } el.click(); return true; }
+function setv(sel, v) {
+  const el = q(sel); if (!el) { log.push("FAIL · missing input " + sel); return; }
+  el.value = v;
+  const Ev = W().Event;
+  el.dispatchEvent(new Ev("input", { bubbles: true }));
+  el.dispatchEvent(new Ev("change", { bubbles: true }));
+}
+async function go(hash, ms) { W().location.hash = hash; await wait(ms || 350); }
+
+async function run() {
+  await new Promise((r) => { if (D() && D().readyState === "complete") r(); else f.onload = r; });
+  /* wait until the app has opened its data layer and rendered the shell */
+  for (let i = 0; i < 60; i++) {
+    if (ev("!!(window.DB && DB.data && DB.data.customers)") === true && qa(".nav-item").length > 0) break;
+    await wait(100);
+  }
+  await wait(200);
+
