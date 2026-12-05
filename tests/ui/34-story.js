@@ -144,7 +144,8 @@ const stTxt = ev("storyExport(stCur())");
 ok("Story: the export is JSON text", String(stTxt).charAt(0) === "{", String(stTxt).slice(0, 80));
 const stSizeBefore = ev("DB.data.stories.length");
 await go("#/story", 700);
-click("[data-act='st-back']"); await wait(600);
+for (let i = 0; i < 80 && !q("#st_import"); i++) { if (q("[data-act='st-back']")) click("[data-act='st-back']"); await wait(150); }
+await wait(300);
 const stFile = new (W().File)([stTxt], "s.json", { type: "application/json" });
 const stDT2 = new (W().DataTransfer)(); stDT2.items.add(stFile);
 const stInp = q("#st_import"); stInp.files = stDT2.files; stInp.dispatchEvent(new (W().Event)("change", { bubbles: true }));
