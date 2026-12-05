@@ -1,10 +1,4 @@
 /* ---- app7.js ---- */
-/* ============ NEXORA app part 7: the calendar ============
-   Loaded on demand. The month view combines three kinds of date that already exist
-   (task due dates, invoice due dates, project ends) with real appointments that carry a
-   start and end time. Two appointments on one day may not overlap: the check lives in
-   domain.js (appointmentConflicts) and the form below refuses a clash instead of saving it. */
-/* ============ Calendar & scheduling ============ */
 function calItems() {
   const d = DB.data; const out = [];
   (d.appointments || []).forEach(function (a) {
@@ -95,7 +89,6 @@ function viewCalendar() {
 }
 
 
-/* The appointment form is the shared record form plus one rule: no overlap on the day. */
 if (typeof SCHEMAS !== "undefined") {
   SCHEMAS.appointments.onSave = function (candidate) {
     const c = appointmentConflicts(candidate, DB.data.appointments || []);
