@@ -43,6 +43,7 @@ API.capabilities.sharedDatabase   false
 API.search(query)                 local searchAll() today, GET /api/search later
 API.aiChat()                      rejects with AI_NOT_AVAILABLE_IN_STATIC_BUILD
 API.listIntegrations()            []
+API.automationHook()              rejects with SCHEDULED_RUNS_NEED_A_SERVER
 ```
 
 No screen calls a network service for business logic. Swapping this file for a `fetch` client
@@ -66,6 +67,21 @@ The screen has two explicit panels: what is computed locally, and what needs an 
 server. A real model plugs in by implementing `API.aiChat({ question, context })` and having the
 screen prefer it when `API.capabilities.ai` is true; the local engine stays as the fallback and
 as the source of the numbers a model would be given.
+
+## 4. Automation seam — rules run in the tab, a server runs them on a clock
+
+`src/js/auto.js` holds the rule engine: `ruleItems(rule)` evaluates a condition over the stored
+data, `ruleRun(rule)` applies the action to every match, and `runAutomations()` walks the rules
+that are switched on. It is called only from the Run button, because a browser tab cannot run
+while it is closed.
+
+Every record the engine creates carries `autoKey = "rl:<rule id>:<match key>"`, so a second run
+skips what it already did and reports the skips instead of duplicating work. That marker is also
+what a server-side runner should use: the backend evaluates the same rule documents (they live
+in the `automations` collection, so they are in the backup) on a schedule, calls
+`API.automationHook()` for each fire, and writes the same `autoLog` rows. `API.automationHook()`
+rejects today with `SCHEDULED_RUNS_NEED_A_SERVER`, and the screen says so instead of pretending
+a rule runs in the background.
 
 ## What is honestly not built
 
