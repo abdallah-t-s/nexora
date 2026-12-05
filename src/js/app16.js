@@ -45,9 +45,15 @@ function sxRecords() {
       let o = null;
       try { o = map(r); } catch (e) { o = null; }
       if (!o || !o.title) return;
+      /* a record written in both languages stays findable in either one, whatever
+         language the screen is in right now */
+      const alt = [r.nameEn, r.titleEn, r.roleEn, r.name, r.title].filter(function (v) {
+        return typeof v === "string" && v && v !== o.title;
+      }).join(" ");
       out.push({
         id: String(r.id || ""), type: type, module: module, href: o.href || "",
-        title: String(o.title), sub: o.sub || "", body: o.body || "", tags: o.tags || "",
+        title: String(o.title), sub: o.sub || "", body: o.body || "",
+        tags: [o.tags, alt].filter(Boolean).join(" "),
         company_id: r.company_id || "", scope: o.scope || "work"
       });
     });
@@ -143,6 +149,15 @@ function sxResultsHTML(res) {
   return sum + groups;
 }
 
+/* suggestions are real record titles that contain what has been typed so far;
+   they follow the box while it changes, so they never show a stale word */
+function sxSuggestHTML() {
+  const sugg = SEARCHX.suggest(sxRecords(), SX_UI.q, 5, sxCtx());
+  if (!sugg.length) return "";
+  return '<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px"><span class="small muted">' + esc(sx("suggestL")) + ":</span>" +
+    sugg.map(function (s) { return '<button class="chip" data-act="sx-pick" data-v="' + esc(s) + '">' + esc(s) + "</button>"; }).join("") + "</div>";
+}
+
 function viewSearch() {
   const recs = sxRecords();
   const res = SEARCHX.query(recs, SX_UI.q, sxCtx());
@@ -157,15 +172,13 @@ function viewSearch() {
       return '<button class="chip' + (SX_UI.type === c.key ? " is-active" : "") + '" data-act="sx-type" data-v="' + c.key + '">' +
         esc(APP.lang === "ar" ? c.ar : c.en) + ' <span class="small muted">' + (res.counts[c.key] || 0) + "</span></button>";
     }).join("");
-  const sugg = SEARCHX.suggest(recs, SX_UI.q, 5, sxCtx());
   const head = '<div class="page-head"><div><h1>' + esc(sx("title")) + '</h1><p class="muted small">' + esc(sx("sub")) + "</p></div>" +
     '<div class="page-actions"><span class="badge b-muted">' + esc(sx("kbd")) + "</span></div></div>";
   const box = '<section class="card" style="padding:14px">' +
     '<div class="row" style="gap:8px;align-items:center;flex-wrap:wrap">' +
     '<div class="grow" style="position:relative;min-width:240px"><input class="input" id="sxq" type="search" autocomplete="off" placeholder="' + esc(sx("ph")) + '" value="' + esc(SX_UI.q) + '" aria-label="' + esc(sx("title")) + '"></div>' +
     '<button class="btn btn-ghost btn-sm" data-act="sx-clear">' + esc(sx("clear")) + "</button></div>" +
-    (sugg.length ? '<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px"><span class="small muted">' + esc(sx("suggestL")) + ":</span>" +
-      sugg.map(function (s) { return '<button class="chip" data-act="sx-pick" data-v="' + esc(s) + '">' + esc(s) + "</button>"; }).join("") + "</div>" : "") +
+    '<div id="sx-sug">' + sxSuggestHTML() + "</div>" +
     '<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:10px"><span class="small muted">' + esc(sx("scopeL")) + ":</span>" +
     scopeChip("all", sx("all")) + scopeChip("work", sx("work")) + scopeChip("personal", sx("personal")) + "</div>" +
     '<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px"><span class="small muted">' + esc(sx("catsL")) + ":</span>" + typeChips + "</div></section>";
@@ -178,8 +191,9 @@ function viewSearch() {
 
 function sxRenderResults() {
   const host = document.getElementById("sx-res");
-  if (!host) return;
-  host.innerHTML = sxResultsHTML(SEARCHX.query(sxRecords(), SX_UI.q, sxCtx()));
+  if (host) host.innerHTML = sxResultsHTML(SEARCHX.query(sxRecords(), SX_UI.q, sxCtx()));
+  const sug = document.getElementById("sx-sug");
+  if (sug) sug.innerHTML = sxSuggestHTML();
 }
 
 document.addEventListener("input", function (e) {
