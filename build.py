@@ -196,19 +196,21 @@ def build_app():
     ledgerjs = bundle_js(["ledger.js", "app5.js"])
     hrjs = bundle_js(["app6.js"])
     caljs = bundle_js(["app7.js"])
+    autojs = bundle_js(["auto.js"])
     _, cssh = write_asset("app.css", css)
     _, coreh = write_asset("app.core.js", core)
     _, orh = write_asset("app.or.js", orjs)
     write_asset("app.ledger.js", ledgerjs)
     write_asset("app.hr.js", hrjs)
     write_asset("app.cal.js", caljs)
+    write_asset("app.auto.js", autojs)
     html = APP_SHELL.format(
         title="NEXORA — المنصة | Platform",
         desc="منصة نيكسورا: مركز قيادة، CRM، مشروعات، مالية، موارد بشرية، مخزون، وبحوث عمليات.",
         cssv=cssh, jsv=coreh)
     p = OUT / "app.html"
     p.write_text(html, encoding="utf-8")
-    return p, len(html), {"css": len(css), "core": len(core), "or": len(orjs), "orhash": orh, "ledger": len(ledgerjs), "hr": len(hrjs), "cal": len(caljs)}
+    return p, len(html), {"css": len(css), "core": len(core), "or": len(orjs), "orhash": orh, "ledger": len(ledgerjs), "hr": len(hrjs), "cal": len(caljs), "auto": len(autojs)}
 
 
 if __name__ == "__main__":
