@@ -21,6 +21,8 @@ async function sxType(v) {
 await sxType("نيل");
 ok("Search: an Arabic word finds the customer", /شركة النيل/.test((q("#sx-res") || {}).innerText || ""), (q("#sx-res") || {}).innerText ? q("#sx-res").innerText.slice(0, 80) : "no host");
 ok("Search: each hit names its source module", /crm/.test(q("#sx-res").innerText));
+await sxType("Nile");
+ok("Search: an English word finds the Arabic-titled record in the Arabic screen", /شركة النيل/.test((q("#sx-res") || {}).innerText || ""), ((q("#sx-res") || {}).innerText || "").slice(0, 60));
 await sxType("invoice");
 ok("Search: an English word finds the Arabic-named invoice through the synonym table", /INV-9001/.test(q("#sx-res").innerText), q("#sx-res").innerText.slice(0, 80));
 await sxType("شركة");
