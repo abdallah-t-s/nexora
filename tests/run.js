@@ -1006,5 +1006,55 @@ ok("Holding: no collected revenue means no shares and it says so", (function () 
 })());
 ok("Holding: one company raises no concentration finding", !HDX.compute([{ id: "a", name: "A", data: { invoices: [{ amount: 10, status: "paid" }] } }], "2026-12-06").findings.some(function (f) { return f.code === "concentrated"; }));
 
+/* ------------------------------- workflow --------------------------------- */
+const WFXM = require(path.join(root, "src/js/wfx.js"));
+const wfDef = { id: "wf1", name: "تأهيل عميل", target: "customers", onError: "stop", steps: [
+  { kind: "task", title: "اتصل بـ{name}", cond: { field: "status", op: "eq", value: "lead" } },
+  { kind: "assign", owner: "sales" },
+  { kind: "notify", text: "عميل جديد" },
+  { kind: "field", field: "stage", value: "qualified" },
+  { kind: "approval", text: "موافقة المدير" }
+] };
+const wfRec = { id: "c1", name: "شركة النور", status: "lead" };
+ok("Workflow: a valid workflow has no problems", WFXM.validate(wfDef).length === 0, JSON.stringify(WFXM.validate(wfDef)));
+ok("Workflow: a workflow with no steps is refused", WFXM.validate({ name: "x", target: "customers", steps: [] }).some(function (p) { return p.code === "noSteps"; }));
+ok("Workflow: a task step with no title is refused", WFXM.validate({ name: "x", target: "customers", steps: [{ kind: "task", title: "" }] }).some(function (p) { return p.code === "title" && p.i === 0; }));
+ok("Workflow: a target outside the list is refused", WFXM.validate({ name: "x", target: "planets", steps: [{ kind: "notify", text: "a" }] }).some(function (p) { return p.code === "target"; }));
+ok("Workflow: an empty condition is always true", WFXM.condTrue({ field: "", op: "eq", value: "" }, wfRec) === true && WFXM.condTrue(null, wfRec) === true);
+ok("Workflow: a condition compares the record's field", WFXM.condTrue({ field: "status", op: "eq", value: "lead" }, wfRec) === true && WFXM.condTrue({ field: "status", op: "neq", value: "lead" }, wfRec) === false);
+ok("Workflow: greater and less than read numbers", WFXM.condTrue({ field: "amount", op: "gt", value: "100" }, { amount: 150 }) === true && WFXM.condTrue({ field: "amount", op: "lt", value: "100" }, { amount: 150 }) === false);
+ok("Workflow: has means the field carries a value", WFXM.condTrue({ field: "name", op: "has", value: "" }, wfRec) === true && WFXM.condTrue({ field: "missing", op: "has", value: "" }, wfRec) === false);
+
+const wfRun1 = WFXM.run(wfDef, wfRec, "2026-12-06");
+ok("Workflow: a run stops at the approval step", wfRun1.status === "waiting" && wfRun1.steps[4].status === "waiting", wfRun1.status);
+ok("Workflow: the steps before the approval ran in order", wfRun1.steps.slice(0, 4).every(function (s) { return s.status === "done"; }));
+ok("Workflow: a task step fills its title from the record", wfRun1.steps[0].out && wfRun1.steps[0].out.title === "اتصل بـشركة النور", JSON.stringify(wfRun1.steps[0].out));
+ok("Workflow: the run reports the task it created", WFXM.createdTasks(wfRun1).length === 1 && WFXM.createdTasks(wfRun1)[0] === "اتصل بـشركة النور");
+ok("Workflow: the summary counts every step", (function () { const s = WFXM.summary(wfRun1); return s.total === 5 && s.done === 4 && s.waiting === 1; })(), JSON.stringify(WFXM.summary(wfRun1)));
+ok("Workflow: a step whose condition fails is skipped, not failed", (function () {
+  const r = WFXM.run(wfDef, { id: "c2", name: "شركة", status: "customer" }, "2026-12-06");
+  return r.steps[0].status === "skipped" && r.steps[0].reason === "condition" && r.steps[1].status === "done";
+})());
+
+const wfApprove = WFXM.decide(wfDef, JSON.parse(JSON.stringify(wfRun1)), 4, true, "me", "2026-12-06");
+ok("Workflow: approving finishes the run", wfApprove.ok && wfApprove.run.status === "done" && wfApprove.run.steps[4].status === "done");
+const wfReject = WFXM.decide(wfDef, JSON.parse(JSON.stringify(wfRun1)), 4, false, "me", "2026-12-06");
+ok("Workflow: rejecting stops the run and says why", wfReject.run.status === "rejected" && wfReject.run.steps[4].status === "rejected");
+ok("Workflow: only a waiting step can be decided", WFXM.decide(wfDef, JSON.parse(JSON.stringify(wfRun1)), 0, true, "me", "2026-12-06").ok === false);
+
+const wfBad = { id: "wf2", name: "ناقص", target: "customers", onError: "stop", steps: [{ kind: "assign", owner: "" }, { kind: "notify", text: "بعدها" }] };
+const wfFail = WFXM.run(wfBad, wfRec, "2026-12-06");
+ok("Workflow: a step that cannot run fails with its reason", wfFail.status === "failed" && wfFail.steps[0].status === "failed" && wfFail.steps[0].reason === "owner");
+ok("Workflow: a failed step stops the rest when the workflow says stop", wfFail.steps[1].status === "skipped" && wfFail.steps[1].reason === "after-failure");
+ok("Workflow: carry on runs the rest after a failure", (function () {
+  const r = WFXM.run(Object.assign({}, wfBad, { onError: "continue" }), wfRec, "2026-12-06");
+  return r.status === "failed" && r.steps[0].status === "failed" && r.steps[1].status === "done";
+})());
+const wfFixed = { id: "wf2", name: "ناقص", target: "customers", onError: "stop", steps: [{ kind: "assign", owner: "sales" }, { kind: "notify", text: "بعدها" }] };
+const wfRetry = WFXM.retry(wfFixed, JSON.parse(JSON.stringify(wfFail)), 0);
+ok("Workflow: retrying a failed step runs it and the rest", wfRetry.ok && wfRetry.run.steps[0].status === "done" && wfRetry.run.steps[1].status === "done" && wfRetry.run.status === "done");
+ok("Workflow: a step that already succeeded never runs twice", WFXM.retry(wfFixed, wfRetry.run, 0).ok === false && WFXM.retry(wfFixed, wfRetry.run, 0).reason === "already-done");
+ok("Workflow: retrying counts the attempts", wfRetry.run.steps[0].attempts === 2, String(wfRetry.run.steps[0].attempts));
+
 console.log("\nTESTS pass=" + pass + " fail=" + fail);
 if (fail) { console.log("failed: " + failures.join(" | ")); process.exit(1); }
