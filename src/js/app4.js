@@ -486,14 +486,11 @@ document.addEventListener("change", (e) => {
   if (el.id === "importFile") {
     const f = el.files && el.files[0];
     if (!f) return;
-    const rd = new FileReader();
-    rd.onload = () => {
-      const res = DB.importJSON(String(rd.result || ""));
+    trackRead(readFileText(f).then((txt) => {
+      const res = DB.importJSON(txt);
       if (res.reason !== "denied") toast(res.ok ? t("set.import_ok") : t("set.import_err"), res.ok ? "ok" : "err");
       if (res.ok) renderPage();
-    };
-    rd.onerror = () => toast(t("set.import_err"), "err");
-    rd.readAsText(f);
+    }).catch(() => toast(t("set.import_err"), "err")));
     return;
   }
   if (el.dataset && el.dataset.act === "taskStatus") { if (!DB.allow("write")) { renderPage(); return; } DB.update("tasks", el.dataset.id, { status: el.value }); toast(t("common.saved")); return; }
