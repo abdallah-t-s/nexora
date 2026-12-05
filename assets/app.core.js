@@ -3115,6 +3115,7 @@ const MODULE_STATE = {
   ai: "limited", automation: "limited", risk: "complete", intel: "complete", bi: "complete", twin: "limited"
 , ledger: "limited", continuity: "limited", story: "limited", team: "limited" };
 function moduleNote(name) {
+  if (!nxStarted()) return "";
   const st = MODULE_STATE[name];
   if (!st) return "";
   const ic = st === "complete" ? "checkCircle" : st === "limited" ? "alert" : "info";
