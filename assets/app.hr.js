@@ -1,10 +1,4 @@
 /* ---- app6.js ---- */
-/* ============ NEXORA app part 6: the HR screens ============
-   Loaded on demand: the team register, the daily attendance register and the leave
-   workflow. The numbers behind all three come from domain.js (attendanceStats,
-   leaveBalance, leaveDays), which stays in the core bundle so the dashboard can raise
-   a leave alert without this file. */
-/* ---------------- HR ---------------- */
 const ATT_BADGE = { present: "b-ok", late: "b-warn", leave: "b-violet", absent: "b-danger", none: "b-muted" };
 const LEAVE_BADGE = { pending: "b-warn", approved: "b-ok", rejected: "b-muted" };
 
@@ -51,8 +45,6 @@ function hrTeam(active, d) {
     ], rows, { empty: t("hr.empty"), icon: "briefcase" }) + "</div>";
 }
 
-/* Today's register. A check-in is refused on a weekend and a second check-in on the same
-   day, and the check-out is what turns the two times into hours. */
 function hrAttendance(active, att, leaves) {
   const today = todayISO();
   const from = addDaysISO(today, -29);
@@ -97,8 +89,6 @@ function hrAttendance(active, att, leaves) {
   return kpis + '<div class="grid g2">' + todayCard + sumCard + "</div>";
 }
 
-/* Leave: requests waiting on a decision, the balance each person has left, and the
-   history. The balance is accrued pro rata and counted in working days. */
 function hrLeave(active, leaves) {
   const today = todayISO();
   const empName = function (id) { const e = active.filter((x) => x.id === id)[0]; return e ? pick(e, "name") : "—"; };
