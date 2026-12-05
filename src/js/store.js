@@ -160,7 +160,7 @@ const Store = {
   /* Every collection a view may write to must exist, even in an old saved document. */
   _ensure() {
     ["customers", "leads", "projects", "tasks", "invoices", "expenses", "employees", "inventory", "notes",
-      "purchases", "attendance", "leaves", "appointments", "notifications", "automations", "autoLog", "risks", "scenarios", "stories"].forEach((k) => { if (!Array.isArray(this.data[k])) this.data[k] = []; });
+      "purchases", "attendance", "leaves", "appointments", "notifications", "automations", "autoLog", "risks", "scenarios", "stories", "members"].forEach((k) => { if (!Array.isArray(this.data[k])) this.data[k] = []; });
     /* A store created before the HR register existed has employees but no attendance.
        Fill the starter register once, from the same generator the first-run seed uses. */
     if (!this.data.attendance.length && !this.data.leaves.length && (this.data.employees || []).length >= 3 && typeof seedHRRegister === "function") {
@@ -184,23 +184,32 @@ const Store = {
   get(coll, id) { return (this.data[coll] || []).find((x) => x.id === id) || null; },
 
   /* -------------------------------- writes --------------------------------- */
+  /* one question for every write: may the role this browser acts as do this? A refusal tells the screen once. */
+  allow(action) {
+    if (typeof Tenancy === "undefined" || Tenancy.can(action)) return true;
+    this.denied = action; if (this.onDeny) this.onDeny(action); return false;
+  },
   add(coll, rec) {
+    if (!this.allow("write")) return null;
     if (!Array.isArray(this.data[coll])) this.data[coll] = [];
     if (typeof Tenancy !== "undefined") Tenancy.stamp(rec);
     this.data[coll].unshift(rec); this.flush(); return rec;
   },
   update(coll, id, patch) {
+    if (!this.allow("write")) return false;
     const list = this.data[coll]; const i = list.findIndex((x) => x.id === id);
     if (i > -1) { list[i] = Object.assign({}, list[i], patch); this.flush(); }
     return i > -1;
   },
   remove(coll, id) {
+    if (!this.allow("delete")) return false;
     const list = this.data[coll]; const i = list.findIndex((x) => x.id === id);
     if (i > -1) { list.splice(i, 1); this.flush(); }
     return i > -1;
   },
 
   reset() {
+    if (!this.allow("reset")) return false;
     this.data = seedDB(); this._ensure(); this.personal = seedPersonal();
     this._dirty = { business: true, personal: true };
     this.persistNow();
@@ -215,13 +224,14 @@ const Store = {
     }, null, 2);
   },
   importJSON(text) {
+    if (!this.allow("import")) return { ok: false, reason: "denied" };
     let parsed;
     try { parsed = JSON.parse(text); } catch (e) { return { ok: false, reason: "parse" }; }
     const biz = parsed && parsed.business;
     if (!biz || !Array.isArray(biz.customers) || !Array.isArray(biz.tasks) || !Array.isArray(biz.projects)) {
       return { ok: false, reason: "shape" };
     }
-    const need = ["customers", "leads", "projects", "tasks", "invoices", "expenses", "employees", "inventory", "notes", "purchases", "attendance", "leaves", "appointments", "notifications", "automations", "autoLog", "risks", "scenarios", "stories"];
+    const need = ["customers", "leads", "projects", "tasks", "invoices", "expenses", "employees", "inventory", "notes", "purchases", "attendance", "leaves", "appointments", "notifications", "automations", "autoLog", "risks", "scenarios", "stories", "members"];
     const filled = {};
     need.forEach((k) => { filled[k] = Array.isArray(biz[k]) ? biz[k] : []; });
     filled.company = biz.company || { name: "NEXORA", nameEn: "NEXORA" };
