@@ -15,15 +15,15 @@ const PLANSX = (function () {
       storageMb: 2000, aiAgents: 0, orDepth: "basic", integrations: 3, reports: 20, support: { ar: "بريد", en: "Email" }, security: { ar: "أساسي", en: "Basic" } },
     { key: "growth", ar: "Growth", en: "Growth", price: 1290,
       limits: { members: 25, companies: 4 },
-      modules: BASE.concat(["crm", "projects", "docs", "knowledge", "finance", "ledger", "hr", "inventory", "bi", "risk", "team"]),
+      modules: BASE.concat(["crm", "projects", "docs", "knowledge", "finance", "ledger", "hr", "inventory", "operations", "bi", "risk", "team"]),
       storageMb: 10000, aiAgents: 1, orDepth: "basic", integrations: 8, reports: 60, support: { ar: "أولوية", en: "Priority" }, security: { ar: "أدوار متقدمة", en: "Advanced roles" } },
     { key: "business", ar: "Business", en: "Business", price: 2490,
       limits: { members: 60, companies: 10 },
-      modules: BASE.concat(["crm", "projects", "docs", "knowledge", "finance", "ledger", "hr", "inventory", "bi", "risk", "team", "intel", "automation", "continuity", "twin", "story"]),
+      modules: BASE.concat(["crm", "projects", "docs", "knowledge", "finance", "ledger", "hr", "inventory", "operations", "bi", "risk", "team", "intel", "automation", "continuity", "twin", "story"]),
       storageMb: 50000, aiAgents: 3, orDepth: "full", integrations: 20, reports: 200, support: { ar: "مخصص", en: "Dedicated" }, security: { ar: "أدوار + سجل", en: "Roles + audit" } },
     { key: "enterprise", ar: "Enterprise", en: "Enterprise", price: null,
       limits: { members: 250, companies: 50 },
-      modules: BASE.concat(["crm", "projects", "docs", "knowledge", "finance", "ledger", "hr", "inventory", "bi", "risk", "team", "intel", "automation", "continuity", "twin", "story", "or", "ai", "companies"]),
+      modules: BASE.concat(["crm", "projects", "docs", "knowledge", "finance", "ledger", "hr", "inventory", "operations", "bi", "risk", "team", "intel", "automation", "continuity", "twin", "story", "or", "ai", "companies"]),
       storageMb: 250000, aiAgents: 10, orDepth: "full", integrations: 100, reports: 1000, support: { ar: "مخصص + اتفاقية", en: "Dedicated + SLA" }, security: { ar: "مؤسسي", en: "Enterprise" } }
   ];
 
