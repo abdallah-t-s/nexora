@@ -1,0 +1,498 @@
+/* ---- storyx.js ---- */
+/* ==========================================================================
+   NEXORA Story Mode logic (pure, no DOM). A story is one object holding its
+   components, links, branches, timeline and saved versions, so a whole story
+   exports, imports and versions as one unit. The screen (app12.js) only calls
+   these functions; nothing here touches the store or the page.
+   ========================================================================== */
+var STORY_TYPES = ["character", "background", "tool", "effect", "sound", "music", "place", "scene", "chapter", "timeline", "custom"];
+var STORY_MAX_VERSIONS = 20;
+var STORY_FORMAT = "nexora-story";
+
+function storyId(p) { return p + "-" + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-3) + Math.random().toString(36).slice(2, 4); }
+function storyNorm(s) { return String(s || "").trim().toLowerCase().replace(/\s+/g, " "); }
+function storyTags(v) { return (Array.isArray(v) ? v : String(v || "").split(",")).map(function (x) { return String(x).trim(); }).filter(Boolean); }
+
+function storyNew(title, owner) {
+  var now = new Date().toISOString();
+  return { id: storyId("sty"), title: String(title || "").trim() || "Untitled", createdAt: now, updated: now,
+    components: [], links: [], branches: [{ id: "main", name: "main", parent: null, from: null }], timeline: [], versions: [],
+    members: owner ? [{ user: owner, role: "owner" }] : [] };
+}
+
+/* ---- components ---- */
+function storyAddComponent(st, d) {
+  d = d || {};
+  var type = STORY_TYPES.indexOf(d.type) > -1 ? d.type : "custom";
+  var name = String(d.name || "").trim();
+  if (!name) return { ok: false, reason: "name" };
+  var c = { id: storyId("cmp"), type: type, name: name, customType: type === "custom" ? String(d.customType || "").trim() : "",
+    category: String(d.category || "").trim(), tags: storyTags(d.tags), body: String(d.body || ""), layer: Number(d.layer) || 0,
+    branch: st.branches.some(function (b) { return b.id === d.branch; }) ? d.branch : "main", props: d.props && typeof d.props === "object" ? d.props : {},
+    createdAt: new Date().toISOString() };
+  st.components.push(c); st.updated = c.createdAt;
+  return { ok: true, component: c };
+}
+function storyGet(st, id) { for (var i = 0; i < st.components.length; i++) if (st.components[i].id === id) return st.components[i]; return null; }
+function storyUpdateComponent(st, id, patch) {
+  var c = storyGet(st, id); if (!c) return { ok: false, reason: "missing" };
+  patch = patch || {};
+  if (patch.name !== undefined) { if (!String(patch.name).trim()) return { ok: false, reason: "name" }; c.name = String(patch.name).trim(); }
+  if (patch.type !== undefined && STORY_TYPES.indexOf(patch.type) > -1) c.type = patch.type;
+  ["category", "body", "customType"].forEach(function (k) { if (patch[k] !== undefined) c[k] = String(patch[k]); });
+  if (patch.tags !== undefined) c.tags = storyTags(patch.tags);
+  if (patch.layer !== undefined) c.layer = Number(patch.layer) || 0;
+  if (patch.props && typeof patch.props === "object") c.props = Object.assign({}, c.props, patch.props);
+  st.updated = new Date().toISOString();
+  return { ok: true, component: c };
+}
+function storyRemoveComponent(st, id) {
+  var n = st.components.length;
+  st.components = st.components.filter(function (c) { return c.id !== id; });
+  if (st.components.length === n) return { ok: false, reason: "missing" };
+  var ln = st.links.length;
+  st.links = st.links.filter(function (l) { return l.from !== id && l.to !== id; });
+  st.timeline = st.timeline.filter(function (t) { return t.component !== id; });
+  st.branches.forEach(function (b) { if (b.from === id) b.from = null; });
+  st.updated = new Date().toISOString();
+  return { ok: true, linksRemoved: ln - st.links.length };
+}
+
+/* ---- links: any component to any other, once per pair and kind, never to itself ---- */
+function storyLink(st, from, to, kind) {
+  if (from === to) return { ok: false, reason: "self" };
+  if (!storyGet(st, from) || !storyGet(st, to)) return { ok: false, reason: "missing" };
+  kind = String(kind || "related").trim() || "related";
+  var dup = st.links.some(function (l) { return l.kind === kind && ((l.from === from && l.to === to) || (l.from === to && l.to === from)); });
+  if (dup) return { ok: false, reason: "duplicate" };
+  var l = { id: storyId("lnk"), from: from, to: to, kind: kind };
+  st.links.push(l); st.updated = new Date().toISOString();
+  return { ok: true, link: l };
+}
+function storyUnlink(st, id) {
+  var n = st.links.length; st.links = st.links.filter(function (l) { return l.id !== id; });
+  if (st.links.length === n) return { ok: false, reason: "missing" };
+  st.updated = new Date().toISOString(); return { ok: true };
+}
+function storyLinksOf(st, id) {
+  return st.links.filter(function (l) { return l.from === id || l.to === id; }).map(function (l) {
+    var other = storyGet(st, l.from === id ? l.to : l.from); return { link: l, other: other };
+  }).filter(function (x) { return x.other; });
+}
+
+/* ---- merge: b folds into a. Same type only. Links of b are repointed to a (no self-links, no duplicates). ---- */
+function storyMerge(st, aId, bId) {
+  if (aId === bId) return { ok: false, reason: "same" };
+  var a = storyGet(st, aId), b = storyGet(st, bId);
+  if (!a || !b) return { ok: false, reason: "missing" };
+  if (a.type !== b.type) return { ok: false, reason: "type" };
+  a.tags = a.tags.concat(b.tags.filter(function (t) { return a.tags.indexOf(t) < 0; }));
+  if (b.body && a.body.indexOf(b.body) < 0) a.body = a.body ? a.body + "\n\n" + b.body : b.body;
+  if (!a.category) a.category = b.category;
+  a.props = Object.assign({}, b.props, a.props);
+  st.links.forEach(function (l) { if (l.from === bId) l.from = aId; if (l.to === bId) l.to = aId; });
+  var seen = {}, kept = [];
+  st.links.forEach(function (l) {
+    if (l.from === l.to) return;
+    var k = l.kind + "|" + [l.from, l.to].sort().join("|"); if (seen[k]) return; seen[k] = true; kept.push(l);
+  });
+  st.links = kept;
+  st.timeline.forEach(function (t) { if (t.component === bId) t.component = aId; });
+  st.branches.forEach(function (br) { if (br.from === bId) br.from = aId; });
+  st.components = st.components.filter(function (c) { return c.id !== bId; });
+  st.updated = new Date().toISOString();
+  return { ok: true, component: a };
+}
+/* Automatic merge: components of the same type with the same normalised name. The first one found stays. */
+function storyAutoMerge(st) {
+  var by = {}, merged = 0;
+  st.components.slice().forEach(function (c) {
+    var k = c.type + "|" + storyNorm(c.name);
+    if (!by[k]) { by[k] = c.id; return; }
+    if (storyMerge(st, by[k], c.id).ok) merged++;
+  });
+  return { merged: merged };
+}
+
+/* ---- branches: a storyline can have any number of branches, each branch can have branches ---- */
+function storyBranchGet(st, id) { for (var i = 0; i < st.branches.length; i++) if (st.branches[i].id === id) return st.branches[i]; return null; }
+function storyAddBranch(st, name, parent, from) {
+  name = String(name || "").trim(); if (!name) return { ok: false, reason: "name" };
+  if (!storyBranchGet(st, parent)) return { ok: false, reason: "parent" };
+  if (from && !storyGet(st, from)) return { ok: false, reason: "from" };
+  var b = { id: storyId("br"), name: name, parent: parent, from: from || null };
+  st.branches.push(b); st.updated = new Date().toISOString();
+  return { ok: true, branch: b };
+}
+function storyRemoveBranch(st, id) {
+  if (id === "main") return { ok: false, reason: "main" };
+  var b = storyBranchGet(st, id); if (!b) return { ok: false, reason: "missing" };
+  var drop = {}; drop[id] = true; var grew = true;
+  while (grew) { grew = false; st.branches.forEach(function (x) { if (!drop[x.id] && drop[x.parent]) { drop[x.id] = true; grew = true; } }); }
+  st.branches = st.branches.filter(function (x) { return !drop[x.id]; });
+  st.components.forEach(function (c) { if (drop[c.branch]) c.branch = b.parent; });
+  st.updated = new Date().toISOString();
+  return { ok: true, removed: Object.keys(drop).length };
+}
+function storyBranchTree(st) {
+  var out = [];
+  (function walk(parent, depth) {
+    st.branches.filter(function (b) { return b.parent === parent; }).forEach(function (b) {
+      out.push({ branch: b, depth: depth, count: st.components.filter(function (c) { return c.branch === b.id; }).length });
+      walk(b.id, depth + 1);
+    });
+  })(null, 0);
+  return out;
+}
+function storyMoveToBranch(st, id, branchId) {
+  var c = storyGet(st, id); if (!c || !storyBranchGet(st, branchId)) return { ok: false, reason: "missing" };
+  c.branch = branchId; st.updated = new Date().toISOString(); return { ok: true };
+}
+/* The components visible on a branch: its own plus those of every ancestor. */
+function storyBranchView(st, branchId) {
+  var chain = {}, b = storyBranchGet(st, branchId);
+  while (b) { chain[b.id] = true; b = b.parent ? storyBranchGet(st, b.parent) : null; }
+  return st.components.filter(function (c) { return chain[c.branch]; });
+}
+
+/* ---- timeline and layers ---- */
+function storyPlace(st, componentId, start, duration) {
+  if (!storyGet(st, componentId)) return { ok: false, reason: "missing" };
+  var s = Number(start), d = Number(duration);
+  if (!(s >= 0) || !(d > 0)) return { ok: false, reason: "range" };
+  var t = { id: storyId("tl"), component: componentId, start: s, duration: d };
+  st.timeline.push(t); st.updated = new Date().toISOString(); return { ok: true, item: t };
+}
+function storyUnplace(st, id) {
+  var n = st.timeline.length; st.timeline = st.timeline.filter(function (t) { return t.id !== id; });
+  return st.timeline.length === n ? { ok: false, reason: "missing" } : { ok: true };
+}
+function storyTimelineEnd(st) { return st.timeline.reduce(function (m, t) { return Math.max(m, t.start + t.duration); }, 0); }
+/* Layers draw back to front: lower layer first, then timeline start. */
+function storyLayers(st, branchId) {
+  var vis = {}; storyBranchView(st, branchId || "main").forEach(function (c) { vis[c.id] = true; });
+  return st.timeline.filter(function (t) { return vis[t.component]; }).map(function (t) { return { item: t, c: storyGet(st, t.component) }; })
+    .sort(function (x, y) { return (x.c.layer - y.c.layer) || (x.item.start - y.item.start); });
+}
+/* What is on screen at a given time: every placed component whose span covers it, in layer order. */
+function storyFrameAt(st, time, branchId) {
+  return storyLayers(st, branchId).filter(function (x) { return time >= x.item.start && time < x.item.start + x.item.duration; });
+}
+/* The written story: chapter and scene components of a branch in timeline order, then any not placed, in creation order. */
+function storyText(st, branchId) {
+  var vis = storyBranchView(st, branchId || "main").filter(function (c) { return c.type === "chapter" || c.type === "scene"; });
+  var start = {}; st.timeline.forEach(function (t) { if (start[t.component] === undefined || t.start < start[t.component]) start[t.component] = t.start; });
+  var idx = {}; st.components.forEach(function (c, i) { idx[c.id] = i; });
+  vis.sort(function (a, b) {
+    var sa = start[a.id] === undefined ? Infinity : start[a.id], sb = start[b.id] === undefined ? Infinity : start[b.id];
+    return sa === sb ? idx[a.id] - idx[b.id] : sa - sb;
+  });
+  return vis.map(function (c) { return (c.type === "chapter" ? "# " : "## ") + c.name + (c.body ? "\n" + c.body : ""); }).join("\n\n");
+}
+
+/* ---- search: by name or text, tag, type, category; all given filters must match ---- */
+function storySearch(st, f) {
+  f = f || {}; var q = storyNorm(f.q), tag = storyNorm(f.tag), cat = storyNorm(f.category);
+  return st.components.filter(function (c) {
+    if (f.type && c.type !== f.type) return false;
+    if (cat && storyNorm(c.category) !== cat) return false;
+    if (tag && !c.tags.some(function (t) { return storyNorm(t) === tag; })) return false;
+    if (q && (storyNorm(c.name) + " " + storyNorm(c.body) + " " + storyNorm(c.tags.join(" ")) + " " + storyNorm(c.customType)).indexOf(q) < 0) return false;
+    return true;
+  });
+}
+function storyFacets(st) {
+  var tags = {}, cats = {}, types = {};
+  st.components.forEach(function (c) { types[c.type] = (types[c.type] || 0) + 1; if (c.category) cats[c.category] = (cats[c.category] || 0) + 1; c.tags.forEach(function (t) { tags[t] = (tags[t] || 0) + 1; }); });
+  return { tags: tags, categories: cats, types: types };
+}
+
+/* ---- versions: full snapshots of everything except the versions themselves ---- */
+function storySnapshot(st, label) {
+  var copy = JSON.parse(JSON.stringify({ title: st.title, components: st.components, links: st.links, branches: st.branches, timeline: st.timeline, members: st.members }));
+  var v = { id: storyId("ver"), at: new Date().toISOString(), label: String(label || "").trim(), data: copy };
+  st.versions.push(v); while (st.versions.length > STORY_MAX_VERSIONS) st.versions.shift();
+  return { ok: true, version: v };
+}
+/* Restoring saves the current state first, so a restore can itself be undone. */
+function storyRestore(st, versionId) {
+  var v = null; st.versions.forEach(function (x) { if (x.id === versionId) v = x; });
+  if (!v) return { ok: false, reason: "missing" };
+  storySnapshot(st, "before restore");
+  var d = JSON.parse(JSON.stringify(v.data));
+  st.title = d.title; st.components = d.components; st.links = d.links; st.branches = d.branches; st.timeline = d.timeline; st.members = d.members || [];
+  st.updated = new Date().toISOString();
+  return { ok: true };
+}
+function storyDiff(st, versionId) {
+  var v = null; st.versions.forEach(function (x) { if (x.id === versionId) v = x; });
+  if (!v) return null;
+  var old = {}, cur = {}; v.data.components.forEach(function (c) { old[c.id] = c; }); st.components.forEach(function (c) { cur[c.id] = c; });
+  var added = [], removed = [], changed = [];
+  Object.keys(cur).forEach(function (id) { if (!old[id]) added.push(id); else if (JSON.stringify(old[id]) !== JSON.stringify(cur[id])) changed.push(id); });
+  Object.keys(old).forEach(function (id) { if (!cur[id]) removed.push(id); });
+  return { added: added, removed: removed, changed: changed };
+}
+
+/* ---- export and import. Parts: pass component ids (or types) to export a slice; links keep only when both ends are in. ---- */
+function storyExport(st, part) {
+  var comps = st.components;
+  if (part && (part.ids || part.types)) {
+    var ids = {}; (part.ids || []).forEach(function (i) { ids[i] = true; });
+    comps = comps.filter(function (c) { return ids[c.id] || (part.types && part.types.indexOf(c.type) > -1); });
+  }
+  var keep = {}; comps.forEach(function (c) { keep[c.id] = true; });
+  var full = !part || !(part.ids || part.types);
+  return JSON.stringify({ format: STORY_FORMAT, schema: 1, part: !full, title: st.title, exportedAt: new Date().toISOString(),
+    components: comps, links: st.links.filter(function (l) { return keep[l.from] && keep[l.to]; }),
+    branches: full ? st.branches : [{ id: "main", name: "main", parent: null, from: null }],
+    timeline: st.timeline.filter(function (t) { return keep[t.component]; }), versions: full ? st.versions : [] }, null, 2);
+}
+/* Import always creates fresh ids, so importing twice never collides. */
+function storyImport(text) {
+  var p; try { p = JSON.parse(text); } catch (e) { return { ok: false, reason: "parse" }; }
+  if (!p || p.format !== STORY_FORMAT || !Array.isArray(p.components)) return { ok: false, reason: "format" };
+  var st = storyNew(p.title || "Imported"), map = {}, bmap = { main: "main" }, skipped = 0;
+  (Array.isArray(p.branches) ? p.branches : []).forEach(function (b) { if (b && b.id && b.id !== "main") bmap[b.id] = storyId("br"); });
+  (Array.isArray(p.branches) ? p.branches : []).forEach(function (b) {
+    if (b && b.id && b.id !== "main") st.branches.push({ id: bmap[b.id], name: String(b.name || "branch"), parent: bmap[b.parent] || "main", from: null });
+  });
+  p.components.forEach(function (c) {
+    if (!c || typeof c !== "object" || !c.id || !String(c.name || "").trim()) { skipped++; return; }
+    var r = storyAddComponent(st, { type: c.type, name: c.name, customType: c.customType, category: c.category, tags: c.tags, body: c.body, layer: c.layer, props: c.props });
+    r.component.branch = bmap[c.branch] || "main"; map[c.id] = r.component.id;
+  });
+  (Array.isArray(p.branches) ? p.branches : []).forEach(function (b) { if (b && b.from && map[b.from] && bmap[b.id] && bmap[b.id] !== "main") storyBranchGet(st, bmap[b.id]).from = map[b.from]; });
+  (Array.isArray(p.links) ? p.links : []).forEach(function (l) { if (l && map[l.from] && map[l.to]) storyLink(st, map[l.from], map[l.to], l.kind); });
+  (Array.isArray(p.timeline) ? p.timeline : []).forEach(function (t) { if (t && map[t.component]) storyPlace(st, map[t.component], t.start, t.duration); });
+  return { ok: true, story: st, imported: st.components.length, skipped: skipped, partial: !!p.part };
+}
+
+/* ---- permissions: per-story member list, enforced locally; a server replaces the list, not the callers ---- */
+var STORY_ROLES = { owner: ["read", "write", "delete", "manage", "export"], editor: ["read", "write", "export"], viewer: ["read", "export"] };
+function storyCan(st, user, action) {
+  if (!st.members || !st.members.length) return true; /* a story with no member list belongs to whoever has the browser */
+  var m = st.members.filter(function (x) { return x.user === user; })[0];
+  return !!m && (STORY_ROLES[m.role] || []).indexOf(action) > -1;
+}
+function storyInvite(st, actor, user, role) {
+  if (!storyCan(st, actor, "manage")) return { ok: false, reason: "denied" };
+  if (!STORY_ROLES[role]) return { ok: false, reason: "role" };
+  var m = st.members.filter(function (x) { return x.user === user; })[0];
+  if (m) m.role = role; else st.members.push({ user: user, role: role });
+  return { ok: true };
+}
+
+/* ---- health: dangling links, timeline items and branches ---- */
+function storyHealth(st) {
+  var ids = {}; st.components.forEach(function (c) { ids[c.id] = true; });
+  var issues = [];
+  st.links.forEach(function (l) { if (!ids[l.from] || !ids[l.to]) issues.push({ kind: "link", id: l.id }); });
+  st.timeline.forEach(function (t) { if (!ids[t.component]) issues.push({ kind: "timeline", id: t.id }); });
+  st.components.forEach(function (c) { if (!storyBranchGet(st, c.branch)) issues.push({ kind: "branch", id: c.id }); });
+  return { ok: !issues.length, issues: issues };
+}
+
+/* ---- app12.js ---- */
+/* ==========================================================================
+   NEXORA Story Mode screen (own bundle, assets/app.story.js). All logic is in
+   storyx.js; this file draws it and wires the buttons. Stories live in
+   DB.data.stories, so backup, import, tenancy and storage all apply to them.
+   ========================================================================== */
+var STORY = { id: "", tab: "components", sel: "", branch: "main", q: "", type: "", tag: "", cat: "", limit: 60, drag: "", time: 0 };
+var STORY_LIB = [
+  { type: "character", ar: "البطل", en: "The hero", tags: "hero,lead", bar: "شخصية رئيسية بهدف واضح وعيب يعطلها.", ben: "A lead with a clear goal and a flaw that gets in the way." },
+  { type: "character", ar: "المرشد", en: "The mentor", tags: "mentor", bar: "حد أكبر بيدّي البطل أداة أو نصيحة وبعدين يختفي.", ben: "An older figure who gives the hero a tool or advice, then steps aside." },
+  { type: "character", ar: "الخصم", en: "The rival", tags: "rival,antagonist", bar: "حد عايز نفس الحاجة بطريقة مختلفة.", ben: "Someone who wants the same thing by a different road." },
+  { type: "place", ar: "مدينة قديمة", en: "Old city", tags: "city,urban", bar: "شوارع ضيقة، أسواق، وبيوت متلاصقة.", ben: "Narrow streets, markets, and houses packed together." },
+  { type: "place", ar: "صحراء", en: "Desert", tags: "desert,remote", bar: "مساحة مفتوحة، مفيش مياه، والمسافات بتخدع.", ben: "Open space, no water, and distances that lie." },
+  { type: "background", ar: "فجر", en: "Dawn", tags: "light,morning", bar: "ضوء رمادي بيتحول لدهبي.", ben: "Grey light turning gold." },
+  { type: "background", ar: "ليل ممطر", en: "Rainy night", tags: "night,rain", bar: "أنوار الشارع منعكسة على الأسفلت المبلول.", ben: "Street lights reflected on wet asphalt." },
+  { type: "tool", ar: "خريطة", en: "Map", tags: "navigation", bar: "ناقصها جزء، والجزء ده هو الأهم.", ben: "A part is missing, and it is the part that matters." },
+  { type: "tool", ar: "مفتاح", en: "Key", tags: "access", bar: "بيفتح حاجة مش واضح إيه هي.", ben: "Opens something nobody can name yet." },
+  { type: "effect", ar: "ضباب", en: "Fog", tags: "atmosphere", bar: "الرؤية بتقل والصوت بيتغير.", ben: "Sight shrinks and sound changes." },
+  { type: "effect", ar: "برق", en: "Lightning flash", tags: "storm", bar: "لحظة كشف قصيرة.", ben: "A short moment of reveal." },
+  { type: "sound", ar: "خطوات على حصى", en: "Steps on gravel", tags: "footsteps", bar: "بطيئة وبعدين أسرع.", ben: "Slow, then faster." },
+  { type: "music", ar: "ثيمة التوتر", en: "Tension theme", tags: "tension", bar: "وتر منخفض متكرر يعلى تدريجيًا.", ben: "A low repeating string that swells." },
+  { type: "scene", ar: "المقدمة", en: "Opening scene", tags: "opening", bar: "نشوف حياة البطل العادية قبل ما تتغير.", ben: "We see the hero's ordinary life before it changes." },
+  { type: "scene", ar: "نقطة التحول", en: "Turning point", tags: "plot", bar: "قرار مفيش رجوع بعده.", ben: "A decision with no way back." },
+  { type: "chapter", ar: "الفصل الأول", en: "Chapter one", tags: "chapter", bar: "", ben: "" }
+];
+function stStories() { DB.data.stories = Array.isArray(DB.data.stories) ? DB.data.stories : []; return DB.data.stories; }
+function stCur() { const l = stStories(); for (let i = 0; i < l.length; i++) if (l[i].id === STORY.id) return l[i]; return null; }
+function stSave() { DB.save(); renderPage(); }
+function stCan(act) { const s = stCur(); return !s || storyCan(s, Tenancy.user.id, act); }
+function stTypeName(ty) { const m = { character: ["شخصية", "Character"], background: ["خلفية", "Background"], tool: ["أداة", "Tool"], effect: ["مؤثر", "Effect"], sound: ["صوت", "Sound"], music: ["موسيقى", "Music"], place: ["مكان", "Place"], scene: ["مشهد", "Scene"], chapter: ["فصل", "Chapter"], timeline: ["تايم لاين", "Timeline"], custom: ["مخصص", "Custom"] }; return L(m[ty][0], m[ty][1]); }
+function stReason(r) { const m = { name: ["الاسم مطلوب", "A name is required"], self: ["مينفعش تربط المكون بنفسه", "A component cannot link to itself"], duplicate: ["الربط ده موجود", "That link already exists"], type: ["الدمج بين نفس النوع بس", "Merge works within one type"], same: ["ده نفس المكون", "That is the same component"], range: ["المدى مش صحيح", "Invalid range"], main: ["الفرع الرئيسي مينفعش يتحذف", "The main branch cannot be deleted"], denied: ["مفيش صلاحية", "Not allowed"], missing: ["مش موجود", "Not found"], parent: ["الفرع الأب مش موجود", "Parent branch not found"], role: ["دور مش معروف", "Unknown role"] }; return m[r] ? L(m[r][0], m[r][1]) : String(r); }
+function stOpt(val, label, cur) { return '<option value="' + esc(val) + '"' + (val === cur ? " selected" : "") + ">" + esc(label) + "</option>"; }
+function stVal(id) { const el = document.getElementById(id); return el ? el.value : ""; }
+function stDownload(name, text) { const b = new Blob([text], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
+
+/* ---------------------------------- list ---------------------------------- */
+function viewStoryList() {
+  const list = stStories();
+  const cards = list.length ? '<div class="grid g3">' + list.map((s) => '<div class="card"><div class="card-title">' + esc(s.title) + '</div><div class="card-sub">' + esc(s.components.length + " " + L("مكون", "components") + " · " + s.branches.length + " " + L("فرع", "branches") + " · " + s.versions.length + " " + L("نسخة", "versions")) + '</div><div class="card-sub">' + esc(fmtDate(s.updated)) + '</div><div class="row" style="gap:8px;margin-top:12px"><button class="btn btn-primary btn-sm" data-act="st-open" data-id="' + esc(s.id) + '">' + esc(L("افتح", "Open")) + '</button><button class="btn btn-ghost btn-sm" data-act="st-del" data-id="' + esc(s.id) + '">' + esc(L("احذف", "Delete")) + "</button></div></div>").join("") + "</div>"
+    : emptyState(L("مفيش قصص لسه", "No stories yet"), L("ابدأ قصة جديدة أو استورد ملف قصة.", "Start a new story or import a story file."), "book");
+  return '<div class="page-head"><div><h1>' + esc(L("وضع القصة", "Story Mode")) + '</h1><p class="sub">' + esc(L("قصة مكتوبة ومرسومة من مكونات منفصلة: شخصيات، أماكن، مشاهد وفصول، مربوطة ومتفرعة.", "A story built from separate components: characters, places, scenes and chapters, linked and branching.")) + "</p></div></div>" +
+    card(L("قصة جديدة", "New story"), "", '<div class="row" style="gap:10px;flex-wrap:wrap"><input id="st_title" class="input" style="max-width:300px" placeholder="' + esc(L("عنوان القصة", "Story title")) + '"><button class="btn btn-primary" data-act="st-new">' + esc(L("إنشاء", "Create")) + '</button><span class="spacer"></span><label class="btn btn-ghost" style="cursor:pointer">' + esc(L("استيراد ملف قصة", "Import a story file")) + '<input id="st_import" type="file" accept="application/json,.json" style="display:none"></label></div>') +
+    '<div style="margin-top:16px">' + cards + "</div>";
+}
+
+/* ---------------------------------- story --------------------------------- */
+function stFiltered(s) {
+  const vis = {}; storyBranchView(s, STORY.branch).forEach((c) => { vis[c.id] = true; });
+  return storySearch(s, { q: STORY.q, type: STORY.type, tag: STORY.tag, category: STORY.cat }).filter((c) => vis[c.id]);
+}
+function stComponentsTab(s) {
+  const items = stFiltered(s), fac = storyFacets(s), shown = items.slice(0, STORY.limit), w = stCan("write");
+  const filters = '<div class="toolbar" style="flex-wrap:wrap;gap:10px"><input id="st_q" class="input search-input" placeholder="' + esc(L("ابحث بالاسم أو النص", "Search name or text")) + '" value="' + esc(STORY.q) + '">' +
+    '<select id="st_ftype" class="input" style="max-width:160px"><option value="">' + esc(L("كل الأنواع", "All types")) + "</option>" + STORY_TYPES.map((x) => stOpt(x, stTypeName(x), STORY.type)).join("") + "</select>" +
+    '<select id="st_ftag" class="input" style="max-width:160px"><option value="">' + esc(L("كل الوسوم", "All tags")) + "</option>" + Object.keys(fac.tags).sort().map((x) => stOpt(x, x + " (" + fac.tags[x] + ")", STORY.tag)).join("") + "</select>" +
+    '<select id="st_fcat" class="input" style="max-width:160px"><option value="">' + esc(L("كل الفئات", "All categories")) + "</option>" + Object.keys(fac.categories).sort().map((x) => stOpt(x, x, STORY.cat)).join("") + "</select>" +
+    '<span class="small muted">' + esc(items.length + " / " + s.components.length) + "</span></div>";
+  const add = w ? card(L("إضافة مكون", "Add a component"), "", '<div class="row" style="gap:10px;flex-wrap:wrap"><select id="sc_type" class="input" style="max-width:150px">' + STORY_TYPES.map((x) => stOpt(x, stTypeName(x), "character")).join("") + '</select><input id="sc_name" class="input" style="max-width:220px" placeholder="' + esc(L("الاسم", "Name")) + '"><input id="sc_custom" class="input" style="max-width:150px" placeholder="' + esc(L("نوع مخصص", "Custom type")) + '"><input id="sc_cat" class="input" style="max-width:130px" placeholder="' + esc(L("فئة", "Category")) + '"><input id="sc_tags" class="input" style="max-width:170px" placeholder="' + esc(L("وسوم بفاصلة", "Tags, comma separated")) + '"><button class="btn btn-primary" data-act="st-add">' + esc(L("إضافة", "Add")) + '</button></div><textarea id="sc_body" class="input" rows="2" style="margin-top:10px;width:100%" placeholder="' + esc(L("وصف أو نص", "Description or text")) + '"></textarea>') : "";
+  const grid = shown.length ? '<div class="grid g3" id="stGrid">' + shown.map((c) => '<div class="card" draggable="' + (w ? "true" : "false") + '" data-cid="' + esc(c.id) + '" style="' + (c.id === STORY.sel ? "outline:2px solid var(--accent);" : "") + 'cursor:grab"><div class="row-between"><span class="badge b-muted">' + esc(c.type === "custom" && c.customType ? c.customType : stTypeName(c.type)) + '</span><span class="small muted">L' + c.layer + "</span></div>" +
+    '<div class="card-title" style="margin-top:8px">' + esc(c.name) + '</div><p class="small muted" style="margin:6px 0">' + esc(c.body.slice(0, 90)) + "</p>" +
+    '<div class="row" style="gap:5px;flex-wrap:wrap;margin-bottom:8px">' + c.tags.map((x) => '<span class="badge b-muted">' + esc(x) + "</span>").join("") + '</div><div class="row" style="gap:6px"><button class="btn btn-ghost btn-sm" data-act="st-sel" data-id="' + esc(c.id) + '">' + esc(L("تعديل وربط", "Edit and link")) + "</button>" + (w ? '<button class="btn btn-ghost btn-sm" data-act="st-rm" data-id="' + esc(c.id) + '">' + esc(L("حذف", "Delete")) + "</button>" : "") + "</div></div>").join("") + "</div>" +
+    (items.length > shown.length ? '<div style="text-align:center;margin-top:12px"><button class="btn btn-ghost" data-act="st-more">' + esc(L("اعرض أكتر", "Show more")) + " (" + (items.length - shown.length) + ")</button></div>" : "") : emptyState(L("مفيش مكونات مطابقة", "No matching components"), "", "book");
+  const tools = '<div class="row" style="gap:8px;margin:12px 0;flex-wrap:wrap"><button class="btn btn-ghost btn-sm" data-act="st-automerge">' + esc(L("دمج تلقائي للمتكرر", "Auto-merge duplicates")) + '</button><button class="btn btn-ghost btn-sm" data-act="st-exportres">' + esc(L("تصدير النتائج الحالية", "Export these results")) + '</button><label class="btn btn-ghost btn-sm" style="cursor:pointer">' + esc(L("استيراد مكونات", "Import components")) + '<input id="st_importparts" type="file" accept="application/json,.json" style="display:none"></label><span class="small muted">' + esc(L("اسحب مكون وسيبه فوق مكون تاني من نفس النوع لدمجهم.", "Drag a component onto another of the same type to merge them.")) + "</span></div>";
+  return filters + tools + add + '<div style="margin-top:16px">' + grid + "</div>" + stSelPanel(s);
+}
+function stSelPanel(s) {
+  const c = storyGet(s, STORY.sel); if (!c) return "";
+  const w = stCan("write"), links = storyLinksOf(s, c.id);
+  const others = s.components.filter((x) => x.id !== c.id);
+  return '<div style="margin-top:16px" id="stPanel">' + card(L("تعديل: ", "Edit: ") + c.name, "",
+    '<div class="row" style="gap:10px;flex-wrap:wrap"><input id="se_name" class="input" style="max-width:220px" value="' + esc(c.name) + '"><select id="se_type" class="input" style="max-width:150px">' + STORY_TYPES.map((x) => stOpt(x, stTypeName(x), c.type)).join("") + '</select><input id="se_cat" class="input" style="max-width:130px" value="' + esc(c.category) + '" placeholder="' + esc(L("فئة", "Category")) + '"><input id="se_tags" class="input" style="max-width:200px" value="' + esc(c.tags.join(", ")) + '"><input id="se_layer" class="input" type="number" style="max-width:90px" value="' + c.layer + '" title="' + esc(L("الطبقة", "Layer")) + '"></div>' +
+    '<textarea id="se_body" class="input" rows="4" style="margin-top:10px;width:100%">' + esc(c.body) + "</textarea>" +
+    (w ? '<div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn btn-primary btn-sm" data-act="st-saveedit">' + esc(L("حفظ التعديل", "Save changes")) + '</button><select id="se_branch" class="input" style="max-width:180px">' + s.branches.map((b) => stOpt(b.id, b.name, c.branch)).join("") + '</select><button class="btn btn-ghost btn-sm" data-act="st-tobranch">' + esc(L("انقل للفرع", "Move to branch")) + "</button></div>" : "") +
+    '<h4 style="margin:16px 0 8px">' + esc(L("الروابط", "Links")) + "</h4>" +
+    (links.length ? "<ul class='small'>" + links.map((x) => "<li>" + esc(x.link.kind + " → " + x.other.name + " (" + stTypeName(x.other.type) + ")") + (w ? ' <button class="btn btn-ghost btn-sm" data-act="st-unlink" data-id="' + esc(x.link.id) + '">×</button>' : "") + "</li>").join("") + "</ul>" : '<p class="small muted">' + esc(L("مفيش روابط", "No links")) + "</p>") +
+    (w && others.length ? '<div class="row" style="gap:8px;flex-wrap:wrap"><select id="sl_to" class="input" style="max-width:240px">' + others.map((x) => stOpt(x.id, x.name + " (" + stTypeName(x.type) + ")", "")).join("") + '</select><input id="sl_kind" class="input" style="max-width:160px" placeholder="' + esc(L("نوع الرابط", "Link kind")) + '"><button class="btn btn-ghost btn-sm" data-act="st-link">' + esc(L("اربط", "Link")) + '</button><button class="btn btn-ghost btn-sm" data-act="st-mergeinto">' + esc(L("ادمج المختار هنا", "Merge selected into this")) + "</button></div>" : "")) + "</div>";
+}
+function stEditorTab(s) {
+  const end = Math.max(10, storyTimelineEnd(s)), layers = storyLayers(s, STORY.branch), w = stCan("write");
+  const at = Math.min(STORY.time, end), frame = storyFrameAt(s, at, STORY.branch);
+  const bars = layers.length ? layers.map((x) => '<div class="row" style="gap:8px;align-items:center;margin:4px 0"><span class="small muted" style="width:130px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">L' + x.c.layer + " · " + esc(x.c.name) + '</span><div style="position:relative;flex:1;height:22px;background:var(--surface-2,#1b2140);border-radius:6px"><div title="' + esc(x.c.name) + '" style="position:absolute;inset-inline-start:' + (x.item.start / end * 100) + "%;width:" + Math.max(2, x.item.duration / end * 100) + '%;height:100%;border-radius:6px;background:linear-gradient(90deg,#7545E8,#00C9E8)"></div></div><span class="small muted">' + x.item.start + "–" + (x.item.start + x.item.duration) + "</span>" + (w ? '<button class="btn btn-ghost btn-sm" data-act="st-unplace" data-id="' + esc(x.item.id) + '">×</button>' : "") + "</div>").join("") : '<p class="small muted">' + esc(L("التايم لاين فاضي. حط مكونات عليه من تحت.", "The timeline is empty. Place components on it below.")) + "</p>";
+  const place = w ? '<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:12px"><select id="tl_c" class="input" style="max-width:240px">' + storyBranchView(s, STORY.branch).map((c) => stOpt(c.id, c.name + " (" + stTypeName(c.type) + ")", STORY.sel)).join("") + '</select><input id="tl_s" class="input" type="number" min="0" style="max-width:90px" value="0" title="' + esc(L("البداية", "Start")) + '"><input id="tl_d" class="input" type="number" min="1" style="max-width:90px" value="5" title="' + esc(L("المدة", "Duration")) + '"><button class="btn btn-primary btn-sm" data-act="st-place">' + esc(L("حطّ على التايم لاين", "Place on timeline")) + "</button></div>" : "";
+  const writer = w ? card(L("صندوق الكتابة", "Writing box"), L("اكتب مشهد أو فصل جديد، أو عدّل نص المكون المختار.", "Write a new scene or chapter, or edit the selected component's text."),
+    '<div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:8px"><select id="wr_type" class="input" style="max-width:130px">' + stOpt("scene", stTypeName("scene"), "scene") + stOpt("chapter", stTypeName("chapter"), "scene") + '</select><input id="wr_name" class="input" style="max-width:240px" placeholder="' + esc(L("عنوان", "Title")) + '"></div><textarea id="wr_body" class="input" rows="5" style="width:100%" placeholder="' + esc(L("اكتب هنا...", "Write here...")) + '"></textarea><button class="btn btn-primary btn-sm" style="margin-top:8px" data-act="st-write">' + esc(L("أضف للقصة", "Add to story")) + "</button>") : "";
+  const preview = card(L("معاينة", "Preview"), "",
+    '<div class="row" style="gap:10px;align-items:center"><input id="st_time" type="range" min="0" max="' + end + '" step="1" value="' + at + '" style="flex:1"><span class="small muted">t = ' + at + " / " + end + "</span></div>" +
+    '<div id="stFrame" style="margin-top:10px;min-height:60px">' + stFrameHTML(frame) + '</div><h4 style="margin:14px 0 6px">' + esc(L("النص المكتوب", "Written text")) + '</h4><pre class="small" id="stText" style="white-space:pre-wrap;margin:0;font-family:inherit">' + esc(storyText(s, STORY.branch) || L("لسه مفيش مشاهد أو فصول", "No scenes or chapters yet")) + "</pre>");
+  return writer + '<div style="margin-top:16px">' + card(L("التايم لاين والطبقات", "Timeline and layers"), L("الطبقة الأقل بتترسم الأول. غيّر طبقة المكون من شاشة التعديل.", "Lower layers draw first. Change a component's layer in its edit panel."), bars + place) + '</div><div style="margin-top:16px">' + preview + "</div>";
+}
+function stFrameHTML(frame) {
+  if (!frame.length) return '<p class="small muted">' + esc(L("مفيش حاجة على الشاشة في اللحظة دي", "Nothing on screen at this moment")) + "</p>";
+  return frame.map((x) => '<div class="card" style="margin:6px 0;padding:10px"><b>' + esc(x.c.name) + '</b> <span class="small muted">' + esc(stTypeName(x.c.type) + " · L" + x.c.layer) + "</span>" + (x.c.body ? '<div class="small">' + esc(x.c.body.slice(0, 160)) + "</div>" : "") + "</div>").join("");
+}
+function stBranchesTab(s) {
+  const tree = storyBranchTree(s), w = stCan("write");
+  return card(L("الفروع", "Branches"), L("كل خط قصة ممكن يتفرع لأكتر من فرع، وكل فرع ممكن يتفرع.", "Every storyline can split into several branches, and each branch can split again."),
+    '<div class="table-wrap"><table class="tbl"><thead><tr><th>' + esc(L("الفرع", "Branch")) + "</th><th>" + esc(L("مكونات", "Components")) + "</th><th>" + esc(L("بيتفرع من", "Splits from")) + "</th><th></th></tr></thead><tbody>" +
+    tree.map((x) => { const f = x.branch.from ? storyGet(s, x.branch.from) : null; return "<tr><td style='padding-inline-start:" + (12 + x.depth * 22) + "px'><b>" + esc(x.branch.name) + (x.branch.id === STORY.branch ? " ✓" : "") + "</b></td><td>" + x.count + "</td><td>" + esc(f ? f.name : "—") + '</td><td><button class="btn btn-ghost btn-sm" data-act="st-viewbranch" data-id="' + esc(x.branch.id) + '">' + esc(L("اعرض", "View")) + "</button>" + (w && x.branch.id !== "main" ? ' <button class="btn btn-ghost btn-sm" data-act="st-rmbranch" data-id="' + esc(x.branch.id) + '">' + esc(L("احذف", "Delete")) + "</button>" : "") + "</td></tr>"; }).join("") + "</tbody></table></div>" +
+    (w ? '<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:14px"><input id="sb_name" class="input" style="max-width:220px" placeholder="' + esc(L("اسم الفرع", "Branch name")) + '"><select id="sb_parent" class="input" style="max-width:200px">' + s.branches.map((b) => stOpt(b.id, b.name, STORY.branch)).join("") + '</select><select id="sb_from" class="input" style="max-width:220px"><option value="">' + esc(L("من غير نقطة تفرع", "No split point")) + "</option>" + s.components.filter((c) => c.type === "scene" || c.type === "chapter").map((c) => stOpt(c.id, c.name, "")).join("") + '</select><button class="btn btn-primary btn-sm" data-act="st-addbranch">' + esc(L("إضافة فرع", "Add branch")) + "</button></div>" : ""));
+}
+function stVersionsTab(s) {
+  const w = stCan("write"), vs = s.versions.slice().reverse();
+  return card(L("الإصدارات", "Versions"), L("خد نسخة قبل أي تغيير كبير. الرجوع لنسخة بيحفظ الحالة الحالية الأول، فتقدر تتراجع.", "Save a copy before a big change. Restoring saves the current state first, so you can undo it."),
+    (w ? '<div class="row" style="gap:8px;margin-bottom:14px"><input id="sv_label" class="input" style="max-width:260px" placeholder="' + esc(L("اسم النسخة", "Version label")) + '"><button class="btn btn-primary btn-sm" data-act="st-snap">' + esc(L("احفظ نسخة", "Save version")) + "</button></div>" : "") +
+    (vs.length ? '<div class="table-wrap"><table class="tbl"><thead><tr><th>' + esc(L("التاريخ", "Date")) + "</th><th>" + esc(L("الاسم", "Label")) + "</th><th>" + esc(L("الفرق عن الحالي", "Change from now")) + "</th><th></th></tr></thead><tbody>" + vs.map((v) => { const d = storyDiff(s, v.id); return "<tr><td>" + esc(new Date(v.at).toLocaleString(isAr() ? "ar-EG" : "en-GB")) + "</td><td>" + esc(v.label || "—") + "</td><td class='small'>+" + d.added.length + " / −" + d.removed.length + " / ~" + d.changed.length + "</td><td>" + (w ? '<button class="btn btn-ghost btn-sm" data-act="st-restore" data-id="' + esc(v.id) + '">' + esc(L("ارجع لها", "Restore")) + "</button>" : "") + "</td></tr>"; }).join("") + "</tbody></table></div>" : '<p class="small muted">' + esc(L("مفيش نسخ محفوظة", "No saved versions")) + "</p>"));
+}
+function stLibraryTab(s) {
+  const w = stCan("write");
+  return card(L("مكتبة المحتوى الجاهز", "Ready content library"), L("قوالب بداية مكتوبة لـ NEXORA. أضفها وعدّل عليها زي أي مكون. مش محتوى مرخّص من حد.", "Starter templates written for NEXORA. Add them and edit them like any component. Not third-party content."),
+    '<div class="grid g3">' + STORY_LIB.map((x, i) => '<div class="card"><span class="badge b-muted">' + esc(stTypeName(x.type)) + '</span><div class="card-title" style="margin-top:8px">' + esc(L(x.ar, x.en)) + '</div><p class="small muted">' + esc(L(x.bar, x.ben)) + "</p>" + (w ? '<button class="btn btn-ghost btn-sm" data-act="st-lib" data-i="' + i + '">' + esc(L("أضف للقصة", "Add to story")) + "</button>" : "") + "</div>").join("") + "</div>");
+}
+function stMembersTab(s) {
+  const mine = Tenancy.user.id, can = storyCan(s, mine, "manage"), roleName = { owner: ["مالك", "Owner"], editor: ["محرر", "Editor"], viewer: ["قارئ", "Viewer"] };
+  return card(L("الأعضاء والصلاحيات", "Members and permissions"), L("الصلاحيات بتتطبق محليًا على القصة. تعدد المستخدمين الحقيقي (حسابات ومزامنة) محتاج سيرفر.", "Permissions are enforced locally per story. Real multi-user (accounts and sync) needs a server."),
+    '<div class="table-wrap"><table class="tbl"><thead><tr><th>' + esc(L("المستخدم", "User")) + "</th><th>" + esc(L("الدور", "Role")) + "</th></tr></thead><tbody>" + (s.members.length ? s.members.map((m) => "<tr><td>" + esc(m.user) + (m.user === mine ? " (" + L("أنت", "you") + ")" : "") + "</td><td>" + esc(L(roleName[m.role][0], roleName[m.role][1])) + "</td></tr>").join("") : '<tr><td colspan="2" class="small muted">' + esc(L("القصة من غير قائمة أعضاء: متاحة لأي حد على المتصفح ده.", "This story has no member list: open to whoever uses this browser.")) + "</td></tr>") + "</tbody></table></div>" +
+    (can ? '<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:14px"><input id="sm_user" class="input" style="max-width:220px" placeholder="' + esc(L("معرّف المستخدم", "User id")) + '"><select id="sm_role" class="input" style="max-width:140px">' + Object.keys(roleName).map((r) => stOpt(r, L(roleName[r][0], roleName[r][1]), "editor")).join("") + '</select><button class="btn btn-primary btn-sm" data-act="st-invite">' + esc(L("أضف أو غيّر الدور", "Add or change role")) + "</button></div>" : ""));
+}
+function viewStory() {
+  const s = stCur(); if (!s) { STORY.id = ""; return viewStoryList(); }
+  const tabs = [["components", L("المكونات", "Components")], ["editor", L("المحرر", "Editor")], ["branches", L("الفروع", "Branches")], ["versions", L("الإصدارات", "Versions")], ["library", L("المكتبة", "Library")], ["members", L("الأعضاء", "Members")]];
+  const body = { components: stComponentsTab, editor: stEditorTab, branches: stBranchesTab, versions: stVersionsTab, library: stLibraryTab, members: stMembersTab }[STORY.tab](s);
+  const hlt = storyHealth(s);
+  return '<div class="page-head"><div><h1>' + esc(s.title) + '</h1><p class="sub">' + esc(s.components.length + " " + L("مكون", "components") + " · " + s.links.length + " " + L("رابط", "links") + " · " + L("الفرع: ", "Branch: ") + ((storyBranchGet(s, STORY.branch) || {}).name || "main") + (hlt.ok ? "" : " · " + L("فيه روابط مكسورة", "broken references found"))) + '</p></div><div class="page-actions"><button class="btn btn-ghost" data-act="st-back">' + esc(L("كل القصص", "All stories")) + '</button><button class="btn btn-ghost" data-act="st-export">' + esc(L("تصدير القصة", "Export story")) + "</button></div></div>" +
+    '<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:16px">' + tabs.map((x) => '<button class="btn ' + (STORY.tab === x[0] ? "btn-primary" : "btn-ghost") + ' btn-sm" data-act="st-tab" data-id="' + x[0] + '">' + esc(x[1]) + "</button>").join("") + "</div>" + body;
+}
+function viewStoryMode() { return STORY.id && stCur() ? viewStory() : viewStoryList(); }
+
+/* --------------------------------- events --------------------------------- */
+function stDo(r, okMsg) { if (r && r.ok === false) { toast(stReason(r.reason), "err"); return false; } DB.save(); if (okMsg) toast(okMsg); renderPage(); return true; }
+document.addEventListener("click", (e) => {
+  const el = e.target.closest ? e.target.closest("[data-act^='st-']") : null; if (!el) return;
+  const act = el.dataset.act, id = el.dataset.id, s = stCur();
+  if (act === "st-new") { const n = storyNew(stVal("st_title") || L("قصة جديدة", "New story"), Tenancy.user.id); n.company_id = DB.data.company && DB.data.company.id; stStories().push(n); STORY.id = n.id; STORY.tab = "components"; STORY.branch = "main"; STORY.sel = ""; stSave(); return; }
+  if (act === "st-open") { STORY.id = id; STORY.tab = "components"; STORY.branch = "main"; STORY.sel = ""; renderPage(); return; }
+  if (act === "st-back") { STORY.id = ""; renderPage(); return; }
+  if (act === "st-del") { if (!window.confirm(L("تحذف القصة كلها؟", "Delete the whole story?"))) return; DB.data.stories = stStories().filter((x) => x.id !== id); stSave(); return; }
+  if (!s) return;
+  const w = (a) => { if (!storyCan(s, Tenancy.user.id, a || "write")) { toast(stReason("denied"), "err"); return false; } return true; };
+  if (act === "st-tab") { STORY.tab = id; renderPage(); return; }
+  if (act === "st-sel") { STORY.sel = id; renderPage(); const p = document.getElementById("stPanel"); if (p && p.scrollIntoView) p.scrollIntoView({ block: "nearest" }); return; }
+  if (act === "st-more") { STORY.limit += 60; renderPage(); return; }
+  if (act === "st-export") { if (!w("export")) return; stDownload("story-" + s.id + ".json", storyExport(s)); return; }
+  if (act === "st-exportres") { if (!w("export")) return; stDownload("story-parts-" + s.id + ".json", storyExport(s, { ids: stFiltered(s).map((c) => c.id) })); return; }
+  if (!w()) return;
+  if (act === "st-add") { stDo(storyAddComponent(s, { type: stVal("sc_type"), name: stVal("sc_name"), customType: stVal("sc_custom"), category: stVal("sc_cat"), tags: stVal("sc_tags"), body: stVal("sc_body"), branch: STORY.branch }), L("اتضاف", "Added")); return; }
+  if (act === "st-rm") { storyRemoveComponent(s, id); if (STORY.sel === id) STORY.sel = ""; stDo({}, L("اتحذف", "Deleted")); return; }
+  if (act === "st-saveedit") { stDo(storyUpdateComponent(s, STORY.sel, { name: stVal("se_name"), type: stVal("se_type"), category: stVal("se_cat"), tags: stVal("se_tags"), layer: stVal("se_layer"), body: stVal("se_body") }), L("اتحفظ", "Saved")); return; }
+  if (act === "st-tobranch") { stDo(storyMoveToBranch(s, STORY.sel, stVal("se_branch"))); return; }
+  if (act === "st-link") { stDo(storyLink(s, STORY.sel, stVal("sl_to"), stVal("sl_kind")), L("اتربط", "Linked")); return; }
+  if (act === "st-unlink") { stDo(storyUnlink(s, id)); return; }
+  if (act === "st-mergeinto") { storySnapshot(s, "before merge"); stDo(storyMerge(s, STORY.sel, stVal("sl_to")), L("اندمجوا", "Merged")); return; }
+  if (act === "st-automerge") { storySnapshot(s, "before auto-merge"); const r = storyAutoMerge(s); stDo({}, r.merged + " " + L("دمج", "merged")); return; }
+  if (act === "st-lib") { const x = STORY_LIB[Number(el.dataset.i)]; if (x) stDo(storyAddComponent(s, { type: x.type, name: L(x.ar, x.en), tags: x.tags, body: L(x.bar, x.ben), branch: STORY.branch }), L("اتضاف", "Added")); return; }
+  if (act === "st-place") { stDo(storyPlace(s, stVal("tl_c"), stVal("tl_s"), stVal("tl_d"))); return; }
+  if (act === "st-unplace") { stDo(storyUnplace(s, id)); return; }
+  if (act === "st-write") { const r = storyAddComponent(s, { type: stVal("wr_type"), name: stVal("wr_name"), body: stVal("wr_body"), branch: STORY.branch }); if (r.ok) { const end = storyTimelineEnd(s); storyPlace(s, r.component.id, end, 5); } stDo(r, L("اتضاف", "Added")); return; }
+  if (act === "st-viewbranch") { STORY.branch = id; renderPage(); return; }
+  if (act === "st-addbranch") { stDo(storyAddBranch(s, stVal("sb_name"), stVal("sb_parent"), stVal("sb_from")), L("اتضاف فرع", "Branch added")); return; }
+  if (act === "st-rmbranch") { if (STORY.branch === id) STORY.branch = "main"; stDo(storyRemoveBranch(s, id)); return; }
+  if (act === "st-snap") { stDo(storySnapshot(s, stVal("sv_label")), L("اتحفظت نسخة", "Version saved")); return; }
+  if (act === "st-restore") { stDo(storyRestore(s, id), L("اترجعت النسخة", "Version restored")); return; }
+  if (act === "st-invite") { const r = storyInvite(s, Tenancy.user.id, stVal("sm_user").trim(), stVal("sm_role")); if (!stVal("sm_user").trim()) { toast(stReason("name"), "err"); return; } stDo(r); return; }
+});
+document.addEventListener("change", (e) => {
+  const el = e.target; if (!el || !el.id) return;
+  if (el.id === "st_ftype") { STORY.type = el.value; STORY.limit = 60; renderPage(); }
+  else if (el.id === "st_ftag") { STORY.tag = el.value; STORY.limit = 60; renderPage(); }
+  else if (el.id === "st_fcat") { STORY.cat = el.value; STORY.limit = 60; renderPage(); }
+  else if (el.id === "st_import" || el.id === "st_importparts") {
+    const f = el.files && el.files[0]; if (!f) return; const parts = el.id === "st_importparts";
+    const rd = new FileReader();
+    rd.onload = () => {
+      const r = storyImport(String(rd.result || "")); if (!r.ok) { toast(L("الملف مش قصة صالحة", "Not a valid story file"), "err"); return; }
+      const cur = stCur();
+      if (parts && cur) {
+        const idmap = {}; r.story.components.forEach((c) => { const a = storyAddComponent(cur, c); a.component.branch = "main"; idmap[c.id] = a.component.id; });
+        r.story.links.forEach((l) => storyLink(cur, idmap[l.from], idmap[l.to], l.kind));
+        DB.save(); toast(r.imported + " " + L("مكون اتستورد", "components imported")); renderPage();
+      } else { r.story.company_id = DB.data.company && DB.data.company.id; r.story.members = [{ user: Tenancy.user.id, role: "owner" }]; stStories().push(r.story); STORY.id = r.story.id; DB.save(); toast(r.imported + " " + L("مكون اتستورد", "components imported")); renderPage(); }
+    };
+    rd.readAsText(f);
+  }
+});
+document.addEventListener("input", (e) => {
+  const el = e.target; if (!el || !el.id) return;
+  if (el.id === "st_q") { STORY.q = el.value; STORY.limit = 60; renderPage("st_q"); }
+  else if (el.id === "st_time") {
+    const s = stCur(); if (!s) return; STORY.time = Number(el.value) || 0;
+    const f = document.getElementById("stFrame"); if (f) f.innerHTML = stFrameHTML(storyFrameAt(s, STORY.time, STORY.branch));
+  }
+});
+document.addEventListener("dragstart", (e) => { const c = e.target.closest && e.target.closest("[data-cid]"); if (!c) return; STORY.drag = c.dataset.cid; try { e.dataTransfer.setData("text/plain", STORY.drag); e.dataTransfer.effectAllowed = "move"; } catch (x) {} });
+document.addEventListener("dragover", (e) => { if (STORY.drag && e.target.closest && e.target.closest("[data-cid]")) e.preventDefault(); });
+document.addEventListener("drop", (e) => {
+  const t = e.target.closest && e.target.closest("[data-cid]"); const s = stCur(); if (!t || !s || !STORY.drag) return;
+  e.preventDefault(); const from = STORY.drag; STORY.drag = "";
+  if (!storyCan(s, Tenancy.user.id, "write")) { toast(stReason("denied"), "err"); return; }
+  if (from === t.dataset.cid) return;
+  storySnapshot(s, "before merge");
+  const r = storyMerge(s, t.dataset.cid, from);
+  if (!r.ok) { s.versions.pop(); toast(stReason(r.reason), "err"); return; }
+  DB.save(); toast(L("اندمجوا", "Merged")); renderPage();
+});
