@@ -60,7 +60,7 @@ document.addEventListener("click", (e) => {
     contDownload(contName("nexora-safety"));
     const res = DB.importJSON(CONT.text);
     CONT.text = ""; CONT.info = null;
-    toast(res.ok ? L("اتستعادت النسخة", "Backup restored") : t("set.import_err"), res.ok ? "ok" : "err");
+    if (res.reason !== "denied") toast(res.ok ? L("اتستعادت النسخة", "Backup restored") : t("set.import_err"), res.ok ? "ok" : "err");
     renderPage();
   }
 });
