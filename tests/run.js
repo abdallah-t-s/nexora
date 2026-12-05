@@ -241,6 +241,7 @@ vm.runInContext(fs.readFileSync(path.join(root, "src/js/twin.js"), "utf8"), ctx)
 vm.runInContext(fs.readFileSync(path.join(root, "src/js/twinx.js"), "utf8"), ctx);
 vm.runInContext(fs.readFileSync(path.join(root, "src/js/contx.js"), "utf8"), ctx);
 vm.runInContext(fs.readFileSync(path.join(root, "src/js/storyx.js"), "utf8"), ctx);
+vm.runInContext(fs.readFileSync(path.join(root, "src/js/teamx.js"), "utf8"), ctx);
 const call = (expr) => vm.runInContext(expr, ctx);
 
 ok("Finance: revenue sums only paid invoices in range", close(call("businessTotals().revenue"), 1500), call("businessTotals().revenue"));
@@ -728,5 +729,23 @@ ok("Timeline: moving a missing item reports it", call('storyMoveItem(MS,"nope",1
 
 console.log("\n-- Per-module result");
 Object.keys(byModule).forEach((m) => console.log("  " + m.padEnd(16) + " pass=" + byModule[m].pass + " fail=" + byModule[m].fail));
+
+/* ---------------- team and roles ---------------- */
+vm.runInContext('var TR = { owner: { can: ["read","write","delete","manage_users","manage_settings","export","import","reset"] }, admin: { can: ["read","write","delete","manage_settings","export","import"] }, member: { can: ["read","write","export"] }, viewer: { can: ["read","export"] } }; var TL = [];', ctx);
+ok("Team: a role can only do what its table lists", call('teamRoleCan(TR,"viewer","read")&&!teamRoleCan(TR,"viewer","write")&&teamRoleCan(TR,"member","write")&&!teamRoleCan(TR,"member","delete")&&teamRoleCan(TR,"admin","delete")&&!teamRoleCan(TR,"admin","manage_users")&&teamRoleCan(TR,"owner","reset")') === true);
+ok("Team: an unknown role can do nothing", call('teamRoleCan(TR,"ghost","read")') === false);
+ok("Team: the matrix has one row per role and one cell per action", call('(function(){var m=teamMatrix(TR);return m.length===4&&m.every(function(r){return r.cells.length===8;});})()') === true);
+ok("Team: a member needs a name", call('teamAdd(TL,{name:"   "}).reason') === "name");
+ok("Team: a very long name is refused", call('teamAdd(TL,{name:new Array(80).join("x")}).reason') === "long");
+ok("Team: an added member is stored with a role and active", call('(function(){var r=teamAdd(TL,{name:"  Omar   Ali ",role:"owner"});return r.ok&&r.member.name==="Omar Ali"&&r.member.role==="owner"&&r.member.active===true&&TL.length===1;})()') === true);
+ok("Team: an unknown role becomes member", call('teamAdd(TL,{name:"Sara",role:"god"}).member.role') === "member");
+ok("Team: the same name twice is refused, ignoring case", call('teamAdd(TL,{name:"omar ali"}).reason') === "duplicate");
+ok("Team: the last active owner cannot be demoted", call('teamSetRole(TL,TL[TL.length-1].id,"viewer").reason==="last_owner"&&teamSetRole(TL,TL[TL.length-1].id,"member").reason') === "last_owner");
+ok("Team: the last active owner cannot be deactivated or removed", call('teamSetActive(TL,TL[TL.length-1].id,false).reason==="last_owner"&&teamRemove(TL,TL[TL.length-1].id).reason==="last_owner"') === true);
+ok("Team: with a second owner the first can be demoted", call('(function(){var r=teamAdd(TL,{name:"Mona",role:"owner"});return r.ok&&teamSetRole(TL,TL.filter(function(m){return m.name==="Omar Ali";})[0].id,"admin").ok&&teamOwners(TL).length===1;})()') === true);
+ok("Team: an inactive owner does not count as an owner", call('(function(){var l=[];teamAdd(l,{name:"A",role:"owner"});teamAdd(l,{name:"B",role:"owner"});teamSetActive(l,l[0].id,false);return teamSetRole(l,l[1].id,"member").reason==="last_owner";})()') === true);
+ok("Team: counts per role skip inactive members", call('(function(){var l=[];teamAdd(l,{name:"A",role:"owner"});teamAdd(l,{name:"B",role:"viewer"});teamAdd(l,{name:"C",role:"viewer"});teamAdd(l,{name:"D",role:"owner"});teamSetActive(l,l[3].id,false);var c=teamCounts(l);return c.viewer===2&&c.owner===1&&c.inactive===1;})()') === true);
+ok("Team: removing a member that does not exist says so", call('teamRemove(TL,"nope").reason') === "missing");
+
 console.log("\nTESTS pass=" + pass + " fail=" + fail);
 if (fail) { console.log("failed: " + failures.join(" | ")); process.exit(1); }
