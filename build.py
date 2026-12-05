@@ -204,18 +204,19 @@ def build_app():
     storyjs = bundle_js(["storyx.js", "app12.js"])
     teamjs = bundle_js(["teamx.js", "app13.js"])
     _, cssh = write_asset("app.css", css)
+    lazy = [("or", orjs), ("ledger", ledgerjs), ("hr", hrjs), ("cal", caljs), ("auto", autojs),
+            ("risk", riskjs), ("intel", inteljs), ("twin", twinjs), ("continuity", contjs),
+            ("story", storyjs), ("team", teamjs)]
+    lazyh = {}
+    for lname, ljs in lazy:
+        _, lh = write_asset("app.%s.js" % lname, ljs)
+        lazyh[lname] = lh
+    # Version every lazy bundle URL so a browser that visited before a deploy cannot keep
+    # running old module code from its cache. app.html already versions app.css and app.core.js.
+    for lname, lh in lazyh.items():
+        core = core.replace('"assets/app.%s.js"' % lname, '"assets/app.%s.js?v=%s"' % (lname, lh))
     _, coreh = write_asset("app.core.js", core)
-    _, orh = write_asset("app.or.js", orjs)
-    write_asset("app.ledger.js", ledgerjs)
-    write_asset("app.hr.js", hrjs)
-    write_asset("app.cal.js", caljs)
-    write_asset("app.auto.js", autojs)
-    write_asset("app.risk.js", riskjs)
-    write_asset("app.intel.js", inteljs)
-    write_asset("app.twin.js", twinjs)
-    write_asset("app.continuity.js", contjs)
-    write_asset("app.story.js", storyjs)
-    write_asset("app.team.js", teamjs)
+    orh = lazyh["or"]
     html = APP_SHELL.format(
         title="NEXORA — المنصة | Platform",
         desc="منصة نيكسورا: مركز قيادة، CRM، مشروعات، مالية، موارد بشرية، مخزون، وبحوث عمليات.",
