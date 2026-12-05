@@ -102,7 +102,7 @@ and the backup carries both.
 | § | Module | Status | Notes |
 | --- | --- | --- | --- |
 | 9.1 | Business Intelligence | Working | Segments, aging, funnel, ABC, collection rate |
-| 9.2 | Process mining | Needs a server | Needs event logs |
+| 9.2 | Process mining | Limited | A real event log on the device: the store writes one timestamped event for every record created, updated (with the changed fields) or removed, capped at 2000, carried in the backup. The screen reads it and reports the real paths as variants with their share and cycle time (average and median), the wait between consecutive activities with the slowest transitions first, rework (a step repeated on the same record), records that never moved again after 7 days, and improvement opportunities computed from those numbers only. Ceiling: this device's own log from the moment it was added, no logs from outside systems, no live feed, and no automatic check of a path against an approved procedure - those need a server | `minex.js`, `app24.js` |
 | 9.3 | Predictive intelligence | Working | Forecast plus computed risk findings |
 | 9.4 | Digital twin | Limited | A monthly cash-flow model with levers and printed assumptions, a lever-impact table and saved scenarios compared side by side. Stays Limited: the cost split is an assumption, with no seasonality or market data |
 | 9.5 | Risk management | Working | A real register: likelihood x impact scoring, a 5x5 matrix, money exposure and computed bands, in its own bundle. Alerts when a risk changes need a server |
@@ -130,11 +130,11 @@ systems 10 to 15). `python3 docs/count_coverage.py` derives these numbers from t
 `--check` fails if they drift from it, and the build runs that check.
 
 - Working: 38 modules (51%).
-- Limited: 15, each with its ceiling stated on screen and in `MODULE_STATE`.
-- Needs a server: 22, each named as not built rather than mocked.
+- Limited: 16, each with its ceiling stated on screen and in `MODULE_STATE`.
+- Needs a server: 21, each named as not built rather than mocked.
 
-Separately, the app has 27 screens, and each one states its own status in `MODULE_STATE`: 12
-complete and 15 limited. That is a per-screen count, not the per-module count above.
+Separately, the app has 28 screens, and each one states its own status in `MODULE_STATE`: 12
+complete and 16 limited. That is a per-screen count, not the per-module count above.
 
 The honest summary: the business core, the operations-research engine, the local intelligence
 layer and the personal space are real and tested. Everything that needs accounts, outside data
