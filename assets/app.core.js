@@ -36,7 +36,7 @@ const I18N = {
     "nav.dashboard": "مركز القيادة", "nav.calendar": "التقويم", "nav.knowledge": "المعرفة", "nav.crm": "العملاء والمبيعات", "nav.projects": "المشروعات",
     "nav.tasks": "المهام", "nav.finance": "المالية", "nav.ledger": "الدفتر", "ledger.title": "الدفتر المحاسبي", "ledger.tab.tb": "ميزان المراجعة", "ledger.tab.pl": "الأرباح والخسائر", "ledger.tab.bs": "الميزانية", "ledger.postings": "حسابات متحركة", "ledger.accounts": "حساب", "ledger.debits": "إجمالي المدين", "ledger.credits": "إجمالي الدائن", "ledger.total": "إجمالي", "ledger.period": "من القيود المسجلة", "ledger.balanced": "متوازن", "ledger.unbalanced": "غير متوازن", "ledger.account": "الحساب", "ledger.debit": "مدين", "ledger.credit": "دائن", "ledger.balance": "الرصيد", "ledger.revenue": "الإيرادات", "ledger.expense": "المصروفات", "ledger.net": "صافي الربح", "ledger.margin": "هامش الربح", "ledger.assets": "الأصول", "ledger.liabilities": "الالتزامات", "ledger.equity": "حقوق الملكية", "ledger.check": "الأصول = الالتزامات + حقوق الملكية", "ledger.tb_note": "ميزان مراجعة بالقيود المزدوجة: مجموع المدين لازم يساوي مجموع الدائن.", "ledger.pl_note": "الإيرادات ناقص المصروفات من نفس القيود.", "ledger.bs_note": "الأصول والالتزامات وحقوق الملكية بما فيها ربح الفترة.", "ledger.empty": "مفيش قيود بعد", "ledger.empty_hint": "أضف فاتورة أو مصروف من المالية، والقيود بتتسجل تلقائيًا.", "ledger.type.asset": "أصول", "ledger.type.liability": "التزامات", "ledger.type.equity": "حقوق ملكية", "ledger.type.income": "إيرادات", "ledger.type.expense": "مصروفات", "ledger.sub": "كل فاتورة ومصروف بيتسجلوا طرفين متساويين، وميزان المراجعة والأرباح والميزانية كلهم محسوبين من نفس القيود.", "nav.hr": "الموارد البشرية",
     "nav.inventory": "المخزون", "nav.or": "بحوث العمليات", "nav.personal": "حياة شخصية",
-    "nav.ai": "الذكاء والتحليلات", "nav.bi": "لوحات التحليل", "nav.twin": "التوأم الرقمي", "nav.automation": "الأتمتة والتكامل", "nav.settings": "الإعدادات",
+    "nav.ai": "الذكاء والتحليلات", "nav.bi": "لوحات التحليل", "nav.twin": "التوأم الرقمي", "nav.automation": "الأتمتة والتكامل", "nav.risk": "المخاطر", "nav.settings": "الإعدادات",
     "nav.eco": "المنظومة", "nav.group.business": "منظومة الأعمال", "nav.group.intel": "الذكاء والقرار",
     "nav.group.personal": "المساحة الشخصية", "nav.group.system": "النظام",
 
@@ -290,7 +290,7 @@ const I18N = {
     "nav.dashboard": "Command Center", "nav.calendar": "Calendar", "nav.knowledge": "Knowledge", "nav.crm": "CRM & Sales", "nav.projects": "Projects",
     "nav.tasks": "Tasks", "nav.finance": "Finance", "nav.ledger": "Ledger", "ledger.title": "General ledger", "ledger.tab.tb": "Trial balance", "ledger.tab.pl": "Profit & loss", "ledger.tab.bs": "Balance sheet", "ledger.postings": "accounts in use", "ledger.accounts": "accounts", "ledger.debits": "Total debits", "ledger.credits": "Total credits", "ledger.total": "total", "ledger.period": "from posted entries", "ledger.balanced": "Balanced", "ledger.unbalanced": "Not balanced", "ledger.account": "Account", "ledger.debit": "Debit", "ledger.credit": "Credit", "ledger.balance": "Balance", "ledger.revenue": "Revenue", "ledger.expense": "Expenses", "ledger.net": "Net profit", "ledger.margin": "Net margin", "ledger.assets": "Assets", "ledger.liabilities": "Liabilities", "ledger.equity": "Equity", "ledger.check": "Assets = liabilities + equity", "ledger.tb_note": "Double-entry trial balance: total debits must equal total credits.", "ledger.pl_note": "Revenue minus expenses, from the same entries.", "ledger.bs_note": "Assets, liabilities and equity including the period result.", "ledger.empty": "No entries yet", "ledger.empty_hint": "Add an invoice or an expense in Finance and the entries post automatically.", "ledger.type.asset": "asset", "ledger.type.liability": "liability", "ledger.type.equity": "equity", "ledger.type.income": "income", "ledger.type.expense": "expense", "ledger.sub": "Every invoice and expense is posted twice, and the trial balance, profit and loss and balance sheet are all derived from those same entries.", "nav.hr": "HR", "nav.inventory": "Inventory",
     "nav.or": "Operations Research", "nav.personal": "Personal Life", "nav.ai": "AI & Insights", "nav.bi": "BI Dashboards", "nav.twin": "Digital Twin",
-    "nav.automation": "Automation", "nav.settings": "Settings", "nav.eco": "Ecosystem",
+    "nav.automation": "Automation", "nav.risk": "Risk", "nav.settings": "Settings", "nav.eco": "Ecosystem",
     "nav.group.business": "Business OS", "nav.group.intel": "Intelligence & Decisions",
     "nav.group.personal": "Personal space", "nav.group.system": "System",
 
@@ -779,12 +779,20 @@ function seedDB() {
   const leaves = [];
   seedHRRegister(employees, leaves, attendance);
 
+  const risks = [
+    { id: id("rsk"), title: "تركّز الإيرادات في عميل واحد", titleEn: "Revenue concentrated in one client", category: "fin", likelihood: 4, impact: 5, cost: 180000, owner: "منى عبد الرحمن", status: "mitigating", mitigation: "خطة توسيع قاعدة العملاء لخمسة عملاء جدد في الربع", review: shift(21) },
+    { id: id("rsk"), title: "تأخر توريد من مورد رئيسي", titleEn: "Key supplier delay", category: "ops", likelihood: 3, impact: 4, cost: 90000, owner: "كريم فؤاد", status: "open", mitigation: "مورد بديل معتمد", review: shift(10) },
+    { id: id("rsk"), title: "محاولة تصيّد على بريد الفريق", titleEn: "Phishing attempt on team mail", category: "cyber", likelihood: 4, impact: 3, cost: 40000, owner: "عمر خالد", status: "mitigating", mitigation: "مصادقة ثنائية وتدريب ربع سنوي", review: shift(7) },
+    { id: id("rsk"), title: "تغيير في لوائح العمل", titleEn: "Change in labour rules", category: "legal", likelihood: 2, impact: 4, cost: 60000, owner: "داليا ناصر", status: "open", mitigation: "", review: shift(45) },
+    { id: id("rsk"), title: "خروج مطوّر رئيسي من الفريق", titleEn: "Loss of a senior developer", category: "people", likelihood: 2, impact: 3, cost: 50000, owner: "طارق حسين", status: "open", mitigation: "توثيق ونقل معرفة", review: shift(30) },
+    { id: id("rsk"), title: "انخفاض الطلب الموسمي", titleEn: "Seasonal demand drop", category: "market", likelihood: 3, impact: 2, cost: 35000, owner: "يوسف عادل", status: "closed", mitigation: "عرض موسمي جاهز", review: shift(-5) }
+  ];
   return {
     version: 1,
     createdAt: iso(now),
     company: { name: "شركة الرواد للتقنية", nameEn: "Al Rowad Technology" },
     customers, leads, projects, tasks, invoices, expenses, employees, inventory, notes,
-    attendance, leaves
+    attendance, leaves, risks
   };
 }
 
@@ -854,7 +862,7 @@ function seedPersonal() {
 const Tenancy = {
   company: { id: "cmp_nexora_001", name: "NEXORA", nameEn: "NEXORA" },
   user: { id: "usr_owner_001", name: "المالك", nameEn: "Owner", role: "owner" },
-  collections: ["customers", "leads", "projects", "tasks", "invoices", "expenses", "employees", "inventory", "notes", "purchases", "attendance", "leaves", "appointments", "notifications", "automations", "autoLog"],
+  collections: ["customers", "leads", "projects", "tasks", "invoices", "expenses", "employees", "inventory", "notes", "purchases", "attendance", "leaves", "appointments", "notifications", "automations", "autoLog", "risks"],
 
   roles: {
     owner: { ar: "مالك", en: "Owner", can: ["read", "write", "delete", "manage_users", "manage_settings", "export", "import", "reset"] },
@@ -1057,7 +1065,7 @@ const Store = {
   /* Every collection a view may write to must exist, even in an old saved document. */
   _ensure() {
     ["customers", "leads", "projects", "tasks", "invoices", "expenses", "employees", "inventory", "notes",
-      "purchases", "attendance", "leaves", "appointments", "notifications", "automations", "autoLog"].forEach((k) => { if (!Array.isArray(this.data[k])) this.data[k] = []; });
+      "purchases", "attendance", "leaves", "appointments", "notifications", "automations", "autoLog", "risks"].forEach((k) => { if (!Array.isArray(this.data[k])) this.data[k] = []; });
     /* A store created before the HR register existed has employees but no attendance.
        Fill the starter register once, from the same generator the first-run seed uses. */
     if (!this.data.attendance.length && !this.data.leaves.length && (this.data.employees || []).length >= 3 && typeof seedHRRegister === "function") {
@@ -1118,7 +1126,7 @@ const Store = {
     if (!biz || !Array.isArray(biz.customers) || !Array.isArray(biz.tasks) || !Array.isArray(biz.projects)) {
       return { ok: false, reason: "shape" };
     }
-    const need = ["customers", "leads", "projects", "tasks", "invoices", "expenses", "employees", "inventory", "notes", "purchases", "attendance", "leaves", "appointments", "notifications", "automations", "autoLog"];
+    const need = ["customers", "leads", "projects", "tasks", "invoices", "expenses", "employees", "inventory", "notes", "purchases", "attendance", "leaves", "appointments", "notifications", "automations", "autoLog", "risks"];
     const filled = {};
     need.forEach((k) => { filled[k] = Array.isArray(biz[k]) ? biz[k] : []; });
     filled.company = biz.company || { name: "NEXORA", nameEn: "NEXORA" };
@@ -1262,6 +1270,82 @@ function markNotificationRead(id) {
   n.readAt = new Date().toISOString();
   DB.save();
   return true;
+}
+
+/* ---------------------------------------------------------------------------
+   Risk register. A risk is scored likelihood (1-5) x impact (1-5), which gives a
+   band; the money exposure of a risk is its estimated cost weighted by how likely
+   it is. Closed risks leave the live matrix and the exposure totals but stay in
+   the register, so history is not rewritten.
+   -------------------------------------------------------------------------- */
+const RISK_BANDS = [
+  { k: "critical", min: 20, color: "b-danger" },
+  { k: "high", min: 12, color: "b-warn" },
+  { k: "medium", min: 6, color: "b-cyan" },
+  { k: "low", min: 0, color: "b-muted" }
+];
+function riskClamp(v) {
+  const n = Math.round(Number(v));
+  if (!isFinite(n)) return 1;
+  return Math.min(5, Math.max(1, n));
+}
+function riskScore(risk) {
+  return riskClamp(risk && risk.likelihood) * riskClamp(risk && risk.impact);
+}
+function riskBand(score) {
+  const s = Number(score) || 0;
+  for (let i = 0; i < RISK_BANDS.length; i++) if (s >= RISK_BANDS[i].min) return RISK_BANDS[i].k;
+  return "low";
+}
+/* Expected loss: the estimated cost times the probability the scale implies. */
+function riskExpected(risk) {
+  const cost = Number((risk && risk.cost) || 0);
+  return Math.round((riskClamp(risk && risk.likelihood) / 5) * cost);
+}
+function riskLive(risks) {
+  return (risks || []).filter(function (r) { return r.status !== "closed"; });
+}
+function riskMatrix(risks) {
+  const live = riskLive(risks);
+  const rows = [];
+  for (let l = 5; l >= 1; l--) {
+    const row = { likelihood: l, cells: [] };
+    for (let i = 1; i <= 5; i++) {
+      row.cells.push({
+        likelihood: l, impact: i, score: l * i, band: riskBand(l * i),
+        count: live.filter(function (r) { return riskClamp(r.likelihood) === l && riskClamp(r.impact) === i; }).length
+      });
+    }
+    rows.push(row);
+  }
+  return rows;
+}
+function riskStats(risks) {
+  const all = risks || [];
+  const live = riskLive(all);
+  const band = { critical: 0, high: 0, medium: 0, low: 0 };
+  let points = 0, expected = 0, cost = 0;
+  live.forEach(function (r) {
+    const s = riskScore(r);
+    band[riskBand(s)]++;
+    points += s;
+    expected += riskExpected(r);
+    cost += Number(r.cost || 0);
+  });
+  const cats = {};
+  live.forEach(function (r) {
+    const c = String(r.category || "other");
+    if (!cats[c]) cats[c] = { category: c, count: 0, points: 0, expected: 0 };
+    cats[c].count++; cats[c].points += riskScore(r); cats[c].expected += riskExpected(r);
+  });
+  const byCategory = Object.keys(cats).map(function (k) { return cats[k]; }).sort(function (a, b) { return b.expected - a.expected; });
+  const top = live.slice().sort(function (a, b) { return riskScore(b) - riskScore(a) || Number(b.cost || 0) - Number(a.cost || 0); }).slice(0, 5);
+  return {
+    total: all.length, live: live.length, closed: all.length - live.length,
+    band: band, points: points, avg: live.length ? points / live.length : 0,
+    expected: expected, cost: cost, mitigations: live.filter(function (r) { return String(r.mitigation || "").trim(); }).length,
+    byCategory: byCategory, top: top
+  };
 }
 
 /* Customer 360: one customer with everything the other modules hold about them.
@@ -2835,6 +2919,21 @@ const SCHEMAS = {
       { k: "reason", labelKey: "hr.lv.f.reason", type: "text" }
     ]
   },
+  risks: {
+    coll: "risks", prefix: "rsk", titleKey: "risk.new", editKey: "risk.edit",
+    defaults: { status: "open", likelihood: 3, impact: 3 },
+    fields: [
+      { k: "title", labelKey: "risk.f.title", type: "text", req: true },
+      { k: "category", labelKey: "risk.f.cat", type: "select", opts: ["fin", "ops", "legal", "cyber", "people", "market"], optPrefix: "risk.cat." },
+      { k: "likelihood", labelKey: "risk.f.likelihood", type: "number" },
+      { k: "impact", labelKey: "risk.f.impact", type: "number" },
+      { k: "cost", labelKey: "risk.f.cost", type: "number" },
+      { k: "owner", labelKey: "risk.f.owner", type: "text" },
+      { k: "status", labelKey: "risk.f.status", type: "select", opts: ["open", "mitigating", "closed"], optPrefix: "risk.st." },
+      { k: "mitigation", labelKey: "risk.f.mitigation", type: "textarea" },
+      { k: "review", labelKey: "risk.f.review", type: "date" }
+    ]
+  },
   automations: {
     coll: "automations", prefix: "aut", titleKey: "au.new", editKey: "au.edit",
     defaults: { enabled: true, priority: "high", param: 0 },
@@ -2934,7 +3033,7 @@ const NAV = [
     { id: "inventory", icon: "box" }
   ] },
   { group: "nav.group.intel", items: [
-    { id: "bi", icon: "bars" }, { id: "twin", icon: "cube" }, { id: "or", icon: "sigma" }, { id: "ai", icon: "sparkles" }, { id: "automation", icon: "zap" }
+    { id: "bi", icon: "bars" }, { id: "twin", icon: "cube" }, { id: "or", icon: "sigma" }, { id: "ai", icon: "sparkles" }, { id: "risk", icon: "shield" }, { id: "automation", icon: "zap" }
   ] },
   { group: "nav.group.personal", items: [{ id: "personal", icon: "heart" }] },
   { group: "nav.group.system", items: [{ id: "settings", icon: "settings" }] }
@@ -2958,7 +3057,7 @@ const MODULE_STATE = {
   dashboard: "complete", crm: "complete", tasks: "complete", or: "complete",
   personal: "complete", settings: "complete", calendar: "limited", knowledge: "limited",
   projects: "limited", finance: "limited", hr: "limited", inventory: "limited",
-  ai: "limited", automation: "limited", bi: "complete", twin: "limited"
+  ai: "limited", automation: "limited", risk: "complete", bi: "complete", twin: "limited"
 , ledger: "limited" };
 function moduleNote(name) {
   const st = MODULE_STATE[name];
@@ -3848,7 +3947,7 @@ function renderBell() {
 /* ---------------- render + wiring ---------------- */
 /* Code-split bundles: the OR screens and their maths are fetched the first time
    the OR route is opened, so the first paint never pays for them. */
-const LAZY_BUNDLES = { or: "assets/app.or.js", ledger: "assets/app.ledger.js", hr: "assets/app.hr.js", calendar: "assets/app.cal.js", automation: "assets/app.auto.js" };
+const LAZY_BUNDLES = { or: "assets/app.or.js", ledger: "assets/app.ledger.js", hr: "assets/app.hr.js", calendar: "assets/app.cal.js", automation: "assets/app.auto.js", risk: "assets/app.risk.js" };
 const LAZY_LOADED = {};
 function bundleReady(name) {
   if (!LAZY_BUNDLES[name] || LAZY_LOADED[name]) return true;
@@ -3857,6 +3956,7 @@ function bundleReady(name) {
   if (name === "hr") return typeof viewHR === "function";
   if (name === "calendar") return typeof viewCalendar === "function";
   if (name === "automation") return typeof viewAutomation === "function";
+  if (name === "risk") return typeof viewRisk === "function";
   return true;
 }
 function loadBundle(name, cb) {
@@ -3900,7 +4000,7 @@ function renderPage(focusId) {
     dashboard: viewDashboard, crm: () => (r.p1 === "customer" ? viewCustomer(r.p2) : viewCRM(r.p1)), projects: () => viewProjects(r.p1, r.p2),
     tasks: viewTasks, finance: () => viewFinance(r.p1), hr: () => (typeof viewHR === "function" ? viewHR(r.p1) : ""), inventory: viewInventory,
     or: () => viewOR(r.p1), personal: () => viewPersonal(r.p1),
-    ai: viewAI, bi: viewBI, twin: viewTwin, automation: () => (typeof viewAutomation === "function" ? viewAutomation() : ""), settings: viewSettings, calendar: () => (typeof viewCalendar === "function" ? viewCalendar() : ""), knowledge: viewKnowledge,
+    ai: viewAI, bi: viewBI, twin: viewTwin, automation: () => (typeof viewAutomation === "function" ? viewAutomation() : ""), risk: () => (typeof viewRisk === "function" ? viewRisk() : ""), settings: viewSettings, calendar: () => (typeof viewCalendar === "function" ? viewCalendar() : ""), knowledge: viewKnowledge,
     ledger: () => (typeof viewLedger === "function" ? viewLedger(r.p1) : "")
   };
   const page = document.getElementById("page");
