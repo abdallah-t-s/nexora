@@ -251,21 +251,18 @@ document.addEventListener("change", (e) => {
   else if (el.id === "se_media") {
     const f = el.files && el.files[0], s = stCur(); if (!f || !s || !STORY.sel) return;
     if (!storyCan(s, Tenancy.user.id, "write")) { toast(stReason("denied"), "err"); return; }
-    const rd = new FileReader(); rd.onload = () => { const r = storyAttach(s, STORY.sel, { name: f.name, data: String(rd.result || "") }); if (!r.ok) { toast(stReason(r.reason), "err"); return; } DB.save(); toast(L("اتضاف الملف", "File added")); renderPage(); };
-    rd.readAsDataURL(f);
+    trackRead(readFileDataURL(f).then((data) => { const r = storyAttach(s, STORY.sel, { name: f.name, data: data }); if (!r.ok) { toast(stReason(r.reason), "err"); return; } DB.save(); toast(L("اتضاف الملف", "File added")); renderPage(); }).catch(() => toast(stReason("read"), "err")));
   } else if (el.id === "st_import" || el.id === "st_importparts") {
     const f = el.files && el.files[0]; if (!f) return; const parts = el.id === "st_importparts";
-    const rd = new FileReader();
-    rd.onload = () => {
-      const r = storyImport(String(rd.result || "")); if (!r.ok) { toast(L("الملف مش قصة صالحة", "Not a valid story file"), "err"); return; }
+    trackRead(readFileText(f).then((txt) => {
+      const r = storyImport(txt); if (!r.ok) { toast(L("الملف مش قصة صالحة", "Not a valid story file"), "err"); return; }
       const cur = stCur();
       if (parts && cur) {
         const idmap = {}; r.story.components.forEach((c) => { const a = storyAddComponent(cur, c); a.component.branch = "main"; idmap[c.id] = a.component.id; });
         r.story.links.forEach((l) => storyLink(cur, idmap[l.from], idmap[l.to], l.kind));
         DB.save(); toast(r.imported + " " + L("مكون اتستورد", "components imported")); renderPage();
       } else { r.story.company_id = DB.data.company && DB.data.company.id; r.story.members = [{ user: Tenancy.user.id, role: "owner" }]; stStories().push(r.story); STORY.id = r.story.id; DB.save(); toast(r.imported + " " + L("مكون اتستورد", "components imported")); renderPage(); }
-    };
-    rd.readAsText(f);
+    }).catch(() => toast(L("الملف مش قصة صالحة", "Not a valid story file"), "err")));
   }
 });
 document.addEventListener("input", (e) => {
