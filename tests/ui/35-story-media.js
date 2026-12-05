@@ -100,6 +100,31 @@ const smTextLeft = ev("(function(){var c=document.getElementById('st_pad');var k
 ok("Media: the typed text starts at the click point instead of running off the edge", smTextLeft > 10, smTextLeft);
 click("[data-act='st-padundo']");
 ok("Media: undo removes the text and keeps the rectangle", smPixOf() === smRectPix, smPixOf() + " vs " + smRectPix);
+/* layers */
+click("[data-act='st-padclear']");
+setv("#st_tool", "free");
+q("#st_pad").dispatchEvent(smPtr("pointerdown", 30, 30));
+for (let i = 1; i <= 8; i++) q("#st_pad").dispatchEvent(smPtr("pointermove", 30 + i * 10, 30));
+D().dispatchEvent(smPtr("pointerup", 110, 30));
+const smL1Pix = smPixOf();
+ok("Media: the first layer holds its own ink", smL1Pix > 40, smL1Pix);
+click("[data-act='st-padlayeradd']"); await wait(400);
+ok("Media: a new layer starts empty", smPixOf() === 0, smPixOf());
+q("#st_pad").dispatchEvent(smPtr("pointerdown", 40, 160));
+for (let i = 1; i <= 6; i++) q("#st_pad").dispatchEvent(smPtr("pointermove", 40 + i * 10, 160));
+D().dispatchEvent(smPtr("pointerup", 100, 160));
+const smL2Pix = smPixOf();
+ok("Media: drawing on the second layer leaves the first alone", smL2Pix > 30 && ev("stPadState().layers.length") === 2, smL2Pix + " layers=" + ev("stPadState().layers.length"));
+const smCompBoth = ev("(function(){stPadCommit();var c=stPadComposite();var d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;var n=0;for(var i=3;i<d.length;i+=4)if(d[i]>0)n++;return n;})()");
+ok("Media: the saved image combines the visible layers", smCompBoth === smL1Pix + smL2Pix, smCompBoth + " vs " + (smL1Pix + smL2Pix));
+click("[data-act='st-padlayervis'][data-i='0']"); await wait(400);
+const smCompHidden = ev("(function(){stPadCommit();var c=stPadComposite();var d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;var n=0;for(var i=3;i<d.length;i+=4)if(d[i]>0)n++;return n;})()");
+ok("Media: hiding a layer keeps its ink out of the saved image", smCompHidden === smL2Pix, smCompHidden + " vs " + smL2Pix);
+click("[data-act='st-padlayervis'][data-i='0']"); await wait(400);
+click("[data-act='st-padlayer'][data-i='0']"); await wait(400);
+ok("Media: switching back to a layer shows that layer's own ink", smPixOf() === smL1Pix, smPixOf() + " vs " + smL1Pix);
+click("[data-act='st-padlayer'][data-i='1']"); await wait(400);
+ok("Media: the second layer keeps what was drawn on it", smPixOf() === smL2Pix, smPixOf() + " vs " + smL2Pix);
 setv("#st_tool", "free");
 
 click("[data-act='st-padsave']"); await wait(600);
