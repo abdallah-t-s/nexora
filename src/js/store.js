@@ -193,18 +193,21 @@ const Store = {
   },
   add(coll, rec) {
     if (!this.allow("write")) return null;
+    if (typeof nxStarted === "function" && nxStarted() === "demo") nxStart("mine");
     if (!Array.isArray(this.data[coll])) this.data[coll] = [];
     if (typeof Tenancy !== "undefined") Tenancy.stamp(rec);
     this.data[coll].unshift(rec); this.flush(); return rec;
   },
   update(coll, id, patch) {
     if (!this.allow("write")) return false;
+    if (typeof nxStarted === "function" && nxStarted() === "demo") nxStart("mine");
     const list = this.data[coll]; const i = list.findIndex((x) => x.id === id);
     if (i > -1) { list[i] = Object.assign({}, list[i], patch); this.flush(); }
     return i > -1;
   },
   remove(coll, id) {
     if (!this.allow("delete")) return false;
+    if (typeof nxStarted === "function" && nxStarted() === "demo") nxStart("mine");
     const list = this.data[coll]; const i = list.findIndex((x) => x.id === id);
     if (i > -1) { list.splice(i, 1); this.flush(); }
     return i > -1;
@@ -212,7 +215,7 @@ const Store = {
 
   reset() {
     if (!this.allow("reset")) return false;
-    this.data = seedDB(); this._ensure(); this.personal = seedPersonal();
+    this.data = seedDB(); this._ensure(); if (typeof Tenancy !== "undefined") Tenancy.applyTo(this.data); this.personal = seedPersonal();
     this._dirty = { business: true, personal: true };
     this.persistNow();
     this.emit();
