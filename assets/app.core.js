@@ -3230,6 +3230,13 @@ function openRecordForm(schemaKey, id) {
       closeModal(); toast(t("common.saved"));
     }
   });
+  /* a read-only role is told before it fills the form, not after it presses save */
+  if (!s.personal && typeof Tenancy !== "undefined" && !Tenancy.can("write")) {
+    const b = document.querySelector("#overlay [data-submit='1']");
+    if (b) { b.disabled = true; b.setAttribute("aria-disabled", "true"); }
+    const mb = document.querySelector("#overlay .modal-b");
+    if (mb) mb.insertAdjacentHTML("afterbegin", '<p class="small muted">' + esc(L("الدور الحالي للقراءة بس، فمينفعش تحفظ من هنا. غيّر الدور من شاشة الفريق والصلاحيات.", "The current role is read-only, so this cannot be saved here. Change the role on the Team and roles screen.")) + "</p>");
+  }
 }
 function deleteRecord(schemaKey, id) {
   const s = SCHEMAS[schemaKey];
