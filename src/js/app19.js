@@ -51,6 +51,7 @@ const OPS_T = {
   s_noTargets: ["الخطوات من غير زمن معياري، فمفيش مقارنة معيارية.", "The steps carry no standard time, so there is nothing to compare against."],
   s_bottleneck: ["خطوة واحدة بتاخد نصيب كبير من الوقت: ركّز عليها الأول.", "One step takes a large share of the time: work on it first."],
   s_slow: ["الزمن الفعلي أعلى من المعياري. راجع المعيار أو الخطوة الأبطأ.", "Actual time is above standard. Review the standard or the slowest step."],
+  s_fast: ["الفعلي أسرع من المعياري بفارق كبير، فالمعياري نفسه محتاج مراجعة.", "Actual time is far below the standard, so the standard itself needs a review."],
   s_quality: ["نسبة العيوب فوق ٥٪. افحص سبب العيب قبل زيادة السرعة.", "The defect rate is above 5%. Find the cause before pushing speed."],
   s_qualityWatch: ["نسبة العيوب بين ٢٪ و٥٪، فمحتاجة متابعة.", "The defect rate is between 2% and 5%, so it needs watching."],
   s_capacity: ["الإنتاجية الفعلية أقل من المعيارية بنسبة محسوبة.", "Actual throughput is below the standard rate by the share shown."]
