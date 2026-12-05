@@ -4,19 +4,20 @@ const smPNG = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQD
 const smWAV = "UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
 const smBytes = (b64) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
 const smFile = (b64, name, type) => new (W().File)([smBytes(b64)], name, { type });
-/* A file pick is asynchronous: the screen reads the file, then redraws. Under load the first
-   attempt can land on a panel that is being redrawn, so pick again when the count did not move. */
+/* A file pick is asynchronous: the screen reads the file, then redraws. The app tracks the
+   read as a promise (lastRead), so wait on the real completion instead of a guessed delay;
+   the retry stays only for a panel that was mid-redraw when the pick was dispatched. */
 async function smPick(sel, file, expect) {
   const seen = () => ev("stCur().components[0].media.length");
   for (let attempt = 0; attempt < 3; attempt++) {
     const dt = new (W().DataTransfer)(); dt.items.add(file);
     const inp = q(sel); if (!inp) { await wait(200); continue; }
     inp.files = dt.files; inp.dispatchEvent(new (W().Event)("change", { bubbles: true }));
-    if (expect === undefined) { await wait(900); return; }
-    for (let i = 0; i < 100 && seen() !== expect; i++) await wait(100);
-    if (seen() === expect) { await wait(300); return; }
+    await ev("lastRead()");
+    await wait(150);
+    if (expect === undefined || seen() === expect) return;
   }
-  await wait(300);
+  await wait(200);
 }
 
 ev("DB.data.stories=[];STORY.id='';STORY.tab='components';STORY.q='';STORY.type='';STORY.tag='';STORY.cat='';STORY.branch='main';STORY.sel='';");
