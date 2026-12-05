@@ -242,6 +242,7 @@ vm.runInContext(fs.readFileSync(path.join(root, "src/js/twinx.js"), "utf8"), ctx
 vm.runInContext(fs.readFileSync(path.join(root, "src/js/contx.js"), "utf8"), ctx);
 vm.runInContext(fs.readFileSync(path.join(root, "src/js/storyx.js"), "utf8"), ctx);
 vm.runInContext(fs.readFileSync(path.join(root, "src/js/teamx.js"), "utf8"), ctx);
+vm.runInContext(fs.readFileSync(path.join(root, "src/js/pcalx.js"), "utf8"), ctx);
 const call = (expr) => vm.runInContext(expr, ctx);
 
 ok("Finance: revenue sums only paid invoices in range", close(call("businessTotals().revenue"), 1500), call("businessTotals().revenue"));
@@ -746,6 +747,32 @@ ok("Team: with a second owner the first can be demoted", call('(function(){var r
 ok("Team: an inactive owner does not count as an owner", call('(function(){var l=[];teamAdd(l,{name:"A",role:"owner"});teamAdd(l,{name:"B",role:"owner"});teamSetActive(l,l[0].id,false);return teamSetRole(l,l[1].id,"member").reason==="last_owner";})()') === true);
 ok("Team: counts per role skip inactive members", call('(function(){var l=[];teamAdd(l,{name:"A",role:"owner"});teamAdd(l,{name:"B",role:"viewer"});teamAdd(l,{name:"C",role:"viewer"});teamAdd(l,{name:"D",role:"owner"});teamSetActive(l,l[3].id,false);var c=teamCounts(l);return c.viewer===2&&c.owner===1&&c.inactive===1;})()') === true);
 ok("Team: removing a member that does not exist says so", call('teamRemove(TL,"nope").reason') === "missing");
+
+/* ---------------- personal calendar (module 8.5) ---------------- */
+ok("PCal: a real date passes", call('PCAL.isDate("2026-02-28")') === true);
+ok("PCal: 31 February is refused, not rolled into March", call('PCAL.isDate("2026-02-31")') === false);
+ok("PCal: a malformed date is refused", call('PCAL.isDate("2026-2-8")===false&&PCAL.isDate("")===false&&PCAL.isDate("2026-13-01")===false') === true);
+ok("PCal: minutes parse and out-of-range times are refused", call('PCAL.toMin("09:30")===570&&PCAL.toMin("00:05")===5&&PCAL.toMin("24:00")===-1&&PCAL.toMin("10:75")===-1') === true);
+ok("PCal: a one-hour event lasts 60 minutes", call('PCAL.duration({start:"09:00",end:"10:00"})') === 60);
+ok("PCal: a backwards or empty event has no duration", call('PCAL.duration({start:"10:00",end:"09:00"})===0&&PCAL.duration({start:"10:00",end:"10:00"})===0') === true);
+ok("PCal: an event needs a name", call('PCAL.validate({title:"  ",date:"2026-03-02",start:"09:00",end:"10:00"},[]).reason') === "title");
+ok("PCal: the end must come after the start", call('PCAL.validate({title:"A",date:"2026-03-02",start:"11:00",end:"10:00"},[]).reason') === "order");
+ok("PCal: a bad time is refused", call('PCAL.validate({title:"A",date:"2026-03-02",start:"9",end:"10:00"},[]).reason') === "time");
+ok("PCal: an event is stored with normalised times", call('(function(){var s=[];var r=PCAL.add(s,{title:"  Standup  ",date:"2026-03-02",start:"9:05",end:"9:45"});return r.ok&&s.length===1&&s[0].start==="09:05"&&s[0].end==="09:45"&&s[0].title==="Standup";})()') === true);
+ok("PCal: overlapping events on the same day clash", call('(function(){var s=[];PCAL.add(s,{title:"A",date:"2026-03-02",start:"09:00",end:"10:00"});var r=PCAL.add(s,{title:"B",date:"2026-03-02",start:"09:30",end:"10:30"});return r.ok&&r.conflicts.length===1&&r.conflicts[0]===s[0].id;})()') === true);
+ok("PCal: back-to-back events do not clash", call('(function(){var s=[];PCAL.add(s,{title:"A",date:"2026-03-02",start:"09:00",end:"10:00"});return PCAL.add(s,{title:"B",date:"2026-03-02",start:"10:00",end:"11:00"}).conflicts.length===0;})()') === true);
+ok("PCal: the same times on another day do not clash", call('(function(){var s=[];PCAL.add(s,{title:"A",date:"2026-03-02",start:"09:00",end:"10:00"});return PCAL.add(s,{title:"B",date:"2026-03-03",start:"09:00",end:"10:00"}).conflicts.length===0;})()') === true);
+ok("PCal: editing an event keeps its id and does not clash with itself", call('(function(){var s=[];var a=PCAL.add(s,{title:"A",date:"2026-03-02",start:"09:00",end:"10:00"}).event;var r=PCAL.update(s,a.id,{end:"11:00"});return r.ok&&s.length===1&&s[0].id===a.id&&s[0].end==="11:00"&&r.conflicts.length===0;})()') === true);
+ok("PCal: editing a missing event says so", call('PCAL.update([],"nope",{title:"A"}).reason') === "missing");
+ok("PCal: deleting removes only that event", call('(function(){var s=[];var a=PCAL.add(s,{title:"A",date:"2026-03-02",start:"09:00",end:"10:00"}).event;PCAL.add(s,{title:"B",date:"2026-03-02",start:"11:00",end:"12:00"});return PCAL.remove(s,a.id).ok&&s.length===1&&s[0].title==="B";})()') === true);
+ok("PCal: moving a day crosses a month boundary", call('(function(){var s=[];var a=PCAL.add(s,{title:"A",date:"2026-01-31",start:"09:00",end:"10:00"}).event;return PCAL.move(s,a.id,1).event.date==="2026-02-01"&&PCAL.move(s,a.id,-1).event.date==="2026-01-31";})()') === true);
+ok("PCal: a day agenda is sorted by start time", call('(function(){var s=[];PCAL.add(s,{title:"Late",date:"2026-03-02",start:"15:00",end:"16:00"});PCAL.add(s,{title:"Early",date:"2026-03-02",start:"08:00",end:"09:00"});PCAL.add(s,{title:"Other day",date:"2026-03-03",start:"08:00",end:"09:00"});var d=PCAL.day(s,"2026-03-02");return d.length===2&&d[0].title==="Early";})()') === true);
+ok("PCal: the month grid starts on Saturday and holds every day of the month", call('(function(){var g=PCAL.monthGrid(2026,2,6);var inm=g.filter(function(c){return c.inMonth;});var d0=PCAL.parseISO(g[0].date);return d0.getDay()===6&&inm.length===28&&inm[0].date==="2026-02-01"&&inm[27].date==="2026-02-28"&&(g.length===35||g.length===42);})()') === true);
+ok("PCal: the week starts Saturday and sums booked minutes", call('(function(){var s=[];PCAL.add(s,{title:"A",date:"2026-03-02",start:"09:00",end:"10:30"});PCAL.add(s,{title:"B",date:"2026-03-02",start:"11:00",end:"12:00"});var w=PCAL.weekLoad(s,"2026-03-02");return w.length===7&&w[0].date==="2026-02-28"&&w[2].date==="2026-03-02"&&w[2].minutes===150&&w[2].count===2;})()') === true);
+ok("PCal: the busiest day of the week is the one with the most minutes", call('(function(){var s=[];PCAL.add(s,{title:"A",date:"2026-03-02",start:"09:00",end:"10:00"});PCAL.add(s,{title:"B",date:"2026-03-04",start:"09:00",end:"12:00"});return PCAL.busiest(s,"2026-03-02").date==="2026-03-04";})()') === true);
+ok("PCal: upcoming skips what already started today and sorts the rest", call('(function(){var s=[];PCAL.add(s,{title:"Gone",date:"2026-03-02",start:"08:00",end:"09:00"});PCAL.add(s,{title:"Soon",date:"2026-03-02",start:"18:00",end:"19:00"});PCAL.add(s,{title:"Tomorrow",date:"2026-03-03",start:"09:00",end:"10:00"});PCAL.add(s,{title:"Far",date:"2026-04-20",start:"09:00",end:"10:00"});var u=PCAL.upcoming(s,"2026-03-02T12:00",7);return u.length===2&&u[0].title==="Soon"&&u[1].title==="Tomorrow";})()') === true);
+ok("PCal: month stats count events, minutes and clashing events", call('(function(){var s=[];PCAL.add(s,{title:"A",date:"2026-03-02",start:"09:00",end:"10:00"});PCAL.add(s,{title:"B",date:"2026-03-02",start:"09:30",end:"10:30"});PCAL.add(s,{title:"C",date:"2026-04-02",start:"09:00",end:"10:00"});var st=PCAL.stats(s,"2026-03-15");return st.count===2&&st.minutes===120&&st.hours===2&&st.clashy===2;})()') === true);
+ok("PCal: a day shows the personal tasks due on it", call('PCAL.tasksOn([{id:"t1",title:"Renew",due:"2026-03-02"},{id:"t2",title:"Other",due:"2026-03-03"}],"2026-03-02").length') === 1);
 
 console.log("\nTESTS pass=" + pass + " fail=" + fail);
 if (fail) { console.log("failed: " + failures.join(" | ")); process.exit(1); }
