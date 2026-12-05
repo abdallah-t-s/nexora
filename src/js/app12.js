@@ -96,7 +96,7 @@ function stMediaPanel(s, c, w) {
   const st = storyStage(c), list = (c.media || []).map((m, i) => '<div class="row" style="gap:8px;align-items:center;margin:6px 0">' + (m.kind === "image" ? '<img alt="" class="st-media" src="' + storyMediaData(s, m) + '" style="height:48px;border-radius:6px">' : '<audio class="st-media" controls preload="none" src="' + storyMediaData(s, m) + '" style="height:36px"></audio>') + '<span class="small muted">' + esc(m.name + " · " + Math.round(m.size / 1024) + " KB") + "</span>" + (w ? '<button class="btn btn-ghost btn-sm" data-act="st-detach" data-i="' + i + '">×</button>' : "") + "</div>").join("");
   return '<h4 style="margin:16px 0 8px">' + esc(L("صور وصوت ورسم", "Images, audio and drawing")) + '</h4>' + (list || '<p class="small muted">' + esc(L("مفيش ملفات", "No files")) + "</p>") +
     (w ? '<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px"><label class="btn btn-ghost btn-sm" style="cursor:pointer">' + esc(L("إضافة صورة أو صوت", "Add image or audio")) + '<input id="se_media" type="file" accept="image/*,audio/*" style="display:none"></label><span class="small muted">' + esc(L("حتى 4 ملفات، صورة 600 ك.ب وصوت 1.5 م.ب", "Up to 4 files, image 600 KB, audio 1.5 MB")) + "</span></div>" +
-    '<div style="margin-top:12px"><canvas id="st_pad" width="360" height="220" style="background:#f4f1ea;border-radius:10px;touch-action:none;max-width:100%;cursor:crosshair"></canvas><div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center"><input id="st_ink" type="color" value="#1a1a2e" title="' + esc(L("اللون", "Colour")) + '"><input id="st_brush" type="range" min="1" max="24" value="4" title="' + esc(L("حجم الفرشاة", "Brush size")) + '"><button class="btn btn-ghost btn-sm" data-act="st-padclear">' + esc(L("امسح", "Clear")) + '</button><button class="btn btn-primary btn-sm" data-act="st-padsave">' + esc(L("احفظ الرسمة كصورة", "Save drawing as image")) + "</button></div></div>" +
+    '<div style="margin-top:12px"><canvas id="st_pad" width="360" height="220" style="background:#f4f1ea;border-radius:10px;touch-action:none;max-width:100%;cursor:crosshair"></canvas><div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center"><input id="st_ink" type="color" value="#1a1a2e" title="' + esc(L("اللون", "Colour")) + '"><input id="st_brush" type="range" min="1" max="24" value="4" title="' + esc(L("حجم الفرشاة", "Brush size")) + '"><button class="btn btn-ghost btn-sm" data-act="st-padundo">' + esc(L("تراجع", "Undo")) + '</button><button class="btn btn-ghost btn-sm" data-act="st-padclear">' + esc(L("امسح", "Clear")) + '</button><button class="btn btn-primary btn-sm" data-act="st-padsave">' + esc(L("احفظ الرسمة كصورة", "Save drawing as image")) + "</button></div></div>" +
     '<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center"><span class="small muted">' + esc(L("مكانه على المسرح %", "Stage position %")) + '</span><input id="se_x" class="input" type="number" min="0" max="100" style="max-width:80px" value="' + st.x + '" title="x"><input id="se_y" class="input" type="number" min="0" max="100" style="max-width:80px" value="' + st.y + '" title="y"><input id="se_w" class="input" type="number" min="5" max="100" style="max-width:80px" value="' + st.w + '" title="' + esc(L("العرض", "Width")) + '"><button class="btn btn-ghost btn-sm" data-act="st-stage">' + esc(L("حفظ المكان", "Save position")) + "</button></div>" : "");
 }
 function stEditorTab(s) {
@@ -182,7 +182,8 @@ document.addEventListener("click", (e) => {
   if (act === "st-write") { const r = storyAddComponent(s, { type: stVal("wr_type"), name: stVal("wr_name"), body: stVal("wr_body"), branch: STORY.branch }); if (r.ok) { const end = storyTimelineEnd(s); storyPlace(s, r.component.id, end, 5); } stDo(r, L("اتضاف", "Added")); return; }
   if (act === "st-detach") { stDo(storyDetach(s, STORY.sel, Number(el.dataset.i))); return; }
   if (act === "st-stage") { stDo(storySetStage(s, STORY.sel, stVal("se_x"), stVal("se_y"), stVal("se_w")), L("اتحفظ", "Saved")); return; }
-  if (act === "st-padclear") { const cv = document.getElementById("st_pad"); if (cv) cv.getContext("2d").clearRect(0, 0, cv.width, cv.height); STORY.padInk = false; return; }
+  if (act === "st-padundo") { const cv = document.getElementById("st_pad"), h = STORY.padHist || []; if (cv && h.length) { cv.getContext("2d").putImageData(h.pop(), 0, 0); STORY.padInk = h.length > 0; } return; }
+  if (act === "st-padclear") { STORY.padHist = []; const cv = document.getElementById("st_pad"); if (cv) cv.getContext("2d").clearRect(0, 0, cv.width, cv.height); STORY.padInk = false; return; }
   if (act === "st-padsave") { const cv = document.getElementById("st_pad"); if (!cv || !STORY.padInk) { toast(L("ارسم حاجة الأول", "Draw something first"), "err"); return; } stDo(storyAttach(s, STORY.sel, { name: "drawing.png", data: cv.toDataURL("image/png") }), L("اتحفظت الرسمة", "Drawing saved")); STORY.padInk = false; return; }
   if (act === "st-viewbranch") { STORY.branch = id; renderPage(); return; }
   if (act === "st-addbranch") { stDo(storyAddBranch(s, stVal("sb_name"), stVal("sb_parent"), stVal("sb_from")), L("اتضاف فرع", "Branch added")); return; }
@@ -242,14 +243,17 @@ document.addEventListener("pointerdown", (e) => {
   const cv = e.target && e.target.id === "st_pad" ? e.target : null;
   if (cv) {
     const r = cv.getBoundingClientRect(), k = cv.width / r.width, ctx = cv.getContext("2d");
-    STORY.pad = { cv, ctx, k, rx: r.left, ry: r.top }; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = stVal("st_ink") || "#1a1a2e"; ctx.lineWidth = Number(stVal("st_brush")) || 4;
+    STORY.pad = { cv, ctx, k, rx: r.left, ry: r.top }; STORY.padHist = STORY.padHist || []; STORY.padHist.push(ctx.getImageData(0, 0, cv.width, cv.height)); if (STORY.padHist.length > 20) STORY.padHist.shift(); ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = stVal("st_ink") || "#1a1a2e"; ctx.lineWidth = Number(stVal("st_brush")) || 4;
     ctx.beginPath(); const x = (e.clientX - r.left) * k, y = (e.clientY - r.top) * k; ctx.moveTo(x, y); ctx.lineTo(x + 0.01, y + 0.01); ctx.stroke(); STORY.padInk = true; return;
   }
+  const actor = e.target.closest && e.target.closest(".st-actor");
+  if (actor) { const sg = actor.parentNode, r = sg.getBoundingClientRect(), s0 = stCur(); if (s0 && storyCan(s0, Tenancy.user.id, "write")) { STORY.act = { el: actor, id: actor.dataset.actor, r, x: null, y: null }; e.preventDefault(); return; } }
   const bar = e.target.closest && e.target.closest("[data-tl]");
   if (bar) { const tr = bar.parentNode; STORY.bar = { bar, id: bar.dataset.tl, x0: e.clientX, start0: Number(bar.dataset.start), w: tr.getBoundingClientRect().width, end: Number(tr.dataset.end) || 10, moved: false, start: Number(bar.dataset.start) }; e.preventDefault(); }
 });
 document.addEventListener("pointermove", (e) => {
   if (STORY.pad) { const p = STORY.pad; p.ctx.lineTo((e.clientX - p.rx) * p.k, (e.clientY - p.ry) * p.k); p.ctx.stroke(); return; }
+  if (STORY.act) { const a = STORY.act; a.x = Math.round(Math.min(100, Math.max(0, (e.clientX - a.r.left) / a.r.width * 100))); a.y = Math.round(Math.min(100, Math.max(0, (e.clientY - a.r.top) / a.r.height * 100))); a.el.style.left = a.x + "%"; a.el.style.top = a.y + "%"; return; }
   const b = STORY.bar; if (!b) return;
   const dir = document.documentElement.getAttribute("dir") === "rtl" ? -1 : 1;
   const dt = Math.round((e.clientX - b.x0) * dir / Math.max(1, b.w) * b.end); const st = Math.max(0, b.start0 + dt);
@@ -257,6 +261,7 @@ document.addEventListener("pointermove", (e) => {
 });
 document.addEventListener("pointerup", () => {
   if (STORY.pad) { STORY.pad = null; return; }
+  if (STORY.act) { const a = STORY.act; STORY.act = null; const s1 = stCur(); if (a.x !== null && s1) { const c1 = (s1.components || []).find((c) => c.id === a.id), g = c1 ? storyStage(c1) : { w: 20 }; stDo(storySetStage(s1, a.id, a.x, a.y, g.w), L("اتحفظ", "Saved")); } return; }
   const b = STORY.bar; STORY.bar = null; if (!b) return;
   const s = stCur(); if (b.moved && s && storyCan(s, Tenancy.user.id, "write")) { storyMoveItem(s, b.id, b.start); DB.save(); renderPage(); }
 });
