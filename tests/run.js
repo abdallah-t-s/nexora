@@ -795,5 +795,32 @@ ok("Docs: a file whose note was deleted is listed as an orphan", call('(function
 ok("Docs: stats add up the characters and the kinds", call('(function(){var s=[];DOCX.add(s,{name:"a.md",text:"12345",noteId:"n1"});DOCX.add(s,{name:"b.csv",text:"123",noteId:"n1"});var st=DOCX.stats(s);return st.files===2&&st.chars===8&&st.kinds.md===1&&st.kinds.csv===1&&st.notes===1;})()') === true);
 ok("Docs: the snippet keeps the words around the match", call('(function(){var t=new Array(50).join("x")+" needle "+new Array(50).join("y");var c=DOCX.context(t,50,6);return c.indexOf("needle")>-1&&c.length<120;})()') === true);
 
+
+/* ----------------------------- search engine ------------------------------ */
+const SX = require(path.join(root, "src/js/searchx.js"));
+const sxRecs = [
+  { id: "c1", type: "customers", title: "شركة النيل للتقنية", sub: "Nile Tech", body: "ops@niletech.demo", module: "crm", href: "#/crm/customer/c1", company_id: "co1", scope: "work" },
+  { id: "i1", type: "invoices", title: "INV-1001", sub: "Nile Tech · 48,000", body: "paid", module: "finance", href: "#/finance", company_id: "co1", scope: "work" },
+  { id: "i2", type: "invoices", title: "فاتورة ٢٠٤", sub: "شركة دلتا", body: "unpaid", module: "finance", href: "#/finance", company_id: "co1", scope: "work" },
+  { id: "n1", type: "notes", title: "سياسة الخصم", body: "الحد الأقصى للخصم 12% للعقود السنوية", module: "knowledge", href: "#/knowledge", company_id: "co2", scope: "work" },
+  { id: "p1", type: "personal", title: "حجز موعد طبيب الأسنان", module: "personal", href: "#/personal", scope: "personal" }
+];
+ok("Search: Arabic letters are normalised before matching", SX.norm("أحمد مُحَمَّد") === "احمد محمد", SX.norm("أحمد مُحَمَّد"));
+ok("Search: a token is split on punctuation", SX.tokens("INV-1001, paid").join("|") === "inv|1001|paid", SX.tokens("INV-1001, paid").join("|"));
+ok("Search: an English word finds an Arabic record through the synonym table", SX.query(sxRecs, "invoice", { company: "co1" }).total === 2, String(SX.query(sxRecs, "invoice", { company: "co1" }).total));
+ok("Search: the Arabic article does not stop a match", SX.query(sxRecs, "النيل", { company: "co1" }).total === 1, String(SX.query(sxRecs, "النيل", { company: "co1" }).total));
+ok("Search: hits are grouped by category", SX.query(sxRecs, "nile", { company: "co1" }).groups.length === 2, JSON.stringify(SX.query(sxRecs, "nile", { company: "co1" }).groups.map((g) => g.key)));
+ok("Search: a title hit outranks a body hit", (function () { const r = SX.query(sxRecs, "paid", { company: "co1" }); return r.total === 1 && r.groups[0].items[0].id === "i1"; })());
+ok("Search: another company's record stays out of the results", SX.query(sxRecs, "الخصم", { company: "co1" }).total === 0 && SX.query(sxRecs, "الخصم", { company: "co2" }).total === 1);
+ok("Search: a record saved before companies existed is still visible", SX.canSee({ id: "x", company_id: "" }, { company: "co9" }) === true);
+ok("Search: the scope switch hides personal records from the work view", SX.query(sxRecs, "طبيب", { scope: "work" }).total === 0 && SX.query(sxRecs, "طبيب", { scope: "personal" }).total === 1);
+ok("Search: a role without read permission sees nothing", SX.query(sxRecs, "nile", { canRead: false }).total === 0);
+ok("Search: partial matches are returned and flagged when no record has every word", (function () { const r = SX.query(sxRecs, "nile zzzz", { company: "co1" }); return r.total === 2 && r.mode === "any"; })(), JSON.stringify(SX.query(sxRecs, "nile zzzz", { company: "co1" })));
+ok("Search: a query with every word present is not flagged", SX.query(sxRecs, "nile tech", { company: "co1" }).mode === "all");
+ok("Search: category counts are computed before the category filter", (function () { const r = SX.query(sxRecs, "invoice", { company: "co1", type: "invoices" }); return r.total === 2 && r.counts.customers === 1; })(), JSON.stringify(SX.query(sxRecs, "invoice", { company: "co1", type: "invoices" }).counts));
+ok("Search: an empty box returns no results and no groups", SX.query(sxRecs, " ", { company: "co1" }).total === 0);
+ok("Search: suggestions are real titles, never invented ones", (function () { const s = SX.suggest(sxRecs, "شركة", 5, { company: "co1" }); return s.length === 1 && s[0] === "شركة النيل للتقنية"; })(), JSON.stringify(SX.suggest(sxRecs, "شركة", 5, { company: "co1" })));
+ok("Search: suggestions need two letters", SX.suggest(sxRecs, "n", 5, { company: "co1" }).length === 0);
+
 console.log("\nTESTS pass=" + pass + " fail=" + fail);
 if (fail) { console.log("failed: " + failures.join(" | ")); process.exit(1); }
