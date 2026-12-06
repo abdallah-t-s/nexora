@@ -327,6 +327,13 @@ function storyMoveItem(st, itemId, start, duration) {
 }
 
 /* ---- app12.js ---- */
+if (typeof I18N !== "undefined") {
+  const STORY_NOTE = {
+    ar: "كتابة وربط ودمج وتفريع وإصدارات وصور وصوت ورسم وتصدير لقصة من مكونات، كله على جهازك. الملفات محدودة الحجم، ومفيش تسجيل صوت ولا مونتاج ولا مشاركة بين مستخدمين: ده محتاج سيرفر.",
+    en: "Write, link, merge, branch, version, draw, attach images and audio, and export a story of components, all on this device. Files are size-limited. No audio recording or editing, no sharing between users: that needs a server."
+  };
+  Object.keys(STORY_NOTE).forEach(function (lang) { if (I18N[lang]) I18N[lang]["note.story"] = STORY_NOTE[lang]; });
+}
 var STORY = { id: "", tab: "components", sel: "", branch: "main", q: "", type: "", tag: "", cat: "", limit: 60, drag: "", time: 0 };
 var STORY_LIB = [
   { type: "character", ar: "البطل", en: "The hero", tags: "hero,lead", bar: "شخصية رئيسية بهدف واضح وعيب يعطلها.", ben: "A lead with a clear goal and a flaw that gets in the way." },
