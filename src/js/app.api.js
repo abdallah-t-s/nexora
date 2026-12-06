@@ -37,7 +37,7 @@ function apiDefaultParams(path) {
 }
 function apiEndpointsTab() {
   const rows = APIX.ENDPOINTS.map(function (e) {
-    const params = e.params.length ? e.params.map(function (p) { return p.k + ":" + p.t; }).join(", ") : "-";
+    const params = e.params.length ? e.params.map(function (p) { return p.k + " (" + p.t + ")"; }).join(", ") : "-";
     return "<tr><td><span class=\"badge " + (e.method === "GET" ? "b-muted" : "b-ok") + '">' + esc(e.method) + '</span></td><td><code>' + esc(e.path) + "</code></td>" +
       '<td><span class="badge ' + (e.scope === "write" ? "b-warn" : e.scope === "audit" ? "b-warn" : "b-muted") + '">' + esc(e.scope) + "</span></td>" +
       '<td class="small">' + esc(params) + '</td><td class="small muted">' + esc(L(e.about.ar, e.about.en)) + "</td>" +
