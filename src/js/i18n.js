@@ -37,7 +37,7 @@ const I18N = {
     "nav.dashboard": "مركز القيادة", "nav.calendar": "التقويم", "nav.docs": "المستندات", "nav.knowledge": "المعرفة", "nav.crm": "العملاء والمبيعات", "nav.projects": "المشروعات",
     "nav.tasks": "المهام", "nav.finance": "المالية", "nav.ledger": "الدفتر", "ledger.title": "الدفتر المحاسبي", "ledger.tab.tb": "ميزان المراجعة", "ledger.tab.pl": "الأرباح والخسائر", "ledger.tab.bs": "الميزانية", "ledger.postings": "حسابات متحركة", "ledger.accounts": "حساب", "ledger.debits": "إجمالي المدين", "ledger.credits": "إجمالي الدائن", "ledger.total": "إجمالي", "ledger.period": "من القيود المسجلة", "ledger.balanced": "متوازن", "ledger.unbalanced": "غير متوازن", "ledger.account": "الحساب", "ledger.debit": "مدين", "ledger.credit": "دائن", "ledger.balance": "الرصيد", "ledger.revenue": "الإيرادات", "ledger.expense": "المصروفات", "ledger.net": "صافي الربح", "ledger.margin": "هامش الربح", "ledger.assets": "الأصول", "ledger.liabilities": "الالتزامات", "ledger.equity": "حقوق الملكية", "ledger.check": "الأصول = الالتزامات + حقوق الملكية", "ledger.tb_note": "ميزان مراجعة بالقيود المزدوجة: مجموع المدين لازم يساوي مجموع الدائن.", "ledger.pl_note": "الإيرادات ناقص المصروفات من نفس القيود.", "ledger.bs_note": "الأصول والالتزامات وحقوق الملكية بما فيها ربح الفترة.", "ledger.empty": "مفيش قيود بعد", "ledger.empty_hint": "أضف فاتورة أو مصروف من المالية، والقيود بتتسجل تلقائيًا.", "ledger.type.asset": "أصول", "ledger.type.liability": "التزامات", "ledger.type.equity": "حقوق ملكية", "ledger.type.income": "إيرادات", "ledger.type.expense": "مصروفات", "ledger.sub": "كل فاتورة ومصروف بيتسجلوا طرفين متساويين، وميزان المراجعة والأرباح والميزانية كلهم محسوبين من نفس القيود.", "nav.hr": "الموارد البشرية",
     "nav.inventory": "المخزون", "nav.or": "بحوث العمليات", "nav.personal": "حياة شخصية",
-    "nav.ai": "الذكاء والتحليلات", "nav.bi": "لوحات التحليل", "nav.twin": "التوأم الرقمي", "nav.continuity": "استمرارية الأعمال", "nav.pcal": "التقويم الشخصي", "nav.story": "وضع القصة", "nav.team": "الفريق والصلاحيات", "nav.companies": "الشركات", "team.denied": "الدور الحالي مش مسموحله بالعملية دي", "nav.automation": "الأتمتة والتكامل", "nav.risk": "المخاطر", "nav.intel": "ذكاء العملاء", "nav.settings": "الإعدادات", "nav.search": "البحث الشامل", "nav.security": "الأمان والخصوصية", "nav.api": "واجهة الـ API", "nav.notifications": "الإشعارات", "nav.plans": "الاشتراك والخطط", "nav.operations": "إدارة العمليات", "nav.strategy": "التخطيط الاستراتيجي", "nav.learning": "التعلم والمعرفة", "ops.newProc": "إجراء جديد",
+    "nav.ai": "الذكاء والتحليلات", "nav.bi": "لوحات التحليل", "nav.twin": "التوأم الرقمي", "nav.continuity": "استمرارية الأعمال", "nav.pcal": "التقويم الشخصي", "nav.story": "وضع القصة", "nav.team": "الفريق والصلاحيات", "nav.companies": "الشركات", "team.denied": "الدور الحالي مش مسموحله بالعملية دي", "nav.automation": "الأتمتة والتكامل", "nav.risk": "المخاطر", "nav.intel": "ذكاء العملاء", "nav.settings": "الإعدادات", "nav.search": "البحث الشامل", "nav.security": "الأمان والخصوصية", "nav.api": "واجهة الـ API", "nav.planner": "المخطط", "nav.contracts": "العقود والقانون", "nav.quality": "إدارة الجودة", "nav.innovation": "إدارة الابتكار", "nav.notifications": "الإشعارات", "nav.plans": "الاشتراك والخطط", "nav.operations": "إدارة العمليات", "nav.strategy": "التخطيط الاستراتيجي", "nav.learning": "التعلم والمعرفة", "ops.newProc": "إجراء جديد",
   "nav.holding": "الشركات القابضة",
   "nav.workflow": "سير العمل",
   "nav.events": "الأحداث والويب هوكس",
@@ -305,7 +305,7 @@ const I18N = {
   "nav.collab": "Communication",
   "nav.nlp": "Nonlinear programming",
   "nav.mining": "Process mining",
-    "nav.automation": "Automation", "nav.risk": "Risk", "nav.intel": "Customer intel", "nav.settings": "Settings", "nav.search": "Central search", "nav.security": "Security & privacy", "nav.api": "API platform", "nav.notifications": "Notifications", "nav.plans": "Subscription & plans", "nav.operations": "Operations", "nav.strategy": "Strategic planning", "nav.learning": "Learning & knowledge", "ops.newProc": "New procedure", "nav.eco": "Ecosystem",
+    "nav.automation": "Automation", "nav.risk": "Risk", "nav.intel": "Customer intel", "nav.settings": "Settings", "nav.search": "Central search", "nav.security": "Security & privacy", "nav.api": "API platform", "nav.planner": "Planner", "nav.contracts": "Contracts & legal", "nav.quality": "Quality", "nav.innovation": "Innovation", "nav.notifications": "Notifications", "nav.plans": "Subscription & plans", "nav.operations": "Operations", "nav.strategy": "Strategic planning", "nav.learning": "Learning & knowledge", "ops.newProc": "New procedure", "nav.eco": "Ecosystem",
     "nav.group.business": "Business OS", "nav.group.intel": "Intelligence & Decisions",
     "nav.group.personal": "Personal space", "nav.group.system": "System",
 
@@ -528,58 +528,244 @@ const I18N = {
 /* ---- per-module completeness notes: what is complete, limited, or needs a server ---- */
 Object.assign(I18N.ar, {
   "note.complete": "مكتمل",
-  "note.limited": "محدود",
-  "note.server": "يحتاج سيرفر",
-  "note.dashboard": "كل رقم على الشاشة محسوب من بياناتك، مفيش أرقام ثابتة.",
-  "note.crm": "عملاء وفرص ومسار مبيعات بمراحل: إنشاء وتعديل وحذف ونقل مرحلة، والكل محفوظ على الجهاز.",
-  "note.projects": "المشروعات والمهام ونسبة التقدم شغالة، والجدولة بالتبعيات محسوبة محليًا (بداية ونهاية وهامش ومسار حرج). القوالب والتخطيط متعدد المشروعات ومشاركة الفريق محتاجة سيرفر.",
-  "note.tasks": "إنشاء وتعديل وحذف، فلاتر وبحث، وتغيير الحالة من الجدول نفسه.",
-  "note.finance": "فواتير ومصروفات وتدفق نقدي محسوب من بياناتك. مفيش تحصيل فعلي ولا ضرائب ولا ربط ببنك — ده محتاج سيرفر وبوابة دفع.",
-  "note.ledger": "دفتر مزدوج حقيقي: ميزان مراجعة وأرباح وميزانية محسوبين من الفاتورات والمصروفات. دليل حسابات قابل للتعديل، ضريبة، وعملات متعددة محتاجين سيرفر.", "note.hr": "موظفين وأقسام ورواتب محسوبة، وسجل حضور وانصراف بأيام عمل حقيقية (الجمعة والسبت راحة)، وطلبات إجازة بأرصدة مستحقة نسبيًا. كشف رواتب بالضرائب والتأمينات وموافقات بين مستخدمين حقيقيين محتاجين سيرفر.",
-  "note.inventory": "أصناف وكميات وحدود إعادة طلب وكمية اقتصادية للطلب، وأوامر شراء بتتعمل من قائمة إعادة الطلب والاستلام هو اللي بيزوّد المخزون. تعدد المخازن والتحويل بينها والتوريد الخارجي محتاجين سيرفر.",
-  "note.or": "سبع نماذج بحسابات فعلية، وكل واحدة بتعرض المدخلات والقيود والنتيجة خطوة بخطوة. الحل بالخوارزميات، مش أرقام تجريبية.",
-  "note.personal": "مساحة شخصية منفصلة تمامًا عن بيانات العمل: مهام وأهداف وعادات وميزانية شهرية.",
-  "note.settings": "تصدير واستيراد نسخة كاملة من البيانات، تغيير اللغة والمظهر، وإعادة تعيين.",
-  "note.bi": "كل رسم محسوب من سجلاتك: شرائح العملاء، أعمار الفواتير، قمع المبيعات، تصنيف ABC للمخزون.",
-    "cal.title": "التقويم والجدولة", "cal.sub": "شهر واحد فيه مواعيدك بوقتها، ومواعيد المهام والفواتير والمشروعات، كله محسوب من بياناتك.",
-    "cal.prev": "الشهر السابق", "cal.next": "الشهر التالي", "cal.today": "الشهر الحالي",
-    "cal.items": "عنصر", "cal.this_month": "هذا الشهر", "cal.empty_day": "مفيش حاجة في اليوم ده.",
-    "cal.kind.task": "مهمة", "cal.kind.invoice": "فاتورة", "cal.kind.project": "مشروع",
-    "cal.new": "موعد جديد", "cal.f.title": "العنوان", "cal.f.date": "التاريخ", "cal.f.start": "من", "cal.f.end": "إلى",
-    "cal.f.with": "مع", "cal.f.place": "المكان", "cal.f.notes": "ملاحظات",
-    "cal.appt.none": "مفيش مواعيد في اليوم ده", "cal.appt.count": "موعد",
-    "cal.appt.clash": "الموعد بيتعارض مع موعد تاني", "cal.appt.bad_time": "وقت الموعد مش صحيح: لازم النهاية بعد البداية",
-    "cal.kind.appt": "موعد",
-  "note.team": "أدوار وأعضاء على الجهاز ده بس: مفيش حسابات ولا دخول من غير سيرفر. تغيير الدور معاينة بتقفل الكتابة من كل شاشة، ومش حماية.",
-  "note.companies": "أكتر من شركة على الجهاز ده، كل واحدة بياناتها لوحدها وبتتحفظ لوحدها، والنسخة الاحتياطية بتشمل كل الشركات. الشركات دي على الجهاز ده بس: حسابات حقيقية ومشاركة الفريق في نفس الشركة محتاجين سيرفر.",
-  "note.holding": "نظرة مجمّعة على كل شركات الجهاز وقوائم مجمّعة منها: قائمة دخل بالمحصّل والمصروفات حسب البند والصافي والهامش، ونصيب كل شركة في صافي المجموعة، والمستحقات مقسومة للي في موعده والمتأخر. الحسابات المشتركة والإقفال بين الشركات محتاجين سيرفر.",
-  "note.continuity": "فحص صحة البيانات، ونسخة احتياطية بملف، واستعادة بتعرض الفرق وتحفظ نسخة أمان، ونسخ محلية في المتصفح (واحدة يوميًا، أربعة) تستعيد منها على طول. النسخة السحابية أو على جهاز تاني، والنسخ وانت مش فاتح المنصة، محتاجين سيرفر.",
-  "note.pcal": "تقويم شخصي على الجهاز: مواعيد بتاريخ ووقت بداية ونهاية، كشف تعارض، أجندة اليوم، ونقل الموعد يوم. تنبيه بيفتح لوحده والتطبيق مقفول محتاج سيرفر.",
-  "note.learning": "خطط بمواضيعها وساعاتها، وملاحظات ومصادر ومهارات، ومراجعة متباعدة على كل موضوع بفاصل بيتحسب من تقييمك. جدولة على منصات برّه ومجموعات مذاكرة مشتركة وتنبيهات بتوصل لوحدها محتاجة سيرفر.",
-  "note.operations": "إجراءات تشغيلية بخطواتها وزمن معياري لكل خطوة، وتشغيلات مسجلة بعدد الوحدات والعيوب والدقائق الفعلية، وكل رقم محسوب من السجلين: الاختناق ونصيبه، الزمن للوحدة، نسبة العيوب، الفعلي مقابل المعياري، والساعات المستهلكة، مع اقتراحات تحسين كل واحدة معاها الرقم اللي شغّلها. قراءة مباشرة من الماكينات أو الحساسات وكشف اختناق من أنظمة خارجية وبيانات جودة من الموردين محتاجين سيرفر، والشاشة بتقول كده.",
-  "note.strategy": "خطة فيها رؤية وأهداف موزونة ومؤشرات بأساس ومستهدف وقيمة بتتاخد من سجلات المنصة نفسها، وخطط سنوية بميزانية لكل سنة، ومبادرات بمسؤول وميزانية، والتقدم والفجوة والمراجعة محسوبين منها. السحب من أنظمة برّه والمشاركة بين مستخدمين محتاجين سيرفر.",
-  "note.plans": "كتالوج الخطط الخمسة بحدودها، والخطة مخزونة مع بياناتك، والحدود بتتنفذ فعليًا على الأعضاء والشركات والوحدات، وشاشة بتقرا استهلاكك الحقيقي من بياناتك (أعضاء وشركات ووحدات وحجم التخزين) مقابل حدود خطتك. الدفع والفواتير محتاجين سيرفر.",
-  "note.notifications": "التنبيهات بتتحسب على جهازك من بياناتك: مهام متأخرة، فواتير، مخزون، مشروعات معرضة للخطر، موافقات إجازات، مواعيد، مخاطر عالية، وأحداث ومسارات عمل من الأتمتة. تقدر تختار الأنواع وأقل أولوية وتقفل أي تنبيه. الوصول بالبريد أو push، وتسليم تحليلات في ميعاد، وتوصيات موديل، وسجل تدقيق أمني: محتاجين سيرفر.",
-  "note.search": "بحث واحد في كل سجلات المنصة على جهازك: تطبيع عربي/إنجليزي، جدول مترادفات، ومطابقة بدايات. كل نتيجة بتقول مصدرها ولو دورك يقدر يفتحها. العقود والموردين والتقارير سجلات حقيقية بتتضاف من شاشة البحث وبتظهر في النتائج. مفيش فهرسة على سيرفر ومفيش بحث بالمعنى (embeddings).",
-  "note.story": "كتابة وربط ودمج وتفريع وإصدارات وصور وصوت ورسم وتصدير لقصة من مكونات، كله على جهازك. الملفات محدودة الحجم، ومفيش تسجيل صوت ولا مونتاج ولا مشاركة بين مستخدمين: ده محتاج سيرفر.",
-  "note.twin": "A monthly cash-flow model: the four levers, hiring, a branch, a supplier change and a disruption, with seasonality and the variable-cost share estimated from your own months. The assumptions are on the screen, and the result is an estimate built on your data, not a market forecast.",
-  "note.ai": "أربع أدوات على الجهاز: سؤال بيتحوّل لاستعلام على بياناتك، وملخص كل سطر فيه مجموع ومصدره، وتعليمات بتتحوّل لمهمة أو موعد أو ملاحظة أو شاشة بعد ما تشوفها، واستخراج قرارات ومهام من ملاحظات اجتماع بقواعد مكتوبة، مع نقاط ضعف وفرص تحسين من نفس الأرقام. مش نموذج لغوي: المحادثة الحرة والصياغة الجديدة محتاجين سيرفر ومفتاح API.",
-    "kn.title": "المعرفة والمستندات", "kn.sub": "ملاحظات ومستندات نصية محفوظة على جهازك، بوسوم وربط بعميل أو مشروع.",
-    "kn.new": "ملاحظة جديدة", "kn.empty": "مفيش ملاحظات لسه. ابدأ بملاحظة واحدة.", "kn.search": "ابحث في الملاحظات",
-    "kn.count": "ملاحظة", "kn.f.title": "العنوان", "kn.f.body": "المحتوى", "kn.f.tags": "الوسوم (مفصولة بفاصلة)", "kn.f.link": "مرتبطة بـ",
-  "note.docs": "ملفات نصية (txt، md، csv، json) بتتقرأ على جهازك وبتتخزن في مساحة الشركة، وبتدخل في النسخة الاحتياطية، وبتتفحص بكلمة من جوه النص. PDF و Word محتاجين مكتبة قراءة، والمشاركة بين الأجهزة محتاجة سيرفر.",
-  "note.knowledge": "ملاحظات نصية محلية بوسوم وربط. رفع الملفات وقاعدة معرفة مشتركة وبحث داخل المستندات محتاجين سيرفر.",
-  "note.calendar": "تقويم حقيقي: مواعيد بتاريخ ووقت بداية ونهاية، والمواعيد المتعارضة بتترفض قبل الحفظ، مع مواعيد المهام والفواتير والمشروعات. التقويم المشترك والمزامنة مع Google Calendar محتاجين سيرفر وحسابات.",
-  "note.automation": "قواعد حقيقية بتبنيها بنفسك على بياناتك المحلية، وبتشتغل لما تدوس تشغيل، وكل حاجة بتعملها بتظهر في المهام أو الملاحظات. التشغيل في الخلفية والجدولة والـWebhooks محتاجين سيرفر."
-});
-Object.assign(I18N.en, {
-  "note.complete": "Complete",
-  "note.limited": "Limited",
-  "note.server": "Needs a server",
-  "note.dashboard": "Every figure on this screen is computed from your own data. Nothing is hardcoded.",
-  "note.crm": "Customers, leads and a staged pipeline: create, edit, delete and move stage, all saved on this device.",
-  "note.projects": "Projects, tasks and progress work, and the dependency schedule is computed locally (earliest start, finish, slack and the critical path). Templates, multi-project planning and team sharing need a server.",
-  "note.tasks": "Create, edit and delete, filters and search, and status changes straight from the table.",
+if (typeof I18N !== "undefined") {
+  const IN_NOTE = {
+    ar: "ابتكار حقيقي على الجهاز: أفكار بتتسجل، وتقييم بالوزن اللي إنت تحدده (الأثر والجهد والملاءمة والسرعة)، ومبادرات بتتحول لتجارب بفترة ومقياس، ونتيجة التجربة بتتقري في اتجاه المقياس بتاعها (رقم أقل أحسن ولا أعلى أحسن)، والفكرة المعتمدة بتتحول مشروع حقيقي في شاشة المشاريع بنفس السجل. اللي ناقص بيتقال قبل القرار: فكرة من غير مسؤول أو أثر متوقع، فكرة معتمدة من غير تقييم، تجربة من غير مقياس. الحد الحقيقي: بيانات السوق وبراءات الاختراع وأبحاث العملاء من برّه محتاجة سيرفر وحسابات — الأداة دي بتنظّم وتقيس أفكارك وتجاربك، ومش بتحل محل بحث السوق.",
+    en: "Real innovation work on this device: ideas are recorded, scored on the weights you set (impact, effort, fit, speed), turned into initiatives with experiments that have a window and a metric, and each result is read in the metric's own direction (lower is better or higher is better). An approved idea becomes a real project in the projects screen, on the same record. What is missing is named before the decision: an idea with no owner or no expected impact, an approved idea with no score, an experiment with no metric. The real ceiling: market data, patents and customer research from outside need a server and accounts - this organises and measures your ideas and experiments, it does not replace market research."
+  };
+  Object.keys(IN_NOTE).forEach(function (lang) { if (I18N[lang]) I18N[lang]["note.innovation"] = IN_NOTE[lang]; });
+}
+/* ==========================================================================
+   NEXORA module 9.12 on screen. Every rule lives in ilx.js, which the node tests
+   run too; this file only draws and dispatches.
+   ========================================================================== */
+function inData() {
+  if (!DB.data) return { ideas: [], experiments: [] };
+  if (!DB.data.innovation || typeof DB.data.innovation !== "object") DB.data.innovation = {};
+  const d = DB.data.innovation;
+  if (!Array.isArray(d.ideas)) d.ideas = [];
+  if (!Array.isArray(d.experiments)) d.experiments = [];
+  return d;
+}
+function inTab() { if (!UI.inTab) UI.inTab = "ideas"; return UI.inTab; }
+function inTabBtn(id, label) {
+  return '<button class="btn ' + (inTab() === id ? "btn-primary" : "btn-ghost") + ' btn-sm" data-act="in-tab" data-tab="' + id + '">' + esc(label) + "</button>";
+}
+function inStageLabel(st) {
+  return {
+    captured: L("مسجلة", "Captured"), approved: L("معتمدة", "Approved"), experiment: L("في تجربة", "In an experiment"),
+    converted: L("بقت مشروع", "Became a project"), rejected: L("مرفوضة", "Rejected")
+  }[st] || st;
+}
+function inStageBadge(st) {
+  const cls = st === "converted" ? "b-ok" : st === "rejected" ? "b-muted" : st === "approved" ? "b-ok" : "b-muted";
+  return '<span class="badge ' + cls + '">' + esc(inStageLabel(st)) + "</span>";
+}
+function inStats() {
+  const d = inData();
+  const p = ILX.pipeline(d.ideas, d.experiments, ILX.CRITERIA);
+  const cell = function (label, value, cls) {
+    return '<div class="stat"><div class="stat-label">' + esc(label) + '</div><div class="stat-value ' + (cls || "") + '">' + esc(value === null || value === undefined ? "—" : String(value)) + "</div></div>";
+  };
+  return '<div class="row" style="gap:10px;flex-wrap:wrap">' +
+    cell(L("أفكار", "Ideas"), p.total) + cell(L("معتمدة", "Approved"), p.counts.approved) +
+    cell(L("في تجربة", "In an experiment"), p.counts.experiment) + cell(L("بقت مشاريع", "Became projects"), p.counts.converted) +
+    cell(L("متوسط التقييم", "Average score"), p.avgScore === null ? null : p.avgScore) +
+    cell(L("تجارب نجحت", "Experiments that worked"), p.successRate === null ? null : p.successRate + "%") + "</div>";
+}
+function inAttention() {
+  const d = inData();
+  const rows = ILX.attention(d.ideas, d.experiments, Date.now());
+  const gaps = ILX.gaps(d.ideas, d.experiments);
+  const label = function (k) {
+    return {
+      "experiment-overdue": L("تجربة عدّى ميعادها من غير نتيجة", "An experiment past its end with no result"),
+      "idea-waiting": L("فكرة مستنية قرار من أكتر من شهر", "An idea waiting for a decision for over a month"),
+      "idea-no-experiment": L("مبادرة في تجربة من غير تجربة مسجلة", "An initiative in an experiment with no experiment recorded")
+    }[k] || k;
+  };
+  const gapLabel = {
+    "idea-owner": L("فكرة من غير مسؤول", "An idea with no owner"),
+    "idea-impact": L("فكرة من غير أثر متوقع", "An idea with no expected impact"),
+    "approved-unscored": L("فكرة معتمدة من غير تقييم", "An approved idea with no score"),
+    "experiment-metric": L("تجربة من غير مقياس", "An experiment with no metric"),
+    "experiment-numbers": L("تجربة مقفولة من غير أرقام", "A decided experiment with no numbers")
+  };
+  if (!rows.length && !gaps.length) return '<div class="small muted" style="margin-top:10px">' + esc(L("مفيش حاجة محتاجة قرار دلوقتي.", "Nothing needs a decision right now.")) + "</div>";
+  const list = rows.length ? '<div class="table-wrap" style="margin-top:10px"><table class="tbl"><thead><tr><th>' + esc(L("الحاجة", "Item")) + "</th><th>" + esc(L("نوعها", "Kind")) + "</th><th>" + esc(L("باقي", "Left")) + "</th></tr></thead><tbody>" +
+    rows.map(function (r) {
+      return "<tr><td>" + esc(r.title || r.id) + '</td><td><span class="badge b-warn">' + esc(label(r.kind)) + '</span></td><td class="small">' + esc(r.daysLeft === null ? "-" : r.daysLeft + L(" يوم", "d")) + "</td></tr>";
+    }).join("") + "</tbody></table></div>" : "";
+  const gapList = gaps.length ? '<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:10px">' + gaps.slice(0, 8).map(function (g) {
+    return '<span class="badge b-muted">' + esc(gapLabel[g.kind] || g.kind) + ": " + esc(g.title || g.id) + "</span>";
+  }).join("") + "</div>" : "";
+  return list + gapList;
+}
+function inIdeasTab() {
+  const d = inData();
+  const ranked = ILX.rank(d.ideas, ILX.CRITERIA);
+  const table = ranked.length ? '<div class="table-wrap" style="margin-top:10px"><table class="tbl"><thead><tr><th>' + esc(L("الفكرة", "Idea")) + "</th><th>" + esc(L("المسؤول", "Owner")) + "</th><th>" + esc(L("التقييم", "Score")) + "</th><th>" + esc(L("المرحلة", "Stage")) + "</th><th></th></tr></thead><tbody>" +
+    ranked.map(function (r) {
+      const raw = d.ideas.filter(function (i) { return i.id === r.id; })[0] || {};
+      const critLabel = function (k) {
+        return { impact: L("الأثر", "impact"), effort: L("الجهد", "effort"), fit: L("الملاءمة", "fit"), speed: L("السرعة", "speed") }[k] || k;
+      };
+      const scoreCell = r.score === null ? '<span class="badge b-warn">' + esc(L("غير مقيّم", "Unscored")) + " · " + esc(r.missing.map(critLabel).join(" · ")) + "</span>" : '<b>' + esc(String(r.score)) + "</b>";
+      const acts = '<div class="row" style="gap:6px;flex-wrap:wrap">' +
+        (r.stage === "captured" ? '<button class="btn btn-sm btn-ghost" data-act="in-stage" data-stage="approved" data-id="' + esc(r.id) + '">' + esc(L("اعتمد", "Approve")) + "</button>" : "") +
+        (r.stage === "approved" ? '<button class="btn btn-sm btn-ghost" data-act="in-stage" data-stage="experiment" data-id="' + esc(r.id) + '">' + esc(L("حوّلها لتجربة", "Start an experiment")) + "</button>" : "") +
+        (r.stage === "approved" && r.score !== null ? '<button class="btn btn-sm btn-primary" data-act="in-convert" data-id="' + esc(r.id) + '">' + esc(L("حوّلها لمشروع", "Make a project")) + "</button>" : "") +
+        (r.stage !== "rejected" && r.stage !== "converted" ? '<button class="btn btn-sm btn-ghost" data-act="in-stage" data-stage="rejected" data-id="' + esc(r.id) + '">' + esc(L("ارفض", "Reject")) + "</button>" : "") +
+        '<button class="btn btn-sm btn-ghost" data-act="in-del" data-id="' + esc(r.id) + '">' + esc(L("امسح", "Delete")) + "</button></div>";
+      return "<tr><td>" + esc(r.title) + '<div class="small muted">' + esc(raw.expected || "") + '</div></td><td class="small">' + esc(r.owner || "-") + "</td><td>" + scoreCell + "</td><td>" + inStageBadge(r.stage) + "</td><td>" + acts + "</td></tr>";
+    }).join("") + "</tbody></table></div>" : '<div class="small muted" style="margin-top:10px">' + esc(L("مفيش أفكار مسجلة. سجّل فكرة وقيّمها بأثرها وجهدها.", "No ideas yet. Record one and score it on impact and effort.")) + "</div>";
+  const rate = function (id, label) {
+    const opts = [1, 2, 3, 4, 5].map(function (n) { return '<option value="' + n + '"' + (n === 3 ? " selected" : "") + ">" + n + "</option>"; }).join("");
+    return '<div class="field" style="width:110px"><label for="' + id + '">' + esc(label) + '</label><select class="input" id="' + id + '">' + opts + "</select></div>";
+  };
+  const add = '<div class="row" style="gap:8px;flex-wrap:wrap;align-items:flex-end;margin-top:12px">' +
+    '<div class="field" style="min-width:190px"><label for="inTitle">' + esc(L("الفكرة", "Idea")) + '</label><input class="input" id="inTitle"></div>' +
+    '<div class="field" style="min-width:180px"><label for="inExpected">' + esc(L("الأثر المتوقع", "Expected impact")) + '</label><input class="input" id="inExpected"></div>' +
+    '<div class="field" style="width:140px"><label for="inOwner">' + esc(L("المسؤول", "Owner")) + '</label><input class="input" id="inOwner"></div>' +
+    rate("inImpact", L("الأثر 1-5", "Impact 1-5")) + rate("inEffort", L("الجهد 1-5", "Effort 1-5")) +
+    rate("inFit", L("الملاءمة 1-5", "Fit 1-5")) + rate("inSpeed", L("السرعة 1-5", "Speed 1-5")) +
+    '<button class="btn btn-primary" data-act="in-add">' + esc(L("سجّل الفكرة", "Record the idea")) + "</button></div>" +
+    '<div class="small muted" style="margin-top:6px">' + esc(L("الجهد الأعلى بيقلل التقييم — الفكرة اللي محتاجة مجهود كبير أقل جاذبية من اللي بتوصل بنفس الأثر بمجهود أقل.", "A higher effort lowers the score - an idea that needs a big effort is less attractive than one that reaches the same impact with less.")) + "</div>";
+  return table + add;
+}
+function inExperimentsTab() {
+  const d = inData();
+  const now = Date.now();
+  /* a converted idea already became a project: it is not something to run an
+     experiment on again, and the picker must not offer it */
+  const ideas = d.ideas.filter(function (i) { const st = ILX.stage(i); return st !== "rejected" && st !== "converted"; });
+  const rows = d.experiments.length ? d.experiments.map(function (e) {
+    const st = ILX.experimentState(e, now);
+    const v = ILX.verdict(e);
+    const vBadge = v.verdict === "worked" ? '<span class="badge b-ok">' + esc(L("نجحت", "Worked")) + "</span>" : v.verdict === "failed" ? '<span class="badge b-warn">' + esc(L("فشلت", "Did not work")) + "</span>" : v.verdict === "flat" ? '<span class="badge b-muted">' + esc(L("مفيش فرق", "No change")) + "</span>" : '<span class="badge b-muted">' + esc(L("من غير نتيجة", "No result")) + "</span>";
+    const stateBadge = st.state === "overdue" ? '<span class="badge b-warn">' + esc(L("عدّى ميعادها", "Past its end")) + "</span>" : st.state === "running" ? '<span class="badge b-muted">' + esc(L("شغالة", "Running")) + "</span>" : '<span class="badge b-ok">' + esc(L("مقفولة", "Decided")) + "</span>";
+    return '<tr><td>' + esc(e.title || "") + '<div class="small muted">' + esc(e.metric || L("من غير مقياس", "no metric")) + '</div></td><td class="small">' + esc(e.end || "-") + "</td><td>" + stateBadge + "</td>" +
+      '<td class="row" style="gap:4px"><input class="input" style="width:74px" type="number" id="inBef_' + esc(e.id) + '" value="' + esc(e.before === undefined ? "" : String(e.before)) + '" placeholder="' + esc(L("قبل", "before")) + '"><input class="input" style="width:74px" type="number" id="inAft_' + esc(e.id) + '" value="' + esc(e.after === undefined ? "" : String(e.after)) + '" placeholder="' + esc(L("بعد", "after")) + '"></td>' +
+      '<td>' + vBadge + '<div class="small muted">' + esc(v.pct === null ? "" : (v.pct > 0 ? "+" : "") + v.pct + "%") + "</div></td>" +
+      '<td class="row" style="gap:6px"><button class="btn btn-sm btn-ghost" data-act="in-ex-save" data-id="' + esc(e.id) + '">' + esc(L("سجّل النتيجة", "Save the numbers")) + '</button><button class="btn btn-sm btn-ghost" data-act="in-ex-del" data-id="' + esc(e.id) + '">' + esc(L("امسح", "Delete")) + "</button></td></tr>";
+  }).join("") : "";
+  const table = d.experiments.length ? '<div class="table-wrap" style="margin-top:10px"><table class="tbl"><thead><tr><th>' + esc(L("التجربة", "Experiment")) + "</th><th>" + esc(L("لحد", "Until")) + "</th><th>" + esc(L("الوضع", "State")) + "</th><th>" + esc(L("قبل / بعد", "Before / after")) + "</th><th>" + esc(L("النتيجة", "Result")) + "</th><th></th></tr></thead><tbody>" + rows + "</tbody></table></div>" : '<div class="small muted" style="margin-top:10px">' + esc(L("مفيش تجارب مسجلة.", "No experiments recorded.")) + "</div>";
+  const opts = ideas.length ? ideas.map(function (i) { return '<option value="' + esc(i.id) + '">' + esc(i.title || i.id) + "</option>"; }).join("") : "";
+  const add = ideas.length ? '<div class="row" style="gap:8px;flex-wrap:wrap;align-items:flex-end;margin-top:12px">' +
+    '<div class="field" style="min-width:160px"><label for="inExIdea">' + esc(L("المبادرة", "Initiative")) + '</label><select class="input" id="inExIdea">' + opts + "</select></div>" +
+    '<div class="field" style="min-width:170px"><label for="inExTitle">' + esc(L("التجربة", "Experiment")) + '</label><input class="input" id="inExTitle"></div>' +
+    '<div class="field" style="min-width:150px"><label for="inExMetric">' + esc(L("المقياس", "Metric")) + '</label><input class="input" id="inExMetric"></div>' +
+    '<div class="field" style="width:150px"><label for="inExEnd">' + esc(L("لحد تاريخ", "Until")) + '</label><input class="input" id="inExEnd" type="date"></div>' +
+    '<label class="small" style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" id="inExLower"> ' + esc(L("الرقم الأقل أحسن", "Lower is better")) + "</label>" +
+    '<button class="btn btn-primary" data-act="in-ex-add">' + esc(L("ضيف تجربة", "Add the experiment")) + "</button></div>" +
+    '<div class="small muted" style="margin-top:6px">' + esc(L("النتيجة بتتقري في اتجاه المقياس: لو الرقم الأقل أحسن، النزول نجاح.", "The result is read in the metric's own direction: when lower is better, going down is a success.")) + "</div>"
+    : '<div class="small muted" style="margin-top:10px">' + esc(L("اعتمد فكرة الأول علشان تبدأ تجربة عليها.", "Approve an idea first so there is something to test.")) + "</div>";
+  return table + add;
+}
+function viewInnovation() {
+  const head = '<div class="page-head"><div><h1>' + esc(L("إدارة الابتكار", "Innovation management")) + '</h1><p class="sub">' + esc(L("أفكار بتتقييم بوزنك، ومبادرات بتتحول لتجارب بمقياس، والنتيجة بتتقري في اتجاهها.", "Ideas scored on your weights, initiatives that become experiments with a metric, and each result read in its own direction.")) + "</p></div></div>";
+  const tabs = '<div class="row" style="gap:6px;flex-wrap:wrap">' + inTabBtn("ideas", L("الأفكار والتقييم", "Ideas and scoring")) + inTabBtn("experiments", L("التجارب والنتائج", "Experiments and results")) + "</div>";
+  return head + inStats() + '<div style="margin-top:12px">' + inAttention() + "</div>" + tabs +
+    '<div class="card" style="margin-top:12px">' + (inTab() === "experiments" ? inExperimentsTab() : inIdeasTab()) + "</div>";
+}
+
+/* ------------------------------- the actions ------------------------------ */
+window.nxAct = (function (prev) {
+  return function (act, el) {
+    const A = String(act || "");
+    if (A.indexOf("in-") !== 0) return prev ? prev(act, el) : false;
+    const d = inData();
+    const val = function (id) { return ((document.getElementById(id) || {}).value || "").trim(); };
+    const numOf = function (id) { const n = Number(val(id)); return isFinite(n) ? n : null; };
+    const idOf = function () { return el.dataset.id; };
+    if (A === "in-tab") { UI.inTab = el.dataset.tab || "ideas"; renderPage(); return true; }
+    if (A === "in-add") {
+      if (!DB.allow("write")) return true;
+      const title = val("inTitle");
+      if (!title) { toast(L("اكتب الفكرة", "Type the idea"), "err"); return true; }
+      const rec = {
+        id: uid("idea"), title: title, expected: val("inExpected"), owner: val("inOwner"),
+        impact: numOf("inImpact"), effort: numOf("inEffort"), fit: numOf("inFit"), speed: numOf("inSpeed"),
+        stage: "captured", createdAt: new Date().toISOString()
+      };
+      d.ideas = d.ideas.concat([rec]);
+      DB.audit("innovation.idea", "innovation", rec.id, title);
+      DB.flush(); renderPage(); toast(L("الفكرة اتسجلت", "The idea is recorded"), "ok"); return true;
+    }
+    if (A === "in-stage") {
+      if (!DB.allow("write")) return true;
+      const stage = el.dataset.stage || "captured";
+      d.ideas = d.ideas.map(function (i) { return i.id === idOf() ? Object.assign({}, i, { stage: stage }) : i; });
+      DB.audit("innovation.stage", "innovation", idOf(), stage);
+      DB.flush(); renderPage(); return true;
+    }
+    if (A === "in-del") {
+      if (!DB.allow("delete")) return true;
+      d.ideas = d.ideas.filter(function (i) { return i.id !== idOf(); });
+      d.experiments = d.experiments.filter(function (e) { return String(e.ideaId) !== idOf(); });
+      DB.flush(); renderPage(); return true;
+    }
+    if (A === "in-convert") {
+      if (!DB.allow("write")) return true;
+      const idea = d.ideas.filter(function (i) { return i.id === idOf(); })[0];
+      if (!idea) return true;
+      const p = ILX.toProject(idea, ILX.CRITERIA);
+      if (!Array.isArray(DB.data.projects)) DB.data.projects = [];
+      const rec = {
+        id: uid("prj"), name: p.title, manager: p.owner,
+        start: new Date().toISOString().slice(0, 10), status: "planning",
+        ideaId: p.sourceIdeaId, ideaScore: p.score
+      };
+      DB.data.projects = DB.data.projects.concat([rec]);
+      d.ideas = d.ideas.map(function (i) { return i.id === idOf() ? Object.assign({}, i, { stage: "converted", projectId: rec.id }) : i; });
+      DB.audit("innovation.toProject", "innovation", idOf(), p.title);
+      DB.flush(); renderPage(); toast(L("الفكرة بقت مشروع في شاشة المشاريع", "The idea is now a project in the projects screen"), "ok"); return true;
+    }
+    if (A === "in-ex-add") {
+      if (!DB.allow("write")) return true;
+      const title = val("inExTitle");
+      const ideaId = val("inExIdea");
+      if (!title || !ideaId) { toast(L("اكتب اسم التجربة واختار المبادرة", "Type the experiment and pick the initiative"), "err"); return true; }
+      const rec = {
+        id: uid("ix"), ideaId: ideaId, title: title, metric: val("inExMetric"),
+        end: val("inExEnd"), lowerIsBetter: !!(document.getElementById("inExLower") || {}).checked,
+        startedAt: new Date().toISOString()
+      };
+      d.experiments = d.experiments.concat([rec]);
+      /* starting an experiment moves an idea forward, never back: an approved or
+         captured idea becomes one in an experiment, a converted one stays a project */
+      d.ideas = d.ideas.map(function (i) {
+        if (i.id !== ideaId) return i;
+        const st = ILX.stage(i);
+        return (st === "converted" || st === "rejected") ? i : Object.assign({}, i, { stage: "experiment" });
+      });
+      DB.audit("innovation.experiment", "innovation", rec.id, title);
+      DB.flush(); renderPage(); toast(L("التجربة اتسجلت", "The experiment is recorded"), "ok"); return true;
+    }
+    if (A === "in-ex-save") {
+      if (!DB.allow("write")) return true;
+      const before = numOf("inBef_" + idOf()), after = numOf("inAft_" + idOf());
+      d.experiments = d.experiments.map(function (e) {
+        if (e.id !== idOf()) return e;
+        const next = Object.assign({}, e);
+        if (before !== null) next.before = before;
+        if (after !== null) next.after = after;
+        return next;
+      });
+      const v = ILX.verdict(d.experiments.filter(function (e) { return e.id === idOf(); })[0]);
+      d.experiments = d.experiments.map(function (e) { return e.id === idOf() ? Object.assign({}, e, { verdict: v.verdict }) : e; });
+      DB.audit("innovation.result", "innovation", idOf(), v.verdict);
+      DB.flush(); renderPage(); return true;
+    }
+    if (A === "in-ex-del") {
+      if (!DB.allow("delete")) return true;
+      d.experiments = d.experiments.filter(function (e) { return e.id !== idOf(); });
+      DB.flush(); renderPage(); return true;
+    }
+    return prev ? prev(act, el) : false;
+  };
+})(window.nxAct);
+lters and search, and status changes straight from the table.",
   "note.finance": "Invoices, expenses and cash flow computed from your data. No real collection, tax or bank link: that needs a server and a payment provider.",
   "note.ledger": "A real double-entry ledger: trial balance, profit and loss and balance sheet computed from the invoices and expenses. An editable chart of accounts, tax and multi-currency need a server.", "note.hr": "Employees, departments, salaries and a payroll total, a daily attendance register counted in real working days (Friday and Saturday are the weekend), and leave requests with a pro-rata accrued balance. A payroll run with tax and insurance, and approvals between real users, need a server.",
   "note.inventory": "Items, stock levels, reorder points and economic order quantity, plus purchase orders built from the reorder list where receiving is what adds stock. Multi-warehouse, transfers and outside suppliers need a server.",
@@ -608,7 +794,6 @@ Object.assign(I18N.en, {
   "note.plans": "The five plans with their limits, the plan stored with your data, limits enforced on members, companies and modules, and a usage panel that reads your real consumption from your data (members, companies, modules, stored size) against the plan. Charging and invoices need a server.",
   "note.notifications": "Alerts are computed on your device from your data: overdue tasks, invoices, stock, projects at risk, leave approvals, appointments, high risks, and automation events and failures. You choose the kinds, the lowest priority and can mute any alert. Email or push delivery, scheduled analytics, model recommendations and a security audit log need a server.",
   "note.search": "One search over every record on your device: Arabic/English normalisation, a synonym table and prefix matching. Each hit names its source and whether your role may open it. Contracts, suppliers and reports are real records, added from the search screen, and they do appear. No server index and no meaning-based (embedding) search.",
-  "note.story": "Write, link, merge, branch, version, draw, attach images and audio, and export a story of components, all on this device. Files are size-limited. No audio recording or editing, no sharing between users: that needs a server.",
   "note.twin": "A monthly cash-flow model with its assumptions shown on screen. Not a market forecast, and built only on your local data.",
   "note.ai": "Four tools on the device: a question mapped to a real query on your data; a summary whose every line is a total with its source printed; an instruction turned into a task, an appointment, a note or a screen after you see it; and meeting notes split into decisions and action items by written rules, with weak points and improvement steps read off the same numbers. Not a language model: free chat and new wording need a server and an API key.",
     "kn.title": "Knowledge & documents", "kn.sub": "Text notes stored on your device, with tags and a link to a customer or project.",
