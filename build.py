@@ -241,10 +241,13 @@ def build_app():
     wfjs = bundle_js(["wfx.js", "app23.js"])
     minejs = bundle_js(["minex.js", "app24.js"])
     nlpjs = bundle_js(["nlpx.js", "app25.js"])
+    bijs = bundle_js(["app26.js"])
+    persjs = bundle_js(["app27.js"])
+    aijs = bundle_js(["app28.js"])
     _, cssh = write_asset("app.css", css)
     lazy = [("or", orjs), ("ledger", ledgerjs), ("hr", hrjs), ("cal", caljs), ("auto", autojs),
             ("risk", riskjs), ("intel", inteljs), ("twin", twinjs), ("continuity", contjs),
-            ("story", storyjs), ("team", teamjs), ("pcal", pcaljs), ("docs", docsjs), ("search", searchjs), ("notifications", notifjs), ("plans", plansjs), ("operations", opsjs), ("strategy", stratjs), ("learning", learnjs), ("holding", holdjs), ("workflow", wfjs), ("mining", minejs), ("nlp", nlpjs)]
+            ("story", storyjs), ("team", teamjs), ("pcal", pcaljs), ("docs", docsjs), ("search", searchjs), ("notifications", notifjs), ("plans", plansjs), ("operations", opsjs), ("strategy", stratjs), ("learning", learnjs), ("holding", holdjs), ("workflow", wfjs), ("mining", minejs), ("nlp", nlpjs), ("bi", bijs), ("personal", persjs), ("ai", aijs)]
     lazyh = {}
     for lname, ljs in lazy:
         _, lh = write_asset("app.%s.js" % lname, ljs)
