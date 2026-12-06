@@ -24,6 +24,8 @@ const OAX = require(path.join(root, "src/js/oax.js"));
 const PORTALX = require(path.join(root, "src/js/portalx.js"));
 const INTGX = require(path.join(root, "src/js/intgx.js"));
 const AWX = require(path.join(root, "src/js/awx.js"));
+const INDX = require(path.join(root, "src/js/indx.js"));
+const ESGX = require(path.join(root, "src/js/esgx.js"));
 
 let pass = 0, fail = 0;
 const failures = [];
@@ -2360,6 +2362,126 @@ const SX11 = require(path.join(root, "src/js/secx.js")).SECX;
   const empty = AWX.coordinate("", { data: {}, personal: {}, today: "2026-12-06" }, {});
   ok("Agent workforce: with no records at all every agent says it has nothing to read", empty.findings.length === 0 && empty.agents.every((a) => a.status === "nodata"), JSON.stringify(empty.agents.map((a) => a.status)));
   ok("Agent workforce: a month rolls back across the year boundary", AWX.monthBefore("2026-01") === "2025-12" && AWX.monthBefore("2026-12") === "2026-11");
+})();
+
+
+/* -------------------- module 9.16: industry intelligence -------------------- */
+(function () {
+  const indCtx = { today: "2026-12-06", data: {
+    invoices: [
+      { customer: "A", amount: 1000, status: "paid", due: "2026-11-01", issue: "2026-10-01" },
+      { customer: "A", amount: 500, status: "sent", due: "2026-12-20", issue: "2026-11-20" },
+      { customer: "B", amount: 500, status: "overdue", due: "2026-11-15", issue: "2026-10-15" }
+    ],
+    expenses: [{ amount: 400 }],
+    projects: [
+      { budget: 1000, spent: 400, end: "2026-12-31", status: "active" },
+      { budget: 1000, spent: 800, end: "2026-11-01", status: "active" }
+    ],
+    opsRuns: [{ quantity: 100, defectQty: 4, stageMin: [30, 30] }, { quantity: 50, defectQty: 1, stageMin: [15, 15] }],
+    inventory: [{ qty: 10, reorder: 12, demand: 365, cost: 5 }, { qty: 40, reorder: 10, demand: 730, cost: 2 }],
+    employees: [{ status: "active" }, { status: "active" }, { status: "leave" }],
+    tasks: [{ status: "todo" }, { status: "done" }, { status: "doing" }],
+    attendance: [{ status: "present", in: "08:50" }, { status: "late", in: "09:20" }, { status: "present", in: "08:55" }, { status: "late", in: "09:05" }],
+    appointments: [{ date: "2026-12-07" }, { date: "2026-12-20" }],
+    leads: [
+      { stage: "won", value: 300, source: "referral", probability: 100 },
+      { stage: "lost", value: 100, source: "web", probability: 0 },
+      { stage: "new", value: 200, source: "web", probability: 50 }
+    ],
+    purchases: [{ status: "open" }, { status: "received" }],
+    procedures: []
+  } };
+  const emptyCtx = { today: "2026-12-06", data: {} };
+  const val = (id, key, ctx) => {
+    const k = INDX.kpis(id, ctx || indCtx).filter((x) => x.key === key)[0];
+    return k ? k.value : undefined;
+  };
+
+  ok("Industry intelligence: the thirteen industries the specification names, each once", INDX.INDUSTRIES.length === 13 && INDX.INDUSTRIES.map((p) => p.id).sort().join(",") === "construction,consulting,education,finance,healthcare,hospitality,logistics,manufacturing,marketing,professional,realestate,software,trade");
+  ok("Industry intelligence: every pack has five computed indicators, one named gap, three procedures and six checks",
+    INDX.INDUSTRIES.every((p) => p.kpis.length >= 5 && p.gap && p.processes.length === 3 && p.checklist.length === 6),
+    JSON.stringify(INDX.stats()));
+  ok("Industry intelligence: every procedure is written in both languages, step for step", INDX.INDUSTRIES.every((p) => p.processes.every((pr) => pr.stepsEn && INDX.parseSteps(pr.stepsEn).length === INDX.parseSteps(pr.steps).length && INDX.parseSteps(pr.stepsEn).every((x) => x.targetMin > 0))));
+  ok("Industry intelligence: an install carries the English steps with the Arabic ones", INDX.plan("software", { procedures: [] }).procedures.every((p) => p.stepsTextEn && p.stepsText));
+  ok("Industry intelligence: every indicator in the library is used by at least one pack", Object.keys(INDX.METRICS).every((k) => INDX.INDUSTRIES.some((p) => p.kpis.indexOf(k) > -1)), Object.keys(INDX.METRICS).filter((k) => !INDX.INDUSTRIES.some((p) => p.kpis.indexOf(k) > -1)).join(","));
+  ok("Industry intelligence: the counts on the screen come from the packs themselves", INDX.stats().industries === 13 && INDX.stats().indicators === 80 && INDX.stats().processes === 39 && INDX.stats().checks === 78, JSON.stringify(INDX.stats()));
+  ok("Industry intelligence: every procedure parses into steps with a real standard time", INDX.INDUSTRIES.every((p) => p.processes.every((pr) => {
+    const st = INDX.parseSteps(pr.steps);
+    return st.length >= 4 && st.every((x) => x.name && x.targetMin > 0) && st.reduce((a, x) => a + x.targetMin, 0) > 0;
+  })));
+  ok("Industry intelligence: every indicator is a finite number or an honest null, on full records and on none", INDX.INDUSTRIES.every((p) => INDX.kpis(p.id, indCtx).every((k) => k.value === null || (typeof k.value === "number" && isFinite(k.value))) && INDX.kpis(p.id, emptyCtx).every((k) => k.value === null)));
+  ok("Industry intelligence: the gap indicator names the record that would close it instead of printing a zero", INDX.kpis("software", indCtx).filter((k) => k.gap)[0].needs.join(",") === "subscriptions" && INDX.kpis("manufacturing", indCtx).filter((k) => k.gap)[0].needs.join(",") === "machineLogs");
+
+  /* the arithmetic, against figures worked out by hand from the fixture */
+  ok("Industry intelligence: the margin is profit over what was actually collected", val("software", "margin") === 60);
+  ok("Industry intelligence: the collection rate is paid over invoiced", val("software", "collection") === 50);
+  ok("Industry intelligence: what is owed is the open invoices only, not the paid ones", val("realestate", "receivable") === 1000);
+  ok("Industry intelligence: overdue money counts only invoices past their due date", val("finance", "overdueAmount") === 500);
+  ok("Industry intelligence: the average invoice is the total over the count", val("consulting", "avgInvoice") === 666.67);
+  ok("Industry intelligence: the pipeline is weighted by each lead's own probability", val("marketing", "pipeline") === 100);
+  ok("Industry intelligence: the win rate counts only the deals that were decided", val("marketing", "winRate") === 50);
+  ok("Industry intelligence: the best source is the one that actually won money", val("marketing", "bestSource") === 300 && INDX.kpis("marketing", indCtx).filter((k) => k.key === "bestSource")[0].params.source === "referral");
+  ok("Industry intelligence: a project past its end date is not on schedule", val("construction", "projectOnTime") === 50);
+  ok("Industry intelligence: budget used is spend over budget across the projects", val("construction", "budgetUse") === 60);
+  ok("Industry intelligence: the defect rate comes from the runs' own units and defects", val("manufacturing", "defectRate") === 3.33);
+  ok("Industry intelligence: throughput is units over the hours the runs took", val("manufacturing", "throughput") === 100);
+  ok("Industry intelligence: stock cover is each item's own stock over its daily demand", val("trade", "stockCover") === 15);
+  ok("Industry intelligence: an item at its reorder point counts as low", val("trade", "belowReorder") === 1);
+  ok("Industry intelligence: stock value is quantity times cost", val("trade", "stockValue") === 130);
+  ok("Industry intelligence: attendance and lateness come from the register", val("education", "attendance") === 100 && val("healthcare", "lateShare") === 50);
+  ok("Industry intelligence: the load per person is open tasks over the team", val("consulting", "loadPerPerson") === 0.67);
+  ok("Industry intelligence: the largest customer's share is that customer over the total", val("finance", "topCustomerShare") === 75);
+  ok("Industry intelligence: a repeat customer is one with more than one invoice", val("professional", "repeatCustomers") === 50);
+  ok("Industry intelligence: the next seven days are counted from today, not the whole diary", val("healthcare", "next7") === 1);
+  ok("Industry intelligence: the receivable covers a number of days of the real monthly cost", val("finance", "cashCover") === 450);
+  ok("Industry intelligence: open purchase orders exclude the received ones", val("logistics", "openPO") === 1);
+
+  /* installing a pack writes its procedures once and never touches the records */
+  const before = JSON.stringify(indCtx.data);
+  const plan = INDX.plan("software", indCtx.data);
+  ok("Industry intelligence: installing a pack plans its three procedures", plan.ok && plan.procedures.length === 3 && plan.skipped === 0);
+  ok("Industry intelligence: planning writes nothing to the data", JSON.stringify(indCtx.data) === before);
+  const withProcs = { procedures: plan.procedures.map((p, i) => ({ id: "p" + i, name: p.name, stepsText: p.stepsText })) };
+  const again = INDX.plan("software", withProcs);
+  ok("Industry intelligence: a second install adds nothing and says so", again.procedures.length === 0 && again.skipped === 3);
+  ok("Industry intelligence: the planned procedures use the operations module's own step format", plan.procedures.every((p) => INDX.parseSteps(p.stepsText).length >= 5));
+  ok("Industry intelligence: the checklist starts unticked and follows the pack's own state", INDX.checklist("software", indCtx.data).every((c) => c.done === false) && INDX.checklist("software", { industry: { id: "software", done: { c0: 1 } } })[0].done === true && INDX.checklist("software", { industry: { id: "trade", done: { c0: 1 } } })[0].done === false);
+  ok("Industry intelligence: the installed pack is the one the dataset names, and nothing when it names none", INDX.current({}) === null && INDX.current({ industry: { id: "trade", at: "2026-12-06" } }).id === "trade" && INDX.current({ industry: { id: "nope" } }) === null);
+  ok("Industry intelligence: two industries lead with different indicators", INDX.byId.software.kpis.join(",") !== INDX.byId.manufacturing.kpis.join(",") && INDX.byId.finance.kpis.indexOf("topCustomerShare") > -1);
+})();
+
+
+/* -------------------- module 9.18: ESG and sustainability ------------------ */
+(function () {
+  const esgCtx = { today: "2026-12-06", data: { esgPeriods: [
+    { id: "e1", period: "2026-10", site: "A", electricityKwh: 1000, waterM3: 50, wasteKg: 200, recycledKg: 40, dieselL: 10, petrolL: 20, headcount: 10, trainingHours: 20, injuries: 1, leavers: 1, boardMeetings: 1, policiesApproved: 2, ethicsCases: 2, ethicsClosed: 1, audits: 1 },
+    { id: "e2", period: "2026-10", site: "B", electricityKwh: 500, waterM3: 10, wasteKg: 100, recycledKg: 10, headcount: 5 },
+    { id: "e3", period: "2026-11", site: "A", electricityKwh: 1200, waterM3: 60, wasteKg: 300, recycledKg: 60, headcount: 10, trainingHours: 5, injuries: 0, leavers: 0, boardMeetings: 0, policiesApproved: 0, ethicsCases: 1, ethicsClosed: 1, audits: 0 }
+  ], esgTargets: { electricityKwh: 1100, wasteKg: 250, recycledShare: 50 } } };
+  const esgEmpty = { today: "2026-12-06", data: {} };
+  const nov = ESGX.report(esgCtx, "2026-11");
+  const oct = ESGX.report(esgCtx, "2026-10");
+  const codes = (r) => r.findings.map((f) => f.code).join(",");
+
+  ok("ESG: the periods are read from the records and sorted", ESGX.periods(ESGX.rows(esgCtx)).join(",") === "2026-10,2026-11");
+  ok("ESG: a month rolls back across the year boundary", ESGX.previous("2026-01") === "2025-12" && ESGX.previous("2026-11") === "2026-10");
+  ok("ESG: the totals add every site in the period together", oct.totals.electricityKwh === 1500 && oct.totals.sites === 2 && nov.totals.sites === 1, JSON.stringify(oct.totals));
+  ok("ESG: carbon is each source times its published factor", nov.co2.parts.electricity === 540 && nov.co2.parts.water === 20.4 && nov.co2.total === 560.4, JSON.stringify(nov.co2));
+  ok("ESG: carbon per person is null when nobody recorded a headcount, never a zero", nov.co2.perPerson === 56.04 && ESGX.co2([{ period: "2026-11", electricityKwh: 100 }]).perPerson === null);
+  ok("ESG: the recycled share is what was recycled of what was thrown away", nov.recycledShare === 20 && oct.recycledShare === 16.67, String(oct.recycledShare));
+  ok("ESG: the change is measured against the month before", nov.change.electricityKwh === -20 && nov.change.wasteKg === 0, JSON.stringify(nov.change));
+  ok("ESG: a target below the actual reads as over, and a missing target says so", nov.targets[0].state === "over" && nov.targets[0].gap === 100 && nov.targets[1].state === "notarget", JSON.stringify(nov.targets));
+  ok("ESG: the recycling target is read the other way round, higher is better", nov.targets[3].state === "over" && nov.targets[3].gap === 30, JSON.stringify(nov.targets[3]));
+  ok("ESG: the social indicators come from the headcount and the recorded hours", nov.social.trainingPerPerson === 0.5 && nov.social.injuryRate === 0 && oct.social.injuryRate === 6.67, JSON.stringify(nov.social));
+  ok("ESG: governance counts the open ethics cases rather than the closed ones", nov.governance.openCases === 0 && oct.governance.openCases === 1);
+  ok("ESG: what the records flag is named with its figure", codes(nov) === "lowRecycling,lowTraining,noPolicies,noBoard", codes(nov));
+  ok("ESG: an injury, an open case and rising energy are flagged where they happen", codes(oct).indexOf("injuries") > -1 && codes(oct).indexOf("openEthics") > -1, codes(oct));
+  ok("ESG: the report with no period given takes the newest one", ESGX.report(esgCtx, "").period === "2026-11");
+  ok("ESG: the trend is the last periods in order, from the records", ESGX.trend(esgCtx, 6).map((x) => x.period).join(",") === "2026-10,2026-11" && ESGX.trend(esgCtx, 1).length === 1);
+  ok("ESG: with no records at all the report says so instead of printing zeros", ESGX.report(esgEmpty, "").findings[0].code === "noRecords" && ESGX.report(esgEmpty, "").co2.perPerson === null && ESGX.recycledShare([]) === null);
+  ok("ESG: a period with no headcount leaves the per-person figures out and says why", ESGX.intensity([{ period: "2026-11", electricityKwh: 100 }]).perPerson === null && ESGX.intensity([{ period: "2026-11", electricityKwh: 100 }]).reason === "headcount");
+  ok("ESG: the emission factors are stated with the numbers the screen prints", ESGX.FACTORS.electricityKwh === 0.45 && ESGX.FACTORS.dieselL === 2.68 && ESGX.stats().targets === 4);
 })();
 
 (function () {
