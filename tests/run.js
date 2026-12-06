@@ -17,6 +17,7 @@ const vm = require("vm");
 const root = path.resolve(__dirname, "..");
 const OR = require(path.join(root, "src/js/or.js"));
 const Ledger = require(path.join(root, "src/js/ledger.js"));
+const AIOR = require(path.join(root, "src/js/aiox.js"));
 
 let pass = 0, fail = 0;
 const failures = [];
@@ -1906,6 +1907,75 @@ const SX11 = require(path.join(root, "src/js/secx.js")).SECX;
   ok("Innovation: what needs attention leads with the late experiment and names the idea with no experiment", attn[0].kind === "experiment-overdue" && attn.filter((r) => r.kind === "idea-no-experiment").length === 1 && attn.filter((r) => r.kind === "idea-waiting").length === 1, attn.map((r) => r.kind).join(" "));
   const pj = IX.toProject({ id: "i9", title: "فكرة قوية", expected: "توفير", owner: "سارة", impact: 5, effort: 1, fit: 5, speed: 5 });
   ok("Innovation: an approved idea becomes a project record that carries its own source and score", pj.title === "فكرة قوية" && pj.sourceIdeaId === "i9" && pj.priority === "high" && pj.score !== null);
+})();
+
+(function () {
+  /* --------------------- module 6.16: AI + operations research ------------- */
+  const AR_TEXT = "شركة توزيع عندها مخازن وعملاء. المخزون: 140, 180, 120. الطلب: 120, 160, 140. تكلفة الشحن للوحدة: 9, 12, 7 / 8, 6, 11 / 13, 10, 5. مدة التوريد بالأيام: 2, 1, 3 / 1, 2, 1 / 3, 2, 1. لازم التسليم خلال 2 يوم.";
+  const p = AIOR.parse(AR_TEXT);
+  ok("AIOR: the Arabic statement is read into stock, demand, cost, lead time and the deadline",
+    p.ok === true && JSON.stringify(p.supply) === "[140,180,120]" && JSON.stringify(p.demand) === "[120,160,140]" &&
+    JSON.stringify(p.cost) === "[[9,12,7],[8,6,11],[13,10,5]]" && JSON.stringify(p.lead) === "[[2,1,3],[1,2,1],[3,2,1]]" && p.deadline === 2,
+    JSON.stringify({ ok: p.ok, reason: p.reason }));
+  const ar2 = AIOR.parse("المخزون: ١٤٠, ١٨٠, ١٢٠. الطلب: ١٢٠, ١٦٠, ١٤٠. التكلفة: ٩, ١٢, ٧ / ٨, ٦, ١١ / ١٣, ١٠, ٥.");
+  ok("AIOR: figures typed in Arabic-Indic digits are the same figures",
+    ar2.ok === true && JSON.stringify(ar2.supply) === "[140,180,120]" && JSON.stringify(ar2.cost[2]) === "[13,10,5]");
+  const th = AIOR.parse("Stock: 1,200, 800. Demand: 900, 1,100. Cost: 1, 2 / 3, 4.");
+  ok("AIOR: a thousands separator is read as one figure, not two", th.ok === true && JSON.stringify(th.supply) === "[1200,800]" && JSON.stringify(th.demand) === "[900,1100]", JSON.stringify(th.supply));
+  const junk = AIOR.parse("ابني لي تطبيق موبايل حلو");
+  ok("AIOR: text outside the grammar is refused, and no figure is invented from it",
+    junk.ok === false && junk.reason === "no_shape" && junk.supply === null && junk.cost === null, junk.reason);
+  const counts = AIOR.parse("عندنا 3 مخازن و4 عملاء وتكلفة الشحن 5 ريال");
+  ok("AIOR: a count of warehouses is not a stock list", counts.ok === false && counts.reason === "no_lists", counts.reason);
+  const mismatch = AIOR.parse("Stock: 10, 20, 30. Demand: 10, 20. Cost: 1, 2 / 3, 4.");
+  ok("AIOR: a cost matrix that does not match the list sizes is refused instead of guessed",
+    mismatch.ok === false && mismatch.reason === "dimension_mismatch", mismatch.reason);
+
+  /* a 2x2 instance whose optimum is checked by enumerating every plan */
+  const p2 = AIOR.parse("Distribution. Stock: 10, 10. Demand: 10, 10. Cost: 1, 2 / 2, 100.");
+  const s2 = AIOR.solve(p2);
+  const cost = [[1, 2], [2, 100]];
+  let brute = Infinity;
+  for (let a = 0; a <= 10; a++) {
+    const b = 10 - a; // source 0 ships a to dest 0 and b to dest 1
+    const c = 10 - a; // dest 0 still needs 10-a from source 1
+    const d = 10 - b; // dest 1 still needs 10-b from source 1
+    if (c < 0 || d < 0 || c + d > 10) continue;
+    brute = Math.min(brute, a * cost[0][0] + b * cost[0][1] + c * cost[1][0] + d * cost[1][1]);
+  }
+  ok("AIOR: the solver's cost equals the best plan found by enumerating every plan", s2.status === "optimal" && close(s2.cost, brute), s2.cost + " vs " + brute);
+  ok("AIOR: the comparison is against a computed hand-built plan, not an assumed saving",
+    s2.baseline === 1010 && s2.savings === 970, JSON.stringify({ baseline: s2.baseline, savings: s2.savings }));
+
+  /* the deadline is a real constraint: it removes lanes, it does not discount them */
+  const s1 = AIOR.solve(p);
+  const lead = p.lead;
+  const usesBlocked = s1.lanes.some((l) => lead[l.i][l.j] > p.deadline);
+  ok("AIOR: the deadline removes every lane longer than it, and the plan uses none of them",
+    s1.status === "optimal" && s1.pruned === 2 && usesBlocked === false, JSON.stringify({ pruned: s1.pruned, lanes: s1.lanes.length }));
+  const sumLanes = s1.lanes.reduce((a, l) => a + l.cost, 0);
+  const ship = [0, 0, 0];
+  const got = [0, 0, 0];
+  s1.lanes.forEach((l) => { ship[l.i] += l.qty; got[l.j] += l.qty; });
+  ok("AIOR: every source ships no more than its stock and every destination receives its demand",
+    ship.every((x, i) => x <= p.supply[i] + 1e-9) && got.every((x, j) => Math.abs(x - p.demand[j]) < 1e-9));
+  ok("AIOR: the reported cost is the sum of the lanes it reports", close(s1.cost, sumLanes), s1.cost + " vs " + sumLanes);
+  ok("AIOR: the constrained plan is never cheaper than the unconstrained one, and never dearer than the hand-built one",
+    s1.cost >= AIOR.solve(Object.assign({}, p, { deadline: null })).cost - 1e-9 && s1.cost <= s1.baseline + 1e-9, JSON.stringify({ cost: s1.cost, baseline: s1.baseline }));
+
+  const over = AIOR.solve(AIOR.parse("Stock: 5, 5. Demand: 10, 10. Cost: 1, 1 / 1, 1."));
+  ok("AIOR: demand above stock is infeasible, and it says which figures it compared",
+    over.status === "infeasible" && over.reason === "demand_over_supply" && over.supply === 10 && over.demand === 20, JSON.stringify(over));
+  const blocked = AIOR.solve(AIOR.parse("Stock: 10, 10. Demand: 10, 10. Cost: 1, 1 / 1, 1. Lead time in days: 1, 5 / 1, 5. Delivery within 2 days."));
+  ok("AIOR: a deadline that cuts every lane into a destination is reported, not patched",
+    blocked.status === "infeasible" && blocked.reason === "deadline_blocks_destination" && JSON.stringify(blocked.blocked) === "[1]", JSON.stringify(blocked));
+  const flow = AIOR.solve(AIOR.parse("Stock: 5, 15. Demand: 10, 10. Cost: 1, 1 / 1, 1. Lead time in days: 1, 1 / 1, 5. Delivery within 2 days."));
+  ok("AIOR: a deadline that leaves a lane open but cannot cover demand is infeasible with its reason",
+    flow.status === "infeasible" && flow.reason === "deadline_blocks_flow", JSON.stringify(flow));
+
+  const pl = AIOR.plan(p, s1);
+  ok("AIOR: the decision becomes one task per lane, and the project budget is the computed cost",
+    pl && pl.lanes.length === s1.lanes.length && pl.project.budget === s1.cost && pl.lanes[0].from === 1 && pl.lanes[0].qty === s1.lanes[0].qty);
 })();
 
 (function () {
