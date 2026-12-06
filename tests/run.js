@@ -1702,6 +1702,42 @@ const SX11 = require(path.join(root, "src/js/secx.js")).SECX;
   ok("Contracts: an empty contract body yields no clauses instead of inventing them", KX.clauses("").length === 0 && KX.clauses("   ").length === 0);
 })();
 
+/* --------------------------- procurement engine --------------------------- */
+(function () {
+  const PX = require(path.join(root, "src/js/prx.js"));
+  const cmp = PX.compare([
+    { id: "a", supplier: "A", unit: 10, qty: 100, leadDays: 6 },
+    { id: "b", supplier: "B", unit: 9, qty: 100, freight: 200, leadDays: 3 }
+  ]);
+  ok("Procurement: the cheaper unit price that lands higher loses on landed cost", cmp.best.supplier === "A" && cmp.best.total === 1000 && cmp.next.total === 1100, cmp.best.total + "/" + cmp.next.total);
+  ok("Procurement: the gap to the next quote is given in money and percent", cmp.gapMoney === 100 && cmp.gapPct === 9.1, cmp.gapMoney + " " + cmp.gapPct);
+  ok("Procurement: the fastest quote is named separately from the cheapest", cmp.fastest.supplier === "B");
+  ok("Procurement: discount and tax are applied on the net, not the gross", PX.landed({ unit: 100, qty: 10, discPct: 10, taxPct: 14, freight: 50 }).total === 1076);
+  ok("Procurement: one quote is flagged as not a comparison", PX.compare([{ supplier: "A", unit: 5, qty: 2 }]).problem === "one" && PX.compare([]).problem === "empty");
+  const st = PX.orderState({ qty: 10, received: 4, due: "2026-12-01" }, "2026-12-06");
+  ok("Procurement: an order past its date with quantity outstanding is late and names the rest", st.state === "late" && st.outstanding === 6, JSON.stringify(st));
+  ok("Procurement: an order that arrived in full is complete even after its date", PX.orderState({ qty: 5, received: 5, due: "2026-12-01" }, "2026-12-06").state === "complete");
+  ok("Procurement: nothing received is open, not partial", PX.orderState({ qty: 5, received: 0, due: "2026-12-20" }, "2026-12-06").state === "open");
+  const sp = PX.spend([{ supplier: "A", value: 800, category: "x" }, { supplier: "B", value: 200, category: "y" }]);
+  ok("Procurement: one supplier carrying most of the spend shows in the concentration index", sp.hhi === 6800 && sp.top[0].pct === 80, sp.hhi + " " + sp.top[0].pct);
+  const none = PX.scoreSupplier("Z", [], []);
+  ok("Procurement: a supplier with no history is unscored rather than zero", none.scored === false && none.score === null);
+  const scored = PX.scoreSupplier("A", [{ quotes: [{ supplier: "A", unit: 10, qty: 10 }, { supplier: "B", unit: 12, qty: 10 }] }], [{ supplier: "A", qty: 10, received: 10, due: "2026-12-01", done: "2026-11-30" }]);
+  ok("Procurement: a supplier is scored on its own price, on-time rate and completeness", scored.scored === true && scored.priceIndex === 100 && scored.onTimeRate === 100 && scored.score >= 80, JSON.stringify(scored));
+  const rk = PX.risks([{ name: "A", email: "" }, { name: "B", email: "b@x.com" }],
+    [{ supplier: "A", value: 900, category: "x", qty: 1, received: 0, due: "2026-01-01" }, { supplier: "B", value: 100, category: "y", qty: 1, received: 1, due: "2026-12-01" }], [], "2026-12-06");
+  ok("Procurement: risks are named with their figure - concentration, late order, supplier with no contact", rk.some((r) => r.k === "concentration") && rk.some((r) => r.k === "late") && rk.some((r) => r.k === "nocontact"), JSON.stringify(rk.map((r) => r.k)));
+})();
+
+/* ------------------------- owner names on screen -------------------------- */
+(function () {
+  const PX = require(path.join(root, "src/js/plx.js"));
+  const members = [{ id: "m1", name: "Sara", email: "sara@corp.example" }];
+  ok("Plan: an owner stored as a member email shows the person's name", PX.ownerName("sara@corp.example", members) === "Sara" && PX.ownerName("SARA@corp.example", members) === "Sara");
+  ok("Plan: an owner stored as a member id shows the name too", PX.ownerName("m1", members) === "Sara" && PX.ownerName("Sara", members) === "Sara");
+  ok("Plan: an owner the member list does not know stays as recorded instead of going blank", PX.ownerName("ghost@x.example", members) === "ghost@x.example" && PX.ownerName("", members) === "" && PX.ownerName("  ", null) === "");
+})();
+
 /* --------------------------- planning engine ------------------------------ */
 (function () {
   const PX = require(path.join(root, "src/js/plx.js"));
