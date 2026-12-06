@@ -62,7 +62,9 @@ const PLX = (function () {
     const start = o.start ? new Date(o.start).toISOString() : new Date().toISOString();
     const days = Math.max(1, Math.min(14, Math.round(num(o.days, DEFAULT_DAYS))));
     const cap = num(o.capacityPerDay, DEFAULT_CAP) || DEFAULT_CAP;
-    const members = (Array.isArray(o.members) && o.members.length ? o.members : [{ id: "", name: "" }]).map(function (m) {
+    /* no members means nobody to put the work on: every task is then named as having
+       no owner instead of being quietly piled on an unnamed bucket */
+    const members = (Array.isArray(o.members) ? o.members : []).map(function (m) {
       return { id: txt(m.id || m.name), name: txt(m.name || m.id) };
     });
     const grid = {};
@@ -127,7 +129,7 @@ const PLX = (function () {
         tasks: ranked.length, placedCount: placed.length, unscheduledCount: unscheduled.length,
         plannedHours: Math.round(planned * 100) / 100,
         capacityHours: Math.round(cap * days * members.length * 100) / 100,
-        fill: Math.round((planned / (cap * days * members.length)) * 100)
+        fill: members.length ? Math.round((planned / (cap * days * members.length)) * 100) : 0
       }
     };
   }
