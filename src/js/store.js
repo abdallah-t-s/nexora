@@ -438,7 +438,7 @@ const Store = {
   /* Every collection a view may write to must exist, even in an old saved document. */
   _ensure() {
     ["customers", "leads", "projects", "tasks", "invoices", "expenses", "employees", "inventory", "notes",
-      "purchases", "attendance", "leaves", "appointments", "notifications", "automations", "autoLog", "workflows", "wfRuns", "evlog", "risks", "scenarios", "stories", "members", "procedures", "opsRuns", "objectives", "kpis", "initiatives", "audit", "approvals", "intKeys"].forEach((k) => { if (!Array.isArray(this.data[k])) this.data[k] = []; });
+      "purchases", "attendance", "leaves", "appointments", "notifications", "automations", "autoLog", "workflows", "wfRuns", "evlog", "risks", "scenarios", "stories", "members", "procedures", "opsRuns", "objectives", "kpis", "initiatives", "audit", "approvals", "intKeys", "esgPeriods"].forEach((k) => { if (!Array.isArray(this.data[k])) this.data[k] = []; });
     /* A store created before the HR register existed has employees but no attendance.
        Fill the starter register once, from the same generator the first-run seed uses. */
     if (!this.data.stratPlan || typeof this.data.stratPlan !== "object" || Array.isArray(this.data.stratPlan)) this.data.stratPlan = {};
