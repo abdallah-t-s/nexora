@@ -221,14 +221,14 @@ const SCHEMAS = {
 const NAV = [
   { group: "nav.group.business", items: [
     { id: "dashboard", icon: "grid" }, { id: "search", icon: "search" }, { id: "notifications", icon: "bell" }, { id: "crm", icon: "users" }, { id: "projects", icon: "folder" },
-    { id: "tasks", icon: "check" }, { id: "calendar", icon: "clock" }, { id: "knowledge", icon: "book" }, { id: "docs", icon: "folder" }, { id: "finance", icon: "wallet" }, { id: "ledger", icon: "wallet" }, { id: "hr", icon: "briefcase" },
+    { id: "tasks", icon: "check" }, { id: "collab", icon: "users" }, { id: "calendar", icon: "clock" }, { id: "knowledge", icon: "book" }, { id: "docs", icon: "folder" }, { id: "finance", icon: "wallet" }, { id: "ledger", icon: "wallet" }, { id: "hr", icon: "briefcase" },
     { id: "inventory", icon: "box" }, { id: "operations", icon: "zap" }
   ] },
   { group: "nav.group.intel", items: [
-    { id: "bi", icon: "bars" }, { id: "twin", icon: "cube" }, { id: "or", icon: "sigma" }, { id: "nlp", icon: "trend" }, { id: "ai", icon: "sparkles" }, { id: "intel", icon: "users" }, { id: "risk", icon: "shield" }, { id: "strategy", icon: "bars" }, { id: "mining", icon: "activity" }, { id: "automation", icon: "zap" }, { id: "workflow", icon: "layers" }
+    { id: "bi", icon: "bars" }, { id: "twin", icon: "cube" }, { id: "or", icon: "sigma" }, { id: "nlp", icon: "trend" }, { id: "ai", icon: "sparkles" }, { id: "intel", icon: "users" }, { id: "risk", icon: "shield" }, { id: "strategy", icon: "bars" }, { id: "mining", icon: "activity" }, { id: "automation", icon: "zap" }, { id: "workflow", icon: "layers" }, { id: "events", icon: "globe" }
   ] },
   { group: "nav.group.personal", items: [{ id: "personal", icon: "heart" }, { id: "pcal", icon: "calendar" }, { id: "learning", icon: "book" }, { id: "story", icon: "sparkles" }] },
-  { group: "nav.group.system", items: [{ id: "plans", icon: "wallet" }, { id: "continuity", icon: "shield" }, { id: "companies", icon: "briefcase" }, { id: "holding", icon: "layers" }, { id: "team", icon: "users" }, { id: "settings", icon: "settings" }] }
+  { group: "nav.group.system", items: [{ id: "plans", icon: "wallet" }, { id: "continuity", icon: "shield" }, { id: "companies", icon: "briefcase" }, { id: "holding", icon: "layers" }, { id: "team", icon: "users" }, { id: "api", icon: "layers" }, { id: "security", icon: "shield" }, { id: "settings", icon: "settings" }] }
 ];
 
 function route() {
@@ -244,7 +244,7 @@ const MODULE_STATE = {
   personal: "complete", settings: "complete", calendar: "limited", knowledge: "limited",
   projects: "limited", finance: "limited", hr: "limited", inventory: "limited",
   ai: "limited", automation: "limited", risk: "complete", intel: "complete", bi: "complete", twin: "complete"
-, ledger: "limited", search: "complete", notifications: "limited", plans: "complete", continuity: "complete", story: "limited", team: "complete", pcal: "complete", docs: "complete", companies: "complete", holding: "complete", operations: "complete", strategy: "complete", learning: "complete", workflow: "complete", mining: "complete", nlp: "complete" };
+, ledger: "limited", search: "complete", notifications: "limited", plans: "complete", continuity: "complete", story: "limited", team: "complete", pcal: "complete", docs: "complete", companies: "complete", holding: "complete", operations: "complete", strategy: "complete", learning: "complete", workflow: "complete", mining: "complete", nlp: "complete", security: "complete", api: "complete", events: "limited", collab: "complete" };
 function moduleNote(name) {
   if (!nxStarted()) return "";
   const st = MODULE_STATE[name];
