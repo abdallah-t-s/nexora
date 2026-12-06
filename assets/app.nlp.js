@@ -70,6 +70,106 @@ const NLPX = {
     return { x: x, f: problem.f(x), violation: v, gradNorm: this.norm(gEnd), iterations: iterations, status: status };
   },
 
+  compile(src) {
+    const s = String(src == null ? "" : src).toLowerCase().replace(/\s+/g, "");
+    if (!s) return { ok: false, error: "empty" };
+    let i = 0;
+    const vars = {};
+    const peek = () => s[i];
+    const FUNCS = { sqrt: Math.sqrt, exp: Math.exp, log: Math.log, abs: Math.abs, sin: Math.sin, cos: Math.cos };
+    function num() {
+      const m = /^\d*\.?\d+(e[+-]?\d+)?/.exec(s.slice(i));
+      if (!m) return null;
+      i += m[0].length; return parseFloat(m[0]);
+    }
+    function ident() { const m = /^[a-z][a-z0-9]*/.exec(s.slice(i)); if (!m) return null; i += m[0].length; return m[0]; }
+    function primary() {
+      if (peek() === "(") { i++; const e = expr(); if (peek() !== ")") throw "paren"; i++; return e; }
+      const n0 = num();
+      if (n0 !== null) return () => n0;
+      const id = ident();
+      if (!id) throw "token";
+      if (FUNCS[id] || id === "min" || id === "max") {
+        if (peek() !== "(") throw "paren";
+        i++;
+        const args = [expr()];
+        while (peek() === ",") { i++; args.push(expr()); }
+        if (peek() !== ")") throw "paren";
+        i++;
+        if (id === "min") return (x) => Math.min.apply(null, args.map((a) => a(x)));
+        if (id === "max") return (x) => Math.max.apply(null, args.map((a) => a(x)));
+        const f = FUNCS[id];
+        if (args.length !== 1) throw "arity";
+        return (x) => f(args[0](x));
+      }
+      const m = /^x([1-8])$/.exec(id);
+      if (!m) throw "name:" + id;
+      const k = Number(m[1]) - 1;
+      vars[k] = true;
+      return (x) => x[k];
+    }
+    function unary() {
+      if (peek() === "-") { i++; const a = unary(); return (x) => -a(x); }
+      if (peek() === "+") { i++; return unary(); }
+      return power();
+    }
+    function power() {
+      const base = primary();
+      if (peek() === "^") { i++; const e = unary(); return (x) => Math.pow(base(x), e(x)); }
+      return base;
+    }
+    function term() {
+      let a = unary();
+      for (;;) {
+        const c = peek();
+        if (c === "*") { i++; const b = unary(); const q = a; a = (x) => q(x) * b(x); }
+        else if (c === "/") { i++; const b = unary(); const q = a; a = (x) => q(x) / b(x); }
+        else return a;
+      }
+    }
+    function expr() {
+      let a = term();
+      for (;;) {
+        const c = peek();
+        if (c === "+") { i++; const b = term(); const q = a; a = (x) => q(x) + b(x); }
+        else if (c === "-") { i++; const b = term(); const q = a; a = (x) => q(x) - b(x); }
+        else return a;
+      }
+    }
+    try {
+      const fn = expr();
+      if (i < s.length) return { ok: false, error: "at:" + s.slice(i, i + 6) };
+      const used = Object.keys(vars).map(Number);
+      if (!used.length) return { ok: false, error: "novar" };
+      return { ok: true, fn: fn, n: Math.max.apply(null, used) + 1 };
+    } catch (e) {
+      return { ok: false, error: String(e).slice(0, 14) };
+    }
+  },
+  custom(spec) {
+    const sp = spec || {};
+    const c = this.compile(sp.expr);
+    if (!c.ok) return { ok: false, error: c.error };
+    const n = Math.max(c.n, Math.min(6, Number(sp.n) || c.n));
+    const loV = isFinite(Number(sp.lo)) ? Number(sp.lo) : 0;
+    const hiV = isFinite(Number(sp.hi)) ? Number(sp.hi) : 100;
+    const lo = [], hi = [];
+    for (let k = 0; k < n; k++) { lo.push(loV); hi.push(hiV > loV ? hiV : loV + 1); }
+    const f = (x) => { const v = c.fn(x); return isFinite(v) ? v : 1e12; };
+    const g = [];
+    const cap = Number(sp.cap);
+    if (isFinite(cap) && cap > 0) g.push((x) => x.reduce((a, b) => a + b, 0) - cap);
+    return { ok: true, n: n, lo: lo, hi: hi, problem: { f: f, g: g, lo: lo, hi: hi } };
+  },
+  solveCustom(spec) {
+    const m = this.custom(spec);
+    if (!m.ok) return { ok: false, error: m.error };
+    const x0 = [];
+    for (let k = 0; k < m.n; k++) x0.push((m.lo[k] + m.hi[k]) / 2);
+    const r = this.solve(m.problem, x0, {});
+    return { ok: true, n: m.n, x: r.x, f: r.f, violation: r.violation, gradNorm: r.gradNorm, iterations: r.iterations, status: r.status };
+  },
+
   price(a, b, cap) {
     const problem = {
       f: (x) => -x[0] * Math.max(0, a - b * x[0]),
@@ -157,9 +257,15 @@ const NL_T = {
   portSub: ["التباين المشترك بين الأصول (مصفوفة ٣×٣)، والناتج أوزان بتجمع ١ ومفيش وزن سالب.", "The covariance between three assets; the result is weights that add to 1 with no negative position."],
   varL: ["التباين", "Variance"], covL: ["التباين المشترك", "Covariance"], weightsL: ["الأوزان", "Weights"], riskL: ["المخاطرة", "Risk"], kktL: ["تحقق كي كي تي", "KKT check"],
   solveL: ["احسب", "Solve"],
+  custL: ["موديل بتاعك", "Your own model"],
+  custSub: ["اكتب دالة الهدف بمتغيرات x1 لحد x8، والعمليات + - * / ^ والأقواس، ودوال sqrt وexp وlog وabs وmin وmax. المحرك بيقلل الدالة، فلو عايز تعظّمها حط سالب قدامها. وفيه سقف اختياري لمجموع المتغيرات.", "Write the objective with the variables x1 to x8, using + - * / ^ and parentheses, and sqrt, exp, log, abs, min and max. The engine minimises it, so put a minus in front to maximise. An optional ceiling on the sum of the variables is applied when you set one."],
+  exprL: ["دالة الهدف", "Objective"], nL: ["عدد المتغيرات", "Variables"], loL: ["أقل قيمة", "Lowest"], hiL: ["أعلى قيمة", "Highest"],
+  capSumL: ["سقف مجموع المتغيرات (اختياري)", "Ceiling on the sum (optional)"],
+  badExpr: ["المعادلة مش مفهومة", "That expression could not be read"], noVarL: ["لازم متغير واحد على الأقل زي x1", "Use at least one variable such as x1"],
+  custOut: ["قيمة الدالة", "Objective value"], xOut: ["قيم المتغيرات", "Variable values"],
   statusL: ["حالة المحرك", "Solver status"], st_converged: ["وصل للحل", "Converged"], st_max: ["وقف عند حد التكرارات", "Stopped at the iteration limit"], st_stalled: ["وقف قبل الحل", "Stalled before the solution"], st_nf: ["أرقام غير منتهية", "Not finite"],
   iterL: ["تكرارات", "Iterations"], violL: ["أقصى انحراف في المساقيد", "Worst constraint violation"], gradL: ["طول التدرّج", "Gradient norm"],
-  ceiling: ["الحد الحقيقي: المحرك محلي بيحل مسائل صغيرة بعدد متغيرات قليل، والتدرّج رقمي. المسائل الكبيرة أو اللي محتاجة دقة أعلى محتاجة مكتبة عددية أو خدمة على سيرفر، وده مش مبني هنا.", "The real ceiling: the engine is local and solves small problems with few variables, with a numerical gradient. Large problems or ones that need higher precision need a numerical library or a service on a server, and that is not built here."]
+  ceiling: ["الحد الحقيقي: المحرك محلي بيحل مسائل صغيرة بعدد متغيرات قليل (لحد ٦ متغيرات في الموديل بتاعك)، والتدرّج رقمي، والمساقيد اللي بيدعمها صندوق قيم وسقف على المجموع. المسائل الكبيرة أو اللي محتاجة دقة أعلى أو مساقيد عامة محتاجة مكتبة عددية أو خدمة على سيرفر، وده مش مبني هنا.", "The real ceiling: the engine is local and solves small problems with few variables (up to 6 in your own model), with a numerical gradient, and the constraints it takes are a box and a ceiling on the sum. Large problems, higher precision or general constraints need a numerical library or a service on a server, and that is not built here."]
 };
 function nl(k) { const v = NL_T[k]; return v ? (APP.lang === "ar" ? v[0] : v[1]) : k; }
 if (typeof I18N !== "undefined") {
@@ -216,7 +322,19 @@ function viewNlp() {
       '<tr style="font-weight:600"><td>' + esc(nl("riskL")) + '</td><td style="text-align:end">' + esc(nlNum(R.port.risk, 5)) + "</td></tr>" +
       '<tr><td>' + esc(nl("kktL")) + '</td><td style="text-align:end">' + esc(nlNum(R.port.kktGap, 6)) + "</td></tr></tbody></table></div>" + nlLine(R.port) : "") + "</section>";
 
-  return head + priceCard + prodCard + portCard + '<div class="note" style="margin-top:12px">' + icon("info", 15) + "<span>" + esc(nl("ceiling")) + "</span></div>";
+  const C = UI.nlCust || null;
+  const cin = (id, label, val, w) => '<label class="small">' + esc(label) + '<input class="input" id="' + id + '" value="' + esc(val) + '" inputmode="decimal" style="max-width:' + (w || 130) + 'px"></label>';
+  const customCard = '<section class="card" style="padding:14px;margin-top:14px"><b style="font-size:13px">' + esc(nl("custL")) + '</b><p class="small muted" style="margin:6px 0 10px">' + esc(nl("custSub")) + "</p>" +
+    '<div class="row" style="gap:10px;flex-wrap:wrap;align-items:end">' + cin("nlExpr", nl("exprL"), (UI.nlExpr !== undefined ? UI.nlExpr : "x1^2+x2^2-4*x1-6*x2"), 260) +
+    cin("nlN", nl("nL"), (UI.nlN !== undefined ? UI.nlN : 2), 80) + cin("nlLo", nl("loL"), (UI.nlLo !== undefined ? UI.nlLo : 0), 90) +
+    cin("nlHi", nl("hiL"), (UI.nlHi !== undefined ? UI.nlHi : 10), 90) + cin("nlCapC", nl("capSumL"), (UI.nlCapC !== undefined ? UI.nlCapC : ""), 150) +
+    '<button class="btn btn-ghost" data-act="nl-custom">' + icon("sigma", 14) + esc(nl("solveL")) + "</button></div>" +
+    (C ? (C.ok ? '<div class="row" style="gap:22px;flex-wrap:wrap;margin-top:12px">' +
+      '<div><div class="small muted">' + esc(nl("xOut")) + '</div><div class="num" style="font-size:15px">' + esc(C.x.map((v) => nlNum(v, 3)).join(" · ")) + "</div></div>" +
+      '<div><div class="small muted">' + esc(nl("custOut")) + '</div><div class="num" style="font-size:15px">' + esc(nlNum(C.f, 4)) + "</div></div></div>" + nlLine(C) :
+      '<div class="note" style="margin-top:10px">' + icon("info", 15) + "<span>" + esc(nl(C.error === "novar" ? "noVarL" : "badExpr") + ": " + C.error) + "</span></div>") : "") + "</section>";
+
+  return head + priceCard + prodCard + portCard + customCard + '<div class="note" style="margin-top:12px">' + icon("info", 15) + "<span>" + esc(nl("ceiling")) + "</span></div>";
 }
 
 document.addEventListener("click", function (e) {
@@ -232,5 +350,16 @@ document.addEventListener("click", function (e) {
   UI.nlA = a; UI.nlB = b; UI.nlCap = cap; UI.nlItems = items; UI.nlBudget = budget; UI.nlCov = cov;
   const price = NLPX.price(a, b, cap);
   UI.nlRes = { price: price, closed: NLPX.priceClosed(a, b, cap), prod: NLPX.production(items, budget), port: NLPX.portfolio(cov, null, null) };
+  renderPage();
+});
+
+document.addEventListener("click", function (e) {
+  const btn = e.target && e.target.closest ? e.target.closest("[data-act='nl-custom']") : null;
+  if (!btn) return;
+  e.preventDefault();
+  const val = (id) => { const el = document.getElementById(id); return el ? el.value : ""; };
+  const num2 = (id, d) => { const n = Number(val(id)); return isFinite(n) && val(id) !== "" ? n : d; };
+  UI.nlExpr = val("nlExpr"); UI.nlN = num2("nlN", 2); UI.nlLo = num2("nlLo", 0); UI.nlHi = num2("nlHi", 10); UI.nlCapC = val("nlCapC");
+  UI.nlCust = NLPX.solveCustom({ expr: UI.nlExpr, n: UI.nlN, lo: UI.nlLo, hi: UI.nlHi, cap: val("nlCapC") === "" ? NaN : num2("nlCapC", 0) });
   renderPage();
 });
