@@ -37,9 +37,11 @@ const I18N = {
     "nav.dashboard": "مركز القيادة", "nav.calendar": "التقويم", "nav.docs": "المستندات", "nav.knowledge": "المعرفة", "nav.crm": "العملاء والمبيعات", "nav.projects": "المشروعات",
     "nav.tasks": "المهام", "nav.finance": "المالية", "nav.ledger": "الدفتر", "ledger.title": "الدفتر المحاسبي", "ledger.tab.tb": "ميزان المراجعة", "ledger.tab.pl": "الأرباح والخسائر", "ledger.tab.bs": "الميزانية", "ledger.postings": "حسابات متحركة", "ledger.accounts": "حساب", "ledger.debits": "إجمالي المدين", "ledger.credits": "إجمالي الدائن", "ledger.total": "إجمالي", "ledger.period": "من القيود المسجلة", "ledger.balanced": "متوازن", "ledger.unbalanced": "غير متوازن", "ledger.account": "الحساب", "ledger.debit": "مدين", "ledger.credit": "دائن", "ledger.balance": "الرصيد", "ledger.revenue": "الإيرادات", "ledger.expense": "المصروفات", "ledger.net": "صافي الربح", "ledger.margin": "هامش الربح", "ledger.assets": "الأصول", "ledger.liabilities": "الالتزامات", "ledger.equity": "حقوق الملكية", "ledger.check": "الأصول = الالتزامات + حقوق الملكية", "ledger.tb_note": "ميزان مراجعة بالقيود المزدوجة: مجموع المدين لازم يساوي مجموع الدائن.", "ledger.pl_note": "الإيرادات ناقص المصروفات من نفس القيود.", "ledger.bs_note": "الأصول والالتزامات وحقوق الملكية بما فيها ربح الفترة.", "ledger.empty": "مفيش قيود بعد", "ledger.empty_hint": "أضف فاتورة أو مصروف من المالية، والقيود بتتسجل تلقائيًا.", "ledger.type.asset": "أصول", "ledger.type.liability": "التزامات", "ledger.type.equity": "حقوق ملكية", "ledger.type.income": "إيرادات", "ledger.type.expense": "مصروفات", "ledger.sub": "كل فاتورة ومصروف بيتسجلوا طرفين متساويين، وميزان المراجعة والأرباح والميزانية كلهم محسوبين من نفس القيود.", "nav.hr": "الموارد البشرية",
     "nav.inventory": "المخزون", "nav.or": "بحوث العمليات", "nav.personal": "حياة شخصية",
-    "nav.ai": "الذكاء والتحليلات", "nav.bi": "لوحات التحليل", "nav.twin": "التوأم الرقمي", "nav.continuity": "استمرارية الأعمال", "nav.pcal": "التقويم الشخصي", "nav.story": "وضع القصة", "nav.team": "الفريق والصلاحيات", "nav.companies": "الشركات", "team.denied": "الدور الحالي مش مسموحله بالعملية دي", "nav.automation": "الأتمتة والتكامل", "nav.risk": "المخاطر", "nav.intel": "ذكاء العملاء", "nav.settings": "الإعدادات", "nav.search": "البحث الشامل", "nav.notifications": "الإشعارات", "nav.plans": "الاشتراك والخطط", "nav.operations": "إدارة العمليات", "nav.strategy": "التخطيط الاستراتيجي", "nav.learning": "التعلم والمعرفة", "ops.newProc": "إجراء جديد",
+    "nav.ai": "الذكاء والتحليلات", "nav.bi": "لوحات التحليل", "nav.twin": "التوأم الرقمي", "nav.continuity": "استمرارية الأعمال", "nav.pcal": "التقويم الشخصي", "nav.story": "وضع القصة", "nav.team": "الفريق والصلاحيات", "nav.companies": "الشركات", "team.denied": "الدور الحالي مش مسموحله بالعملية دي", "nav.automation": "الأتمتة والتكامل", "nav.risk": "المخاطر", "nav.intel": "ذكاء العملاء", "nav.settings": "الإعدادات", "nav.search": "البحث الشامل", "nav.security": "الأمان والخصوصية", "nav.api": "واجهة الـ API", "nav.notifications": "الإشعارات", "nav.plans": "الاشتراك والخطط", "nav.operations": "إدارة العمليات", "nav.strategy": "التخطيط الاستراتيجي", "nav.learning": "التعلم والمعرفة", "ops.newProc": "إجراء جديد",
   "nav.holding": "الشركات القابضة",
   "nav.workflow": "سير العمل",
+  "nav.events": "الأحداث والويب هوكس",
+  "nav.collab": "التواصل والتعاون",
   "nav.nlp": "البرمجة غير الخطية",
   "nav.mining": "التنقيب في العمليات",
     "nav.eco": "المنظومة", "nav.group.business": "منظومة الأعمال", "nav.group.intel": "الذكاء والقرار",
@@ -221,7 +223,7 @@ const I18N = {
 
     "per.title": "مساحة الحياة الشخصية", "per.sub": "بياناتك الشخصية في مكان منفصل تمامًا عن بيانات الشركة.",
     "per.isolation": "المساحة دي معزولة عن بيانات الشركة: مهامك الشخصية وأهدافك وعاداتك ومصروفاتك متخزنة في مساحة مستقلة، ومش بتظهر في لوحة قيادة الشركة ولا في تقاريرها.",
-    "per.tab.overview": "نظرة عامة", "per.tab.tasks": "المهام", "per.tab.goals": "الأهداف",
+    "per.tab.overview": "نظرة عامة", "per.tab.assistant": "المساعد الشخصي", "per.tab.tasks": "المهام", "per.tab.goals": "الأهداف",
     "per.tab.habits": "العادات", "per.tab.finance": "المصروفات",
     "per.new_task": "مهمة شخصية", "per.new_goal": "هدف", "per.new_habit": "عادة", "per.new_expense": "مصروف",
     "per.f.title": "العنوان", "per.f.due": "الموعد", "per.f.done": "منجزة", "per.f.target": "المستهدف",
@@ -299,9 +301,11 @@ const I18N = {
     "nav.or": "Operations Research", "nav.personal": "Personal Life", "nav.ai": "AI & Insights", "nav.bi": "BI Dashboards", "nav.twin": "Digital Twin", "nav.continuity": "Continuity", "nav.pcal": "Personal calendar", "nav.story": "Story Mode", "nav.team": "Team & roles", "nav.companies": "Companies", "team.denied": "The current role is not allowed to do this",
   "nav.holding": "Holding",
   "nav.workflow": "Workflows",
+  "nav.events": "Events & webhooks",
+  "nav.collab": "Communication",
   "nav.nlp": "Nonlinear programming",
   "nav.mining": "Process mining",
-    "nav.automation": "Automation", "nav.risk": "Risk", "nav.intel": "Customer intel", "nav.settings": "Settings", "nav.search": "Central search", "nav.notifications": "Notifications", "nav.plans": "Subscription & plans", "nav.operations": "Operations", "nav.strategy": "Strategic planning", "nav.learning": "Learning & knowledge", "ops.newProc": "New procedure", "nav.eco": "Ecosystem",
+    "nav.automation": "Automation", "nav.risk": "Risk", "nav.intel": "Customer intel", "nav.settings": "Settings", "nav.search": "Central search", "nav.security": "Security & privacy", "nav.api": "API platform", "nav.notifications": "Notifications", "nav.plans": "Subscription & plans", "nav.operations": "Operations", "nav.strategy": "Strategic planning", "nav.learning": "Learning & knowledge", "ops.newProc": "New procedure", "nav.eco": "Ecosystem",
     "nav.group.business": "Business OS", "nav.group.intel": "Intelligence & Decisions",
     "nav.group.personal": "Personal space", "nav.group.system": "System",
 
@@ -481,7 +485,7 @@ const I18N = {
 
     "per.title": "Personal Life space", "per.sub": "Your personal data, kept fully separate from the business side.",
     "per.isolation": "This space is isolated from business data: your personal tasks, goals, habits and spending live in their own store and never appear in the business dashboard or its reports.",
-    "per.tab.overview": "Overview", "per.tab.tasks": "Tasks", "per.tab.goals": "Goals",
+    "per.tab.overview": "Overview", "per.tab.assistant": "Personal assistant", "per.tab.tasks": "Tasks", "per.tab.goals": "Goals",
     "per.tab.habits": "Habits", "per.tab.finance": "Spending",
     "per.new_task": "Personal task", "per.new_goal": "Goal", "per.new_habit": "Habit", "per.new_expense": "Expense",
     "per.f.title": "Title", "per.f.due": "Due", "per.f.done": "Done", "per.f.target": "Target",
@@ -558,7 +562,7 @@ Object.assign(I18N.ar, {
   "note.search": "بحث واحد في كل سجلات المنصة على جهازك: تطبيع عربي/إنجليزي، جدول مترادفات، ومطابقة بدايات. كل نتيجة بتقول مصدرها ولو دورك يقدر يفتحها. العقود والموردين والتقارير سجلات حقيقية بتتضاف من شاشة البحث وبتظهر في النتائج. مفيش فهرسة على سيرفر ومفيش بحث بالمعنى (embeddings).",
   "note.story": "كتابة وربط ودمج وتفريع وإصدارات وصور وصوت ورسم وتصدير لقصة من مكونات، كله على جهازك. الملفات محدودة الحجم، ومفيش تسجيل صوت ولا مونتاج ولا مشاركة بين مستخدمين: ده محتاج سيرفر.",
   "note.twin": "A monthly cash-flow model: the four levers, hiring, a branch, a supplier change and a disruption, with seasonality and the variable-cost share estimated from your own months. The assumptions are on the screen, and the result is an estimate built on your data, not a market forecast.",
-  "note.ai": "تحليلات محسوبة محليًا من بياناتك (اتجاه، شذوذ، تركّز، توقع) وسؤال لغة طبيعية محدود بأسئلة معروفة. مش نموذج لغوي: ده محتاج سيرفر ومفتاح API.",
+  "note.ai": "أربع أدوات على الجهاز: سؤال بيتحوّل لاستعلام على بياناتك، وملخص كل سطر فيه مجموع ومصدره، وتعليمات بتتحوّل لمهمة أو موعد أو ملاحظة أو شاشة بعد ما تشوفها، واستخراج قرارات ومهام من ملاحظات اجتماع بقواعد مكتوبة، مع نقاط ضعف وفرص تحسين من نفس الأرقام. مش نموذج لغوي: المحادثة الحرة والصياغة الجديدة محتاجين سيرفر ومفتاح API.",
     "kn.title": "المعرفة والمستندات", "kn.sub": "ملاحظات ومستندات نصية محفوظة على جهازك، بوسوم وربط بعميل أو مشروع.",
     "kn.new": "ملاحظة جديدة", "kn.empty": "مفيش ملاحظات لسه. ابدأ بملاحظة واحدة.", "kn.search": "ابحث في الملاحظات",
     "kn.count": "ملاحظة", "kn.f.title": "العنوان", "kn.f.body": "المحتوى", "kn.f.tags": "الوسوم (مفصولة بفاصلة)", "kn.f.link": "مرتبطة بـ",
@@ -605,7 +609,7 @@ Object.assign(I18N.en, {
   "note.search": "One search over every record on your device: Arabic/English normalisation, a synonym table and prefix matching. Each hit names its source and whether your role may open it. Contracts, suppliers and reports are real records, added from the search screen, and they do appear. No server index and no meaning-based (embedding) search.",
   "note.story": "Write, link, merge, branch, version, draw, attach images and audio, and export a story of components, all on this device. Files are size-limited. No audio recording or editing, no sharing between users: that needs a server.",
   "note.twin": "A monthly cash-flow model with its assumptions shown on screen. Not a market forecast, and built only on your local data.",
-  "note.ai": "Insights computed locally from your data (trend, anomalies, concentration, forecast) and a natural-language bar limited to known questions. Not a language model: that needs a server and an API key.",
+  "note.ai": "Four tools on the device: a question mapped to a real query on your data; a summary whose every line is a total with its source printed; an instruction turned into a task, an appointment, a note or a screen after you see it; and meeting notes split into decisions and action items by written rules, with weak points and improvement steps read off the same numbers. Not a language model: free chat and new wording need a server and an API key.",
     "kn.title": "Knowledge & documents", "kn.sub": "Text notes stored on your device, with tags and a link to a customer or project.",
     "kn.new": "New note", "kn.empty": "No notes yet. Start with one.", "kn.search": "Search notes",
     "kn.count": "notes", "kn.f.title": "Title", "kn.f.body": "Body", "kn.f.tags": "Tags (comma separated)", "kn.f.link": "Linked to",
@@ -910,6 +914,207 @@ const Tenancy = {
   }
 };
 
+/* ---- cryptox.js ---- */
+const CRYPTOX = (function () {
+  "use strict";
+  const ITER = 210000;
+  const SALT = 16;
+  const IV = 12;
+  const enc = new TextEncoder();
+  const dec = new TextDecoder();
+
+  function webcrypto() {
+    if (typeof crypto !== "undefined" && crypto && crypto.subtle) return crypto;
+    if (typeof require === "function") {
+      try { const n = require("crypto"); if (n && n.webcrypto) return n.webcrypto; } catch (e) { return null; }
+    }
+    return null;
+  }
+
+  function bytes(n) {
+    const c = webcrypto();
+    if (!c || !c.getRandomValues) return null;
+    const a = new Uint8Array(n);
+    c.getRandomValues(a);
+    return a;
+  }
+
+  function toB64(u8) {
+    if (typeof Buffer !== "undefined") return Buffer.from(u8).toString("base64");
+    let s = "";
+    for (let i = 0; i < u8.length; i++) s += String.fromCharCode(u8[i]);
+    return btoa(s);
+  }
+
+  function fromB64(str) {
+    if (typeof Buffer !== "undefined") return new Uint8Array(Buffer.from(String(str), "base64"));
+    const s = atob(String(str));
+    const a = new Uint8Array(s.length);
+    for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i);
+    return a;
+  }
+
+  function isSealed(o) {
+    return !!o && typeof o === "object" && o.v === 1 && typeof o.ct === "string" &&
+      typeof o.salt === "string" && typeof o.iv === "string" && Number(o.iter) >= 1000;
+  }
+
+  async function key(passphrase, salt, iter) {
+    const c = webcrypto();
+    if (!c || !c.subtle) return null;
+    const base = await c.subtle.importKey("raw", enc.encode(String(passphrase)), "PBKDF2", false, ["deriveKey"]);
+    return c.subtle.deriveKey(
+      { name: "PBKDF2", salt: salt, iterations: iter || ITER, hash: "SHA-256" },
+      base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]
+    );
+  }
+
+  async function seal(passphrase, plaintext) {
+    const c = webcrypto();
+    if (!c || !c.subtle) return null;
+    if (typeof passphrase !== "string" || passphrase.length < 6) return null;
+    const salt = bytes(SALT), iv = bytes(IV);
+    if (!salt || !iv) return null;
+    const k = await key(passphrase, salt, ITER);
+    if (!k) return null;
+    const ct = await c.subtle.encrypt({ name: "AES-GCM", iv: iv }, k, enc.encode(String(plaintext)));
+    return { v: 1, iter: ITER, salt: toB64(salt), iv: toB64(iv), ct: toB64(new Uint8Array(ct)) };
+  }
+
+  async function open(passphrase, box) {
+    const c = webcrypto();
+    if (!c || !c.subtle || !isSealed(box)) return null;
+    const salt = fromB64(box.salt), iv = fromB64(box.iv);
+    const k = await key(passphrase, salt, Number(box.iter) || ITER);
+    if (!k) return null;
+    try {
+      const pt = await c.subtle.decrypt({ name: "AES-GCM", iv: iv }, k, fromB64(box.ct));
+      return dec.decode(pt);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function checkPassphrase(p) {
+    const s = String(p == null ? "" : p);
+    if (!s) return { ok: false, reason: "empty" };
+    if (s.length < 6) return { ok: false, reason: "short" };
+    return { ok: true, reason: "" };
+  }
+
+  return { seal: seal, open: open, isSealed: isSealed, checkPassphrase: checkPassphrase, ITER: ITER, available: function () { const c = webcrypto(); return !!(c && c.subtle); } };
+})();
+if (typeof module !== "undefined") module.exports = CRYPTOX;
+
+/* ---- secx.js ---- */
+const SECX = (function () {
+  "use strict";
+  const CAP = 3000; /* lines kept on the device; the oldest fall off the front */
+
+  function hash(str) {
+    let h1 = 0x811c9dc5, h2 = 0xcbf29ce4;
+    for (let i = 0; i < str.length; i++) {
+      const c = str.charCodeAt(i);
+      h1 = (h1 ^ c) >>> 0;
+      h1 = (h1 + ((h1 << 1) + (h1 << 4) + (h1 << 7) + (h1 << 8) + (h1 << 24))) >>> 0;
+      h2 = ((h2 ^ c) * 16777619) >>> 0;
+      h2 = (h2 ^ (h1 >>> 3)) >>> 0;
+    }
+    return ("00000000" + h1.toString(16)).slice(-8) + ("00000000" + h2.toString(16)).slice(-8);
+  }
+  function line(e) {
+    return [e.at || "", e.who || "", e.role || "", e.act || "", e.coll || "", e.id || "", e.f || ""].join("|");
+  }
+  function append(chain, e) {
+    const list = Array.isArray(chain) ? chain : [];
+    const prev = list.length ? String(list[list.length - 1].h || "") : "";
+    const entry = {
+      at: e.at || new Date().toISOString(), who: e.who || "", role: e.role || "",
+      act: e.act || "", coll: e.coll || "", id: e.id || "", f: e.f || "",
+      prev: prev, h: hash(prev + "|" + line(e))
+    };
+    const out = list.concat([entry]);
+    return out.length > CAP ? out.slice(out.length - CAP) : out;
+  }
+  function verify(chain) {
+    const list = Array.isArray(chain) ? chain : [];
+    let prev = list.length ? String(list[0].prev || "") : "";
+    for (let i = 0; i < list.length; i++) {
+      const e = list[i];
+      if (i > 0 && String(e.prev || "") !== prev) return { ok: false, index: i, reason: "link" };
+      if (String(e.h || "") !== hash(prev + "|" + line(e))) return { ok: false, index: i, reason: "hash" };
+      prev = String(e.h || "");
+    }
+    return { ok: true, count: list.length };
+  }
+  function filter(chain, opts) {
+    const o = opts || {};
+    const q = String(o.q || "").toLowerCase();
+    let list = (Array.isArray(chain) ? chain : []).slice().reverse();
+    if (o.act) list = list.filter((e) => e.act === o.act);
+    if (o.coll) list = list.filter((e) => e.coll === o.coll);
+    if (q) list = list.filter((e) => (line(e) + " " + (e.who || "")).toLowerCase().indexOf(q) > -1);
+    return o.limit ? list.slice(0, o.limit) : list;
+  }
+  function kinds(chain) {
+    const seen = {};
+    (Array.isArray(chain) ? chain : []).forEach((e) => { seen[e.act || ""] = (seen[e.act || ""] || 0) + 1; });
+    return Object.keys(seen).sort().map((k) => ({ act: k, count: seen[k] }));
+  }
+  function hoursBetween(a, b) { return (Date.parse(b) - Date.parse(a)) / 3600000; }
+  function unusual(chain, nowISO) {
+    const now = nowISO || new Date().toISOString();
+    const list = Array.isArray(chain) ? chain : [];
+    const within = (h) => list.filter((e) => { const d = hoursBetween(e.at || now, now); return d >= 0 && d <= h; });
+    const out = [];
+    const day = within(24);
+    const dels = day.filter((e) => e.act === "removed");
+    if (dels.length >= 10) out.push({ kind: "deletes", count: dels.length, detail: dels.length + " deletions in 24 hours" });
+    const night = day.filter((e) => { const h = Number(String(e.at || "").slice(11, 13)); return h >= 0 && h < 5; });
+    if (night.length >= 5) out.push({ kind: "night", count: night.length, detail: night.length + " actions between midnight and 5am" });
+    const week = within(168);
+    const role = week.filter((e) => e.act === "role.set");
+    if (role.length) out.push({ kind: "role", count: role.length, detail: "the acting role changed " + role.length + " time(s)" });
+    const off = week.filter((e) => e.act === "lock.off");
+    if (off.length) out.push({ kind: "lock", count: off.length, detail: "the data lock was removed " + off.length + " time(s)" });
+    const imp = week.filter((e) => e.act === "import" || e.act === "restore");
+    if (imp.length) out.push({ kind: "import", count: imp.length, detail: imp.length + " import or restore run(s)" });
+    return out;
+  }
+  function retention(chain, days, nowISO) {
+    const now = Date.parse(nowISO || new Date().toISOString());
+    const cut = Number(days) > 0 ? now - Number(days) * 86400000 : null;
+    const list = Array.isArray(chain) ? chain : [];
+    if (!cut) return { days: Number(days) || 0, count: 0, kept: list.length };
+    const kept = list.filter((e) => Date.parse(e.at || "") >= cut);
+    return { days: Number(days), count: list.length - kept.length, kept: kept.length, cutAt: new Date(cut).toISOString() };
+  }
+  function applyRetention(chain, days, nowISO) {
+    const r = retention(chain, days, nowISO);
+    const now = Date.parse(nowISO || new Date().toISOString());
+    const cut = now - Number(days) * 86400000;
+    return (Array.isArray(chain) ? chain : []).filter((e) => Date.parse(e.at || "") >= cut);
+  }
+  function mask(secret) {
+    const s = String(secret || "");
+    if (s.length <= 8) return "…";
+    return s.slice(0, 3) + "…" + s.slice(-4);
+  }
+  function summary(chain) {
+    const list = Array.isArray(chain) ? chain : [];
+    const today = String(new Date().toISOString()).slice(0, 10);
+    const last = list.length ? list[list.length - 1] : null;
+    return {
+      total: list.length,
+      today: list.filter((e) => String(e.at || "").slice(0, 10) === today).length,
+      last: last ? last.at : "",
+      acts: kinds(list).length
+    };
+  }
+  return { hash: hash, line: line, append: append, verify: verify, filter: filter, kinds: kinds, unusual: unusual, retention: retention, applyRetention: applyRetention, mask: mask, summary: summary, CAP: CAP };
+})();
+if (typeof module !== "undefined" && module.exports) module.exports = { SECX };
+
 /* ---- store.js ---- */
 const Store = {
   keys: { business: "nexora.db.v1", personal: "nexora.personal.v1", companies: "nexora.companies.v1", active: "nexora.active.v1" },
@@ -923,6 +1128,7 @@ const Store = {
   listeners: [],
   _dirty: { business: false, personal: false },
   _timer: null,
+  lockOn: false, pass: null, locked: false, _sealedReg: null, sealFailed: false,
 
   idbOpen() {
     return new Promise((resolve) => {
@@ -993,6 +1199,7 @@ const Store = {
     this.personal = per;
     this._ensurePersonal();
     const loaded = await this.loadCompanies();
+    if (this.locked) { this.data = seedDB(); this._ensure(); return this.data; }
     let biz = loaded;
     if (!biz || !biz.customers) {
       const legacy = this.readLegacy("business");
@@ -1013,16 +1220,86 @@ const Store = {
   readReg() { try { const raw = localStorage.getItem(this.keys.companies); return raw ? JSON.parse(raw) : null; } catch (e) { return null; } },
   readActive() { try { return localStorage.getItem(this.keys.active) || null; } catch (e) { return null; } },
   async writeReg() {
-    if (this.storage === "indexeddb" && this.idb.db) { await this.idbPut("companies", this.companies); return; }
-    try { localStorage.setItem(this.keys.companies, JSON.stringify(this.companies)); } catch (e) {}
+    const out = await this._sealed(this.companies);
+    if (out === null) return false;
+    if (this.storage === "indexeddb" && this.idb.db) { await this.idbPut("companies", out); return true; }
+    try { localStorage.setItem(this.keys.companies, JSON.stringify(out)); return true; } catch (e) { return false; }
   },
   async writeActive() {
     if (this.storage === "indexeddb" && this.idb.db) { await this.idbPut("activeCompany", this.activeId); return; }
     try { localStorage.setItem(this.keys.active, String(this.activeId || "")); } catch (e) {}
   },
+  async readSlot(slot) {
+    if (this.storage === "indexeddb" && this.idb.db) return await this.idbGet(slot);
+    try {
+      const raw = slot === "personal" ? localStorage.getItem(this.keys.personal)
+        : localStorage.getItem(this.keys.business + ":" + String(slot).replace("business:", ""));
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
+  },
+  async writeSlot(slot, val) {
+    if (this.storage === "indexeddb" && this.idb.db) return (await this.idbPut(slot, val)) !== false;
+    try {
+      if (slot === "personal") localStorage.setItem(this.keys.personal, JSON.stringify(val));
+      else localStorage.setItem(this.keys.business + ":" + String(slot).replace("business:", ""), JSON.stringify(val));
+      return true;
+    } catch (e) { return false; }
+  },
+  async _opened(raw) {
+    if (raw === null || raw === undefined) return null;
+    if (typeof CRYPTOX === "undefined" || !CRYPTOX.isSealed(raw)) return raw;
+    if (!this.pass) return null;
+    const txt = await CRYPTOX.open(this.pass, raw);
+    if (!txt) return null;
+    try { return JSON.parse(txt); } catch (e) { return null; }
+  },
+  async rewriteAll(passphrase, dir) {
+    const slots = (this.companies || []).map((c) => this.bizKey(c.id)).concat(["personal"]);
+    if (dir === "seal" && !(this.storage === "indexeddb" && this.idb.db)) {
+      const prefix = this.keys.business + ":";
+      const known = slots.map((k) => prefix + String(k).replace("business:", ""));
+      try { Object.keys(localStorage).forEach((k) => { if (k.indexOf(prefix) === 0 && known.indexOf(k) === -1) slots.push("business:" + k.slice(prefix.length)); }); } catch (e) {}
+    }
+    for (const slot of slots) {
+      const raw = await this.readSlot(slot);
+      if (raw === null || raw === undefined) continue;
+      if (dir === "seal") {
+        if (CRYPTOX.isSealed(raw)) continue;
+        const box = await this._sealed(raw);
+        if (box === null) return false;
+        if (!(await this.writeSlot(slot, box))) return false;
+      } else {
+        if (!CRYPTOX.isSealed(raw)) continue;
+        const txt = await CRYPTOX.open(passphrase, raw);
+        if (!txt) return false;
+        let obj = null;
+        try { obj = JSON.parse(txt); } catch (e) { return false; }
+        if (!(await this.writeSlot(slot, obj))) return false;
+      }
+    }
+    return true;
+  },
+  dropSnapshots() {
+    try { localStorage.removeItem("nexora.snapshots"); } catch (e) {}
+    this.snapshots = [];
+  },
+  async _sealed(v) {
+    if (!this.lockOn || !this.pass || typeof CRYPTOX === "undefined" || !CRYPTOX.available()) return v;
+    let box = null;
+    try { box = await CRYPTOX.seal(this.pass, JSON.stringify(v)); } catch (e) { box = null; }
+    if (!box) { this.sealFailed = true; return null; }
+    this.sealFailed = false;
+    return box;
+  },
+
   async loadCompanies() {
     const idb = this.storage === "indexeddb" && this.idb.db;
     let reg = idb ? await this.idbGet("companies") : this.readReg();
+    if (typeof CRYPTOX !== "undefined" && CRYPTOX.isSealed(reg)) {
+      this.locked = true; this._sealedReg = reg;
+      this.companies = []; this.activeId = null;
+      return null;
+    }
     if (!Array.isArray(reg) || !reg.length) {
       const old = idb ? await this.idbGet("business") : this.readLegacy("business");
       if (old && old.customers) {
@@ -1075,7 +1352,7 @@ const Store = {
     if (!id) return null;
     if (id === this.activeId) return this.data;
     const idb = this.storage === "indexeddb" && this.idb.db;
-    const d = idb ? await this.idbGet(this.bizKey(id)) : this.readBiz(id);
+    const d = await this._opened(idb ? await this.idbGet(this.bizKey(id)) : this.readBiz(id));
     return d || null;
   },
   activeCompany() { return this.activeId; },
@@ -1136,7 +1413,7 @@ const Store = {
     if (!entry) return false;
     await this.persistNow();
     const idb = this.storage === "indexeddb" && this.idb.db;
-    const next = idb ? await this.idbGet(this.bizKey(id)) : this.readBiz(id);
+    const next = await this._opened(idb ? await this.idbGet(this.bizKey(id)) : this.readBiz(id));
     this.activeId = id;
     this.data = next && next.customers ? next : this.emptyBiz(entry);
     this._ensure();
@@ -1179,17 +1456,20 @@ const Store = {
   },
   async persistNow() {
     if (this.blockedWrite()) return false;
+    const outBiz = this._dirty.business ? await this._sealed(this.data) : null;
+    const outPer = this._dirty.personal ? await this._sealed(this.personal) : null;
+    if ((this._dirty.business && outBiz === null) || (this._dirty.personal && outPer === null)) { this.saveFailed = true; return false; }
     const jobs = [];
     if (this.storage === "indexeddb" && this.idb.db) {
-      if (this._dirty.business) jobs.push(this.idbPut(this.bizKey(this.data && this.data.company && this.data.company.id), this.data));
-      if (this._dirty.personal) jobs.push(this.idbPut("personal", this.personal));
+      if (this._dirty.business) jobs.push(this.idbPut(this.bizKey(this.data && this.data.company && this.data.company.id), outBiz));
+      if (this._dirty.personal) jobs.push(this.idbPut("personal", outPer));
       const ok = (await Promise.all(jobs)).every((x) => x !== false);
       if (ok) { this._dirty.business = false; this._dirty.personal = false; this.saveFailed = false; this.snap(); return true; }
       this.storage = "localstorage"; /* IndexedDB write failed: fall back */
     }
     try {
-      if (this._dirty.business) localStorage.setItem(this.keys.business + ":" + (this.data && this.data.company && this.data.company.id), JSON.stringify(this.data));
-      if (this._dirty.personal) localStorage.setItem(this.keys.personal, JSON.stringify(this.personal));
+      if (this._dirty.business) localStorage.setItem(this.keys.business + ":" + (this.data && this.data.company && this.data.company.id), JSON.stringify(outBiz));
+      if (this._dirty.personal) localStorage.setItem(this.keys.personal, JSON.stringify(outPer));
       if (this.storage === "memory") this.storage = "localstorage";
       this._dirty.business = false;
       this._dirty.personal = false;
@@ -1210,7 +1490,7 @@ const Store = {
 
   _ensure() {
     ["customers", "leads", "projects", "tasks", "invoices", "expenses", "employees", "inventory", "notes",
-      "purchases", "attendance", "leaves", "appointments", "notifications", "automations", "autoLog", "workflows", "wfRuns", "evlog", "risks", "scenarios", "stories", "members", "procedures", "opsRuns", "objectives", "kpis", "initiatives"].forEach((k) => { if (!Array.isArray(this.data[k])) this.data[k] = []; });
+      "purchases", "attendance", "leaves", "appointments", "notifications", "automations", "autoLog", "workflows", "wfRuns", "evlog", "risks", "scenarios", "stories", "members", "procedures", "opsRuns", "objectives", "kpis", "initiatives", "audit", "approvals", "intKeys"].forEach((k) => { if (!Array.isArray(this.data[k])) this.data[k] = []; });
     if (!this.data.stratPlan || typeof this.data.stratPlan !== "object" || Array.isArray(this.data.stratPlan)) this.data.stratPlan = {};
     if (!this.data.attendance.length && !this.data.leaves.length && (this.data.employees || []).length >= 3 && typeof seedHRRegister === "function") {
       seedHRRegister(this.data.employees, this.data.leaves, this.data.attendance);
@@ -1272,6 +1552,16 @@ const Store = {
     if (!Array.isArray(this.data.evlog)) this.data.evlog = [];
     this.data.evlog.push({ at: new Date().toISOString(), coll: coll, id: id, act: act, f: f || "" });
     if (this.data.evlog.length > 2000) this.data.evlog = this.data.evlog.slice(-2000);
+    this.audit(act, coll, id, f || "");
+  },
+  audit(act, coll, id, f) {
+    if (!this.data || typeof SECX === "undefined") return null;
+    const u = (typeof Tenancy !== "undefined" && Tenancy.user) || {};
+    this.data.audit = SECX.append(this.data.audit, {
+      at: new Date().toISOString(), who: u.nameEn || u.name || "", role: u.role || "",
+      act: act || "", coll: coll || "", id: id || "", f: f || ""
+    });
+    return this.data.audit[this.data.audit.length - 1];
   },
   reset() {
     if (!this.allow("reset")) return false;
@@ -1282,25 +1572,84 @@ const Store = {
     this.emit();
   },
 
+  async unlock(passphrase) {
+    if (typeof CRYPTOX === "undefined" || !this._sealedReg) return false;
+    const regTxt = await CRYPTOX.open(passphrase, this._sealedReg);
+    if (regTxt === null) return false;
+    let reg = null;
+    try { reg = JSON.parse(regTxt); } catch (e) { return false; }
+    if (!Array.isArray(reg) || !reg.length) return false;
+    const idb = this.storage === "indexeddb" && this.idb.db;
+    const act = (idb ? await this.idbGet("activeCompany") : this.readActive()) || reg[0].id;
+    const activeId = reg.some((c) => c.id === act) ? act : reg[0].id;
+    const rawBiz = idb ? await this.idbGet("business:" + activeId) : this.readBiz(activeId);
+    const rawPer = idb ? await this.idbGet("personal") : this.readLegacy("personal");
+    const bizTxt = CRYPTOX.isSealed(rawBiz) ? await CRYPTOX.open(passphrase, rawBiz) : null;
+    const perTxt = CRYPTOX.isSealed(rawPer) ? await CRYPTOX.open(passphrase, rawPer) : null;
+    if (!bizTxt || !perTxt) return false;
+    let biz = null, per = null;
+    try { biz = JSON.parse(bizTxt); per = JSON.parse(perTxt); } catch (e) { return false; }
+    if (!biz || !biz.customers || !per) return false;
+    this.pass = passphrase; this.lockOn = true; this.locked = false; this._sealedReg = null;
+    this.companies = reg; this.activeId = activeId;
+    this.data = typeof Tenancy !== "undefined" ? Tenancy.applyTo(biz) : biz;
+    this.personal = per; this._ensurePersonal(); this._ensure();
+    this._dirty = { business: false, personal: false };
+    this.syncTenancy();
+    return true;
+  },
+  async setLock(passphrase) {
+    if (typeof CRYPTOX === "undefined" || !CRYPTOX.available()) return { ok: false, reason: "unsupported" };
+    const chk = CRYPTOX.checkPassphrase(passphrase);
+    if (!chk.ok) return chk;
+    if (!this.data) return { ok: false, reason: "empty" };
+    const prev = { on: this.lockOn, pass: this.pass };
+    this.lockOn = true; this.pass = passphrase;
+    this._dirty = { business: true, personal: true };
+    const ok = (await this.writeReg()) && (await this.persistNow()) && (await this.rewriteAll(passphrase, "seal"));
+    if (!ok) {
+      this.lockOn = prev.on; this.pass = prev.pass;
+      this._dirty = { business: true, personal: true };
+      await this.writeReg(); await this.persistNow();
+      return { ok: false, reason: "write" };
+    }
+    this.dropSnapshots();
+    this.audit("lock.on", "store", this.activeId || "", "every dataset on the device sealed");
+    this.flush();
+    return { ok: true, reason: "" };
+  },
+  async removeLock(passphrase) {
+    if (!this.lockOn) return { ok: false, reason: "off" };
+    if (String(passphrase || "") !== String(this.pass || "")) return { ok: false, reason: "passphrase" };
+    if (!(await this.rewriteAll(passphrase, "open"))) return { ok: false, reason: "write" };
+    this.lockOn = false; this.pass = null;
+    await this.writeReg();
+    this._dirty = { business: true, personal: true };
+    const ok = await this.persistNow();
+    if (ok) { this.audit("lock.off", "store", this.activeId || "", "the datasets are stored in clear text again"); this.flush(); }
+    return { ok: !!ok, reason: ok ? "" : "write" };
+  },
+
   exportJSON() {
     return JSON.stringify({
       app: "nexora", schema: 2, storage: this.storage, exportedAt: new Date().toISOString(),
-      business: this.data, personal: this.personal,
+      business: this._noKeys(this.data), personal: this.personal,
       companies: this.companies, active: this.activeId
     }, null, 2);
   },
+  _noKeys(d) { const out = Object.assign({}, d || {}); delete out.intKeys; return out; },
   async exportAllJSON() {
     const businesses = {};
     const idb = this.storage === "indexeddb" && this.idb.db;
     for (const c of this.companies) {
-      if (c.id === this.activeId) { businesses[c.id] = this.data; continue; }
-      const d = idb ? await this.idbGet(this.bizKey(c.id)) : this.readBiz(c.id);
+      if (c.id === this.activeId) { businesses[c.id] = this._noKeys(this.data); continue; }
+      const d = await this._opened(idb ? await this.idbGet(this.bizKey(c.id)) : this.readBiz(c.id));
       businesses[c.id] = d || this.emptyBiz(c);
     }
     if (!this.companies.length && this.data) businesses[(this.data.company && this.data.company.id) || "cmp_nexora_001"] = this.data;
     return JSON.stringify({
       app: "nexora", schema: 2, storage: this.storage, exportedAt: new Date().toISOString(),
-      business: this.data, personal: this.personal,
+      business: this._noKeys(this.data), personal: this.personal,
       companies: this.companies, active: this.activeId, businesses: businesses
     }, null, 2);
   },
@@ -1315,6 +1664,7 @@ const Store = {
     const need = ["customers", "leads", "projects", "tasks", "invoices", "expenses", "employees", "inventory", "notes", "purchases", "attendance", "leaves", "appointments", "notifications", "automations", "autoLog", "workflows", "wfRuns", "evlog", "risks", "scenarios", "stories", "members", "procedures", "opsRuns", "objectives", "kpis", "initiatives"];
     const filled = {};
     need.forEach((k) => { filled[k] = Array.isArray(biz[k]) ? biz[k] : []; });
+    Object.keys(biz).forEach((k) => { if (filled[k] === undefined && Array.isArray(biz[k])) filled[k] = biz[k]; });
     filled.company = biz.company || { name: "NEXORA", nameEn: "NEXORA" };
     filled.version = biz.version || 1;
     filled.createdAt = biz.createdAt || todayISO();
@@ -1998,6 +2348,7 @@ const QUERY_INTENTS = [
   { id: "forecast", kw: ["توقع", "الشهر الجاي", "الشهر القادم", "forecast", "predict", "next month"], href: "#/or" }
 ];
 function answerQuery(text) {
+  if (typeof AIX !== "undefined" && AIX.extra) { const x = AIX.extra(text, typeof DB !== "undefined" ? DB.data : null); if (x) return x; }
   const q = normQ(text); if (!q) return null;
   let best = null, bestScore = 0;
   QUERY_INTENTS.forEach((it) => {
@@ -2128,7 +2479,9 @@ const API = {
     ai: false,                // no live model in a static build
     integrations: false,      // no OAuth / webhooks without a server
     multiUser: false,         // single-browser storage only
-    sharedDatabase: false
+    sharedDatabase: false,
+    webhookSend: true,        // a page can POST to an endpoint the user configures
+    webhookReceive: false     // an outside system cannot call into a static page
   },
   search(query) {
     return typeof searchAll === "function" ? searchAll(query) : [];
@@ -2141,6 +2494,12 @@ const API = {
   },
   automationHook() {
     return Promise.reject(new Error("SCHEDULED_RUNS_NEED_A_SERVER"));
+  },
+  deliverWebhook(ep, body, sig) {
+    if (typeof fetch !== "function") return Promise.reject(new Error("NO_FETCH_IN_THIS_BROWSER"));
+    return fetch(ep.url, { method: "POST", headers: { "content-type": "application/json", "x-nexora-signature": "sha256=" + sig }, body: body })
+      .then((r) => ({ ok: r.ok, status: r.status, error: r.ok ? "" : "HTTP " + r.status }))
+      .catch((e) => { throw new Error("NETWORK_OR_CORS: " + String((e && e.message) || e)); });
   }
 };
 
@@ -3145,14 +3504,14 @@ const SCHEMAS = {
 const NAV = [
   { group: "nav.group.business", items: [
     { id: "dashboard", icon: "grid" }, { id: "search", icon: "search" }, { id: "notifications", icon: "bell" }, { id: "crm", icon: "users" }, { id: "projects", icon: "folder" },
-    { id: "tasks", icon: "check" }, { id: "calendar", icon: "clock" }, { id: "knowledge", icon: "book" }, { id: "docs", icon: "folder" }, { id: "finance", icon: "wallet" }, { id: "ledger", icon: "wallet" }, { id: "hr", icon: "briefcase" },
+    { id: "tasks", icon: "check" }, { id: "collab", icon: "users" }, { id: "calendar", icon: "clock" }, { id: "knowledge", icon: "book" }, { id: "docs", icon: "folder" }, { id: "finance", icon: "wallet" }, { id: "ledger", icon: "wallet" }, { id: "hr", icon: "briefcase" },
     { id: "inventory", icon: "box" }, { id: "operations", icon: "zap" }
   ] },
   { group: "nav.group.intel", items: [
-    { id: "bi", icon: "bars" }, { id: "twin", icon: "cube" }, { id: "or", icon: "sigma" }, { id: "nlp", icon: "trend" }, { id: "ai", icon: "sparkles" }, { id: "intel", icon: "users" }, { id: "risk", icon: "shield" }, { id: "strategy", icon: "bars" }, { id: "mining", icon: "activity" }, { id: "automation", icon: "zap" }, { id: "workflow", icon: "layers" }
+    { id: "bi", icon: "bars" }, { id: "twin", icon: "cube" }, { id: "or", icon: "sigma" }, { id: "nlp", icon: "trend" }, { id: "ai", icon: "sparkles" }, { id: "intel", icon: "users" }, { id: "risk", icon: "shield" }, { id: "strategy", icon: "bars" }, { id: "mining", icon: "activity" }, { id: "automation", icon: "zap" }, { id: "workflow", icon: "layers" }, { id: "events", icon: "globe" }
   ] },
   { group: "nav.group.personal", items: [{ id: "personal", icon: "heart" }, { id: "pcal", icon: "calendar" }, { id: "learning", icon: "book" }, { id: "story", icon: "sparkles" }] },
-  { group: "nav.group.system", items: [{ id: "plans", icon: "wallet" }, { id: "continuity", icon: "shield" }, { id: "companies", icon: "briefcase" }, { id: "holding", icon: "layers" }, { id: "team", icon: "users" }, { id: "settings", icon: "settings" }] }
+  { group: "nav.group.system", items: [{ id: "plans", icon: "wallet" }, { id: "continuity", icon: "shield" }, { id: "companies", icon: "briefcase" }, { id: "holding", icon: "layers" }, { id: "team", icon: "users" }, { id: "api", icon: "layers" }, { id: "security", icon: "shield" }, { id: "settings", icon: "settings" }] }
 ];
 
 function route() {
@@ -3166,7 +3525,7 @@ const MODULE_STATE = {
   personal: "complete", settings: "complete", calendar: "limited", knowledge: "limited",
   projects: "limited", finance: "limited", hr: "limited", inventory: "limited",
   ai: "limited", automation: "limited", risk: "complete", intel: "complete", bi: "complete", twin: "complete"
-, ledger: "limited", search: "complete", notifications: "limited", plans: "complete", continuity: "complete", story: "limited", team: "complete", pcal: "complete", docs: "complete", companies: "complete", holding: "complete", operations: "complete", strategy: "complete", learning: "complete", workflow: "complete", mining: "complete", nlp: "complete" };
+, ledger: "limited", search: "complete", notifications: "limited", plans: "complete", continuity: "complete", story: "limited", team: "complete", pcal: "complete", docs: "complete", companies: "complete", holding: "complete", operations: "complete", strategy: "complete", learning: "complete", workflow: "complete", mining: "complete", nlp: "complete", security: "complete", api: "complete", events: "limited", collab: "complete" };
 function moduleNote(name) {
   if (!nxStarted()) return "";
   const st = MODULE_STATE[name];
@@ -3627,135 +3986,6 @@ function viewTasks() {
     "</div>" + toolbar + '<div class="card card-tight">' + body + "</div>";
 }
 
-/* ---- app2.js ---- */
-function viewFinance(sub) {
-  const d = DB.data; const today = todayISO();
-  const tab = sub === "expenses" ? "expenses" : sub === "cash" ? "cash" : "invoices";
-  const paid = d.invoices.filter((i) => i.status === "paid");
-  const collected = paid.reduce((a, b) => a + Number(b.amount || 0), 0);
-  const receivable = d.invoices.filter((i) => i.status === "sent" || i.status === "overdue").reduce((a, b) => a + Number(b.amount || 0), 0);
-  const expTotal = d.expenses.reduce((a, b) => a + Number(b.amount || 0), 0);
-  const { months, rev, exp } = moneySeries();
-
-  const head = '<div class="page-head"><div><h1>' + esc(t("fin.title")) + '</h1><p class="sub">' + esc(t("fin.sub")) + "</p></div>" +
-    '<div class="page-actions"><button class="btn btn-ghost" data-act="new" data-schema="expenses">' + icon("plus", 15) + esc(t("fin.new_expense")) + "</button>" +
-    '<button class="btn btn-primary" data-act="new" data-schema="invoices">' + icon("plus", 15) + esc(t("fin.new_invoice")) + "</button></div></div>" +
-    '<div class="kpis" style="margin-bottom:16px">' +
-      kpi(t("fin.collected"), fmtMoney(collected, true), L(paid.length + " فاتورة", paid.length + " invoices")) +
-      kpi(t("fin.receivable"), fmtMoney(receivable, true), L("مرسلة وغير مسددة", "sent and unpaid")) +
-      kpi(t("fin.expenses_total"), fmtMoney(expTotal, true), L(d.expenses.length + " مصروف", d.expenses.length + " entries")) +
-      kpi(t("fin.net"), fmtMoney(collected - expTotal, true), L("محصّل − مصروفات", "collected − expenses")) +
-    "</div>";
-
-  const tabs = '<div class="tabs" style="margin-bottom:16px">' +
-    [["invoices", "fin.tab.invoices"], ["expenses", "fin.tab.expenses"], ["cash", "fin.tab.cash"]].map((x) =>
-      '<a class="tab' + (tab === x[0] ? " is-active" : "") + '" href="#/finance/' + x[0] + '">' + esc(t(x[1])) + "</a>").join("") + "</div>";
-
-  if (tab === "invoices") {
-    const rows = d.invoices.slice().sort((a, b) => (b.issue || "").localeCompare(a.issue || ""));
-    const body = dataTable([
-      { label: t("fin.f.number"), render: (r) => '<div class="cell-main num">' + esc(r.number) + "</div><div class=\"cell-sub\">" + esc(fmtDate(r.issue)) + "</div>" },
-      { label: t("fin.f.customer"), render: (r) => esc(dn(r.customer)) },
-      { label: t("fin.f.due"), render: (r) => '<span class="small' + (r.status !== "paid" && r.due < today ? " trend-down" : " muted") + '">' + esc(fmtDate(r.due)) + "</span>" },
-      { label: t("fin.f.amount"), align: "end", render: (r) => '<span class="num">' + fmtMoney(r.amount) + "</span>" },
-      { label: t("fin.f.status"), render: (r) => {
-          const s = r.status !== "paid" && r.due < today ? "overdue" : r.status;
-          return badge(t("fin.inv." + s), INV_BADGE[s]);
-        } },
-      { label: t("common.actions"), align: "end", render: (r) =>
-        '<div class="t-actions">' + (r.status !== "paid" ? '<button class="btn btn-sm btn-ghost" data-act="pay" data-id="' + r.id + '">' + esc(t("fin.mark_paid")) + "</button>" : "") +
-        '<button class="btn-quiet" data-act="edit" data-schema="invoices" data-id="' + r.id + '" aria-label="' + esc(t("common.edit")) + '" title="' + esc(t("common.edit")) + '">' + icon("edit", 15) + "</button>" +
-        '<button class="btn-quiet" data-act="del" data-schema="invoices" data-id="' + r.id + '" aria-label="' + esc(t("common.delete")) + '" title="' + esc(t("common.delete")) + '">' + icon("trash", 15) + "</button></div>" }
-    ], rows, { empty: t("fin.empty_inv"), icon: "wallet" });
-    return head + tabs + '<div class="card card-tight">' + body + "</div>";
-  }
-
-  if (tab === "expenses") {
-    const rows = d.expenses.slice().sort((a, b) => (b.date || "").localeCompare(a.date || ""));
-    const byCat = Object.keys(EXP_CATS).map((c) => ({ label: L(EXP_CATS[c].ar, EXP_CATS[c].en), value: d.expenses.filter((e) => e.category === c).reduce((a, b) => a + Number(b.amount || 0), 0), display: fmtMoney(d.expenses.filter((e) => e.category === c).reduce((a, b) => a + Number(b.amount || 0), 0), true) })).filter((x) => x.value > 0);
-    return head + tabs + '<div class="grid g2">' +
-      '<div class="card card-tight">' + dataTable([
-        { label: t("fin.f.date"), render: (r) => '<span class="small muted">' + esc(fmtDate(r.date)) + "</span>" },
-        { label: t("fin.f.category"), render: (r) => '<div class="cell-main">' + esc(EXP_CATS[r.category] ? L(EXP_CATS[r.category].ar, EXP_CATS[r.category].en) : r.category) + '</div><div class="cell-sub">' + esc(r.vendor || "") + "</div>" },
-        { label: t("fin.f.amount"), align: "end", render: (r) => '<span class="num">' + fmtMoney(r.amount) + "</span>" },
-        { label: t("common.actions"), align: "end", render: (r) => rowActions("expenses", r.id) }
-      ], rows, { empty: t("fin.empty_exp"), icon: "wallet" }) + "</div>" +
-      card(t("fin.f.category"), "", hbarList(byCat)) + "</div>";
-  }
-
-  const cashRows = months.map((m, i) => ({ key: m.key, label: m.label, rev: rev[i], exp: exp[i], net: rev[i] - exp[i] }));
-  return head + tabs + '<div class="grid g2">' +
-    card(t("dash.chart.cash"), t("dash.chart.cash_sub"),
-      lineChart([
-        { name: t("fin.collected"), color: "#25C08A", points: rev },
-        { name: t("fin.expenses_total"), color: "#F0616D", points: exp },
-        { name: t("fin.net"), color: "#7545E8", points: cashRows.map((c) => c.net) }
-      ], months.map((m) => m.label)) + legend([{ label: t("fin.collected"), color: "#25C08A" }, { label: t("fin.expenses_total"), color: "#F0616D" }, { label: t("fin.net"), color: "#7545E8" }]) +
-      '<div class="note" style="margin-top:14px">' + icon("info", 15) + "<span>" + esc(t("fin.cash_note")) + "</span></div>") +
-    card(t("fin.tab.cash"), "",
-      '<div class="table-wrap"><table class="tbl"><thead><tr><th>' + esc(t("common.month")) + "</th><th style=\"text-align:end\">" + esc(t("fin.collected")) +
-      '</th><th style="text-align:end">' + esc(t("fin.expenses_total")) + '</th><th style="text-align:end">' + esc(t("fin.net")) + "</th></tr></thead><tbody>" +
-      cashRows.map((c) => '<tr><td>' + esc(c.label) + '</td><td class="num" style="text-align:end">' + fmtMoney(c.rev, true) +
-        '</td><td class="num" style="text-align:end">' + fmtMoney(c.exp, true) + '</td><td class="num" style="text-align:end;font-weight:600;color:' + (c.net >= 0 ? "#3ED9A4" : "#FF8A93") + '">' + fmtMoney(c.net, true) + "</td></tr>").join("") +
-      "</tbody></table></div>") + "</div>";
-}
-
-function purchaseCard() {
-  const pos = (DB.data.purchases || []).slice().sort((a, b) => String(b.date).localeCompare(String(a.date)));
-  const plan = reorderPlan();
-  const head = '<div class="row-between" style="gap:12px;align-items:flex-start;margin-bottom:12px"><div style="min-width:0">' +
-    '<div class="card-title">' + esc(t("inv.po.title")) + '</div><div class="card-sub">' + esc(t("inv.po.note")) + "</div></div>" +
-    '<button class="btn btn-ghost btn-sm" data-act="po-draft"' + (plan.length ? "" : " disabled") + ">" + icon("plus", 14) + esc(t("inv.po.create")) + "</button></div>";
-  const rows = pos.length ? pos.map(function (po) {
-    const open = po.status !== "received";
-    return '<div class="row-between" style="gap:10px;padding:10px 0;border-bottom:1px solid var(--line)">' +
-      '<div style="min-width:0"><div class="small"><b>' + esc(fmtDate(po.date)) + "</b> · " + (po.lines || []).length + " " + esc(t("inv.po.lines")) + "</div>" +
-      '<div class="tiny muted">' + (po.lines || []).map(function (l) { return esc(l.name) + " × " + l.qty; }).join(" · ") + "</div></div>" +
-      '<div class="row" style="gap:10px;align-items:center;white-space:nowrap">' +
-      badge(t("inv.po." + (open ? "open" : "received")), open ? "b-warn" : "b-ok") +
-      '<b class="num small">' + fmtMoney(purchaseTotal(po), true) + "</b>" +
-      (open ? '<button class="btn btn-primary btn-sm" data-act="po-receive" data-id="' + po.id + '">' + esc(t("inv.po.receive")) + "</button>" : "") +
-      "</div></div>";
-  }).join("") : '<div class="small muted">' + esc(t("inv.po.empty")) + "</div>";
-  return '<div class="card" style="margin-top:16px">' + head + rows + "</div>";
-}
-
-function viewInventory() {
-  const d = DB.data;
-  const value = d.inventory.reduce((a, b) => a + Number(b.qty || 0) * Number(b.cost || 0), 0);
-  const low = d.inventory.filter((i) => Number(i.qty) <= Number(i.reorder));
-  const units = d.inventory.reduce((a, b) => a + Number(b.qty || 0), 0);
-  const rows = d.inventory.slice().sort((a, b) => (Number(a.qty) - Number(a.reorder)) - (Number(b.qty) - Number(b.reorder)));
-
-  return '<div class="page-head"><div><h1>' + esc(t("inv.title")) + '</h1><p class="sub">' + esc(t("inv.sub")) + "</p></div>" +
-    '<div class="page-actions"><button class="btn btn-ghost" data-act="go" data-href="#/or/eoq">' + icon("sigma", 15) + esc(t("or.tab.eoq")) + "</button>" +
-    '<button class="btn btn-primary" data-act="new" data-schema="inventory">' + icon("plus", 16) + esc(t("inv.new")) + "</button></div></div>" +
-    '<div class="kpis" style="margin-bottom:16px">' +
-      kpi(t("inv.items"), String(d.inventory.length), fmtNum(units) + " " + t("inv.units")) +
-      kpi(t("inv.value"), fmtMoney(value, true), L("بتكلفة الشراء", "at cost")) +
-      kpi(t("inv.low"), '<span style="color:' + (low.length ? "#F2BE62" : "inherit") + '">' + low.length + "</span>", L("محتاجة طلب", "need ordering")) +
-      kpi(t("inv.status.out"), String(d.inventory.filter((i) => Number(i.qty) === 0).length), L("أصناف نفدت", "items at zero")) +
-    "</div>" +
-    (low.length ? '<div class="note warn" style="margin-bottom:16px">' + icon("alert", 16) + "<span>" + esc(t("inv.low")) + ": " + low.map((i) => esc(pick(i, "name")) + " (" + i.qty + ")").join(" · ") + "</span></div>" : "") +
-    '<div class="card card-tight">' + dataTable([
-      { label: t("inv.f.name"), render: (r) => '<div class="cell-main">' + esc(pick(r, "name")) + '</div><div class="cell-sub mono">' + esc(r.sku || "") + " · " + esc(dn(r.warehouse) || "") + "</div>" },
-      { label: t("inv.f.qty"), align: "end", render: (r) => '<span class="num" style="font-weight:600">' + fmtNum(r.qty) + "</span>" },
-      { label: t("inv.f.reorder"), align: "end", render: (r) => '<span class="num muted">' + fmtNum(r.reorder) + "</span>" },
-      { label: t("common.status"), render: (r) => {
-          const s = Number(r.qty) === 0 ? "out" : Number(r.qty) <= Number(r.reorder) ? "low" : "ok";
-          return badge(t("inv.status." + s), s === "ok" ? "b-ok" : s === "low" ? "b-warn" : "b-danger");
-        } },
-      { label: t("inv.f.cost"), align: "end", render: (r) => '<span class="num">' + fmtMoney(r.cost) + "</span>" },
-      { label: t("common.value"), align: "end", render: (r) => '<span class="num">' + fmtMoney(Number(r.qty || 0) * Number(r.cost || 0)) + "</span>" },
-      { label: L("EOQ", "EOQ"), align: "end", render: (r) => {
-          if (!r.demand || !r.orderCost || !r.holdCost) return '<span class="muted small">—</span>';
-          const e = OR.eoq({ demand: r.demand, orderCost: r.orderCost, holdCost: r.holdCost, lead: r.lead || 0, dev: r.dev || 0, service: 95 });
-          return '<span class="num small" title="' + esc(t("or.eoq.q")) + '">' + fmtNum(Math.round(e.q)) + '</span> <span class="tiny muted">/ ROP ' + fmtNum(Math.round(e.rop)) + "</span>";
-        } },
-      { label: t("common.actions"), align: "end", render: (r) => rowActions("inventory", r.id) }
-    ], rows, { empty: t("inv.empty"), icon: "box" }) + "</div>" + purchaseCard();
-}
-
 /* ---- app4.js ---- */
 function habitStreak(h) {
   let n = 0; const d = new Date();
@@ -3807,7 +4037,25 @@ function viewSettings() {
     "</div>" +
     '<div style="margin-top:16px">' + card(t("set.arch"), "", '<p class="small muted" style="line-height:1.75">' + esc(t("set.arch_txt")) + "</p>" +
       '<div class="stack" style="gap:8px;margin-top:12px">' + ["set.arch_l1", "set.arch_l2", "set.arch_l3", "set.arch_l4"].map((k) =>
-        '<div class="row" style="gap:9px;align-items:flex-start;font-size:12.5px;color:var(--text-soft)"><span style="color:var(--cyan)">' + icon("chevronLeft", 14) + "</span><span>" + esc(t(k)) + "</span></div>").join("") + "</div>") + "</div>";
+        '<div class="row" style="gap:9px;align-items:flex-start;font-size:12.5px;color:var(--text-soft)"><span style="color:var(--cyan)">' + icon("chevronLeft", 14) + "</span><span>" + esc(t(k)) + "</span></div>").join("") + "</div>") + "</div>" + lockCard();
+}
+
+function lockCard() {
+  const on = typeof DB !== "undefined" && DB.lockOn;
+  const sup = typeof CRYPTOX !== "undefined" && CRYPTOX.available();
+  const body = !sup
+    ? '<div class="note warn">' + icon("alert", 15) + "<span>" + esc(L("المتصفح ده مش بيدعم تشفير البيانات.", "This browser does not offer encryption.")) + "</span></div>"
+    : on
+      ? '<div class="note">' + icon("lock", 15) + "<span>" + esc(L("القفل شغال: كل اللي بيتكتب على الجهاز مشفّر بكلمة سرك.", "The lock is on: everything written to this device is encrypted with your passphrase.")) + "</span></div>" +
+        '<div class="field" style="margin-top:10px;max-width:280px"><label for="lockOffPass">' + esc(L("كلمة السر الحالية", "Current passphrase")) + '</label><input class="input" id="lockOffPass" type="password" autocomplete="current-password"></div>' +
+        '<button class="btn btn-ghost" style="margin-top:10px" data-act="lock-off">' + esc(L("شيل القفل", "Remove the lock")) + "</button>"
+      : '<div class="note warn">' + icon("alert", 15) + "<span>" + esc(L("لو نسيت كلمة السر مفيش طريقة تفتح البيانات. صدّر نسخة احتياطية الأول. وتشغيل القفل بيمسح النسخ المحلية اللي في المتصفح.", "A forgotten passphrase cannot be recovered. Export a backup first. Turning the lock on clears the plaintext recovery snapshots kept in this browser.")) + "</span></div>" +
+        '<div class="field" style="margin-top:10px;max-width:280px"><label for="lockOnPass">' + esc(L("كلمة سر جديدة (٦ حروف على الأقل)", "New passphrase (6 characters or more)")) + '</label><input class="input" id="lockOnPass" type="password" autocomplete="new-password"></div>' +
+        '<div class="field" style="margin-top:8px;max-width:280px"><label for="lockOnPass2">' + esc(L("تأكيدها", "Confirm it")) + '</label><input class="input" id="lockOnPass2" type="password" autocomplete="new-password"></div>' +
+        '<button class="btn btn-primary" style="margin-top:10px" data-act="lock-on">' + esc(L("شغّل القفل", "Turn the lock on")) + "</button>";
+  return '<div style="margin-top:16px">' + card(L("قفل البيانات", "Data lock"),
+    L("بياناتك بتتخزن على جهازك. القفل بيشفّرها بكلمة سر انت اللي تختارها، ومفيش نسخة منها على أي سيرفر.", "Your data is stored on this device. The lock encrypts it with a passphrase you choose, and no copy of it exists on any server."),
+    body) + "</div>";
 }
 
 function searchAll(q) {
@@ -3848,19 +4096,23 @@ function renderBell() {
     "</div>";
 }
 
-const LAZY_BUNDLES = { or: "assets/app.or.js?v=86453c8a", ledger: "assets/app.ledger.js?v=e5276f89", hr: "assets/app.hr.js?v=5f6a7705", calendar: "assets/app.cal.js?v=fe5b55c5", automation: "assets/app.auto.js?v=bac7f2ed", risk: "assets/app.risk.js?v=b1a6388b", intel: "assets/app.intel.js?v=c1ac8a9f", twin: "assets/app.twin.js?v=7b4a12bd", continuity: "assets/app.continuity.js?v=ba0c7104", bi: "assets/app.bi.js?v=30579117", personal: "assets/app.personal.js?v=99b295ee", ai: "assets/app.ai.js?v=942270fc", story: "assets/app.story.js?v=7b599412", team: "assets/app.team.js?v=341e9ee6", pcal: "assets/app.pcal.js?v=18abe440", docs: "assets/app.docs.js?v=c8b415ee", companies: "assets/app.team.js?v=341e9ee6", search: "assets/app.search.js?v=2a2d69e9", notifications: "assets/app.notifications.js?v=7dc2b1d2", plans: "assets/app.plans.js?v=7994a16d", operations: "assets/app.operations.js?v=f1940360", strategy: "assets/app.strategy.js?v=f923eefc", learning: "assets/app.learning.js?v=df9ab18d", holding: "assets/app.holding.js?v=5a38b74d", workflow: "assets/app.workflow.js?v=6cb37710", mining: "assets/app.mining.js?v=b76df98f", nlp: "assets/app.nlp.js?v=42b4c690" };
+const LAZY_BUNDLES = { or: "assets/app.or.js?v=86453c8a", ledger: "assets/app.ledger.js?v=e5276f89", hr: "assets/app.hr.js?v=5f6a7705", calendar: "assets/app.cal.js?v=fe5b55c5", automation: "assets/app.auto.js?v=bac7f2ed", risk: "assets/app.risk.js?v=b1a6388b", intel: "assets/app.intel.js?v=c1ac8a9f", twin: "assets/app.twin.js?v=7b4a12bd", continuity: "assets/app.continuity.js?v=ba0c7104", bi: "assets/app.bi.js?v=30579117", personal: "assets/app.personal.js?v=be5385b7", ai: "assets/app.ai.js?v=b3c99558", story: "assets/app.story.js?v=7b599412", team: "assets/app.team.js?v=341e9ee6", pcal: "assets/app.pcal.js?v=18abe440", docs: "assets/app.docs.js?v=c8b415ee", companies: "assets/app.team.js?v=341e9ee6", search: "assets/app.search.js?v=2a2d69e9", notifications: "assets/app.notifications.js?v=7dc2b1d2", plans: "assets/app.plans.js?v=7994a16d", operations: "assets/app.operations.js?v=f1940360", strategy: "assets/app.strategy.js?v=f923eefc", learning: "assets/app.learning.js?v=df9ab18d", holding: "assets/app.holding.js?v=5a38b74d", workflow: "assets/app.workflow.js?v=6cb37710", mining: "assets/app.mining.js?v=b76df98f", nlp: "assets/app.nlp.js?v=42b4c690", security: "assets/app.security.js?v=9598962b", finance: "assets/app.finance.js?v=a3c0c999", inventory: "assets/app.finance.js?v=a3c0c999", events: "assets/app.events.js?v=00e3a674", collab: "assets/app.collab.js?v=157c0e70", api: "assets/app.api.js?v=95652e57" };
 const LAZY_LOADED = {};
 function bundleReady(name) {
   if (!LAZY_BUNDLES[name] || LAZY_LOADED[name]) return true;
   const fn = name === "or" ? "viewOR" : name === "story" ? "viewStoryMode" : name === "bi" ? "viewBI" : name === "ai" ? "viewAI" : "view" + name.charAt(0).toUpperCase() + name.slice(1);
   return typeof window[fn] === "function";
 }
+const LAZY_WAITING = {};
 function loadBundle(name, cb) {
   const src = LAZY_BUNDLES[name];
+  if (LAZY_WAITING[src]) { LAZY_WAITING[src].push(cb); return; }
+  LAZY_WAITING[src] = [cb];
+  const done = () => { const q = LAZY_WAITING[src] || []; delete LAZY_WAITING[src]; q.forEach((f) => f()); };
   const el = document.createElement("script");
   el.src = src;
-  el.onload = () => { Object.keys(LAZY_BUNDLES).forEach((k) => { if (LAZY_BUNDLES[k] === src) LAZY_LOADED[k] = true; }); cb(); };
-  el.onerror = () => { toast(t("common.load_error"), "err"); };
+  el.onload = () => { Object.keys(LAZY_BUNDLES).forEach((k) => { if (LAZY_BUNDLES[k] === src) LAZY_LOADED[k] = true; }); done(); };
+  el.onerror = () => { delete LAZY_WAITING[src]; toast(t("common.load_error"), "err"); };
   document.head.appendChild(el);
 }
 function viewKnowledge() {
@@ -3901,7 +4153,7 @@ function renderPage(focusId) {
   }
   const views = {
     dashboard: viewDashboard, crm: () => (r.p1 === "customer" ? viewCustomer(r.p2) : viewCRM(r.p1)), projects: () => viewProjects(r.p1, r.p2),
-    tasks: viewTasks, finance: () => viewFinance(r.p1), hr: () => (typeof viewHR === "function" ? viewHR(r.p1) : ""), inventory: viewInventory,
+    tasks: viewTasks, finance: () => (typeof viewFinance === "function" ? viewFinance(r.p1) : ""), hr: () => (typeof viewHR === "function" ? viewHR(r.p1) : ""), inventory: () => (typeof viewInventory === "function" ? viewInventory() : ""),
     or: () => viewOR(r.p1), personal: () => (typeof viewPersonal === "function" ? viewPersonal(r.p1) : ""),
     ai: () => (typeof viewAI === "function" ? viewAI() : ""), bi: () => (typeof viewBI === "function" ? viewBI() : ""), twin: () => (typeof viewTwin === "function" ? viewTwin() : ""), automation: () => (typeof viewAutomation === "function" ? viewAutomation() : ""), risk: () => (typeof viewRisk === "function" ? viewRisk() : ""), intel: () => (typeof viewIntel === "function" ? viewIntel() : ""), settings: viewSettings, calendar: () => (typeof viewCalendar === "function" ? viewCalendar() : ""), knowledge: viewKnowledge,
     story: () => (typeof viewStoryMode === "function" ? viewStoryMode() : ""),
@@ -3918,8 +4170,12 @@ function renderPage(focusId) {
     learning: () => (typeof viewLearning === "function" ? viewLearning() : ""),
     holding: () => (typeof viewHolding === "function" ? viewHolding() : ""),
     workflow: () => (typeof viewWorkflow === "function" ? viewWorkflow() : ""),
+    events: () => (typeof viewEvents === "function" ? viewEvents() : ""),
+    collab: () => (typeof viewCollab === "function" ? viewCollab() : ""),
     mining: () => (typeof viewMining === "function" ? viewMining() : ""),
     nlp: () => (typeof viewNlp === "function" ? viewNlp() : ""),
+    security: () => (typeof viewSecurity === "function" ? viewSecurity() : ""),
+    api: () => (typeof viewApi === "function" ? viewApi() : ""),
     ledger: () => (typeof viewLedger === "function" ? viewLedger(r.p1) : "")
   };
   const page = document.getElementById("page");
@@ -3978,6 +4234,35 @@ document.addEventListener("click", (e) => {
   }
   else if (act === "demo-clear") confirmDialog(L("تمسح المثال؟", "Clear the sample?"), L("هيشيل بيانات المثال كلها ويرجّع اسم الشركة للاسم الافتراضي، ويسيب الإعدادات واللغة زي ما هي، وتقدر ترجّعه من الإعدادات في أي وقت.", "This removes the sample rows and puts the company name back to the default. Your settings and language stay as they are, and you can restore the sample from Settings at any time."), () => { Tenancy.collections.forEach((c) => { if (Array.isArray(DB.data[c])) DB.data[c] = []; }); resetCompanyIdentity(); nxStart("mine"); DB.flush(); toast(L("المنصة فاضية، ابدأ", "The platform is empty, go ahead")); renderPage(); });
   else if (act === "new") openRecordForm(tgt.dataset.schema);
+  else if (act === "lock-unlock") {
+    const box = document.getElementById("lockPass");
+    const err = document.getElementById("lockErr");
+    tgt.disabled = true;
+    DB.unlock(box ? box.value : "").then(function (ok) {
+      if (ok) { init(); return; }
+      tgt.disabled = false;
+      if (err) { err.textContent = L("كلمة السر غلط. مفيش حاجة اتغيرت.", "That passphrase is wrong. Nothing was changed."); err.style.display = "block"; }
+      if (box) { box.value = ""; box.focus(); }
+    });
+  }
+  else if (act === "lock-on") {
+    const a = document.getElementById("lockOnPass"), b = document.getElementById("lockOnPass2");
+    const v = a ? a.value : "", w = b ? b.value : "";
+    if (v !== w) { toast(L("الكلمتين مش زي بعض.", "The two passphrases do not match."), "err"); return; }
+    const chk = typeof CRYPTOX !== "undefined" ? CRYPTOX.checkPassphrase(v) : { ok: false, reason: "unsupported" };
+    if (!chk.ok) { toast(chk.reason === "short" ? L("كلمة السر قصيرة: ٦ حروف على الأقل.", "Too short: 6 characters or more.") : L("اكتب كلمة سر.", "Type a passphrase."), "err"); return; }
+    DB.setLock(v).then(function (r) {
+      toast(r.ok ? L("القفل اتشغّل. البيانات على الجهاز بقت مشفّرة.", "The lock is on. What is stored on this device is encrypted now.") : L("القفل ما اتشغّلش. البيانات زي ما هي.", "The lock did not turn on. Your data is unchanged."), r.ok ? "ok" : "err");
+      renderPage();
+    });
+  }
+  else if (act === "lock-off") {
+    const i2 = document.getElementById("lockOffPass");
+    DB.removeLock(i2 ? i2.value : "").then(function (r) {
+      toast(r.ok ? L("القفل اتشال. البيانات بقت في نص عادي على الجهاز.", "The lock is off. Data is stored in clear text again.") : L("كلمة السر غلط، القفل زي ما هو.", "Wrong passphrase; the lock stays on."), r.ok ? "ok" : "err");
+      renderPage();
+    });
+  }
   else if (act === "edit") openRecordForm(tgt.dataset.schema, tgt.dataset.id);
   else if (act === "del") deleteRecord(tgt.dataset.schema, tgt.dataset.id);
   else if (act === "go") location.hash = tgt.dataset.href.replace(/^#/, "");
@@ -4061,6 +4346,7 @@ document.addEventListener("click", (e) => {
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
     toast(t("common.export_done"));
   }
+  else if (typeof window.nxAct === "function" && window.nxAct(act, tgt)) { /* a bundle owns this action */ }
   else if (act === "resetdemo") {
     confirmDialog(t("common.reset_demo"), t("common.reset_demo_q"), () => { if (!DB.reset()) return; toast(t("common.reset_done")); });
   }
@@ -4098,13 +4384,31 @@ document.addEventListener("input", (e) => {
   else if (el.id === "crmQ") { UI.crmQ = el.value; renderPage("crmQ"); }
   else if (el.id === "gsearch") { renderSearch(el.value); }
   else if (el.id === "knQ") { UI.knQ = el.value; renderPage("knQ"); }
+  else if (el.id === "secQ") { UI.secQ = el.value; renderPage("secQ"); }
   else if (el.id && el.id.indexOf("twin_") === 0) { const o = document.getElementById("twinOut"); if (o && typeof twinOutHTML === "function") o.innerHTML = twinOutHTML(twinInputs()); }
 });
 
+function showLockScreen() {
+  const root = document.getElementById("root");
+  if (!root) return;
+  root.innerHTML = '<div style="max-width:420px;margin:12vh auto;padding:0 16px">' +
+    '<div class="card" style="padding:22px">' +
+      '<div class="row" style="gap:9px;align-items:center;color:var(--cyan)">' + icon("lock", 18) +
+        '<b style="color:var(--text)">' + esc(L("البيانات مقفولة", "Your data is locked")) + "</b></div>" +
+      '<p class="small muted" style="margin-top:9px;line-height:1.7">' + esc(L("البيانات على الجهاز ده مشفّرة. اكتب كلمة السر عشان تفتحها.", "The data on this device is encrypted. Enter your passphrase to open it.")) + "</p>" +
+      '<input class="input" id="lockPass" type="password" autocomplete="current-password" style="margin-top:12px" placeholder="' + esc(L("كلمة السر", "Passphrase")) + '" aria-label="' + esc(L("كلمة السر", "Passphrase")) + '">' +
+      '<div id="lockErr" class="small" style="color:var(--danger);margin-top:9px;display:none"></div>' +
+      '<button class="btn btn-primary" style="margin-top:12px;width:100%" data-act="lock-unlock">' + esc(L("افتح", "Unlock")) + "</button>" +
+    "</div></div>";
+  const i = document.getElementById("lockPass");
+  if (i) i.focus();
+}
+
 async function init() {
-  if (typeof DB.init === 'function') {
+  if (typeof DB.init === 'function' && !DB.pass) {
     try { await Promise.race([DB.init(), new Promise((r) => setTimeout(r, 2500))]); } catch (e) {}
   }
+  if (DB.locked) { showLockScreen(); return; }
   if (!DB.data || !DB.data.customers) DB.load();
   if (typeof Tenancy !== "undefined" && Tenancy.applyRole) Tenancy.applyRole();
   DB.onDeny = () => toast(t("team.denied") + " (" + Tenancy.roles[Tenancy.role()][APP.lang] + ")", "err");
