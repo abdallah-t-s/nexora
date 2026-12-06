@@ -34,7 +34,7 @@ const PLANSX = (function () {
       storageMb: 50000, aiAgents: 3, orDepth: "full", integrations: 20, reports: 200, support: { ar: "مخصص", en: "Dedicated" }, security: { ar: "أدوار + سجل", en: "Roles + audit" } },
     { key: "enterprise", ar: "Enterprise", en: "Enterprise", price: null,
       limits: { members: 250, companies: 50 },
-      modules: BASE.concat(["crm", "projects", "docs", "knowledge", "finance", "ledger", "hr", "inventory", "operations", "bi", "risk", "team", "intel", "automation", "continuity", "twin", "story", "or", "ai", "companies"]),
+      modules: BASE.concat(["crm", "projects", "docs", "knowledge", "finance", "ledger", "hr", "inventory", "operations", "bi", "risk", "team", "intel", "automation", "continuity", "twin", "story", "or", "nlp", "ai", "companies"]),
       storageMb: 250000, aiAgents: 10, orDepth: "full", integrations: 100, reports: 1000, support: { ar: "مخصص + اتفاقية", en: "Dedicated + SLA" }, security: { ar: "مؤسسي", en: "Enterprise" } }
   ];
 
