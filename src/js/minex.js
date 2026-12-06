@@ -12,6 +12,65 @@ const MINEX = {
 
   /* One case per record, its events in real time order. The key keeps the collection,
      because two records in different collections can share an id shape. */
+
+  /* --------------------- a log from another system -------------------------
+     A CSV with a case, an activity and a timestamp is what most systems export.
+     Headers are matched in Arabic and English; a row that cannot be read is
+     counted as skipped instead of silently dropped, and nothing is guessed. */
+  HEADERS: {
+    case: ["case", "case_id", "caseid", "order", "order_id", "الحالة", "رقم الحالة", "الطلب", "المعاملة"],
+    activity: ["activity", "step", "task", "event", "النشاط", "الخطوة", "المهمة", "الحدث"],
+    at: ["at", "time", "timestamp", "date", "datetime", "الوقت", "التاريخ", "التوقيت"],
+    resource: ["resource", "user", "agent", "actor", "المستخدم", "المسؤول", "الفاعل"]
+  },
+  splitCSV(line) {
+    const out = []; let cur = ""; let q = false;
+    for (let i = 0; i < line.length; i++) {
+      const c = line[i];
+      if (q) {
+        if (c === '"' && line[i + 1] === '"') { cur += '"'; i++; }
+        else if (c === '"') q = false;
+        else cur += c;
+      } else if (c === '"') q = true;
+      else if (c === "," || c === ";" || c === "\t") { out.push(cur); cur = ""; }
+      else cur += c;
+    }
+    out.push(cur);
+    return out.map((x) => x.trim());
+  },
+  /* Returns { rows, skipped, header, missing } so the screen can say exactly what
+     it read and what it could not. */
+  parseCSV(text) {
+    const lines = String(text == null ? "" : text).split(/\r?\n/).filter((l) => l.trim() !== "");
+    if (!lines.length) return { rows: [], skipped: 0, missing: ["case", "activity", "at"] };
+    const head = this.splitCSV(lines[0]).map((h) => h.toLowerCase().replace(/[\s_-]+/g, "_"));
+    const find = (keys) => head.findIndex((h) => keys.indexOf(h) > -1);
+    const ic = find(this.HEADERS.case), ia = find(this.HEADERS.activity), it = find(this.HEADERS.at), ir = find(this.HEADERS.resource);
+    const missing = [];
+    if (ic < 0) missing.push("case");
+    if (ia < 0) missing.push("activity");
+    if (it < 0) missing.push("at");
+    if (missing.length) return { rows: [], skipped: lines.length - 1, missing: missing };
+    const rows = []; let skipped = 0;
+    for (let i = 1; i < lines.length; i++) {
+      const f = this.splitCSV(lines[i]);
+      const cs = f[ic], ac = f[ia], ts = f[it];
+      const ms = Date.parse(ts);
+      if (!cs || !ac || !isFinite(ms)) { skipped++; continue; }
+      rows.push({ case: cs, activity: ac, at: new Date(ms).toISOString(), resource: ir > -1 ? f[ir] || "" : "" });
+    }
+    return { rows: rows, skipped: skipped, missing: [] };
+  },
+  /* Imported rows become events in the same log the platform writes for itself,
+     marked so the screen can say where they came from. They carry no changed
+     field, so the activity is exactly the name the export gave it. */
+  importEvents(rows) {
+    return (Array.isArray(rows) ? rows : []).map((r) => ({ at: r.at, coll: "import", id: String(r.case), act: String(r.activity), f: "", src: "import" }));
+  },
+  imported(evlog) {
+    return (Array.isArray(evlog) ? evlog : []).filter((e) => e && e.coll === "import").length;
+  },
+
   cases(evlog) {
     const by = {};
     (Array.isArray(evlog) ? evlog : []).forEach((e) => {
