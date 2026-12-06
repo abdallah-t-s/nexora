@@ -1,11 +1,29 @@
 section("Strategic planning (9.6)");
 
+section("Strategic planning: live KPI sources and annual plans (9.6)");
+ev("(function(){DB.data.objectives=[{id:'obj-x',title:'نمو',weight:1}];DB.data.kpis=[{id:'kpi-x',name:'عملاء',objectiveId:'obj-x',baseline:0,target:100,source:'customers',unit:'عميل'}];DB.data.initiatives=[{id:'ini-x',title:'حملة',objectiveId:'obj-x',budget:1000,spent:200,progress:40,end:'2026-11-01'}];DB.data.stratPlan={vision:'',start:'2026-01-01',end:'2027-12-31',annuals:[{year:'2026',budget:'500',focus:'النمو'}]};DB.save();return 1;})()");
+await go("#/strategy", 1800);
+ok("Strategy: a KPI with a source takes its value from the records", ev("STRATX.kpiValue(DB.data.kpis[0], {customers: DB.data.customers}).value") === ev("DB.data.customers.length"), String(ev("STRATX.kpiValue(DB.data.kpis[0], {customers: DB.data.customers}).value")));
+ok("Strategy: the live value is labelled on screen", /من السجلات|from the records/.test((q("#page") || D().body).innerText) || qa(".chip").length > 0, String(qa(".chip").length));
+ok("Strategy: the annual plan card computes the year from its initiatives", ev("STRATX.annualRows(DB.data.stratPlan.annuals, DB.data.initiatives)[0].planned") === 1000);
+ok("Strategy: a year whose initiatives cost more than its budget is flagged", /سنين ميزانيتها|initiatives cost more/.test((q("#page") || D().body).innerText));
+setv("#stAnn_kpi-x_2026", "50");
+click("[data-act='st-ann-targets-save']");
+await wait(700);
+ok("Strategy: an annual KPI target is saved on the KPI", ev("(DB.data.kpis[0].annual||{})['2026']") === "50", String(ev("(DB.data.kpis[0].annual||{})['2026']")));
+ok("Strategy: the annual gap is computed against the live value", ev("STRATX.annualGaps(DB.data.kpis, '2026', {customers: DB.data.customers})[0].met") === false);
+click("[data-act='st-ann-add']");
+await wait(600);
+ok("Strategy: a year can be added to the annual plan", ev("(DB.data.stratPlan.annuals||[]).length") === 2, String(ev("(DB.data.stratPlan.annuals||[]).length")));
+ok("Strategy: the plan save keeps the annual rows", ev("(function(){var a=document.getElementById('stVision');a.value='x';document.querySelector(\"[data-act='st-save']\").click();return (DB.data.stratPlan.annuals||[]).length;})()") === 2);
+
 ev("(function(){DB.data.objectives=[];DB.data.kpis=[];DB.data.initiatives=[];DB.data.stratPlan={};DB.save();return 1;})()");
+await go("#/dashboard", 500);
 await go("#/strategy", 1800);
 ok("Strategy: the screen loads its own bundle", ev("typeof viewStrategy") === "function", String(ev("typeof viewStrategy")));
 ok("Strategy: the nav lists strategic planning", qa("a[href='#/strategy']").length >= 1);
-ok("Strategy: the module note says it is limited", !!q(".modnote") && /Limited|محدود/.test(q(".modnote").textContent), q(".modnote") ? q(".modnote").textContent.slice(0, 40) : "none");
-ok("Strategy: an empty plan says so instead of showing numbers", /مفيش خطة|No plan yet/.test((q("#page") || D().body).innerText));
+ok("Strategy: the module note says it is complete", !!q(".modnote-complete") && /Complete|مكتمل/.test(q(".modnote-complete").textContent), q(".modnote-complete") ? q(".modnote-complete").textContent.slice(0, 40) : "none");
+ok("Strategy: an empty plan says so instead of showing numbers", /مفيش خطة|No plan yet/.test((q("#page") || D().body).innerText), (q("#page") || D().body).innerText.replace(/\n+/g, " / ").slice(0, 200));
 
 setv("#stVision", "نضاعف عدد العملاء ونقلل زمن التسليم للنص.");
 setv("#stStart", "2026-01-01");
