@@ -14,10 +14,21 @@ function twinCollect(rate) {
 function twinInputs() {
   const g = (id, def) => { const el = document.getElementById(id); const v = el ? Number(el.value) : def; return isNaN(v) ? def : v; };
   const rate = Number((twinBaseline().collectionRate * 100).toFixed(1));
-  return { price: g("twin_price", 0) / 100, growth: g("twin_growth", 0) / 100, expense: g("twin_expense", 0) / 100, collect: twinCollect(rate) / 100, months: g("twin_months", 6) };
+  return { price: g("twin_price", 0) / 100, growth: g("twin_growth", 0) / 100, expense: g("twin_expense", 0) / 100, collect: twinCollect(rate) / 100, months: g("twin_months", 6),
+    hires: g("twin_hires", 0), hireCost: g("twin_hirecost", 0), branchCost: g("twin_branch_cost", 0), branchRevenue: g("twin_branch_rev", 0),
+    supplier: g("twin_supplier", 0) / 100, disMonth: g("twin_dis_month", 0), disLoss: g("twin_dis_loss", 0) / 100, disSpike: g("twin_dis_spike", 0) / 100 };
+}
+/* The structure levers, plus the two things the model learns from the user's own
+   months instead of assuming: how much each cost moves with revenue, and how the
+   calendar months differ. */
+function twinExt(inp) {
+  const i = inp || twinInputs();
+  return { season: twinSeason(), split: twinSplit().variableShare, hires: i.hires, hireCost: i.hireCost,
+    branchCost: i.branchCost, branchRevenue: i.branchRevenue, supplier: i.supplier,
+    disruption: i.disMonth > 0 ? { month: i.disMonth, revLoss: i.disLoss, costSpike: i.disSpike } : null };
 }
 function twinOutHTML(p) {
-  const r = twinRun(p); const lab = []; for (let i = 1; i <= r.months; i++) lab.push(L("ش" + i, "M" + i));
+  const r = twinRun2(p, null, twinExt(p)); const lab = []; for (let i = 1; i <= r.months; i++) lab.push(L("ش" + i, "M" + i));
   const money = (v) => fmtMoney(v, true);
   const be = (m) => m ? L("الشهر " + m, "Month " + m) : L("مش في المدى ده", "not within range");
   return '<div class="grid g4">' +
@@ -29,10 +40,13 @@ function twinOutHTML(p) {
     '<div style="margin-top:16px">' + card(L("صافي التدفق التراكمي", "Cumulative net cash flow"), "",
       lineChart([{ name: L("الأساس", "Baseline"), color: "#00C9E8", points: r.baseline.cumulative }, { name: L("السيناريو", "Scenario"), color: "#7545E8", points: r.scenario.cumulative }], lab) +
       legend([{ label: L("الأساس", "Baseline"), color: "#00C9E8" }, { label: L("السيناريو", "Scenario"), color: "#7545E8" }])) + "</div>" +
-    '<div style="margin-top:16px">' + twinSens(twinClean(p)) + "</div>";
+    '<div style="margin-top:16px">' + twinSens(twinClean(p), twinExt(p)) + "</div>";
 }
 function viewTwin() {
   const b = twinBaseline(); const money = (v) => fmtMoney(v, true);
+  const emps = (DB.data.employees || []).filter((e) => Number(e.salary) > 0);
+  const avgSalary = emps.length ? Math.round(emps.reduce((a, e) => a + Number(e.salary), 0) / emps.length) : 0;
+  const season = twinSeason(), split = twinSplit();
   const field = (id, label, val, step) => '<label class="stack" style="gap:6px"><span class="label">' + esc(label) + '</span><input id="' + id + '" class="input" type="number" step="' + (step || 1) + '" value="' + val + '"></label>';
   return '<div class="page-head"><div><h1>' + esc(L("التوأم الرقمي للأعمال", "Business digital twin")) + '</h1><p class="sub">' + esc(L("نموذج شهري بسيط لتدفقك النقدي. غيّر العوامل وشوف الأثر محسوبًا.", "A simple monthly model of your cash flow. Change the levers and read the computed effect.")) + "</p></div></div>" +
     card(L("العوامل", "Levers"), L("القيم بالنسبة المئوية. صفر معناها من غير تغيير.", "Values in percent. Zero means no change."),
@@ -40,19 +54,31 @@ function viewTwin() {
         field("twin_price", L("تغيير السعر %", "Price change %"), 0) + field("twin_growth", L("نمو الحجم شهريًا %", "Volume growth per month %"), 0) +
         field("twin_expense", L("تغيير المصروفات %", "Expense change %"), 0) + field("twin_collect", L("نسبة تحصيل المستحقات خلال 3 شهور %", "Share of open receivables collected in 3 months %"), Number((b.collectionRate * 100).toFixed(1)), 0.1) +
       "</div>" + '<div style="margin-top:12px;max-width:220px">' + field("twin_months", L("عدد الشهور", "Months"), 6) + "</div>") +
+    card(L("عوامل الهيكل", "Structure levers"), L("توظيف وفرع ومورد وتعطل: كل واحد له أثر محسوب على النموذج، مش تخمين مكتوب.", "Hiring, a branch, a supplier and a disruption: each has a computed effect on the model."),
+      '<div class="grid g4" style="gap:14px">' +
+        field("twin_hires", L("عدد الموظفين الجدد", "New hires"), 0) + field("twin_hirecost", L("تكلفة الموظف شهريًا", "Cost per hire a month"), avgSalary, 100) +
+        field("twin_branch_cost", L("تكلفة فرع جديد شهريًا", "New branch cost a month"), 0, 100) + field("twin_branch_rev", L("إيراد الفرع شهريًا", "Branch revenue a month"), 0, 100) +
+        field("twin_supplier", L("تغيير تكلفة المورد %", "Supplier cost change %"), 0, 0.1) +
+      "</div>" +
+      '<div class="grid g3" style="gap:14px;margin-top:12px">' +
+        field("twin_dis_month", L("شهر التعطل (0 = مفيش)", "Disruption month (0 = none)"), 0) +
+        field("twin_dis_loss", L("إيراد فايت في الشهر ده %", "Revenue lost that month %"), 0) +
+        field("twin_dis_spike", L("زيادة تكلفة في الشهر ده %", "Cost spike that month %"), 0) +
+      "</div>" + (avgSalary ? '<p class="small muted" style="margin-top:8px">' + esc(L("تكلفة الموظف الافتراضية = متوسط رواتب الموظفين عندك (" + money(avgSalary) + ").", "The default cost per hire is the average of your employees' salaries (" + money(avgSalary) + ").")) + "</p>" : "")) +
     '<div id="twinOut" style="margin-top:16px">' + twinOutHTML(twinInputs()) + "</div>" +
     '<div style="margin-top:16px">' + twinScenariosHTML() + "</div>" +
     '<div style="margin-top:16px">' + card(L("الافتراضات", "Assumptions"), "", '<div class="stack" style="gap:8px;font-size:12.5px;color:var(--text-soft)">' +
       [L("الأساس: متوسط آخر 3 شهور. إيراد محصّل " + money(b.revenue) + " ومصروفات " + money(b.expenses) + " شهريًا.", "Baseline: average of the last 3 months. Collected revenue " + money(b.revenue) + " and expenses " + money(b.expenses) + " per month."),
-       L("المصروفات المتغيرة (أجهزة وخدمات وسفر) = " + Math.round(b.variableShare * 100) + "% من المصروفات وتتحرك مع الحجم، والباقي ثابت. ده افتراض مني مش من بياناتك.", "Variable costs (hardware, services, travel) are " + Math.round(b.variableShare * 100) + "% of expenses and move with volume, the rest is fixed. That grouping is an assumption, not in your data."),
+       L("نسبة المصروف اللي بيتحرك مع الإيراد محسوبة من شهورك: " + Math.round(split.variableShare * 100) + "% متغير. لكل بند معامل من 0 (ثابت) لـ 1 (متغير) طالع من ميل مصروفه الشهري على إيرادك المحصّل" + (split.enough ? "" : " — والبيانات لسه مش كفاية، فالمعاملات كلها صفر وده مكتوب") + ".", "The share of cost that moves with revenue is estimated from your own months: " + Math.round(split.variableShare * 100) + "% is variable. Each category has a factor from 0 (fixed) to 1 (variable) taken from the slope of its monthly spend against your collected revenue" + (split.enough ? "" : ", and there is not enough history yet, so every factor is zero and the screen says so") + "."),
+       L("الموسمية: " + (season.enough ? "مؤشر لكل شهر محسوب من " + season.months + " شهر إيراد عندك، وبيتطبق على إيراد الشهور الجاية." : "مفيش 12 شهر إيراد كفاية لقياس موسمية، فالمؤشرات كلها 1 والموسمية متطبقةش."), "Seasonality: " + (season.enough ? "one index per calendar month computed from " + season.months + " months of your revenue, applied to the coming months." : "there are not twelve months of revenue yet, so every index is 1 and seasonality is not applied.")),
        L("المستحقات المفتوحة " + money(b.outstanding) + " بتتحصّل بالتساوي على 3 شهور بالنسبة اللي تحددها. الأساس بيستخدم نسبة تحصيلك التاريخية (" + Math.round(b.collectionRate * 100) + "%).", "Open receivables of " + money(b.outstanding) + " are collected evenly over 3 months at the share you set. The baseline uses your historical collection rate (" + Math.round(b.collectionRate * 100) + "%)."),
-       L("مفيش موسمية ولا سوق ولا ضرائب. ده نموذج لقرار مبدئي مش توقع.", "No seasonality, market or tax. It supports a first decision and is not a forecast.")
+       L("مفيش سوق ولا ضرائب ولا منافسة. ده نموذج لقرار مبدئي مبني على بياناتك وافتراضات مكتوبة، مش توقع للمستقبل.", "No market, tax or competition. It supports a first decision built on your data and the assumptions above, and is not a forecast.")
       ].map((x) => '<div class="row" style="gap:9px;align-items:flex-start"><span style="color:var(--cyan)">' + icon("chevronLeft", 14) + "</span><span>" + esc(x) + "</span></div>").join("") + "</div>") + "</div>";
 }
 
 
-function twinSens(p) {
-  const rows = twinSensitivity(p);
+function twinSens(p, ext) {
+  const rows = twinSensitivity(p, null, ext);
   const money = (v) => fmtMoney(v, true);
   const name = { price: L("السعر +10%", "Price +10%"), growth: L("نمو الحجم +5 نقط شهريًا", "Volume growth +5 points a month"), expense: L("المصروفات +10%", "Expenses +10%"), collect: L("التحصيل +20 نقطة", "Collection +20 points") };
   const max = Math.max.apply(null, rows.map((r) => Math.abs(r.delta)).concat([1]));
@@ -60,7 +86,7 @@ function twinSens(p) {
     hbarList(rows.map((r) => ({ label: name[r.lever], value: Math.abs(r.delta) || 0.0001, display: (r.delta >= 0 ? "+" : "-") + money(Math.abs(r.delta)), color: r.delta >= 0 ? "linear-gradient(90deg,var(--violet),var(--cyan))" : "var(--danger)" }))));
 }
 function twinScenariosHTML() {
-  const list = twinCompare(DB.data.scenarios || []);
+  const list = twinCompare(DB.data.scenarios || [], null, twinExt());
   const money = (v) => fmtMoney(v, true);
   const be = (m) => m ? L("شهر " + m, "Month " + m) : "—";
   const pct = (x) => (Math.round(x * 1000) / 10) + "%";
@@ -89,6 +115,9 @@ document.addEventListener("click", (e) => {
     const set = (id, v) => { const f = document.getElementById(id); if (f) f.value = v; };
     set("twin_price", +(sc.inputs.price * 100).toFixed(2)); set("twin_growth", +(sc.inputs.growth * 100).toFixed(2));
     set("twin_expense", +(sc.inputs.expense * 100).toFixed(2)); set("twin_collect", +(sc.inputs.collect * 100).toFixed(2)); set("twin_months", sc.inputs.months);
+    const ni = sc.inputs;
+    set("twin_hires", ni.hires || 0); set("twin_hirecost", ni.hireCost || 0); set("twin_branch_cost", ni.branchCost || 0); set("twin_branch_rev", ni.branchRevenue || 0);
+    set("twin_supplier", +((ni.supplier || 0) * 100).toFixed(2)); set("twin_dis_month", ni.disMonth || 0); set("twin_dis_loss", +((ni.disLoss || 0) * 100).toFixed(2)); set("twin_dis_spike", +((ni.disSpike || 0) * 100).toFixed(2));
     const o = document.getElementById("twinOut"); if (o) o.innerHTML = twinOutHTML(twinInputs());
   }
 });
