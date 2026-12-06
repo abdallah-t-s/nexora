@@ -44,6 +44,8 @@ BUDGET = {
     "assets/app.aior.js": 10_000,
     # module 5.4 sales agent: the scoring rules and the screen, in their own lazy file
     "assets/app.sales.js": 13_000,
+    # module 5.6 knowledge agent: retrieval, summarising, extraction and the screen
+    "assets/app.knowledgeagent.js": 14_000,
     "index.html": 45_000,
 }
 # what a phone downloads before the app is interactive
