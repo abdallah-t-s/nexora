@@ -11,6 +11,20 @@ let curSection = "setup"; const sections = {};
 function section(n) { curSection = n; try { document.title = "RUN " + n; } catch (e) {} }
 function ok(name, cond, extra) { sections[curSection] = sections[curSection] || { pass: 0, fail: 0 }; sections[curSection][cond ? "pass" : "fail"]++; log.push((cond ? "PASS" : "FAIL") + " · " + name + (extra !== undefined ? " · " + extra : "")); }
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+/* The headless clock is virtual, so a wait() returns before real crypto work finishes
+   (PBKDF2 is real time, not clock time). A chain of zero-delay timers yields real
+   macrotasks instead, which lets the data-lock steps wait for a seal to actually land. */
+async function waitFor(fn, hops) {
+  const n = hops || 60000;
+  for (let i = 0; i < n; i++) {
+    if (fn()) return true;
+    /* A tight chain of zero-delay timers keeps the virtual clock moving and starves the
+       real WebCrypto completion task (PBKDF2 is real work, not clock work). Every so
+       often wait a slice that leaves the renderer idle so a pending seal can land. */
+    if (i % 400 === 399) await wait(25); else await new Promise((r) => setTimeout(r, 0));
+  }
+  return !!fn();
+}
 const f = document.getElementById("f");
 const W = () => f.contentWindow;
 const D = () => f.contentDocument;
