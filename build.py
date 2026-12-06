@@ -216,7 +216,7 @@ def build_app():
     css = bundle_css(["core.css", "app.css"]) + BOOT_CSS
     # or.js holds the maths (the inventory screen computes EOQ too), so it stays in
     # the core bundle; app3.js is only the OR screens and is fetched on demand.
-    core = bundle_js(["i18n.js", "data.js", "tenancy.js", "cryptox.js", "secx.js", "store.js", "domain.js", "insights.js", "twin.js", "api.js",
+    core = bundle_js(["i18n.js", "data.js", "tenancy.js", "cryptox.js", "secx.js", "store.js", "domain.js", "insights.js", "api.js",
                       "core.js", "charts.js", "or.js", "app.js", "app4.js"])
     orjs = bundle_js(["app3.js"])
     ledgerjs = bundle_js(["ledger.js", "app5.js"])
@@ -225,7 +225,9 @@ def build_app():
     autojs = bundle_js(["auto.js"])
     riskjs = bundle_js(["app8.js"])
     inteljs = bundle_js(["intel.js", "app9.js"])
-    twinjs = bundle_js(["twinx.js", "app10.js"])
+    # the digital-twin maths lives with the twin screen and the BI screen that reads it,
+    # not in the first paint: neither is on the way to the first screen
+    twinjs = bundle_js(["twin.js", "twinx.js", "app10.js"])
     contjs = bundle_js(["contx.js", "app11.js"])
     storyjs = bundle_js(["storyx.js", "app12.js"])
     teamjs = bundle_js(["teamx.js", "app13.js"])
@@ -241,7 +243,7 @@ def build_app():
     wfjs = bundle_js(["wfx.js", "app23.js"])
     minejs = bundle_js(["minex.js", "app24.js"])
     nlpjs = bundle_js(["nlpx.js", "app25.js"])
-    bijs = bundle_js(["app26.js"])
+    bijs = bundle_js(["twin.js", "app26.js"])
     persjs = bundle_js(["pxx.js", "app27.js"])
     aijs = bundle_js(["aix.js", "app28.js"])
     secjs = bundle_js(["app.security.js"])
