@@ -2,7 +2,7 @@
   /* every screen must render sanely with no records at all: no NaN, undefined or crash */
   const keepBackup = ev("DB.exportJSON()");
   ev("['customers','leads','projects','tasks','invoices','expenses','employees','inventory','notifications','autoLog'].forEach(function(k){DB.data[k]=[];}); DB.personal.tasks=[];DB.personal.goals=[];DB.personal.habits=[];DB.personal.expenses=[];");
-  const emptyRoutes = ["dashboard","crm/customers","crm/leads","projects","tasks","finance","finance/invoices","finance/expenses","finance/cash","hr","inventory","bi","twin","or","aior","salesagent","knowledgeagent","ai","automation","personal","settings","crm/customer/none"];
+  const emptyRoutes = ["dashboard","crm/customers","crm/leads","projects","tasks","finance","finance/invoices","finance/expenses","finance/cash","hr","inventory","bi","twin","or","aior","salesagent","knowledgeagent","opsagent","portal","integrations","ai","automation","personal","settings","crm/customer/none"];
   for (const r of emptyRoutes) {
     await go("#/" + r, 450);
     const txt = ev("(document.getElementById('page')||{}).innerText || ''");
