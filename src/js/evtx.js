@@ -341,6 +341,50 @@ const EVTX = (function () {
     return { ok: true, reason: "", type: String(parsed.type), id: String(parsed.id || "") };
   }
 
+  /* ----------------------------- outside link ------------------------------ */
+  /* The delivery an outside system can make without a server: the event body and
+     its signature travel in the link, so anything that can open a URL (a webhook
+     relay, a cron job driving a browser, a link in an email) delivers into the
+     page, and the page checks the signature with the endpoint's own secret before
+     it records anything. It is a real arrival, not a paste: the payload is built
+     and signed here, and the page that opens the link verifies it from scratch. */
+  function inboundLink(base, ep, ev) {
+    const body = payload(ev, ep);
+    const sig = hmac(ep && ep.secret, body);
+    const b = String(base || "");
+    const hash = (b.match(/#.*$/) || ["#/events"])[0];
+    const u = b.replace(/[?#].*$/, "");
+    return u + "?ep=" + encodeURIComponent(String((ep && ep.id) || "")) + "&in=" + encodeURIComponent(body) + "&sig=" + sig + hash;
+  }
+
+  function queryOf(search) {
+    const q = String(search || "").replace(/^\?/, "");
+    const out = {};
+    q.split("&").forEach(function (kv) {
+      const i = kv.indexOf("=");
+      if (i > 0) out[kv.slice(0, i)] = kv.slice(i + 1);
+    });
+    return out;
+  }
+
+  /* What a link carries, checked the same way the local receiver checks a body.
+     Every refusal names its reason so the screen can say it. */
+  function fromLink(search, eps) {
+    const p = queryOf(search);
+    if (!p.in) return { ok: false, reason: "none" };
+    let body = "";
+    try { body = decodeURIComponent(p.in); } catch (e) { return { ok: false, reason: "json" }; }
+    let id = "";
+    try { id = decodeURIComponent(p.ep || ""); } catch (e) { id = ""; }
+    const ep = (Array.isArray(eps) ? eps : []).filter(function (x) { return x && x.id === id; })[0];
+    if (!ep) return { ok: false, reason: "endpoint" };
+    const r = receive(ep, body, String(p.sig || ""));
+    if (!r.ok) return { ok: false, reason: r.reason };
+    const inb = inbound(body);
+    if (!inb.ok) return { ok: false, reason: inb.reason };
+    return { ok: true, reason: "", ep: ep, event: inb.event };
+  }
+
   /* Counts for the header strip: how many events, how many types, how many
      deliveries are waiting or stuck. */
   function summary(events, deliveries) {
@@ -363,7 +407,8 @@ const EVTX = (function () {
     build: build, verify: verify, matches: matches, fanout: fanout,
     endpointProblem: endpointProblem, ruleProblem: ruleProblem,
     payload: payload, delivery: delivery, attempt: attempt, due: due, health: health,
-    inbound: inbound, route: route, receive: receive, summary: summary, addMinutes: addMinutes
+    inbound: inbound, route: route, receive: receive, summary: summary, addMinutes: addMinutes,
+    inboundLink: inboundLink, fromLink: fromLink, queryOf: queryOf
   };
 })();
 
