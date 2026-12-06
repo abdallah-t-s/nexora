@@ -42,6 +42,8 @@ BUDGET = {
     # module 6.16: the language layer, the model and the screen, in their own lazy file so
     # the first paint never pays for them; it carries its own copy in both languages
     "assets/app.aior.js": 10_000,
+    # module 5.4 sales agent: the scoring rules and the screen, in their own lazy file
+    "assets/app.sales.js": 13_000,
     "index.html": 45_000,
 }
 # what a phone downloads before the app is interactive
