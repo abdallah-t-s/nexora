@@ -124,7 +124,18 @@ const PLX = (function () {
     });
   }
 
-  return { DAY: DAY, DEFAULT_CAP: DEFAULT_CAP, DEFAULT_DAYS: DEFAULT_DAYS, milestoneWeights: milestoneWeights, goalProgress: goalProgress, score: score, rank: rank, week: week, atRisk: atRisk };
+  function ownerName(o, members) {
+    const k = String(o === undefined || o === null ? "" : o).trim();
+    if (!k) return "";
+    const list = Array.isArray(members) ? members : [];
+    const low = k.toLowerCase();
+    const m = list.filter(function (x) {
+      return x && (String(x.email || "").toLowerCase() === low || String(x.id || "") === k || String(x.name || "") === k);
+    })[0];
+    return (m && m.name) ? String(m.name) : k;
+  }
+
+  return { DAY: DAY, DEFAULT_CAP: DEFAULT_CAP, ownerName: ownerName, DEFAULT_DAYS: DEFAULT_DAYS, milestoneWeights: milestoneWeights, goalProgress: goalProgress, score: score, rank: rank, week: week, atRisk: atRisk };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = PLX;
@@ -146,7 +157,12 @@ function planMs(g) { return (g && Array.isArray(g.milestones)) ? g.milestones : 
 function planOwners() {
   const seen = {};
   (DB.data.tasks || []).forEach(function (t) { const o = String(t.owner || "").trim(); if (o) seen[o] = true; });
-  return Object.keys(seen).map(function (o) { return { id: o, name: o }; });
+  const members = (DB.data && Array.isArray(DB.data.members)) ? DB.data.members : [];
+  return Object.keys(seen).map(function (o) { return { id: o, name: PLX.ownerName(o, members) }; });
+}
+function planName(o) {
+  const members = (DB.data && Array.isArray(DB.data.members)) ? DB.data.members : [];
+  return PLX.ownerName(o, members);
 }
 function planBar(pct) {
   return '<div style="height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:6px"><div style="height:100%;width:' + Math.max(0, Math.min(100, pct)) + '%;background:var(--accent)"></div></div>';
@@ -191,7 +207,7 @@ function planWeekCard() {
   const days = res.days.map(function (d) {
     const items = res.placed.filter(function (p) { return p.date === d; });
     return '<div style="min-width:150px;flex:1"><div class="small muted">' + esc(d) + "</div>" +
-      (items.length ? items.map(function (p) { return '<div style="margin-top:6px;padding:6px 8px;border:1px solid var(--line);border-radius:8px"><div class="small">' + esc(p.title || p.id) + '</div><div class="small muted">' + esc(p.owner + " · " + p.hours + L("س", "h")) + "</div></div>"; }).join("") : '<div class="small muted" style="margin-top:6px">—</div>') + "</div>";
+      (items.length ? items.map(function (p) { return '<div style="margin-top:6px;padding:6px 8px;border:1px solid var(--line);border-radius:8px"><div class="small">' + esc(p.title || p.id) + '</div><div class="small muted">' + esc(planName(p.owner) + " · " + p.hours + L("س", "h")) + "</div></div>"; }).join("") : '<div class="small muted" style="margin-top:6px">—</div>') + "</div>";
   }).join("");
   const load = '<div class="table-wrap" style="margin-top:12px"><table class="tbl"><thead><tr><th>' + esc(L("الشخص", "Person")) + "</th><th>" + esc(L("الساعات", "Hours")) + "</th><th>" + esc(L("السعة", "Capacity")) + "</th><th>" + esc(L("الاستخدام", "Used")) + "</th></tr></thead><tbody>" +
     res.load.map(function (l) { return "<tr><td>" + esc(l.name || l.owner) + "</td><td>" + esc(String(l.hours)) + "</td><td>" + esc(String(l.capacity)) + "</td><td>" + esc(l.used + "%") + "</td></tr>"; }).join("") + "</tbody></table></div>";
