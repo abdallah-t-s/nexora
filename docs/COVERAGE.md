@@ -68,7 +68,7 @@ pure function in `or.js` with node tests behind it.
 | 6.13 | Simulation | Working | Monte Carlo, seeded so a run repeats |
 | 6.14 | Decision theory | Working | EMV, EVPI, minimax regret |
 | 6.15 | Project scheduling & critical path | Working | Forward and backward pass over task dependencies |
-| 6.16 | AI + operations research | Needs a server | Needs a model |
+| 6.16 | AI + operations research | Working | Own screen and its own bundle (`aiox.js`, `app.aior.js`): a problem written in Arabic or English is read into its stock, demand, unit cost, lead times and a stated deadline, and the screen shows every figure it took, by name, next to the text - no number is inferred that was not written. The model is a transportation program (each source ships no more than its stock, each destination receives its demand in full, no lane longer than the deadline), solved by the real simplex engine; the result comes back as the lane plan with its cost, the hand-built alternative computed the same way with the difference between them, and the constraints that bound the solution named one by one. The decision becomes real records: one project whose budget is the computed cost and one task per lane, written through the store. An instance with no feasible plan is reported as infeasible with its reason - demand above stock, the deadline cutting every lane into a destination, or a lane left open that cannot cover demand - instead of a patched answer. Ceiling: the language step is a stated grammar of labelled number lists, not a language model, so text outside it is refused with the reason and no figure is guessed from it, and pulling the figures from the company's own systems automatically needs a server | `aiox.js`, `app.aior.js` |
 | 6.17 | Optimization & decision centre | Working | The screen that runs every model and shows method and assumptions next to the result |
 
 ## 7. Automation & Integration
@@ -133,12 +133,12 @@ Counted over the 75 numbered modules in the specification (sections 4 to 9, then
 systems 10 to 15). `python3 docs/count_coverage.py` derives these numbers from the tables above,
 `--check` fails if they drift from it, and the build runs that check.
 
-- Working: 62 modules (83%).
+- Working: 63 modules (84%).
 - Limited: 1, with its ceiling written into its own description and on its screen: the events and webhooks module sends for real and logs the real outcome, but an outside system cannot call into a static page.
-- Needs a server: 12, each named as not built rather than mocked.
+- Needs a server: 11, each named as not built rather than mocked.
 
-Separately, the app has 43 entries in `MODULE_STATE`, one per screen or area, and each one
-states its own status on the screen itself: 31 complete and 12 limited. That is a per-screen
+Separately, the app has 44 entries in `MODULE_STATE`, one per screen or area, and each one
+states its own status on the screen itself: 32 complete and 12 limited. That is a per-screen
 count, not the per-module count above.
 
 The honest summary: the business core, the operations-research engine, the local intelligence
