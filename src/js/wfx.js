@@ -3,15 +3,17 @@
    over one record: create a task, assign an owner, notify, set a field, or stop
    for an approval. Pure functions only: no DOM, no storage, no timers, so the
    engine can be tested directly and moved to a server unchanged.
-   Background or scheduled runs, approvals between real signed-in people and
-   webhooks need a server; a run started by hand over real records does not.
+   A schedule fires when the app is open at or after its time (checked on the screen),
+   never while the app is closed; approvals between real signed-in people and webhooks
+   need a server.
    ========================================================================== */
 const WFX = {
   KINDS: ["task", "assign", "notify", "field", "approval"],
   OPS: ["eq", "neq", "gt", "lt", "has"],
   TARGETS: ["customers", "tasks", "invoices", "projects"],
 
-  emptyStep(kind) { return { kind: kind || "task", title: "", owner: "", text: "", field: "", value: "", cond: { field: "", op: "eq", value: "" } }; },
+  emptyStep(kind) { return { kind: kind || "task", title: "", owner: "", text: "", who: "", field: "", value: "", cond: { field: "", op: "eq", value: "" } }; },
+  SCHED_KINDS: ["none", "daily", "every"],
 
   /* A step is valid only when the field its kind writes is filled in. A condition with
      a field but no operator, or the other way round, is not a condition. */
@@ -133,6 +135,50 @@ const WFX = {
     for (let j = i + 1; j < run.steps.length; j++) { run.steps[j].status = "skipped"; run.steps[j].reason = "rejected"; }
     run.status = "rejected";
     return { ok: true, run: run };
+  },
+  /* A schedule is local: the app checks it when it opens, so a run fires the next time the
+     app is open at or after its time, never while it is closed. */
+  schedOk(s) {
+    if (!s || !s.kind || s.kind === "none") return true;
+    if (this.SCHED_KINDS.indexOf(s.kind) === -1) return false;
+    if (this.minutes(s.time) < 0) return false;
+    if (s.kind === "every" && !(Number(s.days) >= 1)) return false;
+    return true;
+  },
+  minutes(hhmm) { const m = /^(\d{1,2}):(\d{2})$/.exec(String(hhmm || "")); if (!m) return -1; const h = Number(m[1]), mi = Number(m[2]); return h < 24 && mi < 60 ? h * 60 + mi : -1; },
+  dayKey(d) { const x = d instanceof Date ? d : new Date(d); return x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0"); },
+  schedDue(sched, now) {
+    if (!sched || !sched.kind || sched.kind === "none") return false;
+    const n = now instanceof Date ? now : new Date(now);
+    const mins = this.minutes(sched.time);
+    if (mins < 0) return false;
+    if (n.getHours() * 60 + n.getMinutes() < mins) return false;
+    const today = this.dayKey(n);
+    if (!sched.lastRun) return true;
+    if (sched.kind === "daily") return sched.lastRun !== today;
+    const days = Math.max(1, Number(sched.days) || 1);
+    const last = new Date(String(sched.lastRun) + "T00:00:00");
+    const diff = Math.round((new Date(today + "T00:00:00") - last) / 86400000);
+    return !(diff >= 0 && diff < days);
+  },
+  dueDefs(defs, now) { return (defs || []).filter((d) => d && d.sched && this.schedDue(d.sched, now) && (d.steps || []).length && this.TARGETS.indexOf(d.target) > -1); },
+  schedNext(sched, now) {
+    if (!sched || !sched.kind || sched.kind === "none" || this.minutes(sched.time) < 0) return "";
+    const n = now instanceof Date ? now : new Date(now);
+    const base = new Date(n.getTime());
+    if (n.getHours() * 60 + n.getMinutes() >= this.minutes(sched.time) && sched.lastRun === this.dayKey(n)) base.setDate(base.getDate() + 1);
+    if (sched.kind === "every" && sched.lastRun) {
+      const last = new Date(String(sched.lastRun) + "T00:00:00");
+      const earliest = new Date(last.getTime() + (Math.max(1, Number(sched.days) || 1)) * 86400000);
+      if (earliest > base) base.setTime(earliest.getTime());
+    }
+    return this.dayKey(base) + " " + sched.time;
+  },
+  /* The approvals runs are holding, with who each one says must decide. */
+  waiting(runs) {
+    const out = [];
+    (runs || []).forEach((r) => (r.steps || []).forEach((s, i) => { if (s.status === "waiting") out.push({ run: r, i: i, who: s.who || "", since: s.at || r.started }); }));
+    return out;
   },
   summary(run) {
     const out = { done: 0, skipped: 0, failed: 0, waiting: 0, pending: 0, rejected: 0, total: 0 };
