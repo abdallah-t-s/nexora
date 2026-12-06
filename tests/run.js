@@ -20,6 +20,9 @@ const Ledger = require(path.join(root, "src/js/ledger.js"));
 const AIOR = require(path.join(root, "src/js/aiox.js"));
 const SAX = require(path.join(root, "src/js/sax.js"));
 const KAX = require(path.join(root, "src/js/kax.js"));
+const OAX = require(path.join(root, "src/js/oax.js"));
+const PORTALX = require(path.join(root, "src/js/portalx.js"));
+const INTGX = require(path.join(root, "src/js/intgx.js"));
 
 let pass = 0, fail = 0;
 const failures = [];
@@ -2078,6 +2081,119 @@ const SX11 = require(path.join(root, "src/js/secx.js")).SECX;
   ok("Knowledge: two near-identical records carrying different percentages are a conflict, with both figures", cmp.conflicts.length === 1 && cmp.duplicates.length === 0 && cmp.conflicts[0].fa.length && cmp.conflicts[0].fb.length);
   const same = KAX.compare(KAX.buildCorpus({ notes: [{ id: "a", title: "سياسة", body: "سياسة الإجازات: عشرون يومًا في السنة لكل موظف." }, { id: "b", title: "سياسة 2", body: "سياسة الإجازات: عشرون يومًا في السنة لكل موظف." }] }), 40);
   ok("Knowledge: two records saying the same thing are a duplicate, not a conflict", same.duplicates.length === 1 && same.conflicts.length === 0);
+})();
+
+(function () {
+  /* --------------------- module 5.5: the operations agent ------------------ */
+  const today = "2026-12-06";
+  const procs = [{ id: "p1", name: "تغليف", stepsText: "استلام: 5\nتغليف: 3\nفحص: 2" }];
+  const runs = [
+    { id: "r1", procedureId: "p1", date: "2026-11-01", quantity: 10, defectQty: 0, stageMin: [50, 90, 20] },
+    { id: "r2", procedureId: "p1", date: "2026-11-10", quantity: 10, defectQty: 1, stageMin: [50, 100, 20] },
+    { id: "r3", procedureId: "p1", date: "2026-11-20", quantity: 10, defectQty: 3, stageMin: [50, 110, 20] }
+  ];
+  const tasks = [
+    { id: "t1", title: "أ", status: "todo", assignee: "سارة", due: "2026-12-01", priority: "urgent" },
+    { id: "t2", title: "ب", status: "todo", assignee: "سارة", due: "2026-12-20", priority: "high" },
+    { id: "t3", title: "ج", status: "todo", assignee: "سارة", due: "2026-12-30", priority: "medium" },
+    { id: "t4", title: "د", status: "done", assignee: "كريم", due: "2026-12-02", priority: "low" },
+    { id: "t5", title: "ه", status: "todo", assignee: "كريم", due: "2026-12-25", priority: "low" }
+  ];
+  const projects = [{ id: "pr1", name: "مشروع", status: "active", end: "2026-11-30", manager: "منى" }];
+
+  const k = OAX.kpis({ procs: procs, runs: runs, tasks: tasks, projects: projects, today: today });
+  ok("Ops agent: the indicators come from the runs, the tasks and the projects", k.units === 30 && k.perUnit === 17 && k.defectRate === 13.3 && k.lateTasks === 1 && k.lateProjects === 1, JSON.stringify(k));
+  ok("Ops agent: the on-time rate counts the tasks that finished, and only those", k.doneTasks === 1 && k.onTimeRate === 0 && OAX.kpis({ tasks: [], procs: [], runs: [] }).onTimeRate === null);
+
+  const bn = OAX.bottlenecks(procs, runs);
+  /* stage 2 averages (90+100+110)/3/10 = 10 minutes a unit against a standard of 3 */
+  ok("Ops agent: the bottleneck is the stage with the largest share of the time", bn.length === 1 && bn[0].stage === "تغليف" && bn[0].share === 59, JSON.stringify(bn));
+  ok("Ops agent: the bottleneck shows what it really costs against its own standard", bn[0].minutes === 10 && bn[0].target === 3 && bn[0].over === 7, JSON.stringify(bn[0]));
+
+  const dl = OAX.delays({ tasks: tasks, projects: projects, today: today });
+  ok("Ops agent: delays are counted in days, latest first", dl.tasks.length === 1 && dl.tasks[0].daysLate === 5 && dl.projects[0].daysLate === 6 && dl.count === 2, JSON.stringify(dl));
+
+  const rec = OAX.recurring(procs, runs, 3);
+  ok("Ops agent: a rising defect rate is named as worsening, with the trend figure", rec.length === 1 && rec[0].rate === 13.3 && rec[0].trend === 20 && rec[0].worsening === true, JSON.stringify(rec));
+  ok("Ops agent: a procedure with too few runs is not judged", OAX.recurring(procs, runs.slice(0, 2), 3).length === 0);
+
+  const w = OAX.waste(procs, runs);
+  /* 510 minutes ran against a standard of 10 a unit for 30 units = 300 */
+  ok("Ops agent: waste is the time over standard and the rework inside it", w.overStandardMinutes === 210 && w.reworkMinutes === 68 && w.defects === 4, JSON.stringify(w));
+
+  const load = OAX.load(tasks, today);
+  ok("Ops agent: the load weighs overdue and urgent tasks above plain open ones", load[0].who === "سارة" && load[0].weight === 6 && load[1].weight === 1, JSON.stringify(load));
+  const mv = OAX.rebalance(load);
+  ok("Ops agent: the rebalance is a suggestion with a count, and only when the gap is real", mv.length === 1 && mv[0].from === "سارة" && mv[0].to === "كريم" && mv[0].count === 2, JSON.stringify(mv));
+  ok("Ops agent: a balanced load produces no suggestion", OAX.rebalance([{ who: "a", weight: 2 }, { who: "b", weight: 2 }]).length === 0);
+
+  const f = OAX.findings({ procs: procs, runs: runs, tasks: tasks, projects: projects, today: today });
+  const codes = f.map((x) => x.code);
+  ok("Ops agent: the findings lead with the delays and carry the bottleneck and the load", codes[0] === "late_tasks" && codes.indexOf("bottleneck") > -1 && codes.indexOf("unbalanced_load") > -1, codes.join(","));
+  ok("Ops agent: every finding carries the figure that produced it", f.every((x) => typeof x.figure === "number" && isFinite(x.figure)));
+  ok("Ops agent: an empty company produces no findings instead of advice", OAX.findings({ procs: [], runs: [], tasks: [], projects: [], today: today }).length === 0);
+})();
+
+(function () {
+  /* ------------------- module 4.13: the customer portal file ---------------- */
+  const pdata = {
+    customers: [{ id: "c1", name: "شركة النور", company: "النور", email: "a@b.c" }],
+    projects: [{ id: "p1", name: "موقع", client: "شركة النور", status: "active", manager: "منى", start: "2026-11-01", end: "2026-12-20", budget: 50000, spent: 20000 }],
+    invoices: [{ id: "i1", number: "INV-1", customer: "شركة النور", total: 10000, paid: 4000, status: "partial", due: "2026-12-10", date: "2026-11-10" }],
+    contracts: [{ id: "k1", title: "عقد", customer: "شركة النور", amount: 50000, start: "2026-11-01", end: "2027-11-01", status: "active" }],
+    docs: [{ id: "d1", title: "مواصفات", customer: "شركة النور", body: "نص" }],
+    stages: [{ id: "s1", projectId: "p1", name: "تصميم", at: "2026-11-05", status: "done" }]
+  };
+  const pb = PORTALX.build("c1", pdata, { company: "نيكسورا", expires: "2026-12-31", now: "2026-12-06" });
+  ok("Portal: a package is built from the customer's own records", pb.ok === true && pb.portal.customer.name === "شركة النور", JSON.stringify(pb).slice(0, 80));
+  ok("Portal: the totals are worked out from the invoices, not typed in", pb.portal.totals.invoiced === 10000 && pb.portal.totals.paid === 4000 && pb.portal.totals.outstanding === 6000 && pb.portal.totals.openProjects === 1, JSON.stringify(pb.portal.totals));
+  ok("Portal: a section with nothing in it is left out of the file", !pb.portal.sections.quotes && !!pb.portal.sections.projects && !!pb.portal.sections.stages);
+  ok("Portal: the file carries a checksum and it verifies", PORTALX.verify(pb.portal).ok === true && pb.portal.checksum.length === 16);
+  const tampered = JSON.parse(JSON.stringify(pb.portal));
+  tampered.sections.invoices[0].total = 1;
+  ok("Portal: a file changed after it was made is named as changed", PORTALX.verify(tampered).ok === false && PORTALX.verify(tampered).reason === "changed");
+  const wrongVer = JSON.parse(JSON.stringify(pb.portal)); wrongVer.version = "x";
+  ok("Portal: a file from another version is refused", PORTALX.verify(wrongVer).reason === "version");
+  ok("Portal: the expiry date is real, not decoration", PORTALX.expired(pb.portal, "2027-01-01") === true && PORTALX.expired(pb.portal, "2026-12-01") === false);
+  ok("Portal: an unknown customer is refused instead of producing an empty portal", PORTALX.build("nope", pdata, {}).reason === "no_customer");
+  ok("Portal: a customer with no records gets no portal at all", PORTALX.build("c1", { customers: pdata.customers }, {}).reason === "no_records");
+  const narrow = PORTALX.build("c1", pdata, { include: ["invoices"] });
+  ok("Portal: the sections can be narrowed to what the customer should see", narrow.ok && !!narrow.portal.sections.invoices && !narrow.portal.sections.projects && !narrow.portal.sections.contracts);
+  const rp = PORTALX.reply({ subject: "استفسار", body: "متى التسليم؟", now: "2026-12-06" });
+  ok("Portal: the customer's request becomes a plain reply record", rp.ok && rp.reply.kind === "request" && rp.reply.subject === "استفسار" && rp.reply.at === "2026-12-06");
+  ok("Portal: an empty request is refused", PORTALX.reply({}).reason === "empty");
+  ok("Portal: a reply file is parsed back, and plain JSON is not a reply", PORTALX.parseReply(JSON.stringify(rp.reply)).ok === true && PORTALX.parseReply(JSON.stringify({ a: 1 })).reason === "not_reply" && PORTALX.parseReply("not json").reason === "not_json");
+  const evil = PORTALX.build("c1", { customers: [{ id: "c1", name: "</script><b>x</b>" }], docs: [{ id: "d", title: "t", customer: "</script><b>x</b>", body: "b" }] }, {});
+  const html = PORTALX.renderHtml(pb.portal);
+  ok("Portal: the file is self-contained - one html file, no network calls", html.indexOf("<!DOCTYPE html>") === 0 && !/https?:\/\//.test(html.replace(/href="[^"]*"/g, "")) && html.indexOf("nexora-portal-1") > -1);
+  ok("Portal: the file shows the customer, the totals and the ceiling", html.indexOf("شركة النور") > -1 && html.indexOf("6000") > -1 && /needs a server|محتاج سيرفر/.test(html));
+  ok("Portal: a name carrying markup cannot break out of the file", evil.ok === true && PORTALX.renderHtml(evil.portal).indexOf("</script><b>x</b>") === -1);
+})();
+
+(function () {
+  /* ------------------------ module 7.5: integrations ------------------------ */
+  ok("Integrations: the catalog names the 15 services of the spec", INTGX.CATALOG.length === 15 && !!INTGX.find("gmail") && !!INTGX.find("teams"));
+  const g1 = INTGX.grant({}, "gcal", { now: "2026-12-06" });
+  ok("Integrations: a consent is recorded with its scopes and its date", g1.ok && g1.grant.at === "2026-12-06" && g1.grant.scopes[0] === "calendar.events");
+  ok("Integrations: nothing is granted by default", INTGX.overview({}).every(function (o) { return o.granted === false; }));
+  const g2 = INTGX.grant({}, "gcal", { scopes: ["calendar.events", "bogus"] });
+  ok("Integrations: a scope the service does not offer is dropped, not stored", g2.grant.scopes.length === 1 && g2.grant.scopes.indexOf("bogus") === -1);
+  ok("Integrations: only bogus scopes means no consent at all", INTGX.grant({}, "gcal", { scopes: ["bogus"] }).reason === "no_scopes");
+  ok("Integrations: an unknown service is refused", INTGX.grant({}, "nope", {}).reason === "unknown");
+  ok("Integrations: withdrawing removes the consent immediately", INTGX.status(INTGX.revoke(g1.state, "gcal").state, "gcal").granted === false && INTGX.revoke({}, "gcal").reason === "not_granted");
+  const evs = [{ id: "a1", title: "اجتماع مع شركة النور لمناقشة التسليم النهائي والمواعيد", start: "2026-12-07T09:00:00Z", end: "2026-12-07T10:00:00Z", place: "المكتب; الدور الثاني", notes: "نقطة أولى\nنقطة ثانية, تالتة" }, { id: "a2", title: "إجازة", start: "2026-12-10", allDay: true }];
+  const ics = INTGX.buildICS(evs, { now: "2026-12-06T00:00:00Z" });
+  ok("Integrations: the calendar file uses CRLF and the required calendar header", ics.ok && ics.text.indexOf("BEGIN:VCALENDAR\r\nVERSION:2.0") === 0 && /END:VCALENDAR\r\n$/.test(ics.text));
+  ok("Integrations: no calendar line is longer than 75 bytes, and Arabic is never split mid-letter", ics.text.split("\r\n").every(function (l) { return Buffer.byteLength(l, "utf8") <= 75; }) && ics.text.indexOf("\ufffd") === -1);
+  const back = INTGX.parseICS(ics.text);
+  ok("Integrations: the calendar file reads back to the same events", back.count === 2 && back.events[0].title === evs[0].title && back.events[0].place === evs[0].place && back.events[0].notes === evs[0].notes && back.events[1].allDay === true && back.events[1].start === "2026-12-10", JSON.stringify(back.events).slice(0, 120));
+  ok("Integrations: text that is not a calendar, or an event with no title, is reported not imported", INTGX.parseICS("garbage").ok === false && INTGX.parseICS("BEGIN:VEVENT\nDTSTART:20261201\nEND:VEVENT").skipped === 1 && INTGX.buildICS([{ title: "", start: "2026-12-01" }]).ok === false);
+  ok("Integrations: a calendar app's own file (folded, escaped) is read", INTGX.parseICS("BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nSUMMARY:Lunch\\, with\r\n  Sam\r\nDTSTART;VALUE=DATE:20261215\r\nEND:VEVENT\r\nEND:VCALENDAR").events[0].title === "Lunch, with Sam");
+  const vcf = INTGX.buildVCF([{ name: "منى عبد الله", company: "النور", email: "m@example.com", phone: "01000000000" }, { name: "Karim Sami", company: "NEXORA" }, { name: "" }]);
+  ok("Integrations: the contacts file skips a contact with no name", vcf.ok && vcf.count === 2);
+  const vb = INTGX.parseVCF(vcf.text);
+  ok("Integrations: the contacts file reads back to the same people", vb.count === 2 && vb.contacts[0].name === "منى عبد الله" && vb.contacts[0].email === "m@example.com" && vb.contacts[0].org === "النور");
+  ok("Integrations: only services a file can reach are marked as file-exchangeable", INTGX.supports("ics").indexOf("gcal") > -1 && INTGX.supports("ics").indexOf("slack") === -1 && INTGX.supports("vcf").indexOf("crm") > -1);
 })();
 
 (function () {
