@@ -22,9 +22,15 @@ const NL_T = {
   portSub: ["التباين المشترك بين الأصول (مصفوفة ٣×٣)، والناتج أوزان بتجمع ١ ومفيش وزن سالب.", "The covariance between three assets; the result is weights that add to 1 with no negative position."],
   varL: ["التباين", "Variance"], covL: ["التباين المشترك", "Covariance"], weightsL: ["الأوزان", "Weights"], riskL: ["المخاطرة", "Risk"], kktL: ["تحقق كي كي تي", "KKT check"],
   solveL: ["احسب", "Solve"],
+  custL: ["موديل بتاعك", "Your own model"],
+  custSub: ["اكتب دالة الهدف بمتغيرات x1 لحد x8، والعمليات + - * / ^ والأقواس، ودوال sqrt وexp وlog وabs وmin وmax. المحرك بيقلل الدالة، فلو عايز تعظّمها حط سالب قدامها. وفيه سقف اختياري لمجموع المتغيرات.", "Write the objective with the variables x1 to x8, using + - * / ^ and parentheses, and sqrt, exp, log, abs, min and max. The engine minimises it, so put a minus in front to maximise. An optional ceiling on the sum of the variables is applied when you set one."],
+  exprL: ["دالة الهدف", "Objective"], nL: ["عدد المتغيرات", "Variables"], loL: ["أقل قيمة", "Lowest"], hiL: ["أعلى قيمة", "Highest"],
+  capSumL: ["سقف مجموع المتغيرات (اختياري)", "Ceiling on the sum (optional)"],
+  badExpr: ["المعادلة مش مفهومة", "That expression could not be read"], noVarL: ["لازم متغير واحد على الأقل زي x1", "Use at least one variable such as x1"],
+  custOut: ["قيمة الدالة", "Objective value"], xOut: ["قيم المتغيرات", "Variable values"],
   statusL: ["حالة المحرك", "Solver status"], st_converged: ["وصل للحل", "Converged"], st_max: ["وقف عند حد التكرارات", "Stopped at the iteration limit"], st_stalled: ["وقف قبل الحل", "Stalled before the solution"], st_nf: ["أرقام غير منتهية", "Not finite"],
   iterL: ["تكرارات", "Iterations"], violL: ["أقصى انحراف في المساقيد", "Worst constraint violation"], gradL: ["طول التدرّج", "Gradient norm"],
-  ceiling: ["الحد الحقيقي: المحرك محلي بيحل مسائل صغيرة بعدد متغيرات قليل، والتدرّج رقمي. المسائل الكبيرة أو اللي محتاجة دقة أعلى محتاجة مكتبة عددية أو خدمة على سيرفر، وده مش مبني هنا.", "The real ceiling: the engine is local and solves small problems with few variables, with a numerical gradient. Large problems or ones that need higher precision need a numerical library or a service on a server, and that is not built here."]
+  ceiling: ["الحد الحقيقي: المحرك محلي بيحل مسائل صغيرة بعدد متغيرات قليل (لحد ٦ متغيرات في الموديل بتاعك)، والتدرّج رقمي، والمساقيد اللي بيدعمها صندوق قيم وسقف على المجموع. المسائل الكبيرة أو اللي محتاجة دقة أعلى أو مساقيد عامة محتاجة مكتبة عددية أو خدمة على سيرفر، وده مش مبني هنا.", "The real ceiling: the engine is local and solves small problems with few variables (up to 6 in your own model), with a numerical gradient, and the constraints it takes are a box and a ceiling on the sum. Large problems, higher precision or general constraints need a numerical library or a service on a server, and that is not built here."]
 };
 function nl(k) { const v = NL_T[k]; return v ? (APP.lang === "ar" ? v[0] : v[1]) : k; }
 if (typeof I18N !== "undefined") {
@@ -81,7 +87,19 @@ function viewNlp() {
       '<tr style="font-weight:600"><td>' + esc(nl("riskL")) + '</td><td style="text-align:end">' + esc(nlNum(R.port.risk, 5)) + "</td></tr>" +
       '<tr><td>' + esc(nl("kktL")) + '</td><td style="text-align:end">' + esc(nlNum(R.port.kktGap, 6)) + "</td></tr></tbody></table></div>" + nlLine(R.port) : "") + "</section>";
 
-  return head + priceCard + prodCard + portCard + '<div class="note" style="margin-top:12px">' + icon("info", 15) + "<span>" + esc(nl("ceiling")) + "</span></div>";
+  const C = UI.nlCust || null;
+  const cin = (id, label, val, w) => '<label class="small">' + esc(label) + '<input class="input" id="' + id + '" value="' + esc(val) + '" inputmode="decimal" style="max-width:' + (w || 130) + 'px"></label>';
+  const customCard = '<section class="card" style="padding:14px;margin-top:14px"><b style="font-size:13px">' + esc(nl("custL")) + '</b><p class="small muted" style="margin:6px 0 10px">' + esc(nl("custSub")) + "</p>" +
+    '<div class="row" style="gap:10px;flex-wrap:wrap;align-items:end">' + cin("nlExpr", nl("exprL"), (UI.nlExpr !== undefined ? UI.nlExpr : "x1^2+x2^2-4*x1-6*x2"), 260) +
+    cin("nlN", nl("nL"), (UI.nlN !== undefined ? UI.nlN : 2), 80) + cin("nlLo", nl("loL"), (UI.nlLo !== undefined ? UI.nlLo : 0), 90) +
+    cin("nlHi", nl("hiL"), (UI.nlHi !== undefined ? UI.nlHi : 10), 90) + cin("nlCapC", nl("capSumL"), (UI.nlCapC !== undefined ? UI.nlCapC : ""), 150) +
+    '<button class="btn btn-ghost" data-act="nl-custom">' + icon("sigma", 14) + esc(nl("solveL")) + "</button></div>" +
+    (C ? (C.ok ? '<div class="row" style="gap:22px;flex-wrap:wrap;margin-top:12px">' +
+      '<div><div class="small muted">' + esc(nl("xOut")) + '</div><div class="num" style="font-size:15px">' + esc(C.x.map((v) => nlNum(v, 3)).join(" · ")) + "</div></div>" +
+      '<div><div class="small muted">' + esc(nl("custOut")) + '</div><div class="num" style="font-size:15px">' + esc(nlNum(C.f, 4)) + "</div></div></div>" + nlLine(C) :
+      '<div class="note" style="margin-top:10px">' + icon("info", 15) + "<span>" + esc(nl(C.error === "novar" ? "noVarL" : "badExpr") + ": " + C.error) + "</span></div>") : "") + "</section>";
+
+  return head + priceCard + prodCard + portCard + customCard + '<div class="note" style="margin-top:12px">' + icon("info", 15) + "<span>" + esc(nl("ceiling")) + "</span></div>";
 }
 
 document.addEventListener("click", function (e) {
@@ -97,5 +115,17 @@ document.addEventListener("click", function (e) {
   UI.nlA = a; UI.nlB = b; UI.nlCap = cap; UI.nlItems = items; UI.nlBudget = budget; UI.nlCov = cov;
   const price = NLPX.price(a, b, cap);
   UI.nlRes = { price: price, closed: NLPX.priceClosed(a, b, cap), prod: NLPX.production(items, budget), port: NLPX.portfolio(cov, null, null) };
+  renderPage();
+});
+
+/* the user's own model: read the fields, solve, show what the solver achieved */
+document.addEventListener("click", function (e) {
+  const btn = e.target && e.target.closest ? e.target.closest("[data-act='nl-custom']") : null;
+  if (!btn) return;
+  e.preventDefault();
+  const val = (id) => { const el = document.getElementById(id); return el ? el.value : ""; };
+  const num2 = (id, d) => { const n = Number(val(id)); return isFinite(n) && val(id) !== "" ? n : d; };
+  UI.nlExpr = val("nlExpr"); UI.nlN = num2("nlN", 2); UI.nlLo = num2("nlLo", 0); UI.nlHi = num2("nlHi", 10); UI.nlCapC = val("nlCapC");
+  UI.nlCust = NLPX.solveCustom({ expr: UI.nlExpr, n: UI.nlN, lo: UI.nlLo, hi: UI.nlHi, cap: val("nlCapC") === "" ? NaN : num2("nlCapC", 0) });
   renderPage();
 });
