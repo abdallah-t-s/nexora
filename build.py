@@ -250,13 +250,14 @@ def build_app():
     contractjs = bundle_js(["clx.js", "app.contracts.js"])
     qualityjs = bundle_js(["qlx.js", "app.quality.js"])
     innovjs = bundle_js(["ilx.js", "app.innovation.js"])
+    procjs = bundle_js(["prx.js", "app.procurement.js"])
     evtjs = bundle_js(["evtx.js", "app29.js"])
     coljs = bundle_js(["comx.js", "app30.js"])
     finjs = bundle_js(["app2.js"])
     _, cssh = write_asset("app.css", css)
     lazy = [("or", orjs), ("ledger", ledgerjs), ("hr", hrjs), ("cal", caljs), ("auto", autojs),
             ("risk", riskjs), ("intel", inteljs), ("twin", twinjs), ("continuity", contjs),
-            ("story", storyjs), ("team", teamjs), ("pcal", pcaljs), ("docs", docsjs), ("search", searchjs), ("notifications", notifjs), ("plans", plansjs), ("operations", opsjs), ("strategy", stratjs), ("learning", learnjs), ("holding", holdjs), ("workflow", wfjs), ("mining", minejs), ("nlp", nlpjs), ("bi", bijs), ("personal", persjs), ("ai", aijs), ("security", secjs), ("api", apijs), ("planner", plannerjs), ("contracts", contractjs), ("quality", qualityjs), ("innovation", innovjs), ("finance", finjs), ("events", evtjs), ("collab", coljs)]
+            ("story", storyjs), ("team", teamjs), ("pcal", pcaljs), ("docs", docsjs), ("search", searchjs), ("notifications", notifjs), ("plans", plansjs), ("operations", opsjs), ("strategy", stratjs), ("learning", learnjs), ("holding", holdjs), ("workflow", wfjs), ("mining", minejs), ("nlp", nlpjs), ("bi", bijs), ("personal", persjs), ("ai", aijs), ("security", secjs), ("api", apijs), ("planner", plannerjs), ("contracts", contractjs), ("quality", qualityjs), ("innovation", innovjs), ("procurement", procjs), ("finance", finjs), ("events", evtjs), ("collab", coljs)]
     lazyh = {}
     for lname, ljs in lazy:
         _, lh = write_asset("app.%s.js" % lname, ljs)
