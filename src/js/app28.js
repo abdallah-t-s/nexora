@@ -1,3 +1,8 @@
+/* The module note travels with this bundle instead of the core dictionary. */
+if (typeof I18N !== "undefined") {
+  const NX_NOTE = { ar: "أربع أدوات على الجهاز: سؤال بيتحوّل لاستعلام على بياناتك، وملخص كل سطر فيه مجموع ومصدره، وتعليمات بتتحوّل لمهمة أو موعد أو ملاحظة أو شاشة بعد ما تشوفها، واستخراج قرارات ومهام من ملاحظات اجتماع بقواعد مكتوبة، مع نقاط ضعف وفرص تحسين من نفس الأرقام. مش نموذج لغوي: المحادثة الحرة والصياغة الجديدة محتاجين سيرفر ومفتاح API.", en: "Four tools on the device: a question mapped to a real query on your data; a summary whose every line is a total with its source printed; an instruction turned into a task, an appointment, a note or a screen after you see it; and meeting notes split into decisions and action items by written rules, with weak points and improvement steps read off the same numbers. Not a language model: free chat and new wording need a server and an API key." };
+  Object.keys(NX_NOTE).forEach(function (lang) { if (I18N[lang]) I18N[lang]["note.ai"] = NX_NOTE[lang]; });
+}
 /* ==========================================================================
    NEXORA AI screen (modules 5.1, 5.2, 8.8), in its own bundle. The local
    question engine (insights.js) and the API seam (api.js) stay in the core
