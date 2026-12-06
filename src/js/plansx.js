@@ -73,6 +73,36 @@ const PLANSX = (function () {
     };
   }
 
+
+  /* How much of the plan is actually used, read from the data on this device.
+     The meters are the limits the catalogue sets; a meter that is over its
+     limit is the same thing the enforcement points refuse. */
+  function usage(resolved, data, modules) {
+    const d = data || {};
+    const p = plan(resolved && resolved.key) || plan(defaultKey());
+    const lim = p.limits || {};
+    const members = (d.members || []).length;
+    const companies = (d.companies || []).length || 1;
+    const mods = modules || [];
+    const included = mods.filter(function (m) { return allowsModule(resolved, m); }).length;
+    let bytes = 0;
+    try { bytes = JSON.stringify(d).length; } catch (e) { bytes = 0; }
+    const storageMb = bytes / 1048576;
+    const rows = [
+      { key: "members", used: members, limit: lim.members, unit: "" },
+      { key: "companies", used: companies, limit: lim.companies, unit: "" },
+      { key: "modules", used: included, limit: mods.length, unit: "" },
+      { key: "storage", used: Math.round(storageMb * 100) / 100, limit: p.storageMb, unit: "MB" }
+    ];
+    rows.forEach(function (r) {
+      r.pct = r.limit ? Math.min(1, r.used / r.limit) : 0;
+      r.over = r.limit != null && r.used > r.limit;
+      r.full = r.limit != null && r.used >= r.limit;
+    });
+    return { rows: rows, plan: p.key, over: rows.filter(function (r) { return r.over; }).length,
+      near: rows.filter(function (r) { return !r.over && r.pct >= 0.9; }).length, bytes: bytes };
+  }
+
   function allowsModule(resolved, moduleKey) {
     if (!resolved || !Array.isArray(resolved.modules)) return true;
     return resolved.modules.indexOf(moduleKey) !== -1;
@@ -86,7 +116,7 @@ const PLANSX = (function () {
 
   return {
     PLANS: PLANS, plan: plan, defaultKey: defaultKey, resolve: resolve,
-    check: check, allowsModule: allowsModule, missing: missing, BASE: BASE
+    check: check, allowsModule: allowsModule, missing: missing, usage: usage, BASE: BASE
   };
 })();
 if (typeof module !== "undefined") module.exports = PLANSX;
