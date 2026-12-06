@@ -1670,6 +1670,38 @@ const SX11 = require(path.join(root, "src/js/secx.js")).SECX;
   ok("Chat: the notes summary counts channels, messages, files and mentions", (() => { const s = CX.summary(msgs.concat([{ id: "f", chId: "c1", from: "m1", at: "2026-12-06T06:00:00Z", text: "x", attach: { name: "a.pdf" } }]), chans); return s.channels === 2 && s.messages === 4 && s.withAttach === 1 && s.mentioned === 1; })());
 })();
 
+/* --------------------------- contract register ---------------------------- */
+(function () {
+  const KX = require(path.join(root, "src/js/clx.js"));
+  const now = Date.parse("2026-12-06T08:00:00Z");
+  const k1 = { id: "k1", title: "عقد إيجار", party: "شركة أ", start: "2026-01-01", end: "2027-01-10", noticeDays: 45, autoRenew: true, value: 120000, obligations: [{ id: "o1", title: "دفعة", due: "2026-12-20" }, { id: "o2", title: "تقرير", due: "2026-11-30" }] };
+  const k2 = { id: "k2", title: "صيانة", party: "ب", start: "2026-02-01", end: "2026-12-20", noticeDays: 30, value: 5000 };
+  const k3 = { id: "k3", title: "قديم", party: "ج", start: "2025-01-01", end: "2026-01-01" };
+  const k4 = Object.assign({}, k2, { id: "k4", archived: true });
+  ok("Contracts: the state follows the contract's own notice window, not a fixed 30 days", KX.state(k1, now) === "expiring" && KX.state(Object.assign({}, k1, { end: "2028-01-01" }), now) === "active" && KX.state(k3, now) === "expired" && KX.state(k4, now) === "archived");
+  const r1 = KX.renewal(k1, now);
+  ok("Contracts: the last day to give notice is computed from the end date", r1.noticeBy === "2026-11-26" && r1.noticeLeft === -10 && r1.decide === true, JSON.stringify(r1));
+  ok("Contracts: a contract with no notice window is not called a decision", KX.renewal(k3, now).decide === false);
+  ok("Contracts: a past end date with auto-renew reads as renewed, not as expired", KX.renewal(Object.assign({}, k3, { autoRenew: true }), now).renewed === true && KX.state(k3, now) === "expired");
+  const obs = KX.obligations(k1, now, 30);
+  ok("Contracts: obligations are sorted by what is late first, done ones last", obs[0].id === "o2" && obs[0].late === true && obs[1].soon === true);
+  ok("Contracts: a done obligation stops shouting", KX.obligations({ obligations: [{ id: "z", title: "z", due: "2026-11-01", done: true }] }, now, 30)[0].late === false);
+  const g = KX.gaps({ title: "x" });
+  ok("Contracts: the record's own gaps are named before a date can hurt", g.indexOf("party") !== -1 && g.indexOf("end") !== -1 && g.indexOf("title") === -1);
+  ok("Contracts: dates in the wrong order are a gap", KX.gaps({ title: "x", party: "y", start: "2026-05-01", end: "2026-01-01" }).indexOf("order") !== -1);
+  ok("Contracts: auto-renew without a notice window is a gap", KX.gaps({ title: "x", party: "y", start: "2026-01-01", end: "2027-01-01", autoRenew: true }).indexOf("notice") !== -1);
+  const attn = KX.attention([k1, k2, k3, Object.assign({}, k2, { id: "k9", end: "2027-06-01" })], now, 30);
+  ok("Contracts: what needs attention is ordered by urgency and leaves quiet ones out", attn[0].id === "k3" && attn.map((r) => r.id).indexOf("k9") === -1, attn.map((r) => r.id + ":" + r.kind).join(" "));
+  const pf = KX.portfolio([k1, k2, k3, k4], now, 30);
+  ok("Contracts: the portfolio counts real states and values, archived excluded from the total", pf.total === 4 && pf.counts.expired === 1 && pf.counts.archived === 1 && pf.value === 125000 && pf.needsAttention === 3, JSON.stringify(pf));
+  const vs = KX.versions({ versions: [{ id: "v1", label: "أول", at: "2026-01-01T00:00:00Z" }, { id: "v2", label: "تاني", at: "2026-06-01T00:00:00Z" }] });
+  ok("Contracts: the latest version is the one in force", vs[0].id === "v2" && vs[0].current === true && vs[1].current === false);
+  ok("Contracts: a pending approval is counted per contract", KX.pendingApprovals([{ approvals: [{ id: "a", who: "م", status: "pending" }] }, { approvals: [{ id: "b", who: "ن", status: "approved" }] }]) === 1);
+  const cl = KX.clauses("يلتزم الطرف الثاني بالسرية التامة\nالغرامة 10% عند الإنهاء\nبند عادي مفيش فيه حاجة\nPayment is due in 30 days");
+  ok("Contracts: the clause scan finds the lines worth reading and names their kinds", cl.length === 3 && cl[0].kinds.indexOf("confidentiality") !== -1 && cl[1].kinds.indexOf("penalty") !== -1 && cl[2].kinds.indexOf("payment") !== -1, JSON.stringify(cl.map((x) => x.kinds)));
+  ok("Contracts: an empty contract body yields no clauses instead of inventing them", KX.clauses("").length === 0 && KX.clauses("   ").length === 0);
+})();
+
 /* --------------------------- planning engine ------------------------------ */
 (function () {
   const PX = require(path.join(root, "src/js/plx.js"));
@@ -1759,6 +1791,88 @@ const SX11 = require(path.join(root, "src/js/secx.js")).SECX;
   ok("Lock: an empty passphrase is refused before it becomes a lock", (await CX.seal("", "data")) === null && CX.checkPassphrase("").ok === false);
   ok("Lock: a short passphrase is named as the reason, not just refused", CX.checkPassphrase("abc").reason === "short" && CX.checkPassphrase("abcdef").ok === true);
 
+})();
+
+/* --------------------------- quality management --------------------------- */
+(function () {
+  const QX = require(path.join(root, "src/js/qlx.js"));
+  const now = Date.parse("2026-12-06T08:00:00Z");
+  const items = [{ id: "i1", state: "pass" }, { id: "i2", state: "pass" }, { id: "i3", state: "fail" }, { id: "i4", state: "na" }];
+  const s1 = QX.score(items);
+  ok("Quality: a checklist run counts pass and fail, and leaves 'not applicable' out of the rate", s1.pass === 2 && s1.fail === 1 && s1.na === 1 && s1.pct === 67 && s1.complete === true, JSON.stringify(s1));
+  ok("Quality: a run still in progress is not a result yet", QX.score(items.concat([{ id: "i5", state: "" }])).complete === false);
+  ok("Quality: an empty checklist reports no score rather than a flattering 100%", QX.score([]).pct === null && QX.score([]).complete === false);
+  ok("Quality: first pass yield averages the finished runs only", QX.firstPass([{ items: items }, { items: [{ state: "pass" }] }, { items: [{ state: "" }] }]) === 84 && QX.firstPass([]) === null);
+  const nc = { id: "n1", title: "خطأ تغليف", severity: "critical", cause: "ماكينة", due: "2026-11-30" };
+  const st1 = QX.ncState(nc, now);
+  ok("Quality: a nonconformity past its date is late, and a closed one never is", st1.state === "open" && st1.late === true && QX.ncState(Object.assign({}, nc, { status: "closed" }), now).late === false);
+  ok("Quality: containment is its own state, not the same as open", QX.ncState(Object.assign({}, nc, { status: "contained" }), now).state === "contained");
+  const list = QX.ncList([{ id: "a", title: "a", severity: "low", due: "2026-12-20" }, { id: "b", title: "b", severity: "critical", due: "2026-12-01" }, { id: "c", title: "c", severity: "high", status: "closed" }], now);
+  ok("Quality: late and severe come first, closed ones last", list[0].id === "b" && list[2].id === "c", list.map((r) => r.id).join(" "));
+  const act = { id: "a1", title: "ضبط", due: "2026-11-01", kind: "corrective" };
+  ok("Quality: an action is overdue only while it is still open", QX.actionState(act, now).state === "overdue" && QX.actionState(Object.assign({}, act, { status: "done" }), now).state === "done");
+  ok("Quality: preventive actions are told apart from corrective ones", QX.actionState({ due: "2026-12-20", kind: "preventive" }, now).kind === "preventive");
+  const al = QX.actionList([{ id: "x", title: "x", due: "2026-12-20" }, { id: "y", title: "y", due: "2026-11-01" }, { id: "z", title: "z", due: "2026-11-01", status: "done" }], now);
+  ok("Quality: the overdue action leads the list and the finished one closes it", al[0].id === "y" && al[2].id === "z", al.map((r) => r.id).join(" "));
+  const par = QX.pareto([{ cause: "ماكينة" }, { cause: "ماكينة" }, { cause: "بشري" }, { cause: "بشري" }, { cause: "خامة" }, { cause: "ماكينة", status: "closed" }, { }]);
+  ok("Quality: the Pareto puts the biggest cause first with its running share", par[0].count === 2 && par[1].count === 2 && par[2].cum === 83 && par[3].cum === 100 && par[0].pct === 33, JSON.stringify(par));
+  ok("Quality: a defect with no recorded cause is counted, not hidden", par.filter((r) => r.cause === "unrecorded").length === 1);
+  const data = { ncs: [nc, { id: "n2", title: "تسريب", severity: "high", due: "2026-12-30" }, { id: "n3", title: "قديم", status: "closed", due: "2026-10-01", closedAt: "2026-10-05" }], actions: [{ id: "a1", due: "2026-11-01" }, { id: "a2", due: "2026-12-20", kind: "preventive" }, { id: "a3", due: "2026-11-01", status: "done" }], runs: [{ items: items }] };
+  const k = QX.kpis(data, now);
+  ok("Quality: the indicators are counted from the records they name", k.open === 2 && k.critical === 2 && k.late === 1 && k.actionsOverdue === 1 && k.actionsOpen === 2 && k.closed === 1 && k.fpy === 67, JSON.stringify(k));
+  ok("Quality: a close that missed its date shows in the on-time rate", k.closedLate === 1 && k.onTimeRate === 0);
+  const empty = QX.kpis({}, now);
+  ok("Quality: an empty record reports nothing to show, not zeros that read like a result", empty.fpy === null && empty.onTimeRate === null && empty.open === 0);
+  const g = QX.gaps({ criteria: [{ id: "c1", title: "معيار" }, { id: "c2", title: "تاني", owner: "سارة", target: "98" }], ncs: [{ id: "n1", title: "عيب" }], actions: [{ id: "a1", title: "إجراء" }] });
+  const kinds = g.map((r) => r.kind).sort().join(",");
+  ok("Quality: the record's own gaps are named before a date can hurt", kinds === "action-due,action-owner,criterion-owner,criterion-target,nc-cause", kinds);
+  const attn = QX.attention(data, now);
+  ok("Quality: what needs attention is one ordered line per thing, quiet ones left out", attn[0].kind === "nc-late" && attn.length === 4 && attn.filter((r) => r.kind === "nc-severe").length === 1 && attn.filter((r) => r.kind === "action-overdue").length === 1 && QX.attention({ ncs: [{ id: "q", title: "q", severity: "low", due: "2027-06-01" }] }, now).length === 0, attn.map((r) => r.kind).join(" "));
+  ok("Quality: the case list keeps its own date so the screen can show it", QX.ncList([nc], now)[0].due === "2026-11-30");
+  const runsOld = [{ id: "ra", checklistId: "l1", title: "فحص", at: "2026-11-01T09:00:00Z", items: [{ state: "fail" }, { state: "pass" }] }, { id: "rb", checklistId: "l1", title: "فحص", at: "2026-11-20T09:00:00Z", items: [{ state: "pass" }, { state: "pass" }] }];
+  ok("Quality: a failed run that a clean run has overtaken is history, not a decision now", QX.attention({ runs: runsOld }, now).filter((r) => r.kind === "run-failed").length === 0);
+  ok("Quality: the newest failed run does ask for a decision", QX.attention({ runs: [runsOld[1], runsOld[0]] }, now).filter((r) => r.kind === "run-failed").length === 0 && QX.attention({ runs: [runsOld[0]] }, now).filter((r) => r.kind === "run-failed").length === 1);
+  ok("Quality: a failure already recorded as a nonconformity stops asking", QX.attention({ runs: [runsOld[0]], ncs: [{ id: "x", title: "x", runId: "ra", due: "2027-01-01", severity: "low" }] }, now).filter((r) => r.kind === "run-failed").length === 0);
+  const up = QX.trend([{ items: [{ state: "fail" }, { state: "pass" }] }, { items: [{ state: "pass" }, { state: "pass" }] }]);
+  ok("Quality: continuous improvement is a measured direction, not a slogan", up.direction === "up" && up.delta === 50 && QX.trend([{ items: [{ state: "pass" }] }]).direction === "flat");
+})();
+
+(function () {
+})();
+
+/* --------------------------- innovation management ------------------------ */
+(function () {
+  const IX = require(path.join(root, "src/js/ilx.js"));
+  const now = Date.parse("2026-12-06T08:00:00Z");
+  const strong = { id: "i1", title: "تغليف أسرع", owner: "سارة", expected: "توفير 3 ساعات يومياً", stage: "approved", impact: 5, effort: 2, fit: 5, speed: 4 };
+  const s = IX.score({ impact: 5, effort: 2, fit: 5, speed: 4 });
+  ok("Innovation: the score is the user's weights over the user's own ratings", s.score === 93 && s.rated === true, JSON.stringify(s));
+  ok("Innovation: a high effort counts against an idea instead of for it", IX.score({ impact: 5, effort: 5, fit: 5, speed: 5 }).score < IX.score({ impact: 5, effort: 1, fit: 5, speed: 5 }).score);
+  const miss = IX.score({ impact: 5, effort: 3 });
+  ok("Innovation: an unrated idea is named as unscored, not scored as zero", miss.score === null && miss.missing.indexOf("fit") !== -1 && miss.missing.indexOf("speed") !== -1, JSON.stringify(miss));
+  ok("Innovation: a rating outside 1 to 5 is refused rather than averaged in", IX.score({ impact: 7, effort: 3, fit: 3, speed: 3 }).score === null);
+  const ranked = IX.rank([{ id: "a", title: "ب", impact: 1, effort: 5, fit: 1, speed: 1 }, { id: "b", title: "أ", impact: 5, effort: 1, fit: 5, speed: 5 }, { id: "c", title: "ج" }]);
+  ok("Innovation: ideas are ranked by score and the unscored ones stay visible at the end", ranked[0].id === "b" && ranked[2].id === "c" && ranked[2].score === null);
+  ok("Innovation: an idea with no stage reads as captured, and an unknown stage does not invent one", IX.stage({}) === "captured" && IX.stage({ stage: "??" }) === "captured" && IX.stage({ stage: "converted" }) === "converted");
+  const ex = { id: "e1", title: "تجربة", metric: "زمن التغليف", end: "2026-12-01" };
+  ok("Innovation: an experiment past its end with no result asks for a decision", IX.experimentState(ex, now).state === "overdue" && IX.experimentState(Object.assign({}, ex, { end: "2026-12-20" }), now).state === "running" && IX.experimentState(Object.assign({}, ex, { verdict: "worked" }), now).state === "decided");
+  const v1 = IX.verdict({ before: 40, after: 32 });
+  const v2 = IX.verdict({ before: 40, after: 32, lowerIsBetter: true });
+  ok("Innovation: the verdict reads the metric in its own direction", v1.verdict === "failed" && v2.verdict === "worked" && v2.pct === -20, JSON.stringify([v1, v2]));
+  ok("Innovation: an experiment with no numbers has no verdict instead of a flattering one", IX.verdict({}).verdict === "" && IX.verdict({ before: 10 }).verdict === "" && IX.verdict({ before: 10, after: 10 }).verdict === "flat");
+  const pf = IX.pipeline([strong, { id: "i2", title: "فكرة", stage: "captured" }, { id: "i3", title: "مرفوضة", stage: "rejected" }], [{ id: "e1", before: 40, after: 32, lowerIsBetter: true }, { id: "e2", before: 10, after: 5 }], IX.CRITERIA);
+  ok("Innovation: the pipeline counts real stages and averages only the scored ideas", pf.total === 3 && pf.counts.captured === 1 && pf.counts.approved === 1 && pf.counts.rejected === 1 && pf.scored === 1 && pf.avgScore === 93, JSON.stringify(pf));
+  ok("Innovation: the experiment success rate counts decided experiments only", pf.decided === 2 && pf.worked === 1 && pf.successRate === 50);
+  const g = IX.gaps([{ id: "a", title: "فكرة" }, { id: "b", title: "معتمدة", stage: "approved", owner: "س", expected: "x" }], [{ id: "e", title: "تجربة" }]);
+  const kinds = g.map((r) => r.kind).sort().join(",");
+  ok("Innovation: the record's own gaps are named before a decision", kinds === "approved-unscored,experiment-metric,idea-impact,idea-owner", kinds);
+  const attn = IX.attention([{ id: "old", title: "قديمة", stage: "captured", createdAt: "2026-10-01T00:00:00Z" }, { id: "run", title: "شغالة", stage: "experiment" }], [{ id: "e1", title: "تجربة متأخرة", end: "2026-12-01" }], now);
+  ok("Innovation: what needs attention leads with the late experiment and names the idea with no experiment", attn[0].kind === "experiment-overdue" && attn.filter((r) => r.kind === "idea-no-experiment").length === 1 && attn.filter((r) => r.kind === "idea-waiting").length === 1, attn.map((r) => r.kind).join(" "));
+  const pj = IX.toProject({ id: "i9", title: "فكرة قوية", expected: "توفير", owner: "سارة", impact: 5, effort: 1, fit: 5, speed: 5 });
+  ok("Innovation: an approved idea becomes a project record that carries its own source and score", pj.title === "فكرة قوية" && pj.sourceIdeaId === "i9" && pj.priority === "high" && pj.score !== null);
+})();
+
+(function () {
   console.log("\nTESTS pass=" + pass + " fail=" + fail);
   if (fail) { console.log("failed: " + failures.join(" | ")); process.exit(1); }
 })();
