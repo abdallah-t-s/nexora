@@ -4,7 +4,7 @@ ev("(function(){DB.data.procedures=[];DB.data.opsRuns=[];DB.save();return 1;})()
 await go("#/operations", 1800);
 ok("Ops: the screen loads its own bundle", ev("typeof viewOperations") === "function", String(ev("typeof viewOperations")));
 ok("Ops: the nav lists operations", qa("a[href='#/operations']").length >= 1);
-ok("Ops: the module note says it is limited", !!q(".modnote") && /Limited|محدود/.test(q(".modnote").textContent), q(".modnote") ? q(".modnote").textContent.slice(0, 50) : "none");
+ok("Ops: the module note says it is complete", !!q(".modnote-complete") && /Complete|مكتمل/.test(q(".modnote-complete").textContent), q(".modnote-complete") ? q(".modnote-complete").textContent.slice(0, 40) : "none");
 ok("Ops: the screen names what needs a server", /سيرفر|server/i.test(D().body.innerText));
 ok("Ops: an empty store says so instead of showing numbers", /مفيش إجراءات|No procedures/.test(D().body.innerText));
 
@@ -20,7 +20,7 @@ ok("Ops: saving a procedure stores it with its steps", ev("(DB.data.procedures||
 ok("Ops: the card shows the step count and the standard time", /3/.test((q("#page") || D().body).innerText) && /18/.test((q("#page") || D().body).innerText));
 
 setv("#opsQty", "10");
-setv("#opsDef", "1");
+setv("#opsQ0", "1");
 setv("#opsS0", "6");
 setv("#opsS1", "20");
 setv("#opsS2", "3");
@@ -41,3 +41,16 @@ await wait(700);
 ok("Ops: deleting a run removes it from the store", ev("(DB.data.opsRuns||[]).length") === 0, String(ev("(DB.data.opsRuns||[]).length")));
 
 ev("(function(){DB.data.procedures=[];DB.data.opsRuns=[];DB.save();return 1;})()");
+
+section("Operations: quality is checked step by step (4.9)");
+ev("(function(){DB.data.procedures=[{id:'p1',name:'خط العبوات',area:'الإنتاج',stepsText:'قص: 4\\nلحام: 12'}];DB.data.opsRuns=[];DB.flush();UI.opsSel='p1';return 1;})()");
+await go("#/operations", 1500);
+ok("Operations: each step of the run form carries its own defect field", qa("#opsQ0").length === 1);
+ok("Operations: the single defect field is gone when there are steps to check", qa("#opsDef").length === 0);
+ev("(function(){var p=(DB.data.procedures||[])[0];if(!p)return 0;var q=document.getElementById('opsQty');if(q)q.value='50';var d=document.getElementById('opsQ0');if(d)d.value='3';return 1;})()");
+const opsBefore = ev("(DB.data.opsRuns||[]).length");
+click("[data-act='ops-run']");
+await wait(900);
+ok("Operations: the run is saved with one check per step", ev("(DB.data.opsRuns||[]).length") === opsBefore + 1 && ev("((DB.data.opsRuns||[]).slice(-1)[0].checks||[]).length") > 0, String(ev("(DB.data.opsRuns||[]).length")));
+ok("Operations: the defect count comes from the failed check", ev("OPSX.defects((DB.data.opsRuns||[]).slice(-1)[0])") === 3, String(ev("OPSX.defects((DB.data.opsRuns||[]).slice(-1)[0])")));
+ok("Operations: the defect rate on screen uses it", /%/.test((q("#page") || D().body).innerText));
