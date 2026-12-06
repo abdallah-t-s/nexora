@@ -23,6 +23,7 @@ const KAX = require(path.join(root, "src/js/kax.js"));
 const OAX = require(path.join(root, "src/js/oax.js"));
 const PORTALX = require(path.join(root, "src/js/portalx.js"));
 const INTGX = require(path.join(root, "src/js/intgx.js"));
+const AWX = require(path.join(root, "src/js/awx.js"));
 
 let pass = 0, fail = 0;
 const failures = [];
@@ -2194,6 +2195,171 @@ const SX11 = require(path.join(root, "src/js/secx.js")).SECX;
   const vb = INTGX.parseVCF(vcf.text);
   ok("Integrations: the contacts file reads back to the same people", vb.count === 2 && vb.contacts[0].name === "منى عبد الله" && vb.contacts[0].email === "m@example.com" && vb.contacts[0].org === "النور");
   ok("Integrations: only services a file can reach are marked as file-exchangeable", INTGX.supports("ics").indexOf("gcal") > -1 && INTGX.supports("ics").indexOf("slack") === -1 && INTGX.supports("vcf").indexOf("crm") > -1);
+})();
+
+
+(function () {
+  /* -------------------- module 5.7: the agent workforce -------------------- */
+  /* One company, one date, and every figure below worked out by hand from the
+     records in it, so a wrong rule shows up as a wrong number. */
+  const ctx = {
+    today: "2026-12-06", now: "2026-12-06T10:00:00Z", request: "راجع المالية والمبيعات",
+    data: {
+      invoices: [
+        { id: "i1", number: "INV-1", customer: "شركة النور", issue: "2026-12-02", due: "2026-12-20", amount: 1000, status: "sent" },
+        { id: "i2", number: "INV-2", customer: "الشرق", issue: "2026-11-01", due: "2026-11-15", amount: 4000, status: "sent" },
+        { id: "i3", number: "INV-3", customer: "الشرق", issue: "2026-11-10", due: "2026-11-24", amount: 2000, status: "paid" }
+      ],
+      expenses: [{ id: "e1", category: "rent", date: "2026-12-01", amount: 500 }],
+      leads: [
+        { id: "l1", value: 100000, stage: "proposal", probability: 50, source: "إحالة", due: "2026-12-20" },
+        { id: "l2", value: 50000, stage: "qualified", probability: 20, source: "موقع", due: "2026-11-30" },
+        { id: "l3", value: 30000, stage: "won", probability: 100, source: "إحالة", due: "2026-11-01" },
+        { id: "l4", value: 20000, stage: "lost", probability: 0, source: "موقع", due: "2026-11-05" }
+      ],
+      customers: [{ id: "c1", name: "شركة النور", email: "a@b.c" }, { id: "c2", name: "شركة النور" }],
+      employees: [{ id: "em1", dept: "eng" }, { id: "em2", dept: "eng" }, { id: "em3", dept: "ops" }],
+      leaves: [{ id: "lv1", status: "pending" }, { id: "lv2", status: "approved" }],
+      attendance: [
+        { id: "at1", empId: "em1", date: "2026-12-01", in: "09:20", out: "17:00", status: "late" },
+        { id: "at2", empId: "em2", date: "2026-12-02", in: "08:50", out: "17:10", status: "present" },
+        { id: "at3", empId: "em3", date: "2026-12-03", in: "08:55", out: "", status: "present" }
+      ],
+      procedures: [{ id: "p1", name: "تغليف", stepsText: "استلام: 5\nتغليف: 3" }],
+      opsRuns: [{ id: "r1", procedureId: "p1", date: "2026-12-01", quantity: 10, defectQty: 1, stageMin: [50, 90] }],
+      projects: [
+        { id: "pj1", name: "أ", client: "الشرق", status: "active", end: "2026-11-30", budget: 100, spent: 120 },
+        { id: "pj2", name: "ب", status: "done", end: "2026-11-01", budget: 10, spent: 5 },
+        { id: "pj3", name: "ج", status: "at_risk", end: "2026-12-30", budget: 50, spent: 10 }
+      ],
+      tasks: [
+        { id: "t1", title: "مهمة", status: "todo", assignee: "سارة", due: "2026-12-08", priority: "urgent", projectId: "pj1" },
+        { id: "t2", title: "منتهية", status: "done", assignee: "سارة", due: "2026-12-07", priority: "high" },
+        { id: "t3", title: "بعيدة", status: "todo", assignee: "كريم", due: "2026-12-20", priority: "low" }
+      ],
+      notes: [{ id: "n1", title: "سياسة الخصم", body: "الخصم الأقصى ١٢٪ للعقود السنوية." }],
+      purchases: [{ id: "po1", supplier: "تك لاين", qty: 100, received: 40, due: "2026-11-20" }],
+      inventory: [{ id: "it1", name: "راوتر", qty: 2, reorder: 10, supplier: "تك لاين" }]
+    },
+    personal: {
+      tasks: [{ id: "pt1", title: "أ", due: "2026-12-01", done: false }, { id: "pt2", title: "ب", due: "2026-12-06", done: false }, { id: "pt3", title: "ج", due: "2026-12-06", done: true }],
+      appointments: []
+    }
+  };
+  const runOne = (id, perms) => {
+    const r = AWX.coordinate(id, ctx, perms || {});
+    return r.agents.filter((a) => a.id === id)[0];
+  };
+  const code = (res, c) => res.findings.filter((f) => f.code === c)[0];
+
+  ok("Agent workforce: the team is the thirteen agents the specification names", AWX.AGENTS.length === 13 &&
+    AWX.AGENTS.map((a) => a.id).join(",") === "finance,sales,marketing,hr,operations,projectmanager,research,strategy,dataanalyst,support,procurement,productivity,optimization",
+    AWX.AGENTS.map((a) => a.id).join(","));
+
+  /* ------------------------------- routing -------------------------------- */
+  const rq = AWX.route("راجع المالية والمبيعات");
+  ok("Agent workforce: the lead agent routes a request to the agents it belongs to", rq.indexOf("finance") > -1 && rq.indexOf("sales") > -1, rq.join(","));
+  ok("Agent workforce: the same request always routes the same way, and a tie follows the specification's order", AWX.route("راجع المالية والمبيعات").join(",") === rq.join(",") && AWX.route("finance and sales").join(",") === "finance,sales");
+  ok("Agent workforce: a request no agent covers routes to nobody instead of guessing", AWX.route("اطبخ لي عشاء").length === 0);
+  ok("Agent workforce: an empty request is the whole team", AWX.route("").length === 13 && AWX.route("all").length === 13);
+  ok("Agent workforce: English words route as well as Arabic", AWX.route("check the invoice collection").indexOf("finance") > -1);
+
+  /* ----------------------------- permissions ------------------------------ */
+  ok("Agent workforce: every agent runs unless it was stopped", AWX.permits({}, "finance") === "on" && AWX.permits({ finance: "read" }, "finance") === "read");
+  ok("Agent workforce: a value that is not a permission falls back to running, not to silence", AWX.permits({ finance: "nonsense" }, "finance") === "on");
+  const offRun = AWX.coordinate("finance", ctx, { finance: "off" });
+  ok("Agent workforce: a stopped agent is named in the report, not quietly dropped", offRun.summary.routed === 1 && offRun.summary.ran === 0 && offRun.summary.blocked.join(",") === "finance" && offRun.agents[0].status === "blocked");
+  const readRun = runOne("finance", { finance: "read" });
+  ok("Agent workforce: read-only still reads and reports, and may not propose an action", readRun.findings.length > 0 && readRun.mayAct === false && readRun.findings.every((f) => !f.action || readRun.mayAct === false));
+
+  /* -------------------------------- finance ------------------------------- */
+  const fin = runOne("finance");
+  ok("Agent workforce: the finance agent finds the one invoice that is really overdue", code(fin, "fin_overdue").figure === 1 && code(fin, "fin_overdue").params.value === 4000, JSON.stringify(fin.findings));
+  ok("Agent workforce: the collection rate is the paid share of what was invoiced", code(fin, "fin_collection").figure === 28.57, code(fin, "fin_collection").figure);
+  ok("Agent workforce: the month change compares the two months from the invoices themselves", code(fin, "fin_month_change").figure === -5000 && code(fin, "fin_month_change").params.now === 1000 && code(fin, "fin_month_change").params.prev === 6000, JSON.stringify(code(fin, "fin_month_change")));
+  ok("Agent workforce: a suggestion carries the record it would create", code(fin, "fin_chase").action && code(fin, "fin_chase").action.coll === "tasks" && /INV-2/.test(code(fin, "fin_chase").action.title));
+  ok("Agent workforce: a fact, an estimate and a suggestion are labelled differently", code(fin, "fin_overdue").kind === "fact" && code(fin, "fin_chase").kind === "suggestion" && runOne("support").findings.some((f) => f.kind === "estimate"));
+
+  /* --------------------------------- sales -------------------------------- */
+  const sal = runOne("sales");
+  ok("Agent workforce: the pipeline is weighted by each lead's own probability", code(sal, "sal_pipeline").figure === 60000 && code(sal, "sal_pipeline").params.gross === 150000, JSON.stringify(code(sal, "sal_pipeline")));
+  ok("Agent workforce: a lead past its decision date is counted with its value", code(sal, "sal_stale").figure === 1 && code(sal, "sal_stale").params.value === 50000);
+  ok("Agent workforce: the win rate counts only the deals that were decided", code(sal, "sal_winrate").figure === 50 && code(sal, "sal_winrate").params.decided === 2);
+
+  /* ------------------------------- marketing ------------------------------ */
+  const mkt = runOne("marketing");
+  ok("Agent workforce: the marketing agent judges the sources recorded, and says so", code(mkt, "mkt_best_source").params.source === "إحالة" && code(mkt, "mkt_best_source").figure === 30000 && mkt.outside === true);
+  ok("Agent workforce: a source with leads and no win is named", code(mkt, "mkt_dead_source").params.source === "موقع" && code(mkt, "mkt_dead_source").figure === 2);
+
+  /* ----------------------------------- HR --------------------------------- */
+  const hr = runOne("hr");
+  ok("Agent workforce: HR counts the leave requests waiting on a decision", code(hr, "hr_leaves_pending").figure === 1);
+  ok("Agent workforce: late arrivals and missing check-outs come from the register", code(hr, "hr_late").figure === 1 && code(hr, "hr_no_checkout").figure === 1);
+  ok("Agent workforce: the headcount is real, with its departments", code(hr, "hr_headcount").figure === 3 && code(hr, "hr_headcount").params.depts === 2);
+
+  /* ------------------------------ operations ------------------------------ */
+  const ops = runOne("operations");
+  ok("Agent workforce: the operations agent computes the defect rate from the runs", code(ops, "ops_defects").figure === 10 && code(ops, "ops_defects").params.units === 10);
+  ok("Agent workforce: the bottleneck is the stage with the largest share of the real time", code(ops, "ops_bottleneck").params.stage === "تغليف" && code(ops, "ops_bottleneck").figure === 64.29, JSON.stringify(code(ops, "ops_bottleneck")));
+  ok("Agent workforce: the time over standard is minutes, against the standard the procedure states", code(ops, "ops_over_standard").figure === 60 && code(ops, "ops_over_standard").params.standard === 80);
+  ok("Agent workforce: the procedure's standard times are parsed from its own steps", AWX.steps({ stepsText: "استلام: 5\nتغليف: 3" })[1].name === "تغليف" && AWX.steps({ stepsText: "استلام: 5\nتغليف: 3" })[1].min === 3);
+
+  /* --------------------------- project management -------------------------- */
+  const pm = runOne("projectmanager");
+  ok("Agent workforce: a late project is counted with the days it is late", code(pm, "prj_late").figure === 1 && code(pm, "prj_late").params.days === 6, JSON.stringify(code(pm, "prj_late")));
+  ok("Agent workforce: a project over its budget is named with the amount over", code(pm, "prj_over_budget").figure === 1 && code(pm, "prj_over_budget").params.over === 20);
+  ok("Agent workforce: only open tasks due in the next week are counted", code(pm, "prj_due_week").figure === 1);
+
+  /* -------------------------------- research ------------------------------ */
+  const resRep = AWX.coordinate("ابحث في سجلاتي عن سياسة الخصم", ctx, {});
+  const res = resRep.agents.filter((a) => a.id === "research")[0];
+  ok("Agent workforce: the research agent searches the records on the device", !!code(res, "res_hits") && code(res, "res_hits").figure === 1 && /سياسة/.test(code(res, "res_hits").params.top), JSON.stringify(res.findings));
+  ok("Agent workforce: the research agent says plainly when nothing matches", AWX.coordinate("ابحث في المصادر عن الفيزياء الكمية", ctx, {}).findings.some((f) => f.code === "res_no_hits"));
+  ok("Agent workforce: the research agent says it searches only this device", res.outside === true);
+  ok("Agent workforce: a request with no words to search returns no research instead of noise", AWX.coordinate("", ctx, {}).agents.filter((a) => a.id === "research")[0].reason === "no-terms");
+
+  /* ------------------------------- strategy ------------------------------- */
+  const strg = runOne("strategy");
+  ok("Agent workforce: revenue concentration is a real share of the invoices", code(strg, "str_concentration").figure === 85.71 && code(strg, "str_concentration").params.hhi === 7551, JSON.stringify(code(strg, "str_concentration")));
+  ok("Agent workforce: a concentrated revenue base produces a suggestion, not a lecture", code(strg, "str_diversify") && code(strg, "str_diversify").kind === "suggestion");
+
+  /* ------------------------------ data analyst ---------------------------- */
+  const da = runOne("dataanalyst");
+  ok("Agent workforce: the data analyst counts what is really there", code(da, "an_counts").figure === 27, code(da, "an_counts").figure);
+  ok("Agent workforce: a duplicated customer name is reported", code(da, "an_dupes").figure === 1 && code(da, "an_dupes").params.name === "شركة النور");
+  ok("Agent workforce: a missing field is counted from the records that really lack it", code(da, "an_gaps").figure === 1 && code(da, "an_gaps").params.field === "customer.email");
+
+  /* --------------------------------- support ------------------------------ */
+  const sup = runOne("support");
+  ok("Agent workforce: a customer with overdue money and open work is an estimate, not a fact", code(sup, "sup_churn") && code(sup, "sup_churn").kind === "estimate" && code(sup, "sup_churn").params.customer === "الشرق");
+
+  /* ------------------------------- procurement ---------------------------- */
+  const prc = runOne("procurement");
+  ok("Agent workforce: the outstanding quantity is the order less what arrived", code(prc, "prc_open_orders").figure === 1 && code(prc, "prc_open_orders").params.outstanding === 60);
+  ok("Agent workforce: a late delivery carries the supplier and the days", code(prc, "prc_late").params.supplier === "تك لاين" && code(prc, "prc_late").params.days === 16);
+  ok("Agent workforce: an item below its reorder point produces a real order suggestion", code(prc, "prc_below_reorder").figure === 1 && code(prc, "prc_reorder").figure === 8 && code(prc, "prc_reorder").action.coll === "tasks");
+
+  /* ---------------------------- personal + optimization -------------------- */
+  const pro = runOne("productivity");
+  ok("Agent workforce: the personal agent reads the personal space only", code(pro, "pro_overdue").figure === 1 && code(pro, "pro_today").figure === 1 && code(pro, "pro_open").figure === 2);
+  const opt = runOne("optimization");
+  ok("Agent workforce: the optimization agent weighs the open load by priority", code(opt, "opt_load").figure === 4 && code(opt, "opt_load").params.who === "سارة" && code(opt, "opt_load").params.people === 2, JSON.stringify(code(opt, "opt_load")));
+  ok("Agent workforce: a gap too small to be worth moving is not suggested", code(opt, "opt_move") === undefined);
+  const optCtx = { today: "2026-12-06", data: { tasks: [
+    { id: "a", status: "todo", assignee: "سارة", priority: "urgent" }, { id: "b", status: "todo", assignee: "سارة", priority: "urgent" },
+    { id: "c", status: "todo", assignee: "سارة", priority: "urgent" }, { id: "d", status: "todo", assignee: "كريم", priority: "low" }] }, personal: {} };
+  const opt2 = AWX.coordinate("توزيع الحمل", optCtx, {}).findings.filter((f) => f.code === "opt_move")[0];
+  ok("Agent workforce: the rebalance is the fewest moves that close a real gap", !!opt2 && opt2.figure === 2 && opt2.params.from === "سارة" && opt2.params.to === "كريم" && opt2.action.coll === "tasks", JSON.stringify(opt2));
+
+  /* ------------------------------ the report ------------------------------ */
+  const rep = AWX.coordinate("راجع المالية والمبيعات", ctx, {});
+  ok("Agent workforce: one request produces one report with both agents in it", rep.agents.length === 2 && rep.agents.map((a) => a.id).sort().join(",") === "finance,sales");
+  ok("Agent workforce: the report counts the findings by kind", rep.summary.findings === rep.findings.length && rep.summary.facts + rep.summary.estimates + rep.summary.suggestions === rep.summary.findings, JSON.stringify(rep.summary));
+  ok("Agent workforce: every finding carries the figure behind it and a label", rep.findings.every((f) => typeof f.figure === "number" && isFinite(f.figure) && ["fact", "estimate", "suggestion"].indexOf(f.kind) > -1));
+  ok("Agent workforce: the same request and the same records give the same report", JSON.stringify(AWX.coordinate("راجع المالية والمبيعات", ctx, {})) === JSON.stringify(AWX.coordinate("راجع المالية والمبيعات", ctx, {})));
+  const empty = AWX.coordinate("", { data: {}, personal: {}, today: "2026-12-06" }, {});
+  ok("Agent workforce: with no records at all every agent says it has nothing to read", empty.findings.length === 0 && empty.agents.every((a) => a.status === "nodata"), JSON.stringify(empty.agents.map((a) => a.status)));
+  ok("Agent workforce: a month rolls back across the year boundary", AWX.monthBefore("2026-01") === "2025-12" && AWX.monthBefore("2026-12") === "2026-11");
 })();
 
 (function () {
