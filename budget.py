@@ -46,6 +46,12 @@ BUDGET = {
     "assets/app.sales.js": 13_000,
     # module 5.6 knowledge agent: retrieval, summarising, extraction and the screen
     "assets/app.knowledgeagent.js": 14_000,
+    # module 5.5 operations agent: indicators, findings, bottlenecks, load and the screen
+    "assets/app.opsagent.js": 14_000,
+    # module 4.13 customer portal: the package logic and the screen
+    "assets/app.portal.js": 20_000,
+    # module 7.5 integrations: consent registry, iCalendar and vCard, and the screen
+    "assets/app.integrations.js": 20_000,
     "index.html": 45_000,
 }
 # what a phone downloads before the app is interactive
