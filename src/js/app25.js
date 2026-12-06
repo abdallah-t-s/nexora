@@ -46,7 +46,7 @@ function nlLine(r) {
   return '<div class="row" style="gap:16px;flex-wrap:wrap;margin-top:8px;align-items:baseline">' + nlBadge(r.status) +
     '<span class="small muted">' + esc(nl("iterL")) + ": " + nlNum(r.iterations, 0) + "</span>" +
     '<span class="small muted">' + esc(nl("violL")) + ": " + (r.violation === 0 ? "0" : nlNum(r.violation, 6)) + "</span>" +
-    '<span class="small muted">' + esc(nl("gradL")) + ": " + nlNum(r.gradNorm, 6) + "</span></div>";
+    '<span class="small muted">' + esc(nl("gradL")) + ": " + nlNum(r.gradNorm, 2) + "</span></div>";
 }
 
 function viewNlp() {
