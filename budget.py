@@ -54,6 +54,10 @@ BUDGET = {
     "assets/app.integrations.js": 20_000,
     # module 5.7 agent workforce: the thirteen agents, the lead agent and the screen
     "assets/app.workforce.js": 22_000,
+    # module 9.16 industry intelligence: thirteen packs of indicators, procedures and checklists
+    "assets/app.industry.js": 30_000,
+    # module 9.18 ESG and sustainability: the indicator engine and the screen
+    "assets/app.esg.js": 26_000,
     "index.html": 45_000,
 }
 # what a phone downloads before the app is interactive
