@@ -16,7 +16,7 @@ statuses only:
 | 3. Operations Research & Optimization | Working: the whole engine, 15 of its 17 modules | `or.js`, `app3.js` |
 | 4. Automation & Integration | Working for the local rule engine, Limited for the rest | `auto.js` (its own bundle) |
 | 5. Personal Life Operating System | Working for the core, Limited for the rest | `app.js` (Personal) |
-| 6. Intelligence & Ecosystem | Limited: BI, twin, prediction; the rest needs a server | `twin.js`, `app4.js` |
+| 6. Intelligence & Ecosystem | Limited: BI, twin, prediction, the nonlinear models; the rest needs a server | `twin.js`, `app4.js` |
 
 ## 4. Business Operating System
 
@@ -56,7 +56,7 @@ pure function in `or.js` with node tests behind it.
 | 6.1 | Optimization engine | Working | The solver library in `or.js`: pure functions, no page access, covered by the node tests |
 | 6.2 | Linear programming | Working | Simplex, shadow prices by re-solve |
 | 6.3 | Integer programming | Working | 0/1 knapsack, exact by dynamic programming |
-| 6.4 | Nonlinear programming | Needs a server | Not built. A real solver needs a numerical library or a service, and no placeholder is shown |
+| 6.4 | Nonlinear programming | Limited | A real solver on the device in `nlpx.js`: central-difference gradient, projected gradient with an Armijo line search, a quadratic penalty outer loop, and a simplex projection for the budget simplex. Three models built on it, each checked against its closed form in the tests: the price that maximises revenue on a linear demand curve under a capacity ceiling, a budget spent across items with diminishing returns, and the least risky mix across assets (with a KKT check and a constraint violation reported). Every result shows the solver's status, violation and iterations. Ceiling: small problems with few variables and a numerical gradient; large problems or higher precision need a numerical library or a service on a server | `nlpx.js`, `app25.js` |
 | 6.5 | Dynamic programming | Working | The knapsack solver |
 | 6.6 | Game theory | Working | Zero-sum games, mixed strategies by LP |
 | 6.7 | Queuing theory | Working | M/M/1 |
@@ -130,11 +130,11 @@ systems 10 to 15). `python3 docs/count_coverage.py` derives these numbers from t
 `--check` fails if they drift from it, and the build runs that check.
 
 - Working: 38 modules (51%).
-- Limited: 16, each with its ceiling stated on screen and in `MODULE_STATE`.
-- Needs a server: 21, each named as not built rather than mocked.
+- Limited: 17, each with its ceiling stated on screen and in `MODULE_STATE`.
+- Needs a server: 20, each named as not built rather than mocked.
 
-Separately, the app has 28 screens, and each one states its own status in `MODULE_STATE`: 12
-complete and 16 limited. That is a per-screen count, not the per-module count above.
+Separately, the app has 29 screens, and each one states its own status in `MODULE_STATE`: 12
+complete and 17 limited. That is a per-screen count, not the per-module count above.
 
 The honest summary: the business core, the operations-research engine, the local intelligence
 layer and the personal space are real and tested. Everything that needs accounts, outside data
