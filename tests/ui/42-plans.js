@@ -3,7 +3,7 @@ section("Subscription & plans");
 await go("#/plans", 1500);
 ok("Plans: the screen loads its own bundle", ev("typeof viewPlans") === "function", String(ev("typeof viewPlans")));
 ok("Plans: the nav lists the subscription", qa("a[href='#/plans']").length >= 1);
-ok("Plans: the module note says it is limited", !!q(".modnote") && /Limited|محدود/.test(q(".modnote").textContent), q(".modnote") ? q(".modnote").textContent.slice(0, 50) : "none");
+ok("Plans: the module note says it is complete", !!q(".modnote-complete") && /Complete|مكتمل/.test(q(".modnote-complete").textContent), q(".modnote-complete") ? q(".modnote-complete").textContent.slice(0, 40) : "none");
 ok("Plans: the five plans are all offered", qa("[data-act='pl-set']").length === 5, String(qa("[data-act='pl-set']").length));
 ok("Plans: the screen states that payment needs a server", /سيرفر|server/i.test(D().body.innerText));
 
@@ -31,3 +31,10 @@ await go("#/crm", 1200);
 ok("Plans: the top plan opens every module", !/مش في خطتك|not in your plan/i.test((q("#page") || D().body).innerText));
 
 ev("(function(){DB.data.plan=null;DB.data.members=[];DB.save();return 1;})()");
+
+section("Plans: usage against the plan (15)");
+await go("#/plans", 1200);
+ok("Plans: the usage panel is on the screen", /الاستهلاك الحالي|Current usage/.test((q("#page") || D().body).innerText));
+ok("Plans: the usage panel counts this device's members", ev("PLANSX.usage(DB.data.plan || PLANSX.resolve('enterprise'), DB.data, []).rows[0].used") === ev("(DB.data.members||[]).length"));
+ok("Plans: the panel states where the numbers come from", /مقروءة من بياناتك|read from your data/.test((q("#page") || D().body).innerText));
+ok("Plans: the module note says it is complete", !!q(".modnote-complete") && /Complete|مكتمل/.test(q(".modnote-complete").textContent));
