@@ -302,13 +302,23 @@ const Store = {
     if (this._timer) return;
     this._timer = setTimeout(() => { this._timer = null; this.persistNow(); }, 120);
   },
+  /* Every write ends here: a role that cannot write is stopped at this one point, even
+     when a screen writes directly. The change is thrown away. */
+  snap() { try { this._snap = { biz: JSON.stringify(this.data), per: JSON.stringify(this.personal) }; } catch (e) { this._snap = null; } },
+  restoreInto(t, f) { if (!t || !f) return t; Object.keys(t).forEach((k) => { if (!(k in f)) delete t[k]; }); Object.assign(t, f); return t; },
+  blockedWrite() {
+    if (typeof Tenancy === "undefined" || Tenancy.can("write")) return false;
+    if (this._snap) { try { this.restoreInto(this.data, JSON.parse(this._snap.biz)); this.restoreInto(this.personal, JSON.parse(this._snap.per)); } catch (e) {} }
+    this._dirty = { business: false, personal: false }; this.denied = "write"; if (this.onDeny) this.onDeny("write"); return true;
+  },
   async persistNow() {
+    if (this.blockedWrite()) return false;
     const jobs = [];
     if (this.storage === "indexeddb" && this.idb.db) {
       if (this._dirty.business) jobs.push(this.idbPut(this.bizKey(this.data && this.data.company && this.data.company.id), this.data));
       if (this._dirty.personal) jobs.push(this.idbPut("personal", this.personal));
       const ok = (await Promise.all(jobs)).every((x) => x !== false);
-      if (ok) { this._dirty.business = false; this._dirty.personal = false; this.saveFailed = false; return true; }
+      if (ok) { this._dirty.business = false; this._dirty.personal = false; this.saveFailed = false; this.snap(); return true; }
       this.storage = "localstorage"; /* IndexedDB write failed: fall back */
     }
     try {
@@ -318,6 +328,7 @@ const Store = {
       this._dirty.business = false;
       this._dirty.personal = false;
       this.saveFailed = false;
+      this.snap();
       return true;
     } catch (e) {
       this.saveFailed = true;
