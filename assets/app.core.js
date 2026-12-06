@@ -545,19 +545,19 @@ Object.assign(I18N.ar, {
     "cal.appt.none": "مفيش مواعيد في اليوم ده", "cal.appt.count": "موعد",
     "cal.appt.clash": "الموعد بيتعارض مع موعد تاني", "cal.appt.bad_time": "وقت الموعد مش صحيح: لازم النهاية بعد البداية",
     "cal.kind.appt": "موعد",
-  "note.team": "أدوار وأعضاء على الجهاز ده بس: مفيش حسابات ولا تسجيل دخول ولا كلمات سر من غير سيرفر. تغيير الدور هنا معاينة تمنع التعديل في السجلات الأساسية، مش حماية: أي حد على المتصفح ده يقدر يرجّعه.",
+  "note.team": "أدوار وأعضاء على الجهاز ده بس: مفيش حسابات ولا دخول من غير سيرفر. تغيير الدور معاينة بتقفل الكتابة من كل شاشة، ومش حماية.",
   "note.companies": "أكتر من شركة على الجهاز ده، كل واحدة بياناتها لوحدها وبتتحفظ لوحدها، والنسخة الاحتياطية بتشمل كل الشركات. الشركات دي على الجهاز ده بس: حسابات حقيقية ومشاركة الفريق في نفس الشركة محتاجين سيرفر.",
-  "note.holding": "نظرة مجمّعة على كل الشركات اللي على الجهاز: إيراد محصّل ومصروفات وصافي ومستحقات لكل شركة، وإجمالي المجموعة، ونصيب كل شركة من الإيراد، ومؤشر تركّز. الأرقام كلها محسوبة من سجلات كل شركة. القوائم المجمّعة المحاسبية الحقيقية والحسابات المشتركة والصلاحيات بين الشركات محتاجة سيرفر، والشاشة بتقول كده.",
-  "note.continuity": "نسخ احتياطي واستعادة كاملين على جهازك: فحص النسخة قبل الاستعادة ونسخة أمان تلقائية. الحفظ على سحابة أو جهاز تاني محتاج سيرفر.",
+  "note.holding": "نظرة مجمّعة على كل شركات الجهاز وقوائم مجمّعة منها: قائمة دخل بالمحصّل والمصروفات حسب البند والصافي والهامش، ونصيب كل شركة في صافي المجموعة، والمستحقات مقسومة للي في موعده والمتأخر. الحسابات المشتركة والإقفال بين الشركات محتاجين سيرفر.",
+  "note.continuity": "فحص صحة البيانات، ونسخة احتياطية بملف، واستعادة بتعرض الفرق وتحفظ نسخة أمان، ونسخ محلية في المتصفح (واحدة يوميًا، أربعة) تستعيد منها على طول. النسخة السحابية أو على جهاز تاني، والنسخ وانت مش فاتح المنصة، محتاجين سيرفر.",
   "note.pcal": "تقويم شخصي على الجهاز: مواعيد بتاريخ ووقت بداية ونهاية، كشف تعارض، أجندة اليوم، ونقل الموعد يوم. تنبيه بيفتح لوحده والتطبيق مقفول محتاج سيرفر.",
-  "note.learning": "خطط دراسية بمواضيعها وساعاتها، وملاحظات مربوطة بموضوع، ومصادر بأنواعها، ومهارات بمستوى حالي ومستهدف، وكل ده في المساحة الشخصية المنفصلة عن بيانات الشركة. التقدم والمواضيع والملاحظات المحسوبة كلهم من السجلات دي. سحب الكورسات من منصات خارجية ومجموعات المذاكرة المشتركة وتذكير المراجعة محتاجين سيرفر، والشاشة بتقول كده.",
-  "note.strategy": "خطة فيها رؤية وأهداف موزونة ومؤشرات بأساس ومستهدف ومبادرات بمسؤول وميزانية، والتقدم والفجوة والمراجعة محسوبين من الأرقام. تحديث المؤشرات آليًا من أنظمة تانية والتخطيط الجماعي ودورات المراجعة المجدولة محتاجين سيرفر، والشاشة بتقول كده.",
+  "note.learning": "خطط بمواضيعها وساعاتها، وملاحظات ومصادر ومهارات، ومراجعة متباعدة على كل موضوع بفاصل بيتحسب من تقييمك. جدولة على منصات برّه ومجموعات مذاكرة مشتركة وتنبيهات بتوصل لوحدها محتاجة سيرفر.",
   "note.operations": "إجراءات تشغيلية بخطواتها وزمن معياري لكل خطوة، وتشغيلات مسجلة بعدد الوحدات والعيوب والدقائق الفعلية، وكل رقم محسوب من السجلين: الاختناق ونصيبه، الزمن للوحدة، نسبة العيوب، الفعلي مقابل المعياري، والساعات المستهلكة، مع اقتراحات تحسين كل واحدة معاها الرقم اللي شغّلها. قراءة مباشرة من الماكينات أو الحساسات وكشف اختناق من أنظمة خارجية وبيانات جودة من الموردين محتاجين سيرفر، والشاشة بتقول كده.",
-  "note.plans": "كتالوج الخطط الخمسة والحدود بتاعتها، والخطة بتتخزن مع بياناتك والحدود بتتنفذ فعلاً: إضافة عضو أو شركة فوق الحد بترفض، والوحدة اللي مش في خطتك مش بتفتح. الدفع والاشتراك بفواتير شهرية محتاج سيرفر، والشاشة بتقول كده.",
+  "note.strategy": "خطة فيها رؤية وأهداف موزونة ومؤشرات بأساس ومستهدف وقيمة بتتاخد من سجلات المنصة نفسها، وخطط سنوية بميزانية لكل سنة، ومبادرات بمسؤول وميزانية، والتقدم والفجوة والمراجعة محسوبين منها. السحب من أنظمة برّه والمشاركة بين مستخدمين محتاجين سيرفر.",
+  "note.plans": "كتالوج الخطط الخمسة بحدودها، والخطة مخزونة مع بياناتك، والحدود بتتنفذ فعليًا على الأعضاء والشركات والوحدات، وشاشة بتقرا استهلاكك الحقيقي من بياناتك (أعضاء وشركات ووحدات وحجم التخزين) مقابل حدود خطتك. الدفع والفواتير محتاجين سيرفر.",
   "note.notifications": "التنبيهات بتتحسب على جهازك من بياناتك: مهام متأخرة، فواتير، مخزون، مشروعات معرضة للخطر، موافقات إجازات، مواعيد، مخاطر عالية، وأحداث ومسارات عمل من الأتمتة. تقدر تختار الأنواع وأقل أولوية وتقفل أي تنبيه. الوصول بالبريد أو push، وتسليم تحليلات في ميعاد، وتوصيات موديل، وسجل تدقيق أمني: محتاجين سيرفر.",
   "note.search": "بحث واحد في كل سجلات المنصة على جهازك، بتطبيع عربي/إنجليزي وجدول مترادفات ومطابقة بدايات كلمات، وكل نتيجة بتقول مصدرها ولو دورك يقدر يفتحها. مفيش فهرسة على سيرفر ومفيش بحث بالمعنى (embeddings). العقود والموردون والتقارير مالهمش سجلات في المنصة بعد، فمش بيظهروا في النتائج.",
   "note.story": "كتابة وربط ودمج وتفريع وإصدارات وصور وصوت ورسم وتصدير لقصة من مكونات، كله على جهازك. الملفات محدودة الحجم، ومفيش تسجيل صوت ولا مونتاج ولا مشاركة بين مستخدمين: ده محتاج سيرفر.",
-  "note.twin": "نموذج تدفق نقدي شهري بافتراضات ظاهرة على الشاشة. مش توقع للسوق ومبني على بياناتك المحلية بس.",
+  "note.twin": "A monthly cash-flow model: the four levers, hiring, a branch, a supplier change and a disruption, with seasonality and the variable-cost share estimated from your own months. The assumptions are on the screen, and the result is an estimate built on your data, not a market forecast.",
   "note.ai": "تحليلات محسوبة محليًا من بياناتك (اتجاه، شذوذ، تركّز، توقع) وسؤال لغة طبيعية محدود بأسئلة معروفة. مش نموذج لغوي: ده محتاج سيرفر ومفتاح API.",
     "kn.title": "المعرفة والمستندات", "kn.sub": "ملاحظات ومستندات نصية محفوظة على جهازك، بوسوم وربط بعميل أو مشروع.",
     "kn.new": "ملاحظة جديدة", "kn.empty": "مفيش ملاحظات لسه. ابدأ بملاحظة واحدة.", "kn.search": "ابحث في الملاحظات",
@@ -591,16 +591,16 @@ Object.assign(I18N.en, {
     "cal.appt.none": "No appointments that day", "cal.appt.count": "appointments",
     "cal.appt.clash": "That appointment overlaps another one", "cal.appt.bad_time": "The time is not valid: the end must come after the start",
     "cal.kind.appt": "Appointment",
-  "note.team": "Roles and members on this device only: no accounts, login or passwords without a server. Switching the role here is a preview that blocks edits to the core records. It is not security: anyone using this browser can switch it back.",
+  "note.team": "Roles and members on this device only: no accounts or login without a server. Switching the role is a preview that blocks every write from every screen, not security.",
   "note.companies": "More than one company on this device, each with its own data saved on its own, and the backup carries every company. These companies live on this device only: real accounts and a team sharing one company need a server.",
-  "note.holding": "One roll-up over every company on this device: collected revenue, expenses, net and receivables per company, the group total, each company's share of revenue, and a concentration index. Every number is computed from each company's own records. Real consolidated statements, shared accounts and permissions between companies need a server, and the screen says so.",
-  "note.continuity": "Full backup and restore on this device: the file is inspected before restoring and a safety copy is saved first. Syncing to a cloud or another device needs a server.",
+  "note.holding": "One roll-up over every company on this device with a consolidated statement from them: collected revenue, expenses by category, net and margin, each company's share of the group net, and receivables split into current and past due. Shared accounts and inter-company closing need a server.",
+  "note.continuity": "A data health check, a backup file, a restore that shows the change table and saves a safety copy, and rolling local snapshots (one a day, four kept) you can restore at once. A cloud or second-device copy, and backups while the platform is closed, need a server.",
     "note.docs": "Text files (txt, md, csv, json) are read on your device, stored in the company space, carried in the backup, and searched by a word inside the text. PDF and Word need a parser, and sharing across devices needs a server.",
     "note.pcal": "A personal calendar on this device: events with a date, start and end times, clash detection, a day agenda, and moving an event by a day. A reminder that fires while the app is closed needs a server.",
-  "note.learning": "Study plans with their topics and hours, notes linked to a topic, resources by type, and skills with a current and a target level, all in the personal space that is separate from company data. Progress, knowledge topics and the computed findings all come from those records. Pulling courses from outside platforms, shared study groups and review reminders need a server, and the screen says so.",
-  "note.strategy": "A plan with a vision, weighted objectives, KPIs with a baseline and a target, and initiatives with an owner and a budget, with progress, the gap and the review computed from the numbers. Pulling KPI values from other systems, several people planning at once and scheduled review cycles need a server, and the screen says so.",
+  "note.learning": "Plans with their topics and hours, notes, resources and skills, and spaced repetition on each topic with an interval computed from your grade. Pulling courses from outside platforms, shared study groups and reminders that arrive on their own need a server.",
+  "note.strategy": "A plan with a vision, weighted objectives, KPIs with a baseline, a target and a current value taken from the platform's own records, annual plans with a budget per year, and initiatives with an owner and a budget, with progress, the gap and the review computed from them. Pulling from outside systems and planning together need a server.",
   "note.operations": "Documented procedures with a standard time per step, recorded runs with units, defects and actual minutes, and every figure computed from those two records: the bottleneck and its share, time per unit, defect rate, actual against standard and hours used, with improvement suggestions that each carry the number that fired them. Live machine or sensor feeds, bottleneck mining from outside systems and supplier quality data need a server, and the screen says so.",
-  "note.plans": "The five plans and their limits, with the plan stored alongside your data and the limits actually enforced: adding a member or a company past the limit is refused, and a module outside your plan does not open. Charging and monthly subscription invoices need a server, and the screen says so.",
+  "note.plans": "The five plans with their limits, the plan stored with your data, limits enforced on members, companies and modules, and a usage panel that reads your real consumption from your data (members, companies, modules, stored size) against the plan. Charging and invoices need a server.",
   "note.notifications": "Alerts are computed on your device from your data: overdue tasks, invoices, stock, projects at risk, leave approvals, appointments, high risks, and automation events and failures. You choose the kinds, the lowest priority and can mute any alert. Email or push delivery, scheduled analytics, model recommendations and a security audit log need a server.",
   "note.search": "One search over every record on your device, with Arabic/English normalisation, a synonym table and prefix matching, and each hit names its source and whether your role may open it. No server index and no meaning-based (embedding) search. Contracts, suppliers and reports have no records yet, so they do not appear in results.",
   "note.story": "Write, link, merge, branch, version, draw, attach images and audio, and export a story of components, all on this device. Files are size-limited. No audio recording or editing, no sharing between users: that needs a server.",
@@ -1170,13 +1170,21 @@ const Store = {
     if (this._timer) return;
     this._timer = setTimeout(() => { this._timer = null; this.persistNow(); }, 120);
   },
+  snap() { try { this._snap = { biz: JSON.stringify(this.data), per: JSON.stringify(this.personal) }; } catch (e) { this._snap = null; } },
+  restoreInto(t, f) { if (!t || !f) return t; Object.keys(t).forEach((k) => { if (!(k in f)) delete t[k]; }); Object.assign(t, f); return t; },
+  blockedWrite() {
+    if (typeof Tenancy === "undefined" || Tenancy.can("write")) return false;
+    if (this._snap) { try { this.restoreInto(this.data, JSON.parse(this._snap.biz)); this.restoreInto(this.personal, JSON.parse(this._snap.per)); } catch (e) {} }
+    this._dirty = { business: false, personal: false }; this.denied = "write"; if (this.onDeny) this.onDeny("write"); return true;
+  },
   async persistNow() {
+    if (this.blockedWrite()) return false;
     const jobs = [];
     if (this.storage === "indexeddb" && this.idb.db) {
       if (this._dirty.business) jobs.push(this.idbPut(this.bizKey(this.data && this.data.company && this.data.company.id), this.data));
       if (this._dirty.personal) jobs.push(this.idbPut("personal", this.personal));
       const ok = (await Promise.all(jobs)).every((x) => x !== false);
-      if (ok) { this._dirty.business = false; this._dirty.personal = false; this.saveFailed = false; return true; }
+      if (ok) { this._dirty.business = false; this._dirty.personal = false; this.saveFailed = false; this.snap(); return true; }
       this.storage = "localstorage"; /* IndexedDB write failed: fall back */
     }
     try {
@@ -1186,6 +1194,7 @@ const Store = {
       this._dirty.business = false;
       this._dirty.personal = false;
       this.saveFailed = false;
+      this.snap();
       return true;
     } catch (e) {
       this.saveFailed = true;
@@ -3156,8 +3165,8 @@ const MODULE_STATE = {
   dashboard: "complete", crm: "complete", tasks: "complete", or: "complete",
   personal: "complete", settings: "complete", calendar: "limited", knowledge: "limited",
   projects: "limited", finance: "limited", hr: "limited", inventory: "limited",
-  ai: "limited", automation: "limited", risk: "complete", intel: "complete", bi: "complete", twin: "limited"
-, ledger: "limited", search: "limited", notifications: "limited", plans: "limited", continuity: "limited", story: "limited", team: "limited", pcal: "complete", docs: "complete", companies: "complete", holding: "limited", operations: "limited", strategy: "limited", learning: "limited", workflow: "limited", mining: "limited", nlp: "limited" };
+  ai: "limited", automation: "limited", risk: "complete", intel: "complete", bi: "complete", twin: "complete"
+, ledger: "limited", search: "limited", notifications: "limited", plans: "complete", continuity: "complete", story: "limited", team: "complete", pcal: "complete", docs: "complete", companies: "complete", holding: "complete", operations: "complete", strategy: "complete", learning: "complete", workflow: "complete", mining: "complete", nlp: "limited" };
 function moduleNote(name) {
   if (!nxStarted()) return "";
   const st = MODULE_STATE[name];
@@ -4007,7 +4016,7 @@ function renderBell() {
     "</div>";
 }
 
-const LAZY_BUNDLES = { or: "assets/app.or.js?v=86453c8a", ledger: "assets/app.ledger.js?v=e5276f89", hr: "assets/app.hr.js?v=5f6a7705", calendar: "assets/app.cal.js?v=fe5b55c5", automation: "assets/app.auto.js?v=bac7f2ed", risk: "assets/app.risk.js?v=b1a6388b", intel: "assets/app.intel.js?v=c1ac8a9f", twin: "assets/app.twin.js?v=4490da6d", continuity: "assets/app.continuity.js?v=2578a5e7", story: "assets/app.story.js?v=7b599412", team: "assets/app.team.js?v=48370a69", pcal: "assets/app.pcal.js?v=18abe440", docs: "assets/app.docs.js?v=c8b415ee", companies: "assets/app.team.js?v=48370a69", search: "assets/app.search.js?v=c5176c5f", notifications: "assets/app.notifications.js?v=7dc2b1d2", plans: "assets/app.plans.js?v=0274af1d", operations: "assets/app.operations.js?v=ebf2d5d4", strategy: "assets/app.strategy.js?v=7048fd49", learning: "assets/app.learning.js?v=75283ebf", holding: "assets/app.holding.js?v=176cd26d", workflow: "assets/app.workflow.js?v=6608648d", mining: "assets/app.mining.js?v=4d865d86", nlp: "assets/app.nlp.js?v=906ffd50" };
+const LAZY_BUNDLES = { or: "assets/app.or.js?v=86453c8a", ledger: "assets/app.ledger.js?v=e5276f89", hr: "assets/app.hr.js?v=5f6a7705", calendar: "assets/app.cal.js?v=fe5b55c5", automation: "assets/app.auto.js?v=bac7f2ed", risk: "assets/app.risk.js?v=b1a6388b", intel: "assets/app.intel.js?v=c1ac8a9f", twin: "assets/app.twin.js?v=7b4a12bd", continuity: "assets/app.continuity.js?v=ba0c7104", story: "assets/app.story.js?v=7b599412", team: "assets/app.team.js?v=48370a69", pcal: "assets/app.pcal.js?v=18abe440", docs: "assets/app.docs.js?v=c8b415ee", companies: "assets/app.team.js?v=48370a69", search: "assets/app.search.js?v=c5176c5f", notifications: "assets/app.notifications.js?v=7dc2b1d2", plans: "assets/app.plans.js?v=7994a16d", operations: "assets/app.operations.js?v=f1940360", strategy: "assets/app.strategy.js?v=f923eefc", learning: "assets/app.learning.js?v=df9ab18d", holding: "assets/app.holding.js?v=5a38b74d", workflow: "assets/app.workflow.js?v=6cb37710", mining: "assets/app.mining.js?v=b76df98f", nlp: "assets/app.nlp.js?v=906ffd50" };
 const LAZY_LOADED = {};
 function bundleReady(name) {
   if (!LAZY_BUNDLES[name] || LAZY_LOADED[name]) return true;
