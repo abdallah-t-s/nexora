@@ -4,7 +4,7 @@ ev("(function(){var p=DB.personal;p.studyPlans=[];p.lnotes=[];p.resources=[];p.s
 await go("#/learning", 1800);
 ok("Learn: the screen loads its own bundle", ev("typeof viewLearning") === "function", String(ev("typeof viewLearning")));
 ok("Learn: the nav lists learning in the personal space", qa("a[href='#/learning']").length >= 1);
-ok("Learn: the module note says it is limited", !!q(".modnote") && /Limited|محدود/.test(q(".modnote").textContent), q(".modnote") ? q(".modnote").textContent.slice(0, 40) : "none");
+ok("Learn: the module note says it is complete", !!q(".modnote-complete") && /Complete|مكتمل/.test(q(".modnote-complete").textContent), q(".modnote-complete") ? q(".modnote-complete").textContent.slice(0, 40) : "none");
 ok("Learn: an empty space says so instead of showing numbers", /مفيش خطط|No study plans/.test((q("#page") || D().body).innerText));
 ok("Learn: the screen states that courses from outside platforms need a server", /سيرفر|server/i.test(D().body.innerText));
 
@@ -61,3 +61,20 @@ setv("#lrQ", "");
 await wait(400);
 
 ev("(function(){var p=DB.personal;p.studyPlans=[];p.lnotes=[];p.resources=[];p.skills=[];DB.flushPersonal();return 1;})()");
+
+section("Learning: spaced repetition (8.7)");
+ev("(function(){var P=DB.personal;P.studyPlans=[{id:'pl-x',title:'خطة تجريبية',subject:'حساب',targetDate:'2027-06-01',topics:[{name:'موضوع أ',hours:2,done:false},{name:'موضوع ب',hours:1,done:false}]}];DB.flushPersonal();return 1;})()");
+await go("#/learning", 1500);
+ok("Learning: the review card is on the screen", /المراجعة المتباعدة|Spaced repetition/.test((q("#page") || D().body).innerText));
+ok("Learning: every topic has a start-review button", qa("[data-act='lr-seed']").length >= 1, qa("[data-act='lr-seed']").length);
+click("[data-act='lr-seed']");
+await wait(700);
+ok("Learning: starting a review puts the topic in the due list", ev("LEARNX.reviewDue(DB.personal.studyPlans||[], todayISO()).length") >= 1, String(ev("LEARNX.reviewDue(DB.personal.studyPlans||[], todayISO()).length")));
+ok("Learning: the due row offers the four grades", qa("[data-act='lr-grade']").length >= 4, qa("[data-act='lr-grade']").length);
+const lrDueBefore = ev("LEARNX.reviewDue(DB.personal.studyPlans||[], todayISO()).length");
+click("[data-act='lr-grade'][data-g='4']");
+await wait(700);
+ok("Learning: grading records a next review date on the topic", ev("(function(){var P=DB.personal;var d='';(P.studyPlans||[]).forEach(function(p){(p.topics||[]).forEach(function(t){if(t.review&&t.review.interval===1) d=t.review.due;});});return d;})()") !== "");
+ok("Learning: a graded topic leaves the due list", ev("LEARNX.reviewDue(DB.personal.studyPlans||[], todayISO()).length") < lrDueBefore, String(ev("LEARNX.reviewDue(DB.personal.studyPlans||[], todayISO()).length")) + " vs " + String(lrDueBefore));
+ok("Learning: the module note says it is complete", !!q(".modnote-complete") && /Complete|مكتمل/.test(q(".modnote-complete").textContent));
+ev("(function(){DB.personal.studyPlans=[];DB.flushPersonal();return 1;})()");
