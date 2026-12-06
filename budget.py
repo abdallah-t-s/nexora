@@ -38,6 +38,7 @@ BUDGET = {
     "assets/app.contracts.js": 10_000,
     "assets/app.quality.js": 10_000,
     "assets/app.innovation.js": 10_000,
+    "assets/app.procurement.js": 12_000,
     "index.html": 45_000,
 }
 # what a phone downloads before the app is interactive
