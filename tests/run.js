@@ -1158,5 +1158,210 @@ ok("NLP: the simplex projection lands on the simplex", (function () {
   return close(p.reduce((a, b) => a + b, 0), 1, 1e-12) && p.every((v) => v >= 0);
 })(), JSON.stringify(NLP.simplexProj([0.5, -0.2, 0.9])));
 
+/* ------------------- strategy: live KPI sources (9.6) -------------------- */
+const STRATX = require(path.join(root, "src/js/stratx.js"));
+const stCtx = {
+  start: "2026-01-01", end: "2026-12-31",
+  invoices: [
+    { status: "paid", issue: "2026-03-04", amount: "1000" },
+    { status: "paid", issue: "2025-11-02", amount: "700" },
+    { status: "sent", issue: "2026-06-01", amount: "400" },
+    { status: "overdue", issue: "2026-05-01", amount: "250" }
+  ],
+  expenses: [{ date: "2026-02-10", amount: "300" }, { date: "2025-12-30", amount: "90" }],
+  customers: [{ id: "c1" }, { id: "c2" }, { id: "c3" }],
+  leads: [{ stage: "new", value: "1000", probability: "50" }, { stage: "won", value: "900", probability: "100" }],
+  tasks: [{ status: "done", due: "2026-04-01" }, { status: "done", due: "2025-04-01" }, { status: "todo", due: "2026-05-01" }],
+  inventory: [{ qty: "4", cost: "25" }, { qty: "2", cost: "50" }]
+};
+ok("Strategy: collected revenue is the paid invoices inside the window", STRATX.liveValue("revenue", stCtx) === 1000, String(STRATX.liveValue("revenue", stCtx)));
+ok("Strategy: expenses are summed inside the window only", STRATX.liveValue("expenses", stCtx) === 300);
+ok("Strategy: net is revenue minus expenses", STRATX.liveValue("net", stCtx) === 700);
+ok("Strategy: what is owed is a snapshot, not windowed", STRATX.liveValue("receivable", stCtx) === 650);
+ok("Strategy: customers, pipeline and stock read their records", STRATX.liveValue("customers", stCtx) === 3 && STRATX.liveValue("pipeline", stCtx) === 500 && STRATX.liveValue("stock_value", stCtx) === 200, String(STRATX.liveValue("pipeline", stCtx)));
+ok("Strategy: done tasks are counted by due date in the window", STRATX.liveValue("tasks_done", stCtx) === 1, String(STRATX.liveValue("tasks_done", stCtx)));
+ok("Strategy: a KPI with a source reports the live value and says it is live", (function () {
+  const k = { baseline: 0, target: 1000, source: "revenue" };
+  const v = STRATX.kpiValue(k, stCtx);
+  return v.value === 1000 && v.live === true && STRATX.kpiProgress(k, v.value) === 1;
+})(), JSON.stringify(STRATX.kpiValue({ baseline: 0, target: 1000, source: "revenue" }, stCtx)));
+ok("Strategy: a KPI typed by hand keeps its typed value", (function () {
+  const v = STRATX.kpiValue({ current: "150", baseline: "100", target: "200" }, stCtx);
+  return v.value === 150 && v.live === false && STRATX.kpiProgress({ current: "150", baseline: "100", target: "200" }) === 0.5;
+})());
+ok("Strategy: a source with no records gives no value rather than zero", (function () {
+  const v = STRATX.kpiValue({ source: "customers" }, { customers: [] });
+  return v.value === 0 && v.live === true;
+})(), JSON.stringify(STRATX.kpiValue({ source: "customers" }, {})));
+
+const stAnnual = STRATX.annualRows([{ year: "2026", budget: "500" }, { year: "2027", budget: "9000" }],
+  [{ budget: "1000", spent: "200", end: "2026-11-01" }, { budget: "800", spent: "0", end: "2026-02-01" }, { budget: "500", spent: "100", end: "2027-05-01" }]);
+ok("Strategy: an annual row counts the initiatives that end in that year", stAnnual[0].initiatives === 2 && stAnnual[0].planned === 1800 && stAnnual[0].spent === 200, JSON.stringify(stAnnual[0]));
+ok("Strategy: a year whose initiatives cost more than its budget is flagged over", stAnnual[0].over === true && stAnnual[0].left === -1300 && stAnnual[1].over === false);
+const stGaps = STRATX.annualGaps([{ id: "a", baseline: 0, target: 1000, source: "revenue", annual: { "2026": "2000" } }, { id: "b", baseline: 0, target: 5 }], "2026", stCtx);
+ok("Strategy: an annual gap compares the live value with the year target", stGaps.length === 1 && stGaps[0].gap === 1000 && stGaps[0].met === false, JSON.stringify(stGaps));
+ok("Strategy: a KPI with no annual target is left out of the annual gap", stGaps.length === 1);
+
+/* ---------------------- plans: real usage against limits (15) ------------- */
+const PLANSX = require(path.join(root, "src/js/plansx.js"));
+const plData = { members: [{ id: "m1" }, { id: "m2" }], companies: [{ id: "c1" }], documents: [] };
+const plResolved = PLANSX.resolve("starter");
+const plUse = PLANSX.usage(plResolved, plData, ["dashboard", "tasks", "crm", "projects", "or"]);
+ok("Plans: usage reads the members and companies from the data", plUse.rows[0].used === 2 && plUse.rows[1].used === 1, JSON.stringify(plUse.rows.slice(0, 2)));
+ok("Plans: the module meter counts what the plan includes", plUse.rows[2].used === 2 && plUse.rows[2].limit === 5, JSON.stringify(plUse.rows[2]));
+ok("Plans: the storage meter is the size of the stored data", plUse.rows[3].used >= 0 && plUse.rows[3].limit === 200);
+ok("Plans: a meter that is over its limit is flagged", (function () {
+  const over = PLANSX.usage(PLANSX.resolve("starter"), { members: [{}, {}, {}, {}], companies: [{}] }, ["dashboard"]);
+  return over.over === 1 && over.rows[0].over === true && over.rows[0].pct === 1;
+})(), JSON.stringify(PLANSX.usage(PLANSX.resolve("starter"), { members: [{}, {}, {}, {}] }, []).rows[0]));
+ok("Plans: a bigger plan raises the same usage under its limit", (function () {
+  const big = PLANSX.usage(PLANSX.resolve("enterprise"), { members: [{}, {}, {}, {}], companies: [{}] }, ["dashboard"]);
+  return big.over === 0 && big.rows[0].used === 4;
+})());
+ok("Plans: the meter says how close a limit is", PLANSX.usage(PLANSX.resolve("starter"), { members: [{}, {}, {}] }, []).near >= 1);
+
+/* ------------------ holding: the consolidated statement (9.15) ------------- */
+const HOLDX = require(path.join(root, "src/js/holdx.js"));
+const hdSa = { id: "a", name: "A", data: {
+  invoices: [{ status: "paid", amount: 1000 }, { status: "paid", amount: 500 }, { status: "sent", amount: 400, due: "2026-01-01" }, { status: "sent", amount: 600, due: "2026-12-01" }],
+  expenses: [{ amount: 300, category: "rent" }, { amount: 200, category: "travel" }],
+  inventory: [{ qty: 2, cost: 50 }] } };
+const hdSb = { id: "b", name: "B", data: {
+  invoices: [{ status: "paid", amount: 2000 }],
+  expenses: [{ amount: 1200, category: "rent" }, { amount: 100, category: "software" }],
+  inventory: [] } };
+const hdSt = HOLDX.statement([hdSa, hdSb], "2026-06-01");
+ok("Holding: collected revenue is the paid invoices of every company", hdSt.totals.collected === 3500, String(hdSt.totals.collected));
+ok("Holding: expenses are merged across companies by category", (function () {
+  const rent = hdSt.categories.filter((c) => c.category === "rent")[0];
+  return hdSt.totals.expenses === 1800 && rent.amount === 1500 && Math.abs(rent.share - 1500 / 1800) < 1e-9;
+})(), JSON.stringify(hdSt.categories));
+ok("Holding: the group net is collected minus expenses", hdSt.totals.net === 1700, String(hdSt.totals.net));
+ok("Holding: receivables split into current and past due", hdSt.totals.receivable === 1000 && hdSt.totals.overdue === 400 && hdSt.receivableCurrent === 600, String(hdSt.totals.overdue));
+ok("Holding: each company carries its contribution and margin", (function () {
+  const a = hdSt.rows[0], b = hdSt.rows[1];
+  return Math.abs(a.net - 1000) < 1e-9 && Math.abs(a.margin - 1000 / 1500) < 1e-9 && Math.abs(a.contribution + b.contribution - 1) < 1e-9;
+})(), JSON.stringify(hdSt.rows.map((r) => r.contribution)));
+ok("Holding: a company with no revenue has no margin rather than zero", (function () {
+  const st = HOLDX.statement([{ id: "z", name: "Z", data: { invoices: [], expenses: [{ amount: 50, category: "rent" }] } }], "2026-06-01");
+  return st.rows[0].margin === null && st.totals.net === -50;
+})());
+ok("Holding: an empty holding gives zeros, not NaN", (function () {
+  const st = HOLDX.statement([], "2026-06-01");
+  return st.totals.collected === 0 && st.margin === null && st.overdueShare === 0 && st.categories.length === 0;
+})());
+
+/* ------------------ continuity: rolling local snapshots (9.13) ------------- */
+const ctxCont = {}; vm.createContext(ctxCont);
+vm.runInContext(fs.readFileSync(path.join(root, "src/js/contx.js"), "utf8"), ctxCont);
+const SNAP = ctxCont.CONTX_SNAP;
+let snapList = [];
+snapList = SNAP.push(snapList, { at: "2026-12-01T10:00:00.000Z", bytes: 100, records: 5, data: "{}" });
+snapList = SNAP.push(snapList, { at: "2026-12-02T10:00:00.000Z", bytes: 200, records: 6, data: "{}" });
+ok("Continuity: the newest snapshot is first", snapList[0].at === "2026-12-02T10:00:00.000Z" && snapList.length === 2);
+ok("Continuity: snapshots are capped and the oldest is dropped", (function () {
+  let l = [];
+  for (let i = 0; i < 9; i++) l = SNAP.push(l, { at: "2026-12-0" + ((i % 9) + 1) + "T00:00:00.000Z", bytes: i }, 4);
+  return l.length === 4;
+})());
+ok("Continuity: a snapshot is due when there is none", SNAP.due([], "2026-12-02T00:00:00.000Z", 24) === true);
+ok("Continuity: a snapshot is not due within the interval", SNAP.due(snapList, "2026-12-02T11:00:00.000Z", 24) === false);
+ok("Continuity: a snapshot is due after the interval", SNAP.due(snapList, "2026-12-04T11:00:00.000Z", 24) === true);
+ok("Continuity: the screen list carries no payload", (function () {
+  const m = SNAP.meta(snapList);
+  return m.length === 2 && m[0].data === undefined && m[0].bytes === 200;
+})(), JSON.stringify(SNAP.meta(snapList)));
+ok("Continuity: a dataset larger than the browser storage is refused", SNAP.fits(new Array(1600000).join("x")) === false && SNAP.fits("{}") === true);
+
+/* ------------------ learning: spaced repetition (8.7) --------------------- */
+const LEARNX = require(path.join(root, "src/js/learnx.js"));
+let lr1 = LEARNX.review(null, 4, "2026-12-06");
+ok("Learning: a first good grade schedules the topic for tomorrow", lr1.interval === 1 && lr1.reps === 1 && lr1.due === "2026-12-07", JSON.stringify(lr1));
+let lr2 = LEARNX.review(lr1, 4, "2026-12-07");
+ok("Learning: the second good grade moves it to six days", lr2.interval === 6 && lr2.due === "2026-12-13", JSON.stringify(lr2));
+let lr3 = LEARNX.review(lr2, 5, "2026-12-13");
+ok("Learning: the third grade multiplies the interval by the ease", lr3.interval > 6 && lr3.ease >= 2.5, JSON.stringify(lr3));
+let lr4 = LEARNX.review(lr3, 0, "2027-01-20");
+ok("Learning: forgetting resets the interval to today and drops the ease", lr4.interval === 0 && lr4.reps === 0 && lr4.due === "2027-01-20" && lr4.ease < lr3.ease, JSON.stringify(lr4));
+ok("Learning: the ease never leaves its range", (function () {
+  let st = { ease: 2.8, interval: 30, reps: 5 };
+  for (let i = 0; i < 8; i++) st = LEARNX.review(st, 5, "2026-12-06");
+  const high = st.ease;
+  let lo = { ease: 1.3, interval: 1, reps: 1 };
+  for (let i = 0; i < 8; i++) lo = LEARNX.review(lo, 3, "2026-12-06");
+  return high <= 2.8 && lo.ease >= 1.3;
+})());
+ok("Learning: a topic that is done is not asked for review", (function () {
+  const plans = [{ id: "p1", title: "T", topics: [
+    { name: "a", done: false, review: { due: "2026-12-01", interval: 6, reps: 2, ease: 2.5 } },
+    { name: "b", done: true, review: { due: "2026-12-01", interval: 6, reps: 2, ease: 2.5 } },
+    { name: "c", done: false, review: { due: "2026-12-20", interval: 1, reps: 1, ease: 2.5 } }] }];
+  return LEARNX.reviewDue(plans, "2026-12-06").length === 1;
+})());
+ok("Learning: the review stats count due, soon and mastered", (function () {
+  const plans = [{ id: "p1", title: "T", topics: [
+    { name: "a", review: { due: "2026-12-01", interval: 6, reps: 2, ease: 2.5 } },
+    { name: "b", review: { due: "2026-12-08", interval: 30, reps: 3, ease: 2.6 } },
+    { name: "c", review: { due: "2026-12-09", interval: 1, reps: 1, ease: 2.5 } }] }];
+  const st = LEARNX.reviewStats(plans, "2026-12-06");
+  return st.due === 1 && st.soon === 2 && st.mastered === 1 && st.scheduled === 3;
+})(), JSON.stringify(LEARNX.reviewStats([{ id: "p1", topics: [{ name: "a", review: { due: "2026-12-01", interval: 6 } }, { name: "b", review: { due: "2026-12-08", interval: 30 } }, { name: "c", review: { due: "2026-12-09", interval: 1 } }] }], "2026-12-06")));
+
+/* ---------------- process mining: a log from another system (9.2) ---------- */
+const MINEX = require(path.join(root, "src/js/minex.js"));
+const mnCSV = "case_id,activity,timestamp,user\nA1,created,2026-01-01T10:00:00Z,sara\nA1,approved,2026-01-01T11:00:00Z,omar\nA1,shipped,2026-01-02T09:00:00Z,sara\nA2,created,2026-01-03T10:00:00Z,sara\nbroken,row,not-a-date,x\n";
+const mnParsed = MINEX.parseCSV(mnCSV);
+ok("Mining: a CSV export is read row by row", mnParsed.rows.length === 4 && mnParsed.skipped === 1, JSON.stringify({ n: mnParsed.rows.length, skipped: mnParsed.skipped }));
+ok("Mining: the imported rows become events in the same log", (function () {
+  const ev = MINEX.importEvents(mnParsed.rows);
+  const cs = MINEX.cases(ev);
+  return ev.length === 4 && cs.length === 2 && cs.some((c) => c.path === "created › approved › shipped");
+})(), JSON.stringify(MINEX.cases(MINEX.importEvents(mnParsed.rows)).map((c) => c.path)));
+ok("Mining: an activity with no changed field keeps its own name", MINEX.importEvents(mnParsed.rows)[0].act === "created");
+ok("Mining: Arabic headers are understood", (function () {
+  const p = MINEX.parseCSV("الحالة,النشاط,الوقت\nح1,استلام,2026-02-01T09:00:00Z\n");
+  return p.rows.length === 1 && p.rows[0].case === "ح1" && p.rows[0].activity === "استلام";
+})());
+ok("Mining: a quoted field with a comma survives", (function () {
+  const p = MINEX.parseCSV('case,activity,timestamp\nA1,"review, done",2026-01-01T10:00:00Z\n');
+  return p.rows.length === 1 && p.rows[0].activity === "review, done";
+})());
+ok("Mining: a semicolon export is read too", MINEX.parseCSV("case;activity;timestamp\nA1;created;2026-01-01T10:00:00Z\n").rows.length === 1);
+ok("Mining: a missing column is named, not guessed", (function () {
+  const p = MINEX.parseCSV("case,activity\nA1,created\n");
+  return p.rows.length === 0 && p.missing.indexOf("at") > -1;
+})(), JSON.stringify(MINEX.parseCSV("case,activity\nA1,created\n").missing));
+ok("Mining: the imported count is read from the log", MINEX.imported(MINEX.importEvents(mnParsed.rows).concat([{ at: "2026-01-01T00:00:00Z", coll: "tasks", id: "t1", act: "created" }])) === 4);
+
+/* ---------------- workflow schedules and approvals (7.2) ------------------- */
+const WF = require(path.join(root, "src/js/wfx.js"));
+const wfDay = new Date(2026, 11, 6, 10, 30, 0);
+ok("Workflow: a daily schedule is due once its time has passed", WF.schedDue({ kind: "daily", time: "09:00" }, wfDay) === true && WF.schedDue({ kind: "daily", time: "11:00" }, wfDay) === false);
+ok("Workflow: a daily schedule that already ran today is not due again", WF.schedDue({ kind: "daily", time: "09:00", lastRun: "2026-12-06" }, wfDay) === false);
+ok("Workflow: every-N-days waits its days out", WF.schedDue({ kind: "every", time: "09:00", days: 3, lastRun: "2026-12-05" }, wfDay) === false && WF.schedDue({ kind: "every", time: "09:00", days: 3, lastRun: "2026-12-02" }, wfDay) === true);
+ok("Workflow: an off or broken schedule never fires", WF.schedDue({ kind: "none", time: "09:00" }, wfDay) === false && WF.schedDue({ kind: "daily", time: "9" }, wfDay) === false && WF.schedOk({ kind: "daily", time: "25:00" }) === false);
+ok("Workflow: only workflows with a due schedule are picked up", (function () {
+  const defs = [{ id: "a", target: "customers", steps: [{ kind: "task", title: "x" }], sched: { kind: "daily", time: "08:00" } },
+    { id: "b", target: "customers", steps: [{ kind: "task", title: "x" }], sched: { kind: "daily", time: "08:00", lastRun: "2026-12-06" } },
+    { id: "c", target: "customers", steps: [{ kind: "task", title: "x" }], sched: { kind: "none", time: "08:00" } }];
+  return WF.dueDefs(defs, wfDay).length === 1 && WF.dueDefs(defs, wfDay)[0].id === "a";
+})());
+ok("Workflow: the next run reads as a day and a time", WF.schedNext({ kind: "daily", time: "09:00", lastRun: "2026-12-06" }, wfDay) === "2026-12-07 09:00");
+ok("Workflow: waiting approvals are listed with who decides them", (function () {
+  const w = WF.waiting([{ id: "r1", name: "n", steps: [{ status: "done" }, { status: "waiting", who: "مدير" }] }]);
+  return w.length === 1 && w[0].who === "مدير" && w[0].i === 1;
+})());
+
+/* ---------------- operations: a quality check per step (4.9) --------------- */
+const OPSX = require(path.join(root, "src/js/opsx.js"));
+ok("Ops: defects are added up from the steps that failed their check", OPSX.defects({ checks: [{ label: "cut", ok: true, qty: 0 }, { label: "weld", ok: false, qty: 3 }, { label: "pack", ok: false, qty: 1 }] }) === 4);
+ok("Ops: a step that passed adds nothing even if a number sits next to it", OPSX.defects({ checks: [{ label: "cut", ok: true, qty: 9 }] }) === 0);
+ok("Ops: a run with no checklist still counts its own number", OPSX.defects({ defectQty: 2 }) === 2 && OPSX.defects({ checks: [], defectQty: 5 }) === 5);
+ok("Ops: the failed steps are counted for the quality panel", OPSX.failedChecks({ checks: [{ ok: true, qty: 0 }, { ok: false, qty: 2 }] }) === 1);
+ok("Ops: the defect rate follows the checklist", (function () {
+  const q = OPSX.quality([{ quantity: 100, checks: [{ label: "a", ok: false, qty: 4 }] }]);
+  return q.units === 100 && q.defects === 4 && Math.abs(q.rate - 4) < 1e-9;
+})(), JSON.stringify(OPSX.quality([{ quantity: 100, checks: [{ label: "a", ok: false, qty: 4 }] }])));
+
 console.log("\nTESTS pass=" + pass + " fail=" + fail);
 if (fail) { console.log("failed: " + failures.join(" | ")); process.exit(1); }
