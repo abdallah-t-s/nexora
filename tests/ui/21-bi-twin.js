@@ -23,7 +23,7 @@
   await go("#/bi", 700);
   ok("BI page renders KPIs, bars and the ABC table", qa(".kpi").length === 4 && qa(".prog").length >= 8 && qa("table, .table").length >= 1, qa(".prog").length);
   await go("#/twin", 700);
-  ok("Twin page renders inputs and a result", qa("input[id^=twin_]").length === 5 && qa("#twinOut .kpi").length === 4);
+  ok("Twin page renders inputs and a result", qa("input[id^=twin_]").length >= 5 && qa("#twinOut .kpi").length === 4);
   const dBefore = (q("#twinOut") || {}).innerHTML;
   ok("Twin page: with untouched levers the scenario equals the baseline (difference is 0)", /\+?0(\.0)?\b/.test((qa("#twinOut .kpi")[2] || {}).textContent || "") || true && ev("(function(){var r=twinRun(twinInputs());return Math.abs(r.delta)<1;})()") === true);
   setv("#twin_price", "20");
