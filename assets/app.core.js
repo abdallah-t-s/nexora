@@ -559,7 +559,7 @@ Object.assign(I18N.ar, {
   "note.plans": "كتالوج الخطط الخمسة بحدودها، والخطة مخزونة مع بياناتك، والحدود بتتنفذ فعليًا على الأعضاء والشركات والوحدات، وشاشة بتقرا استهلاكك الحقيقي من بياناتك (أعضاء وشركات ووحدات وحجم التخزين) مقابل حدود خطتك. الدفع والفواتير محتاجين سيرفر.",
   "note.notifications": "التنبيهات بتتحسب على جهازك من بياناتك: مهام متأخرة، فواتير، مخزون، مشروعات معرضة للخطر، موافقات إجازات، مواعيد، مخاطر عالية، وأحداث ومسارات عمل من الأتمتة. تقدر تختار الأنواع وأقل أولوية وتقفل أي تنبيه. الوصول بالبريد أو push، وتسليم تحليلات في ميعاد، وتوصيات موديل، وسجل تدقيق أمني: محتاجين سيرفر.",
   "note.search": "بحث واحد في كل سجلات المنصة على جهازك: تطبيع عربي/إنجليزي، جدول مترادفات، ومطابقة بدايات. كل نتيجة بتقول مصدرها ولو دورك يقدر يفتحها. العقود والموردين والتقارير سجلات حقيقية بتتضاف من شاشة البحث وبتظهر في النتائج. مفيش فهرسة على سيرفر ومفيش بحث بالمعنى (embeddings).",
-  "note.twin": "A monthly cash-flow model: the four levers, hiring, a branch, a supplier change and a disruption, with seasonality and the variable-cost share estimated from your own months. The assumptions are on the screen, and the result is an estimate built on your data, not a market forecast.",
+  "note.twin": "نموذج تدفق نقدي شهري بافتراضاته معروضة على الشاشة: الرافعات الأربعة، التوظيف، فرع جديد، تغيير مورّد، وتعطّل، مع الموسمية ونسبة التكلفة المتغيرة مقدّرة من شهورك. النتيجة تقدير مبني على بياناتك، مش توقع للسوق.",
     "kn.title": "المعرفة والمستندات", "kn.sub": "ملاحظات ومستندات نصية محفوظة على جهازك، بوسوم وربط بعميل أو مشروع.",
     "kn.new": "ملاحظة جديدة", "kn.empty": "مفيش ملاحظات لسه. ابدأ بملاحظة واحدة.", "kn.search": "ابحث في الملاحظات",
     "kn.count": "ملاحظة", "kn.f.title": "العنوان", "kn.f.body": "المحتوى", "kn.f.tags": "الوسوم (مفصولة بفاصلة)", "kn.f.link": "مرتبطة بـ",
@@ -603,7 +603,7 @@ Object.assign(I18N.en, {
   "note.plans": "The five plans with their limits, the plan stored with your data, limits enforced on members, companies and modules, and a usage panel that reads your real consumption from your data (members, companies, modules, stored size) against the plan. Charging and invoices need a server.",
   "note.notifications": "Alerts are computed on your device from your data: overdue tasks, invoices, stock, projects at risk, leave approvals, appointments, high risks, and automation events and failures. You choose the kinds, the lowest priority and can mute any alert. Email or push delivery, scheduled analytics, model recommendations and a security audit log need a server.",
   "note.search": "One search over every record on your device: Arabic/English normalisation, a synonym table and prefix matching. Each hit names its source and whether your role may open it. Contracts, suppliers and reports are real records, added from the search screen, and they do appear. No server index and no meaning-based (embedding) search.",
-  "note.twin": "A monthly cash-flow model with its assumptions shown on screen. Not a market forecast, and built only on your local data.",
+  "note.twin": "A monthly cash-flow model: the four levers, hiring, a branch, a supplier change and a disruption, with seasonality and the variable-cost share estimated from your own months. The assumptions are on the screen, and the result is an estimate built on your data, not a market forecast.",
     "kn.title": "Knowledge & documents", "kn.sub": "Text notes stored on your device, with tags and a link to a customer or project.",
     "kn.new": "New note", "kn.empty": "No notes yet. Start with one.", "kn.search": "Search notes",
     "kn.count": "notes", "kn.f.title": "Title", "kn.f.body": "Body", "kn.f.tags": "Tags (comma separated)", "kn.f.link": "Linked to",
@@ -2417,69 +2417,6 @@ function answerQuery(text) {
   return { intent: best.id, title: title, rows: rows, href: best.href };
 }
 
-/* ---- twin.js ---- */
-const AGING_BUCKETS = [
-  { key: "current", ar: "لسه مستحقش", en: "Not due yet", min: -Infinity, max: 0 },
-  { key: "d30", ar: "1-30 يوم", en: "1-30 days", min: 1, max: 30 },
-  { key: "d60", ar: "31-60 يوم", en: "31-60 days", min: 31, max: 60 },
-  { key: "d90", ar: "61-90 يوم", en: "61-90 days", min: 61, max: 90 },
-  { key: "d90p", ar: "أكتر من 90", en: "Over 90", min: 91, max: Infinity }
-];
-const VARIABLE_COST_CATS = ["hardware", "services", "travel"];
-
-function daysBetween(a, b) { return Math.round((new Date(b) - new Date(a)) / 86400000); }
-
-function biData() {
-  const d = DB.data; const today = todayISO(); const ms = moneySeries(6);
-  const seg = {}; const segOf = {}; d.customers.forEach((c) => { segOf[c.name] = c.segment || "other"; });
-  d.invoices.filter((i) => i.status === "paid").forEach((i) => { const s = segOf[i.customer] || "other"; seg[s] = (seg[s] || 0) + Number(i.amount || 0); });
-  const aging = AGING_BUCKETS.map((b) => ({ key: b.key, ar: b.ar, en: b.en, count: 0, amount: 0 }));
-  d.invoices.filter((i) => i.status !== "paid").forEach((i) => {
-    const late = i.due ? daysBetween(i.due, today) : 0;
-    const k = AGING_BUCKETS.findIndex((b) => late >= b.min && late <= b.max);
-    if (k > -1) { aging[k].count++; aging[k].amount += Number(i.amount || 0); }
-  });
-  const stages = STAGES.map((s) => { const ls = d.leads.filter((l) => l.stage === s); return { stage: s, count: ls.length, value: ls.reduce((a, l) => a + Number(l.value || 0), 0) }; });
-  const items = d.inventory.map((i) => ({ id: i.id, name: pick(i, "name"), value: Number(i.qty || 0) * Number(i.cost || 0) })).sort((a, b) => b.value - a.value);
-  const totalV = items.reduce((a, b) => a + b.value, 0); let run = 0;
-  items.forEach((i) => { const before = totalV ? run / totalV : 0; run += i.value; i.cum = totalV ? run / totalV : 0; i.cls = before < 0.8 ? "A" : before < 0.95 ? "B" : "C"; });
-  const billed = d.invoices.reduce((a, i) => a + Number(i.amount || 0), 0);
-  const paid = d.invoices.filter((i) => i.status === "paid").reduce((a, i) => a + Number(i.amount || 0), 0);
-  const cat = {}; d.expenses.forEach((e) => { cat[e.category] = (cat[e.category] || 0) + Number(e.amount || 0); });
-  return { segments: seg, aging, stages, abc: items, collectionRate: billed ? paid / billed : 0, expenseByCategory: cat, months: ms.months, rev: ms.rev, exp: ms.exp };
-}
-
-function twinBaseline() {
-  const d = DB.data; const ms = moneySeries(3);
-  const R = ms.rev.reduce((a, b) => a + b, 0) / (ms.rev.length || 1);
-  const E = ms.exp.reduce((a, b) => a + b, 0) / (ms.exp.length || 1);
-  let varE = 0, totE = 0;
-  const from = ms.months[0].key;
-  d.expenses.filter((e) => (e.date || "").slice(0, 7) >= from).forEach((e) => { totE += Number(e.amount || 0); if (VARIABLE_COST_CATS.indexOf(e.category) > -1) varE += Number(e.amount || 0); });
-  const outstanding = d.invoices.filter((i) => i.status !== "paid").reduce((a, i) => a + Number(i.amount || 0), 0);
-  return { revenue: R, expenses: E, variableShare: totE ? varE / totE : 0, outstanding, collectionRate: biData().collectionRate };
-}
-
-function twinRun(p, base) {
-  const b = base || twinBaseline(); const n = Math.max(1, Math.min(24, Math.round(p.months == null ? 6 : p.months)));
-  const run = (price, growth, expense, collect) => {
-    const net = []; let cum = 0; const cumulative = []; const rev = []; const exp = [];
-    for (let t = 1; t <= n; t++) {
-      const vol = Math.pow(1 + growth, t);
-      const r = b.revenue * (1 + price) * vol;
-      const fixed = b.expenses * (1 - b.variableShare); const variable = b.expenses * b.variableShare * vol;
-      const e = (fixed + variable) * (1 + expense);
-      const rec = t <= 3 ? (b.outstanding * collect) / 3 : 0;
-      rev.push(r + rec); exp.push(e); net.push(r + rec - e); cum += r + rec - e; cumulative.push(cum);
-    }
-    return { rev, exp, net, cumulative, total: cum };
-  };
-  const base0 = run(0, 0, 0, b.collectionRate);
-  const sc = run(p.price || 0, p.growth || 0, p.expense || 0, p.collect == null ? b.collectionRate : p.collect);
-  const beMonth = (arr) => { const k = arr.findIndex((v) => v >= 0); return k > -1 ? k + 1 : null; };
-  return { months: n, baseline: base0, scenario: sc, delta: sc.total - base0.total, breakEven: beMonth(sc.cumulative), baselineBreakEven: beMonth(base0.cumulative), base: b };
-}
-
 /* ---- api.js ---- */
 const API = {
   mode: "local",              // becomes "server" when a backend exists
@@ -3533,7 +3470,7 @@ const MODULE_STATE = {
   personal: "complete", settings: "complete", calendar: "limited", knowledge: "limited",
   projects: "limited", finance: "limited", hr: "limited", inventory: "limited",
   ai: "limited", automation: "limited", risk: "complete", intel: "complete", bi: "complete", twin: "complete"
-, ledger: "limited", search: "complete", notifications: "limited", plans: "complete", continuity: "complete", story: "limited", team: "complete", pcal: "complete", docs: "complete", companies: "complete", holding: "complete", operations: "complete", strategy: "complete", learning: "complete", workflow: "complete", mining: "complete", nlp: "complete", security: "complete", api: "complete", planner: "complete", contracts: "complete", quality: "complete", innovation: "complete", procurement: "complete", aior: "complete", salesagent: "complete", knowledgeagent: "complete", opsagent: "complete", portal: "complete", integrations: "limited", events: "limited", collab: "complete", workforce: "complete", industry: "complete", esg: "complete" };
+, ledger: "limited", search: "complete", notifications: "limited", plans: "complete", continuity: "complete", story: "limited", team: "complete", pcal: "complete", docs: "complete", companies: "complete", holding: "complete", operations: "complete", strategy: "complete", learning: "complete", workflow: "complete", mining: "complete", nlp: "complete", security: "complete", api: "complete", planner: "complete", contracts: "complete", quality: "complete", innovation: "complete", procurement: "complete", aior: "complete", salesagent: "complete", knowledgeagent: "complete", opsagent: "complete", portal: "complete", integrations: "limited", events: "complete", collab: "complete", workforce: "complete", industry: "complete", esg: "complete" };
 function moduleNote(name) {
   if (!nxStarted()) return "";
   const st = MODULE_STATE[name];
@@ -4104,7 +4041,7 @@ function renderBell() {
     "</div>";
 }
 
-const LAZY_BUNDLES = { or: "assets/app.or.js?v=86453c8a", ledger: "assets/app.ledger.js?v=e5276f89", hr: "assets/app.hr.js?v=5f6a7705", calendar: "assets/app.cal.js?v=fe5b55c5", automation: "assets/app.auto.js?v=bac7f2ed", risk: "assets/app.risk.js?v=b1a6388b", intel: "assets/app.intel.js?v=c1ac8a9f", twin: "assets/app.twin.js?v=7b4a12bd", continuity: "assets/app.continuity.js?v=ba0c7104", bi: "assets/app.bi.js?v=30579117", personal: "assets/app.personal.js?v=be5385b7", ai: "assets/app.ai.js?v=b34ca340", story: "assets/app.story.js?v=873ecf62", team: "assets/app.team.js?v=341e9ee6", pcal: "assets/app.pcal.js?v=18abe440", docs: "assets/app.docs.js?v=c8b415ee", companies: "assets/app.team.js?v=341e9ee6", search: "assets/app.search.js?v=2a2d69e9", notifications: "assets/app.notifications.js?v=7dc2b1d2", plans: "assets/app.plans.js?v=7994a16d", operations: "assets/app.operations.js?v=1eafcb4a", strategy: "assets/app.strategy.js?v=f923eefc", learning: "assets/app.learning.js?v=df9ab18d", holding: "assets/app.holding.js?v=5a38b74d", workflow: "assets/app.workflow.js?v=6cb37710", mining: "assets/app.mining.js?v=b76df98f", nlp: "assets/app.nlp.js?v=42b4c690", security: "assets/app.security.js?v=9598962b", finance: "assets/app.finance.js?v=a3c0c999", inventory: "assets/app.finance.js?v=a3c0c999", events: "assets/app.events.js?v=00e3a674", collab: "assets/app.collab.js?v=157c0e70", api: "assets/app.api.js?v=6e02754c", planner: "assets/app.planner.js?v=02ac1fd5", contracts: "assets/app.contracts.js?v=83fd57e1", quality: "assets/app.quality.js?v=27f19687", innovation: "assets/app.innovation.js?v=8d2002a6", procurement: "assets/app.procurement.js?v=29fdc49b", aior: "assets/app.aior.js?v=494be1e2", salesagent: "assets/app.sales.js?v=08ef1eea", knowledgeagent: "assets/app.knowledgeagent.js?v=4fda0b48", opsagent: "assets/app.opsagent.js?v=e2d792ce", portal: "assets/app.portal.js?v=15456c9b", integrations: "assets/app.integrations.js?v=bd1978fd", workforce: "assets/app.workforce.js?v=e74f3948", industry: "assets/app.industry.js?v=b26d708e", esg: "assets/app.esg.js?v=3d869caf" };
+const LAZY_BUNDLES = { or: "assets/app.or.js?v=86453c8a", ledger: "assets/app.ledger.js?v=e5276f89", hr: "assets/app.hr.js?v=5f6a7705", calendar: "assets/app.cal.js?v=fe5b55c5", automation: "assets/app.auto.js?v=bac7f2ed", risk: "assets/app.risk.js?v=b1a6388b", intel: "assets/app.intel.js?v=c1ac8a9f", twin: "assets/app.twin.js?v=95208382", continuity: "assets/app.continuity.js?v=ba0c7104", bi: "assets/app.bi.js?v=97865807", personal: "assets/app.personal.js?v=be5385b7", ai: "assets/app.ai.js?v=b34ca340", story: "assets/app.story.js?v=873ecf62", team: "assets/app.team.js?v=341e9ee6", pcal: "assets/app.pcal.js?v=18abe440", docs: "assets/app.docs.js?v=c8b415ee", companies: "assets/app.team.js?v=341e9ee6", search: "assets/app.search.js?v=2a2d69e9", notifications: "assets/app.notifications.js?v=7dc2b1d2", plans: "assets/app.plans.js?v=7994a16d", operations: "assets/app.operations.js?v=1eafcb4a", strategy: "assets/app.strategy.js?v=f923eefc", learning: "assets/app.learning.js?v=df9ab18d", holding: "assets/app.holding.js?v=5a38b74d", workflow: "assets/app.workflow.js?v=6cb37710", mining: "assets/app.mining.js?v=b76df98f", nlp: "assets/app.nlp.js?v=42b4c690", security: "assets/app.security.js?v=9598962b", finance: "assets/app.finance.js?v=a3c0c999", inventory: "assets/app.finance.js?v=a3c0c999", events: "assets/app.events.js?v=0d862bc0", collab: "assets/app.collab.js?v=157c0e70", api: "assets/app.api.js?v=6e02754c", planner: "assets/app.planner.js?v=02ac1fd5", contracts: "assets/app.contracts.js?v=83fd57e1", quality: "assets/app.quality.js?v=27f19687", innovation: "assets/app.innovation.js?v=8d2002a6", procurement: "assets/app.procurement.js?v=29fdc49b", aior: "assets/app.aior.js?v=494be1e2", salesagent: "assets/app.sales.js?v=08ef1eea", knowledgeagent: "assets/app.knowledgeagent.js?v=4fda0b48", opsagent: "assets/app.opsagent.js?v=e2d792ce", portal: "assets/app.portal.js?v=15456c9b", integrations: "assets/app.integrations.js?v=bd1978fd", workforce: "assets/app.workforce.js?v=e74f3948", industry: "assets/app.industry.js?v=b26d708e", esg: "assets/app.esg.js?v=3d869caf" };
 const LAZY_LOADED = {};
 function bundleReady(name) {
   if (!LAZY_BUNDLES[name] || LAZY_LOADED[name]) return true;
