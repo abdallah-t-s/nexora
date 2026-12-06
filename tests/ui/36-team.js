@@ -61,3 +61,15 @@ ev("Tenancy.setRole('admin')");
 ok("Team: an admin can delete and import but cannot manage members", ev("Tenancy.can('delete')&&Tenancy.can('import')&&!Tenancy.can('manage_users')") === true);
 ev("Tenancy.setRole('owner');DB.data.members=[];DB.save();");
 await go("#/dashboard", 300);
+
+section("Governance: the change log on the roles screen (5.8)");
+await go("#/team", 1500);
+ok("Governance: the change log card is on the roles screen", /الحكامة وسجل التغييرات|Governance and the change log/.test((q("#page") || D().body).innerText));
+const govBefore = ev("(DB.data.evlog||[]).length");
+ev("(function(){DB.add('customers',{id:'gov1',name:'عميل حكامة'});DB.update('customers','gov1',{name:'عميل حكامة ٢'});DB.remove('customers','gov1');return 1;})()");
+await go("#/dashboard", 400);
+await go("#/team", 1200);
+ok("Governance: a real write appears in the log", ev("(DB.data.evlog||[]).length") === govBefore + 3, String(ev("(DB.data.evlog||[]).length")) + "/" + govBefore);
+ok("Governance: the screen shows the create, update and remove it just did", /customers/.test((q("#page") || D().body).innerText) && /created|updated|removed/.test((q("#page") || D().body).innerText));
+ok("Governance: the local engine policy is stated", /موديل بيتنادى|no model is called/.test((q("#page") || D().body).innerText));
+ok("Governance: what is not built is named", /مش مبني|Not built/.test((q("#page") || D().body).innerText));
