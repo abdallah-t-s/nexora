@@ -62,3 +62,36 @@ function teamCounts(list) {
   list.forEach(function (m) { if (m.active === false) c.inactive++; else if (c[m.role] !== undefined) c[m.role]++; });
   return c;
 }
+
+/* AI governance reads the same event log the store writes on every create, update and
+   remove, so what the platform did is a record with a time, not a claim. */
+const TMGOV = {
+  rows(log, limit) {
+    const list = Array.isArray(log) ? log : [];
+    return list.slice(-(limit || 30)).reverse().map((e) => ({
+      at: String((e && e.at) || ""), coll: String((e && e.coll) || ""),
+      act: String((e && e.act) || ""), id: String((e && e.id) || ""), f: String((e && e.f) || "")
+    }));
+  },
+  /* The log stores UTC; the screen shows the reader's own clock, so a time is never read
+     as if it were local when it is not. */
+  when(iso) {
+    const d = new Date(String(iso || ""));
+    if (isNaN(d.getTime())) return String(iso || "");
+    const p = (n) => String(n).padStart(2, "0");
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+  },
+  summary(log) {
+    const out = { created: 0, updated: 0, removed: 0, total: 0, colls: {}, busiest: "", busiestN: 0 };
+    (Array.isArray(log) ? log : []).forEach((e) => {
+      if (!e || !e.coll) return;
+      out.total++;
+      if (out[e.act] !== undefined) out[e.act]++;
+      out.colls[e.coll] = (out.colls[e.coll] || 0) + 1;
+    });
+    Object.keys(out.colls).forEach((k) => { if (out.colls[k] > out.busiestN) { out.busiest = k; out.busiestN = out.colls[k]; } });
+    return out;
+  }
+};
+
+if (typeof module !== "undefined" && module.exports) module.exports = { TMGOV: TMGOV };
