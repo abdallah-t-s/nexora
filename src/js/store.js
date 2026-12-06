@@ -38,6 +38,9 @@ const Store = {
   listeners: [],
   _dirty: { business: false, personal: false },
   _timer: null,
+  /* the data lock (module 11): with it on, what reaches the disk is one sealed box.
+     The passphrase is never stored, only held in memory for this session. */
+  lockOn: false, pass: null, locked: false, _sealedReg: null, sealFailed: false,
 
   /* ---------------------------- IndexedDB driver --------------------------- */
   idbOpen() {
@@ -114,6 +117,7 @@ const Store = {
     this._ensurePersonal();
     /* companies: a registry, the active id, and one dataset per company */
     const loaded = await this.loadCompanies();
+    if (this.locked) { this.data = seedDB(); this._ensure(); return this.data; }
     let biz = loaded;
     if (!biz || !biz.customers) {
       const legacy = this.readLegacy("business");
@@ -138,18 +142,102 @@ const Store = {
   readReg() { try { const raw = localStorage.getItem(this.keys.companies); return raw ? JSON.parse(raw) : null; } catch (e) { return null; } },
   readActive() { try { return localStorage.getItem(this.keys.active) || null; } catch (e) { return null; } },
   async writeReg() {
-    if (this.storage === "indexeddb" && this.idb.db) { await this.idbPut("companies", this.companies); return; }
-    try { localStorage.setItem(this.keys.companies, JSON.stringify(this.companies)); } catch (e) {}
+    const out = await this._sealed(this.companies);
+    /* with the lock on the company list has to leave sealed too, or the lock is a label */
+    if (out === null) return false;
+    if (this.storage === "indexeddb" && this.idb.db) { await this.idbPut("companies", out); return true; }
+    try { localStorage.setItem(this.keys.companies, JSON.stringify(out)); return true; } catch (e) { return false; }
   },
   async writeActive() {
     if (this.storage === "indexeddb" && this.idb.db) { await this.idbPut("activeCompany", this.activeId); return; }
     try { localStorage.setItem(this.keys.active, String(this.activeId || "")); } catch (e) {}
   },
+  /* one slot of the live storage, whichever storage is in use */
+  async readSlot(slot) {
+    if (this.storage === "indexeddb" && this.idb.db) return await this.idbGet(slot);
+    try {
+      const raw = slot === "personal" ? localStorage.getItem(this.keys.personal)
+        : localStorage.getItem(this.keys.business + ":" + String(slot).replace("business:", ""));
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
+  },
+  async writeSlot(slot, val) {
+    if (this.storage === "indexeddb" && this.idb.db) return (await this.idbPut(slot, val)) !== false;
+    try {
+      if (slot === "personal") localStorage.setItem(this.keys.personal, JSON.stringify(val));
+      else localStorage.setItem(this.keys.business + ":" + String(slot).replace("business:", ""), JSON.stringify(val));
+      return true;
+    } catch (e) { return false; }
+  },
+  /* One dataset read back from storage. A sealed box opens with the live passphrase, so a
+     locked store reads like an open one once the passphrase is in. */
+  async _opened(raw) {
+    if (raw === null || raw === undefined) return null;
+    if (typeof CRYPTOX === "undefined" || !CRYPTOX.isSealed(raw)) return raw;
+    if (!this.pass) return null;
+    const txt = await CRYPTOX.open(this.pass, raw);
+    if (!txt) return null;
+    try { return JSON.parse(txt); } catch (e) { return null; }
+  },
+  /* Every dataset on this device, not only the open company: a plaintext copy of a second
+     company would defeat the lock just as well as the open one. */
+  async rewriteAll(passphrase, dir) {
+    const slots = (this.companies || []).map((c) => this.bizKey(c.id)).concat(["personal"]);
+    /* a dataset left behind by a company that is no longer in the list is still on the
+       disk, so it is sealed too (it can never be read again, but it is never clear text) */
+    if (dir === "seal" && !(this.storage === "indexeddb" && this.idb.db)) {
+      const prefix = this.keys.business + ":";
+      const known = slots.map((k) => prefix + String(k).replace("business:", ""));
+      try { Object.keys(localStorage).forEach((k) => { if (k.indexOf(prefix) === 0 && known.indexOf(k) === -1) slots.push("business:" + k.slice(prefix.length)); }); } catch (e) {}
+    }
+    for (const slot of slots) {
+      const raw = await this.readSlot(slot);
+      if (raw === null || raw === undefined) continue;
+      if (dir === "seal") {
+        if (CRYPTOX.isSealed(raw)) continue;
+        const box = await this._sealed(raw);
+        if (box === null) return false;
+        if (!(await this.writeSlot(slot, box))) return false;
+      } else {
+        if (!CRYPTOX.isSealed(raw)) continue;
+        const txt = await CRYPTOX.open(passphrase, raw);
+        if (!txt) return false;
+        let obj = null;
+        try { obj = JSON.parse(txt); } catch (e) { return false; }
+        if (!(await this.writeSlot(slot, obj))) return false;
+      }
+    }
+    return true;
+  },
+  /* The plaintext recovery snapshots in this browser would undo the lock, so they go. */
+  dropSnapshots() {
+    try { localStorage.removeItem("nexora.snapshots"); } catch (e) {}
+    this.snapshots = [];
+  },
+  /* One place decides whether a value leaves in clear text. A sealing failure keeps
+     the data (never lose a write) and raises sealFailed so the screen can say so. */
+  async _sealed(v) {
+    if (!this.lockOn || !this.pass || typeof CRYPTOX === "undefined" || !CRYPTOX.available()) return v;
+    let box = null;
+    try { box = await CRYPTOX.seal(this.pass, JSON.stringify(v)); } catch (e) { box = null; }
+    /* with the lock on there is no clear-text fallback: null means the write is refused */
+    if (!box) { this.sealFailed = true; return null; }
+    this.sealFailed = false;
+    return box;
+  },
+
   /* Load the registry and the active company's dataset. The first run of this build over
      an older store finds one unsuffixed dataset and turns it into company #1. */
   async loadCompanies() {
     const idb = this.storage === "indexeddb" && this.idb.db;
     let reg = idb ? await this.idbGet("companies") : this.readReg();
+    /* a locked store: remember the box and stop here. Nothing may be written before
+       the passphrase arrives, or an empty store would overwrite the sealed one. */
+    if (typeof CRYPTOX !== "undefined" && CRYPTOX.isSealed(reg)) {
+      this.locked = true; this._sealedReg = reg;
+      this.companies = []; this.activeId = null;
+      return null;
+    }
     if (!Array.isArray(reg) || !reg.length) {
       const old = idb ? await this.idbGet("business") : this.readLegacy("business");
       if (old && old.customers) {
@@ -205,7 +293,7 @@ const Store = {
     if (!id) return null;
     if (id === this.activeId) return this.data;
     const idb = this.storage === "indexeddb" && this.idb.db;
-    const d = idb ? await this.idbGet(this.bizKey(id)) : this.readBiz(id);
+    const d = await this._opened(idb ? await this.idbGet(this.bizKey(id)) : this.readBiz(id));
     return d || null;
   },
   activeCompany() { return this.activeId; },
@@ -266,7 +354,7 @@ const Store = {
     if (!entry) return false;
     await this.persistNow();
     const idb = this.storage === "indexeddb" && this.idb.db;
-    const next = idb ? await this.idbGet(this.bizKey(id)) : this.readBiz(id);
+    const next = await this._opened(idb ? await this.idbGet(this.bizKey(id)) : this.readBiz(id));
     this.activeId = id;
     this.data = next && next.customers ? next : this.emptyBiz(entry);
     this._ensure();
@@ -313,17 +401,20 @@ const Store = {
   },
   async persistNow() {
     if (this.blockedWrite()) return false;
+    const outBiz = this._dirty.business ? await this._sealed(this.data) : null;
+    const outPer = this._dirty.personal ? await this._sealed(this.personal) : null;
+    if ((this._dirty.business && outBiz === null) || (this._dirty.personal && outPer === null)) { this.saveFailed = true; return false; }
     const jobs = [];
     if (this.storage === "indexeddb" && this.idb.db) {
-      if (this._dirty.business) jobs.push(this.idbPut(this.bizKey(this.data && this.data.company && this.data.company.id), this.data));
-      if (this._dirty.personal) jobs.push(this.idbPut("personal", this.personal));
+      if (this._dirty.business) jobs.push(this.idbPut(this.bizKey(this.data && this.data.company && this.data.company.id), outBiz));
+      if (this._dirty.personal) jobs.push(this.idbPut("personal", outPer));
       const ok = (await Promise.all(jobs)).every((x) => x !== false);
       if (ok) { this._dirty.business = false; this._dirty.personal = false; this.saveFailed = false; this.snap(); return true; }
       this.storage = "localstorage"; /* IndexedDB write failed: fall back */
     }
     try {
-      if (this._dirty.business) localStorage.setItem(this.keys.business + ":" + (this.data && this.data.company && this.data.company.id), JSON.stringify(this.data));
-      if (this._dirty.personal) localStorage.setItem(this.keys.personal, JSON.stringify(this.personal));
+      if (this._dirty.business) localStorage.setItem(this.keys.business + ":" + (this.data && this.data.company && this.data.company.id), JSON.stringify(outBiz));
+      if (this._dirty.personal) localStorage.setItem(this.keys.personal, JSON.stringify(outPer));
       if (this.storage === "memory") this.storage = "localstorage";
       this._dirty.business = false;
       this._dirty.personal = false;
@@ -347,7 +438,7 @@ const Store = {
   /* Every collection a view may write to must exist, even in an old saved document. */
   _ensure() {
     ["customers", "leads", "projects", "tasks", "invoices", "expenses", "employees", "inventory", "notes",
-      "purchases", "attendance", "leaves", "appointments", "notifications", "automations", "autoLog", "workflows", "wfRuns", "evlog", "risks", "scenarios", "stories", "members", "procedures", "opsRuns", "objectives", "kpis", "initiatives"].forEach((k) => { if (!Array.isArray(this.data[k])) this.data[k] = []; });
+      "purchases", "attendance", "leaves", "appointments", "notifications", "automations", "autoLog", "workflows", "wfRuns", "evlog", "risks", "scenarios", "stories", "members", "procedures", "opsRuns", "objectives", "kpis", "initiatives", "audit", "approvals", "intKeys"].forEach((k) => { if (!Array.isArray(this.data[k])) this.data[k] = []; });
     /* A store created before the HR register existed has employees but no attendance.
        Fill the starter register once, from the same generator the first-run seed uses. */
     if (!this.data.stratPlan || typeof this.data.stratPlan !== "object" || Array.isArray(this.data.stratPlan)) this.data.stratPlan = {};
@@ -420,6 +511,19 @@ const Store = {
     if (!Array.isArray(this.data.evlog)) this.data.evlog = [];
     this.data.evlog.push({ at: new Date().toISOString(), coll: coll, id: id, act: act, f: f || "" });
     if (this.data.evlog.length > 2000) this.data.evlog = this.data.evlog.slice(-2000);
+    this.audit(act, coll, id, f || "");
+  },
+  /* One reviewable line for anything sensitive: when, who, which role, what, on what.
+     SECX chains the lines, so the security screen can show that nothing was edited
+     afterwards. The caller persists, exactly like any other write. */
+  audit(act, coll, id, f) {
+    if (!this.data || typeof SECX === "undefined") return null;
+    const u = (typeof Tenancy !== "undefined" && Tenancy.user) || {};
+    this.data.audit = SECX.append(this.data.audit, {
+      at: new Date().toISOString(), who: u.nameEn || u.name || "", role: u.role || "",
+      act: act || "", coll: coll || "", id: id || "", f: f || ""
+    });
+    return this.data.audit[this.data.audit.length - 1];
   },
   reset() {
     if (!this.allow("reset")) return false;
@@ -430,28 +534,96 @@ const Store = {
     this.emit();
   },
 
+  /* ------------------------------ data lock -------------------------------- */
+  /* The passphrase opens the sealed registry, then the active company's dataset and the
+     personal space. A wrong passphrase changes nothing and returns false: AES-GCM refuses
+     the whole ciphertext, so there is no half-open state to clean up. */
+  async unlock(passphrase) {
+    if (typeof CRYPTOX === "undefined" || !this._sealedReg) return false;
+    const regTxt = await CRYPTOX.open(passphrase, this._sealedReg);
+    if (regTxt === null) return false;
+    let reg = null;
+    try { reg = JSON.parse(regTxt); } catch (e) { return false; }
+    if (!Array.isArray(reg) || !reg.length) return false;
+    const idb = this.storage === "indexeddb" && this.idb.db;
+    const act = (idb ? await this.idbGet("activeCompany") : this.readActive()) || reg[0].id;
+    const activeId = reg.some((c) => c.id === act) ? act : reg[0].id;
+    const rawBiz = idb ? await this.idbGet("business:" + activeId) : this.readBiz(activeId);
+    const rawPer = idb ? await this.idbGet("personal") : this.readLegacy("personal");
+    const bizTxt = CRYPTOX.isSealed(rawBiz) ? await CRYPTOX.open(passphrase, rawBiz) : null;
+    const perTxt = CRYPTOX.isSealed(rawPer) ? await CRYPTOX.open(passphrase, rawPer) : null;
+    if (!bizTxt || !perTxt) return false;
+    let biz = null, per = null;
+    try { biz = JSON.parse(bizTxt); per = JSON.parse(perTxt); } catch (e) { return false; }
+    if (!biz || !biz.customers || !per) return false;
+    this.pass = passphrase; this.lockOn = true; this.locked = false; this._sealedReg = null;
+    this.companies = reg; this.activeId = activeId;
+    this.data = typeof Tenancy !== "undefined" ? Tenancy.applyTo(biz) : biz;
+    this.personal = per; this._ensurePersonal(); this._ensure();
+    this._dirty = { business: false, personal: false };
+    this.syncTenancy();
+    return true;
+  },
+  /* turn the lock on: everything already on disk is rewritten sealed */
+  async setLock(passphrase) {
+    if (typeof CRYPTOX === "undefined" || !CRYPTOX.available()) return { ok: false, reason: "unsupported" };
+    const chk = CRYPTOX.checkPassphrase(passphrase);
+    if (!chk.ok) return chk;
+    if (!this.data) return { ok: false, reason: "empty" };
+    const prev = { on: this.lockOn, pass: this.pass };
+    this.lockOn = true; this.pass = passphrase;
+    this._dirty = { business: true, personal: true };
+    const ok = (await this.writeReg()) && (await this.persistNow()) && (await this.rewriteAll(passphrase, "seal"));
+    if (!ok) {
+      /* never leave the app half locked: back to the state before the attempt, in clear text */
+      this.lockOn = prev.on; this.pass = prev.pass;
+      this._dirty = { business: true, personal: true };
+      await this.writeReg(); await this.persistNow();
+      return { ok: false, reason: "write" };
+    }
+    this.dropSnapshots();
+    this.audit("lock.on", "store", this.activeId || "", "every dataset on the device sealed");
+    this.flush();
+    return { ok: true, reason: "" };
+  },
+  /* turn it off: the current passphrase, then everything is rewritten in clear text */
+  async removeLock(passphrase) {
+    if (!this.lockOn) return { ok: false, reason: "off" };
+    if (String(passphrase || "") !== String(this.pass || "")) return { ok: false, reason: "passphrase" };
+    /* the sealed copies open first, while the passphrase is still in hand */
+    if (!(await this.rewriteAll(passphrase, "open"))) return { ok: false, reason: "write" };
+    this.lockOn = false; this.pass = null;
+    await this.writeReg();
+    this._dirty = { business: true, personal: true };
+    const ok = await this.persistNow();
+    if (ok) { this.audit("lock.off", "store", this.activeId || "", "the datasets are stored in clear text again"); this.flush(); }
+    return { ok: !!ok, reason: ok ? "" : "write" };
+  },
+
   /* -------------------------------- backup --------------------------------- */
   exportJSON() {
     return JSON.stringify({
       app: "nexora", schema: 2, storage: this.storage, exportedAt: new Date().toISOString(),
-      business: this.data, personal: this.personal,
+      business: this._noKeys(this.data), personal: this.personal,
       companies: this.companies, active: this.activeId
     }, null, 2);
   },
+  /* A key never leaves in a file: a backup that carries one is a leak with a date on it. */
+  _noKeys(d) { const out = Object.assign({}, d || {}); delete out.intKeys; return out; },
   /* A backup has to hold every company, not only the open one, or switching after a restore
      would find empty companies. This reads the other datasets from storage first. */
   async exportAllJSON() {
     const businesses = {};
     const idb = this.storage === "indexeddb" && this.idb.db;
     for (const c of this.companies) {
-      if (c.id === this.activeId) { businesses[c.id] = this.data; continue; }
-      const d = idb ? await this.idbGet(this.bizKey(c.id)) : this.readBiz(c.id);
+      if (c.id === this.activeId) { businesses[c.id] = this._noKeys(this.data); continue; }
+      const d = await this._opened(idb ? await this.idbGet(this.bizKey(c.id)) : this.readBiz(c.id));
       businesses[c.id] = d || this.emptyBiz(c);
     }
     if (!this.companies.length && this.data) businesses[(this.data.company && this.data.company.id) || "cmp_nexora_001"] = this.data;
     return JSON.stringify({
       app: "nexora", schema: 2, storage: this.storage, exportedAt: new Date().toISOString(),
-      business: this.data, personal: this.personal,
+      business: this._noKeys(this.data), personal: this.personal,
       companies: this.companies, active: this.activeId, businesses: businesses
     }, null, 2);
   },
@@ -466,6 +638,9 @@ const Store = {
     const need = ["customers", "leads", "projects", "tasks", "invoices", "expenses", "employees", "inventory", "notes", "purchases", "attendance", "leaves", "appointments", "notifications", "automations", "autoLog", "workflows", "wfRuns", "evlog", "risks", "scenarios", "stories", "members", "procedures", "opsRuns", "objectives", "kpis", "initiatives"];
     const filled = {};
     need.forEach((k) => { filled[k] = Array.isArray(biz[k]) ? biz[k] : []; });
+    /* Any other collection in the backup is carried too: a restore that quietly dropped
+       the rows it did not recognise would lose data the user can see on screen. */
+    Object.keys(biz).forEach((k) => { if (filled[k] === undefined && Array.isArray(biz[k])) filled[k] = biz[k]; });
     filled.company = biz.company || { name: "NEXORA", nameEn: "NEXORA" };
     filled.version = biz.version || 1;
     filled.createdAt = biz.createdAt || todayISO();
