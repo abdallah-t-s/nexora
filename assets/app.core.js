@@ -40,6 +40,7 @@ const I18N = {
     "nav.ai": "الذكاء والتحليلات", "nav.bi": "لوحات التحليل", "nav.twin": "التوأم الرقمي", "nav.continuity": "استمرارية الأعمال", "nav.pcal": "التقويم الشخصي", "nav.story": "وضع القصة", "nav.team": "الفريق والصلاحيات", "nav.companies": "الشركات", "team.denied": "الدور الحالي مش مسموحله بالعملية دي", "nav.automation": "الأتمتة والتكامل", "nav.risk": "المخاطر", "nav.intel": "ذكاء العملاء", "nav.settings": "الإعدادات", "nav.search": "البحث الشامل", "nav.notifications": "الإشعارات", "nav.plans": "الاشتراك والخطط", "nav.operations": "إدارة العمليات", "nav.strategy": "التخطيط الاستراتيجي", "nav.learning": "التعلم والمعرفة", "ops.newProc": "إجراء جديد",
   "nav.holding": "الشركات القابضة",
   "nav.workflow": "سير العمل",
+  "nav.nlp": "البرمجة غير الخطية",
   "nav.mining": "التنقيب في العمليات",
     "nav.eco": "المنظومة", "nav.group.business": "منظومة الأعمال", "nav.group.intel": "الذكاء والقرار",
     "nav.group.personal": "المساحة الشخصية", "nav.group.system": "النظام",
@@ -298,6 +299,7 @@ const I18N = {
     "nav.or": "Operations Research", "nav.personal": "Personal Life", "nav.ai": "AI & Insights", "nav.bi": "BI Dashboards", "nav.twin": "Digital Twin", "nav.continuity": "Continuity", "nav.pcal": "Personal calendar", "nav.story": "Story Mode", "nav.team": "Team & roles", "nav.companies": "Companies", "team.denied": "The current role is not allowed to do this",
   "nav.holding": "Holding",
   "nav.workflow": "Workflows",
+  "nav.nlp": "Nonlinear programming",
   "nav.mining": "Process mining",
     "nav.automation": "Automation", "nav.risk": "Risk", "nav.intel": "Customer intel", "nav.settings": "Settings", "nav.search": "Central search", "nav.notifications": "Notifications", "nav.plans": "Subscription & plans", "nav.operations": "Operations", "nav.strategy": "Strategic planning", "nav.learning": "Learning & knowledge", "ops.newProc": "New procedure", "nav.eco": "Ecosystem",
     "nav.group.business": "Business OS", "nav.group.intel": "Intelligence & Decisions",
@@ -3138,7 +3140,7 @@ const NAV = [
     { id: "inventory", icon: "box" }, { id: "operations", icon: "zap" }
   ] },
   { group: "nav.group.intel", items: [
-    { id: "bi", icon: "bars" }, { id: "twin", icon: "cube" }, { id: "or", icon: "sigma" }, { id: "ai", icon: "sparkles" }, { id: "intel", icon: "users" }, { id: "risk", icon: "shield" }, { id: "strategy", icon: "bars" }, { id: "mining", icon: "activity" }, { id: "automation", icon: "zap" }, { id: "workflow", icon: "layers" }
+    { id: "bi", icon: "bars" }, { id: "twin", icon: "cube" }, { id: "or", icon: "sigma" }, { id: "nlp", icon: "trend" }, { id: "ai", icon: "sparkles" }, { id: "intel", icon: "users" }, { id: "risk", icon: "shield" }, { id: "strategy", icon: "bars" }, { id: "mining", icon: "activity" }, { id: "automation", icon: "zap" }, { id: "workflow", icon: "layers" }
   ] },
   { group: "nav.group.personal", items: [{ id: "personal", icon: "heart" }, { id: "pcal", icon: "calendar" }, { id: "learning", icon: "book" }, { id: "story", icon: "sparkles" }] },
   { group: "nav.group.system", items: [{ id: "plans", icon: "wallet" }, { id: "continuity", icon: "shield" }, { id: "companies", icon: "briefcase" }, { id: "holding", icon: "layers" }, { id: "team", icon: "users" }, { id: "settings", icon: "settings" }] }
@@ -3155,7 +3157,7 @@ const MODULE_STATE = {
   personal: "complete", settings: "complete", calendar: "limited", knowledge: "limited",
   projects: "limited", finance: "limited", hr: "limited", inventory: "limited",
   ai: "limited", automation: "limited", risk: "complete", intel: "complete", bi: "complete", twin: "limited"
-, ledger: "limited", search: "limited", notifications: "limited", plans: "limited", continuity: "limited", story: "limited", team: "limited", pcal: "complete", docs: "complete", companies: "complete", holding: "limited", operations: "limited", strategy: "limited", learning: "limited", workflow: "limited", mining: "limited" };
+, ledger: "limited", search: "limited", notifications: "limited", plans: "limited", continuity: "limited", story: "limited", team: "limited", pcal: "complete", docs: "complete", companies: "complete", holding: "limited", operations: "limited", strategy: "limited", learning: "limited", workflow: "limited", mining: "limited", nlp: "limited" };
 function moduleNote(name) {
   if (!nxStarted()) return "";
   const st = MODULE_STATE[name];
@@ -4005,7 +4007,7 @@ function renderBell() {
     "</div>";
 }
 
-const LAZY_BUNDLES = { or: "assets/app.or.js?v=2921ef3b", ledger: "assets/app.ledger.js?v=e5276f89", hr: "assets/app.hr.js?v=5f6a7705", calendar: "assets/app.cal.js?v=fe5b55c5", automation: "assets/app.auto.js?v=bac7f2ed", risk: "assets/app.risk.js?v=b1a6388b", intel: "assets/app.intel.js?v=c1ac8a9f", twin: "assets/app.twin.js?v=4490da6d", continuity: "assets/app.continuity.js?v=2578a5e7", story: "assets/app.story.js?v=7b599412", team: "assets/app.team.js?v=48370a69", pcal: "assets/app.pcal.js?v=18abe440", docs: "assets/app.docs.js?v=c8b415ee", companies: "assets/app.team.js?v=48370a69", search: "assets/app.search.js?v=c5176c5f", notifications: "assets/app.notifications.js?v=7dc2b1d2", plans: "assets/app.plans.js?v=e07ef574", operations: "assets/app.operations.js?v=ebf2d5d4", strategy: "assets/app.strategy.js?v=7048fd49", learning: "assets/app.learning.js?v=75283ebf", holding: "assets/app.holding.js?v=176cd26d", workflow: "assets/app.workflow.js?v=6608648d", mining: "assets/app.mining.js?v=4d865d86" };
+const LAZY_BUNDLES = { or: "assets/app.or.js?v=86453c8a", ledger: "assets/app.ledger.js?v=e5276f89", hr: "assets/app.hr.js?v=5f6a7705", calendar: "assets/app.cal.js?v=fe5b55c5", automation: "assets/app.auto.js?v=bac7f2ed", risk: "assets/app.risk.js?v=b1a6388b", intel: "assets/app.intel.js?v=c1ac8a9f", twin: "assets/app.twin.js?v=4490da6d", continuity: "assets/app.continuity.js?v=2578a5e7", story: "assets/app.story.js?v=7b599412", team: "assets/app.team.js?v=48370a69", pcal: "assets/app.pcal.js?v=18abe440", docs: "assets/app.docs.js?v=c8b415ee", companies: "assets/app.team.js?v=48370a69", search: "assets/app.search.js?v=c5176c5f", notifications: "assets/app.notifications.js?v=7dc2b1d2", plans: "assets/app.plans.js?v=0274af1d", operations: "assets/app.operations.js?v=ebf2d5d4", strategy: "assets/app.strategy.js?v=7048fd49", learning: "assets/app.learning.js?v=75283ebf", holding: "assets/app.holding.js?v=176cd26d", workflow: "assets/app.workflow.js?v=6608648d", mining: "assets/app.mining.js?v=4d865d86", nlp: "assets/app.nlp.js?v=05727134" };
 const LAZY_LOADED = {};
 function bundleReady(name) {
   if (!LAZY_BUNDLES[name] || LAZY_LOADED[name]) return true;
@@ -4076,6 +4078,7 @@ function renderPage(focusId) {
     holding: () => (typeof viewHolding === "function" ? viewHolding() : ""),
     workflow: () => (typeof viewWorkflow === "function" ? viewWorkflow() : ""),
     mining: () => (typeof viewMining === "function" ? viewMining() : ""),
+    nlp: () => (typeof viewNlp === "function" ? viewNlp() : ""),
     ledger: () => (typeof viewLedger === "function" ? viewLedger(r.p1) : "")
   };
   const page = document.getElementById("page");
