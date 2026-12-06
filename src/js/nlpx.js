@@ -86,6 +86,112 @@ const NLPX = {
     return { x: x, f: problem.f(x), violation: v, gradNorm: this.norm(gEnd), iterations: iterations, status: status };
   },
 
+  /* --------------------------- your own model ------------------------------ */
+  /* A small compiler so a model can be the user's own: numbers, x1..x8, + - * / ^,
+     parentheses, and sqrt/exp/log/abs/sin/cos/min/max. It returns a function of the
+     vector x, or an error naming what it could not read. */
+  compile(src) {
+    const s = String(src == null ? "" : src).toLowerCase().replace(/\s+/g, "");
+    if (!s) return { ok: false, error: "empty" };
+    let i = 0;
+    const vars = {};
+    const peek = () => s[i];
+    const FUNCS = { sqrt: Math.sqrt, exp: Math.exp, log: Math.log, abs: Math.abs, sin: Math.sin, cos: Math.cos };
+    function num() {
+      const m = /^\d*\.?\d+(e[+-]?\d+)?/.exec(s.slice(i));
+      if (!m) return null;
+      i += m[0].length; return parseFloat(m[0]);
+    }
+    function ident() { const m = /^[a-z][a-z0-9]*/.exec(s.slice(i)); if (!m) return null; i += m[0].length; return m[0]; }
+    function primary() {
+      if (peek() === "(") { i++; const e = expr(); if (peek() !== ")") throw "paren"; i++; return e; }
+      const n0 = num();
+      if (n0 !== null) return () => n0;
+      const id = ident();
+      if (!id) throw "token";
+      if (FUNCS[id] || id === "min" || id === "max") {
+        if (peek() !== "(") throw "paren";
+        i++;
+        const args = [expr()];
+        while (peek() === ",") { i++; args.push(expr()); }
+        if (peek() !== ")") throw "paren";
+        i++;
+        if (id === "min") return (x) => Math.min.apply(null, args.map((a) => a(x)));
+        if (id === "max") return (x) => Math.max.apply(null, args.map((a) => a(x)));
+        const f = FUNCS[id];
+        if (args.length !== 1) throw "arity";
+        return (x) => f(args[0](x));
+      }
+      const m = /^x([1-8])$/.exec(id);
+      if (!m) throw "name:" + id;
+      const k = Number(m[1]) - 1;
+      vars[k] = true;
+      return (x) => x[k];
+    }
+    function unary() {
+      if (peek() === "-") { i++; const a = unary(); return (x) => -a(x); }
+      if (peek() === "+") { i++; return unary(); }
+      return power();
+    }
+    function power() {
+      const base = primary();
+      if (peek() === "^") { i++; const e = unary(); return (x) => Math.pow(base(x), e(x)); }
+      return base;
+    }
+    function term() {
+      let a = unary();
+      for (;;) {
+        const c = peek();
+        if (c === "*") { i++; const b = unary(); const q = a; a = (x) => q(x) * b(x); }
+        else if (c === "/") { i++; const b = unary(); const q = a; a = (x) => q(x) / b(x); }
+        else return a;
+      }
+    }
+    function expr() {
+      let a = term();
+      for (;;) {
+        const c = peek();
+        if (c === "+") { i++; const b = term(); const q = a; a = (x) => q(x) + b(x); }
+        else if (c === "-") { i++; const b = term(); const q = a; a = (x) => q(x) - b(x); }
+        else return a;
+      }
+    }
+    try {
+      const fn = expr();
+      if (i < s.length) return { ok: false, error: "at:" + s.slice(i, i + 6) };
+      const used = Object.keys(vars).map(Number);
+      if (!used.length) return { ok: false, error: "novar" };
+      return { ok: true, fn: fn, n: Math.max.apply(null, used) + 1 };
+    } catch (e) {
+      return { ok: false, error: String(e).slice(0, 14) };
+    }
+  },
+  /* The user's own model: minimise their expression over x1..xn inside a box, with an
+     optional ceiling on the sum of the variables. */
+  custom(spec) {
+    const sp = spec || {};
+    const c = this.compile(sp.expr);
+    if (!c.ok) return { ok: false, error: c.error };
+    const n = Math.max(c.n, Math.min(6, Number(sp.n) || c.n));
+    const loV = isFinite(Number(sp.lo)) ? Number(sp.lo) : 0;
+    const hiV = isFinite(Number(sp.hi)) ? Number(sp.hi) : 100;
+    const lo = [], hi = [];
+    for (let k = 0; k < n; k++) { lo.push(loV); hi.push(hiV > loV ? hiV : loV + 1); }
+    const f = (x) => { const v = c.fn(x); return isFinite(v) ? v : 1e12; };
+    const g = [];
+    const cap = Number(sp.cap);
+    if (isFinite(cap) && cap > 0) g.push((x) => x.reduce((a, b) => a + b, 0) - cap);
+    return { ok: true, n: n, lo: lo, hi: hi, problem: { f: f, g: g, lo: lo, hi: hi } };
+  },
+  solveCustom(spec) {
+    const m = this.custom(spec);
+    if (!m.ok) return { ok: false, error: m.error };
+    const x0 = [];
+    for (let k = 0; k < m.n; k++) x0.push((m.lo[k] + m.hi[k]) / 2);
+    const r = this.solve(m.problem, x0, {});
+    return { ok: true, n: m.n, x: r.x, f: r.f, violation: r.violation, gradNorm: r.gradNorm, iterations: r.iterations, status: r.status };
+  },
+
   /* ------------------------------- models ---------------------------------- */
   /* Price against a linear demand curve, with a capacity ceiling on units sold.
      Revenue p * (a - b p) peaks at a / (2b); the capacity cap can push the price up. */
