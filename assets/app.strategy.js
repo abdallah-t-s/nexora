@@ -8,10 +8,11 @@ const STRATX = {
   },
   clamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; },
 
-  kpiProgress(kpi) {
+  kpiProgress(kpi, value) {
     if (!kpi) return null;
-    const base = this.num(kpi.baseline), target = this.num(kpi.target), cur = this.num(kpi.current);
-    if (kpi.current === "" || kpi.current == null) return null;
+    const typed = value === undefined ? kpi.current : value;
+    const base = this.num(kpi.baseline), target = this.num(kpi.target), cur = this.num(typed);
+    if (typed === "" || typed == null) return null;
     const span = target - base;
     if (!span) return null;
     const raw = (cur - base) / span;
@@ -27,8 +28,8 @@ const STRATX = {
     return (t - s) / (e - s);
   },
 
-  kpiStatus(kpi, tp) {
-    const p = this.kpiProgress(kpi);
+  kpiStatus(kpi, tp, value) {
+    const p = this.kpiProgress(kpi, value);
     if (p === null) return "nodata";
     if (p >= 1) return "achieved";
     if (p <= 0) return "notstarted";
@@ -56,12 +57,75 @@ const STRATX = {
     return { progress: wsum ? sum / wsum : null, measured, objectives: (objectives || []).length };
   },
 
-  gap(kpi) {
-    const target = this.num(kpi.target), cur = this.num(kpi.current), base = this.num(kpi.baseline);
+  gap(kpi, value) {
+    const typed = value === undefined ? kpi.current : value;
+    const target = this.num(kpi.target), cur = this.num(typed), base = this.num(kpi.baseline);
     const down = kpi.direction === "down";
     const remaining = down ? cur - target : target - cur;
     const span = down ? base - target : target - base;
     return { remaining, span, share: span > 0 ? Math.max(0, remaining) / span : null };
+  },
+
+
+  SOURCES: ["revenue", "invoiced", "expenses", "net", "receivable", "customers", "pipeline", "tasks_done", "stock_value"],
+  SNAPSHOT: { receivable: true, customers: true, stock_value: true },
+  inWindow(dateISO, start, end) {
+    const d = String(dateISO || "").slice(0, 10);
+    if (!d) return false;
+    if (start && d < String(start).slice(0, 10)) return false;
+    if (end && d > String(end).slice(0, 10)) return false;
+    return true;
+  },
+  liveValue(key, ctx) {
+    const c = ctx || {};
+    const inv = c.invoices || [], exp = c.expenses || [], leads = c.leads || [], tasks = c.tasks || [], stock = c.inventory || [];
+    const inW = (x) => this.inWindow(x, c.start, c.end);
+    const sum = (arr, f) => arr.reduce((a, b) => a + this.num(f(b)), 0);
+    switch (key) {
+      case "revenue": return sum(inv.filter((i) => i.status === "paid" && inW(i.issue)), (i) => i.amount);
+      case "invoiced": return sum(inv.filter((i) => inW(i.issue)), (i) => i.amount);
+      case "expenses": return sum(exp.filter((e) => inW(e.date)), (e) => e.amount);
+      case "net": return this.liveValue("revenue", c) - this.liveValue("expenses", c);
+      case "receivable": return sum(inv.filter((i) => i.status === "sent" || i.status === "overdue"), (i) => i.amount);
+      case "customers": return (c.customers || []).length;
+      case "pipeline": return sum(leads.filter((l) => l.stage !== "won" && l.stage !== "lost"), (l) => this.num(l.value) * (this.num(l.probability) / 100));
+      case "tasks_done": return tasks.filter((t) => t.status === "done" && inW(t.due)).length;
+      case "stock_value": return sum(stock, (s) => this.num(s.qty) * this.num(s.cost));
+      default: return null;
+    }
+  },
+  kpiValue(kpi, ctx) {
+    if (!kpi) return { value: null, live: false, source: null };
+    const key = kpi.source && kpi.source !== "manual" ? kpi.source : null;
+    if (key) return { value: this.liveValue(key, ctx), live: true, source: key };
+    if (kpi.current === "" || kpi.current == null) return { value: null, live: false, source: null };
+    return { value: this.num(kpi.current), live: false, source: null };
+  },
+  values(kpis, ctx) {
+    const out = {};
+    (kpis || []).forEach((k) => { const v = this.kpiValue(k, ctx); if (v.value !== null) out[k.id] = v.value; });
+    return out;
+  },
+  annualRows(annuals, initiatives) {
+    return (annuals || []).map((a) => {
+      const year = String(a.year || "").slice(0, 4);
+      const mine = (initiatives || []).filter((i) => String(i.end || "").slice(0, 4) === year);
+      const planned = mine.reduce((s, i) => s + this.num(i.budget), 0);
+      const spent = mine.reduce((s, i) => s + this.num(i.spent), 0);
+      return { year, budget: this.num(a.budget), focus: a.focus || "", initiatives: mine.length, planned, spent,
+        over: this.num(a.budget) > 0 && planned > this.num(a.budget), left: this.num(a.budget) - planned };
+    }).sort((x, y) => String(x.year).localeCompare(String(y.year)));
+  },
+  annualGaps(kpis, year, ctx) {
+    const y = String(year || "").slice(0, 4);
+    return (kpis || []).map((k) => {
+      const raw = k.annual && k.annual[y] !== undefined ? k.annual[y] : "";
+      if (raw === "" || raw === null) return null;
+      const target = this.num(raw), cur = this.kpiValue(k, ctx);
+      const down = k.direction === "down";
+      const gap = cur.value === null ? null : (down ? cur.value - target : target - cur.value);
+      return { kpi: k, year: y, target, current: cur.value, gap, met: gap === null ? null : gap <= 0 };
+    }).filter(Boolean);
   },
 
   budget(initiatives) {
@@ -76,10 +140,11 @@ const STRATX = {
     return p < 0 ? 0 : p > 100 ? 100 : p;
   },
 
-  review(objectives, kpis, initiatives, start, end, today) {
+  review(objectives, kpis, initiatives, start, end, today, values) {
     const tp = this.timeProgress(start, end, today);
+    const val = (k) => (values && values[k.id] !== undefined ? values[k.id] : undefined);
     const counts = { achieved: 0, ontrack: 0, behind: 0, notstarted: 0, onway: 0, nodata: 0 };
-    (kpis || []).forEach((k) => { counts[this.kpiStatus(k, tp)]++; });
+    (kpis || []).forEach((k) => { counts[this.kpiStatus(k, tp, val(k))]++; });
     const budget = this.budget(initiatives);
     const findings = [];
     if (counts.behind) findings.push({ code: "behind", value: counts.behind });
@@ -155,8 +220,34 @@ const ST_T = {
   f_orphan: ["مبادرات مش مربوطة بهدف موجود.", "Initiatives are not linked to an existing objective."],
   f_noKpi: ["أهداف من غير أي مؤشر، فمفيش قياس عليها.", "Objectives have no KPI, so nothing measures them."],
   f_windowEnded: ["نافذة الخطة خلصت، فالمراجعة بقت على النتيجة النهائية.", "The plan window has ended, so the review is on the final result."],
-  ceiling: ["اللي محتاج سيرفر: تحديث المؤشرات آليًا من الأنظمة التانية، وتخطيط جماعي بأكثر من مستخدم في نفس الوقت، ودورات مراجعة مجدولة بتبعت تنبيهات لوحدها. اللي هنا حقيقي: الخطة والأهداف والمؤشرات والمبادرات، وكل حساب فوقهم على الجهاز.", "Needs a server: pulling KPI values automatically from other systems, several people planning together at once, and scheduled review cycles that send their own reminders. What is real here: the plan, objectives, KPIs and initiatives, and every calculation over them on the device."],
+  ceiling: ["اللي محتاج سيرفر: سحب قيم المؤشرات من أنظمة برّه المنصة (محاسبة أو متجر أو CRM)، وتخطيط بأكثر من مستخدم في نفس الوقت، ودورات مراجعة مجدولة بتبعت تنبيهات لوحدها. اللي هنا حقيقي: الخطة والأهداف والمؤشرات اللي بتاخد قيمتها من سجلات المنصة نفسها، والخطط السنوية بميزانية لكل سنة، والمبادرات، وكل حساب فوقهم على الجهاز.", "Needs a server: pulling KPI values from systems outside the platform (accounting, a store, a CRM), several people planning at once, and scheduled review cycles that send their own reminders. What is real here: the plan, objectives and KPIs that take their value from the platform's own records, annual plans with a budget per year, and initiatives, with every calculation over them on the device."],
   needObjFirst: ["ضيف هدف الأول عشان تربط بيه المؤشر.", "Add an objective first so the KPI can be linked to it."],
+  sourceL: ["مصدر الرقم", "Value source"],
+  src_manual: ["رقم بإيدك", "Typed by hand"],
+  src_revenue: ["الإيراد المحصّل", "Collected revenue"],
+  src_invoiced: ["المفوتر", "Invoiced"],
+  src_expenses: ["المصروف", "Expenses"],
+  src_net: ["الصافي (إيراد − مصروف)", "Net (revenue − expenses)"],
+  src_receivable: ["المستحق على العملاء", "Owed by customers"],
+  src_customers: ["عدد العملاء", "Customers"],
+  src_pipeline: ["خط المبيعات المرجّح", "Weighted pipeline"],
+  src_tasks_done: ["مهام مكتملة (بتاريخ الاستحقاق)", "Tasks done (by due date)"],
+  src_stock_value: ["قيمة المخزون بالتكلفة", "Stock value at cost"],
+  liveL: ["من السجلات", "from the records"],
+  snapshotL: ["قراءة النهارده", "a reading of today"],
+  annualL: ["الخطط السنوية", "Annual plans"],
+  yearL: ["السنة", "Year"],
+  focusL: ["محور السنة", "Focus for the year"],
+  annualBudgetL: ["ميزانية السنة", "Year budget"],
+  addYearL: ["سنة جديدة", "Add a year"],
+  plannedL: ["مبادرات السنة", "Initiatives in the year"],
+  leftL: ["الباقي من الميزانية", "Left in the budget"],
+  annualTargetsL: ["مستهدفات المؤشرات بالسنة", "Annual KPI targets"],
+  noAnnual: ["مفيش خطط سنوية مسجلة. ضيف سنة بميزانية ومحور، والمبادرات اللي بتخلص في السنة دي هتتحسب عليها.", "No annual plans yet. Add a year with a budget and a focus; the initiatives that end in that year are counted against it."],
+  annualSavedL: ["الخطط السنوية اتحفظت", "Annual plans saved"],
+  targetsSavedL: ["المستهدفات السنوية اتحفظت", "Annual targets saved"],
+  f_annualBehind: ["مؤشرات السنة الحالية لسه ما وصلتش لمستهدفها السنوي.", "KPIs are still short of this year's target."],
+  f_annualOver: ["سنين ميزانيتها أقل من مبادراتها.", "Years whose initiatives cost more than the year's budget."],
   delKpi: ["اتمسح المؤشر", "KPI deleted"],
   delInit: ["اتمسحت المبادرة", "Initiative deleted"]
 };
@@ -176,6 +267,27 @@ function stBar(v, color) {
 }
 function stPlan() { return (DB.data && DB.data.stratPlan) || {}; }
 function stObjective(id) { return (DB.data.objectives || []).find((o) => o.id === id); }
+function stCtx() {
+  const p = stPlan(), d = DB.data;
+  return { invoices: d.invoices || [], expenses: d.expenses || [], leads: d.leads || [], tasks: d.tasks || [],
+    customers: d.customers || [], inventory: d.inventory || [], start: p.start || "", end: p.end || "" };
+}
+function stValues(kpis) { return STRATX.values(kpis, stCtx()); }
+function stKpiCell(k) {
+  const v = STRATX.kpiValue(k, stCtx());
+  if (v.value === null) return { text: "—", chip: v.live ? st("liveL") : "" };
+  const n = v.value;
+  const text = Math.abs(n) >= 1000 ? stNum(n, 0) : stNum(n, Math.abs(n) < 10 && n !== Math.round(n) ? 2 : 1);
+  return { text: text, chip: v.live ? (STRATX.SNAPSHOT[v.source] ? st("snapshotL") : st("liveL")) : "" };
+}
+function stYears() {
+  const p = stPlan(), out = [];
+  const s = parseInt(String(p.start || "").slice(0, 4), 10), e = parseInt(String(p.end || "").slice(0, 4), 10);
+  const nowY = new Date().getFullYear();
+  if (isFinite(s) && isFinite(e) && e >= s) { for (let y = s; y <= Math.min(e, s + 6); y++) out.push(String(y)); }
+  if (!out.length) { out.push(String(nowY), String(nowY + 1), String(nowY + 2)); }
+  return out;
+}
 
 if (typeof SCHEMAS !== "undefined" && !SCHEMAS.objectives) {
   SCHEMAS.objectives = { coll: "objectives", prefix: "obj", titleKey: "st.newObj", fields: [
@@ -189,7 +301,8 @@ if (typeof SCHEMAS !== "undefined" && !SCHEMAS.objectives) {
     { k: "objectiveId", labelAr: "الهدف", label: "Objective", type: "selectDynamic", source: "objectives" },
     { k: "baseline", labelAr: "الأساس", label: "Baseline", type: "number" },
     { k: "target", labelAr: "المستهدف", label: "Target", type: "number" },
-    { k: "current", labelAr: "الرقم الحالي", label: "Current value", type: "number" },
+    { k: "source", labelAr: "مصدر الرقم الحالي", label: "Current value source", type: "select", opts: ["manual", "revenue", "invoiced", "expenses", "net", "receivable", "customers", "pipeline", "tasks_done", "stock_value"], optPrefix: "st.src_" },
+    { k: "current", labelAr: "الرقم الحالي (لو المصدر بإيدك)", label: "Current value (when typed)", type: "number" },
     { k: "unit", labelAr: "الوحدة", label: "Unit", type: "text" },
     { k: "direction", labelAr: "الاتجاه", label: "Direction", type: "select", opts: ["up", "down"], optPrefix: "st." },
     { k: "weight", labelAr: "وزن المؤشر", label: "KPI weight", type: "number" }
@@ -218,15 +331,17 @@ function stPlanCard() {
     '<div style="align-self:flex-end"><button class="btn btn-primary btn-sm" data-act="st-save">' + esc(st("saveL")) + "</button></div></div></section>";
 }
 
-function stKpisTable(objId, kpis, tp) {
+function stKpisTable(objId, kpis, tp, values) {
   const mine = kpis.filter((k) => k.objectiveId === objId);
   if (!mine.length) return '<div class="small muted" style="margin-top:6px">' + esc(st("noKpi")) + "</div>";
   return '<div class="table-wrap" style="margin-top:8px"><table class="tbl"><thead><tr><th>' + esc(st("kpiL")) + "</th><th>" + esc(st("baselineL")) +
     '</th><th style="text-align:end">' + esc(st("currentL")) + '</th><th style="text-align:end">' + esc(st("targetL")) + '</th><th style="text-align:end">' + esc(st("progressL")) +
     '</th><th style="text-align:end">' + esc(st("statusL")) + "</th><th></th></tr></thead><tbody>" + mine.map((k) => {
-      const s = STRATX.kpiStatus(k, tp), pr = STRATX.kpiProgress(k);
+      const cur = (values || {})[k.id];
+      const s = STRATX.kpiStatus(k, tp, cur), pr = STRATX.kpiProgress(k, cur), cell = stKpiCell(k);
       return "<tr><td>" + esc(k.name || "") + (k.unit ? ' <span class="muted small">(' + esc(k.unit) + ")</span>" : "") + "</td>" +
-        '<td style="text-align:end">' + esc(stNum(STRATX.num(k.baseline), 0)) + '</td><td style="text-align:end">' + esc(k.current === "" || k.current == null ? "—" : stNum(STRATX.num(k.current), 1)) + "</td>" +
+        '<td style="text-align:end">' + esc(stNum(STRATX.num(k.baseline), 0)) + '</td><td style="text-align:end">' + esc(cell.text) +
+        (cell.chip ? ' <span class="chip small">' + esc(cell.chip) + "</span>" : "") + "</td>" +
         '<td style="text-align:end">' + esc(stNum(STRATX.num(k.target), 0)) + '</td>' +
         '<td style="text-align:end;width:120px"><span class="small">' + esc(stPct(pr)) + "</span>" + stBar(pr, stStatusColor(s)) + "</td>" +
         '<td style="text-align:end;color:' + stStatusColor(s) + '">' + esc(st("st_" + s)) + "</td>" +
@@ -234,13 +349,61 @@ function stKpisTable(objId, kpis, tp) {
     }).join("") + "</tbody></table></div>";
 }
 
+
+function stInp(id, val, label, type, w) {
+  return '<input class="input" id="' + id + '" type="' + (type || "text") + '" style="max-width:' + (w || 120) + 'px" value="' +
+    esc(val == null ? "" : val) + '" aria-label="' + esc(label) + '">';
+}
+function stAnnualCard() {
+  const p = stPlan(), raw = p.annuals || [];
+  const rows = STRATX.annualRows(raw, DB.data.initiatives || []);
+  const head = '<section class="card" style="padding:14px;margin-top:14px"><div class="row-between" style="gap:10px;align-items:center;flex-wrap:wrap"><b style="font-size:13px">' +
+    esc(st("annualL")) + '</b><button class="btn btn-ghost btn-sm" data-act="st-ann-add">' + icon("plus", 14) + esc(st("addYearL")) + "</button></div>";
+  if (!raw.length) return head + '<div class="small muted" style="margin-top:8px">' + esc(st("noAnnual")) + "</div></section>";
+  const body = raw.map((a, i) => {
+    const c = rows.find((r) => r.year === String(a.year || "").slice(0, 4)) || { initiatives: 0, planned: 0, spent: 0, left: 0, over: false };
+    return "<tr><td>" + stInp("stYear" + i, a.year, st("yearL"), "number", 96) + "</td>" +
+      "<td>" + stInp("stBudg" + i, a.budget, st("annualBudgetL"), "number", 140) + "</td>" +
+      "<td>" + stInp("stFocus" + i, a.focus, st("focusL"), "text", 260) + "</td>" +
+      '<td style="text-align:end">' + esc(stNum(c.initiatives, 0)) + '</td><td style="text-align:end">' + esc(stNum(c.planned, 0)) + "</td>" +
+      '<td style="text-align:end">' + esc(stNum(c.spent, 0)) + '</td><td style="text-align:end' + (c.over ? ";color:var(--warn)" : "") + '">' + esc(stNum(c.left, 0)) + "</td>" +
+      '<td><button class="btn-quiet" data-act="st-ann-del" data-idx="' + i + '" title="' + esc(t("common.delete")) + '">' + icon("trash", 14) + "</button></td></tr>";
+  }).join("");
+  return head + '<div class="table-wrap" style="margin-top:10px"><table class="tbl"><thead><tr><th>' + esc(st("yearL")) + "</th><th>" + esc(st("annualBudgetL")) + "</th><th>" + esc(st("focusL")) +
+    '</th><th style="text-align:end">' + esc(st("plannedL")) + '</th><th style="text-align:end">' + esc(st("budgetL")) + '</th><th style="text-align:end">' + esc(st("spentL")) +
+    '</th><th style="text-align:end">' + esc(st("leftL")) + "</th><th></th></tr></thead><tbody>" + body + "</tbody></table></div>" +
+    '<div style="margin-top:10px"><button class="btn btn-primary btn-sm" data-act="st-ann-save">' + esc(st("saveL")) + "</button></div></section>";
+}
+
+function stAnnualTargetsCard(kpis) {
+  if (!kpis.length) return "";
+  const years = stYears();
+  const head = '<section class="card" style="padding:14px;margin-top:14px"><b style="font-size:13px">' + esc(st("annualTargetsL")) + "</b>";
+  const body = kpis.map((k) => "<tr><td>" + esc(k.name || "") + "</td>" + years.map((y) => {
+    const v = k.annual && k.annual[y] !== undefined ? k.annual[y] : "";
+    return '<td style="text-align:end">' + stInp("stAnn_" + k.id + "_" + y, v, (k.name || "") + " " + y, "number", 110) + "</td>";
+  }).join("") + "</tr>").join("");
+  return head + '<div class="table-wrap" style="margin-top:10px"><table class="tbl"><thead><tr><th>' + esc(st("kpiL")) + "</th>" +
+    years.map((y) => '<th style="text-align:end">' + esc(y) + "</th>").join("") + "</tr></thead><tbody>" + body + "</tbody></table></div>" +
+    '<div style="margin-top:10px"><button class="btn btn-primary btn-sm" data-act="st-ann-targets-save">' + esc(st("saveL")) + "</button></div></section>";
+}
+
 function viewStrategy() {
   const p = stPlan();
   const objs = DB.data.objectives || [], kpis = DB.data.kpis || [], inits = DB.data.initiatives || [];
   const today = todayISO();
+  const ctx = stCtx();
+  const vals = STRATX.values(kpis, ctx);
   const tp = STRATX.timeProgress(p.start, p.end, today);
-  const plan = STRATX.planProgress(objs, kpis);
-  const rev = STRATX.review(objs, kpis, inits, p.start, p.end, today);
+  const plan = STRATX.planProgress(objs, kpis.map((k) => Object.assign({}, k, { current: vals[k.id] === undefined ? "" : vals[k.id] })));
+  const rev = STRATX.review(objs, kpis, inits, p.start, p.end, today, vals);
+  const annuals = STRATX.annualRows((p.annuals || []), inits);
+  const thisYear = String(today).slice(0, 4);
+  const aGaps = STRATX.annualGaps(kpis, thisYear, ctx);
+  const behindY = aGaps.filter((g) => g.met === false).length;
+  if (behindY) rev.findings.push({ code: "annualBehind", value: behindY });
+  const overY = annuals.filter((a) => a.over).length;
+  if (overY) rev.findings.push({ code: "annualOver", value: overY });
 
   const head = '<div class="page-head"><div><h1>' + esc(st("title")) + '</h1><p class="sub">' + esc(st("sub")) + "</p></div>" +
     '<div class="page-actions">' +
@@ -266,11 +429,11 @@ function viewStrategy() {
       '<div class="t-actions">' + rowActions("objectives", o.id) + "</div></div>" +
       '<div class="row-between" style="margin-top:8px"><span class="small muted">' + esc(st("progressL")) + '</span><span class="small">' + esc(stPct(op.progress)) + "</span></div>" +
       stBar(op.progress, op.progress === null ? "var(--muted)" : "var(--cyan)") +
-      stKpisTable(o.id, kpis, tp) + "</section>";
+      stKpisTable(o.id, kpis, tp, vals) + "</section>";
   }).join("") + "</div>" : '<div class="note" style="margin-top:14px">' + icon("info", 15) + "<span>" + esc(objs.length ? st("noObj") : st("noPlan")) + "</span></div>";
 
   const gapRows = kpis.length ? kpis.map((k) => {
-    const g = STRATX.gap(k), s = STRATX.kpiStatus(k, tp), pr = STRATX.kpiProgress(k);
+    const g = STRATX.gap(k, vals[k.id]), s = STRATX.kpiStatus(k, tp, vals[k.id]), pr = STRATX.kpiProgress(k, vals[k.id]);
     return "<tr><td>" + esc(k.name || "") + "</td><td>" + esc((stObjective(k.objectiveId) || {}).title || "—") + "</td>" +
       '<td style="text-align:end">' + esc(stNum(g.remaining, 1)) + '</td><td style="text-align:end">' + esc(stPct(g.share)) + "</td>" +
       '<td style="text-align:end">' + esc(stPct(pr)) + '</td><td style="text-align:end;color:' + stStatusColor(s) + '">' + esc(st("st_" + s)) + "</td></tr>";
@@ -304,7 +467,7 @@ function viewStrategy() {
     "</div>" + findings + "</section>";
 
   const ceiling = '<div class="note" style="margin-top:12px">' + icon("info", 15) + "<span>" + esc(st("ceiling")) + "</span></div>";
-  return head + stPlanCard() + '<div style="margin-top:14px">' + kpisTiles + "</div>" + objCards + gapCard + initCard + reviewCard + ceiling;
+  return head + stPlanCard() + '<div style="margin-top:14px">' + kpisTiles + "</div>" + objCards + gapCard + initCard + stAnnualCard() + stAnnualTargetsCard(kpis) + reviewCard + ceiling;
 }
 
 document.addEventListener("click", function (e) {
@@ -313,7 +476,8 @@ document.addEventListener("click", function (e) {
   if (save) {
     if (!DB.allow("write")) return;
     const v = document.getElementById("stVision"), s = document.getElementById("stStart"), en = document.getElementById("stEnd");
-    DB.data.stratPlan = { vision: v ? v.value : "", start: s ? s.value : "", end: en ? en.value : "" };
+    const prev = DB.data.stratPlan || {};
+    DB.data.stratPlan = Object.assign({}, prev, { vision: v ? v.value : "", start: s ? s.value : "", end: en ? en.value : "" });
     DB.save();
     toast(st("savedL"), "ok");
     renderPage();
@@ -327,8 +491,67 @@ document.addEventListener("click", function (e) {
     return;
   }
   const idl = e.target.closest("[data-act='st-idel']");
-  if (!idl) return;
-  if (!DB.allow("delete")) return;
-  const iid = idl.dataset.id;
-  confirmDialog(t("common.confirm_delete"), t("common.confirm_delete_q"), function () { DB.remove("initiatives", iid); toast(st("delInit")); renderPage(); });
+  if (idl) {
+    if (!DB.allow("delete")) return;
+    const iid = idl.dataset.id;
+    confirmDialog(t("common.confirm_delete"), t("common.confirm_delete_q"), function () { DB.remove("initiatives", iid); toast(st("delInit")); renderPage(); });
+    return;
+  }
+  const addY = e.target.closest("[data-act='st-ann-add']");
+  if (addY) {
+    if (!DB.allow("write")) return;
+    const p = DB.data.stratPlan || {};
+    const list = (p.annuals || []).slice();
+    const years = stYears();
+    const next = years.find((y) => !list.some((a) => String(a.year) === y)) || String(new Date().getFullYear() + list.length);
+    list.push({ year: next, budget: "", focus: "" });
+    DB.data.stratPlan = Object.assign({}, p, { annuals: list });
+    DB.save();
+    renderPage();
+    return;
+  }
+  const delY = e.target.closest("[data-act='st-ann-del']");
+  if (delY) {
+    if (!DB.allow("delete")) return;
+    const p = DB.data.stratPlan || {};
+    const list = (p.annuals || []).slice();
+    list.splice(Number(delY.dataset.idx), 1);
+    DB.data.stratPlan = Object.assign({}, p, { annuals: list });
+    DB.save();
+    toast(st("annualSavedL"));
+    renderPage();
+    return;
+  }
+  const saveY = e.target.closest("[data-act='st-ann-save']");
+  if (saveY) {
+    if (!DB.allow("write")) return;
+    const p = DB.data.stratPlan || {};
+    const list = (p.annuals || []).map((a, i) => {
+      const y = document.getElementById("stYear" + i), b = document.getElementById("stBudg" + i), f = document.getElementById("stFocus" + i);
+      return { year: y ? String(y.value).slice(0, 4) : a.year, budget: b ? b.value : a.budget, focus: f ? f.value : a.focus };
+    });
+    DB.data.stratPlan = Object.assign({}, p, { annuals: list });
+    DB.save();
+    toast(st("annualSavedL"), "ok");
+    renderPage();
+    return;
+  }
+  const saveT = e.target.closest("[data-act='st-ann-targets-save']");
+  if (saveT) {
+    if (!DB.allow("write")) return;
+    const years = stYears();
+    (DB.data.kpis || []).forEach((k) => {
+      const annual = Object.assign({}, k.annual || {});
+      years.forEach((y) => {
+        const el = document.getElementById("stAnn_" + k.id + "_" + y);
+        if (!el) return;
+        if (String(el.value).trim() === "") delete annual[y]; else annual[y] = el.value;
+      });
+      k.annual = annual;
+    });
+    DB.save();
+    toast(st("targetsSavedL"), "ok");
+    renderPage();
+    return;
+  }
 });
