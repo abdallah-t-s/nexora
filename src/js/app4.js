@@ -115,7 +115,7 @@ function renderBell() {
 /* ---------------- render + wiring ---------------- */
 /* Code-split bundles: the OR screens and their maths are fetched the first time
    the OR route is opened, so the first paint never pays for them. */
-const LAZY_BUNDLES = { or: "assets/app.or.js", ledger: "assets/app.ledger.js", hr: "assets/app.hr.js", calendar: "assets/app.cal.js", automation: "assets/app.auto.js", risk: "assets/app.risk.js", intel: "assets/app.intel.js", twin: "assets/app.twin.js", continuity: "assets/app.continuity.js", bi: "assets/app.bi.js", personal: "assets/app.personal.js", ai: "assets/app.ai.js", story: "assets/app.story.js", team: "assets/app.team.js", pcal: "assets/app.pcal.js", docs: "assets/app.docs.js", companies: "assets/app.team.js", search: "assets/app.search.js", notifications: "assets/app.notifications.js", plans: "assets/app.plans.js", operations: "assets/app.operations.js", strategy: "assets/app.strategy.js", learning: "assets/app.learning.js", holding: "assets/app.holding.js", workflow: "assets/app.workflow.js", mining: "assets/app.mining.js", nlp: "assets/app.nlp.js", security: "assets/app.security.js", finance: "assets/app.finance.js", inventory: "assets/app.finance.js", events: "assets/app.events.js", collab: "assets/app.collab.js", api: "assets/app.api.js" };
+const LAZY_BUNDLES = { or: "assets/app.or.js", ledger: "assets/app.ledger.js", hr: "assets/app.hr.js", calendar: "assets/app.cal.js", automation: "assets/app.auto.js", risk: "assets/app.risk.js", intel: "assets/app.intel.js", twin: "assets/app.twin.js", continuity: "assets/app.continuity.js", bi: "assets/app.bi.js", personal: "assets/app.personal.js", ai: "assets/app.ai.js", story: "assets/app.story.js", team: "assets/app.team.js", pcal: "assets/app.pcal.js", docs: "assets/app.docs.js", companies: "assets/app.team.js", search: "assets/app.search.js", notifications: "assets/app.notifications.js", plans: "assets/app.plans.js", operations: "assets/app.operations.js", strategy: "assets/app.strategy.js", learning: "assets/app.learning.js", holding: "assets/app.holding.js", workflow: "assets/app.workflow.js", mining: "assets/app.mining.js", nlp: "assets/app.nlp.js", security: "assets/app.security.js", finance: "assets/app.finance.js", inventory: "assets/app.finance.js", events: "assets/app.events.js", collab: "assets/app.collab.js", api: "assets/app.api.js", planner: "assets/app.planner.js", contracts: "assets/app.contracts.js", quality: "assets/app.quality.js", innovation: "assets/app.innovation.js" };
 const LAZY_LOADED = {};
 function bundleReady(name) {
   if (!LAZY_BUNDLES[name] || LAZY_LOADED[name]) return true;
@@ -204,6 +204,10 @@ function renderPage(focusId) {
     nlp: () => (typeof viewNlp === "function" ? viewNlp() : ""),
     security: () => (typeof viewSecurity === "function" ? viewSecurity() : ""),
     api: () => (typeof viewApi === "function" ? viewApi() : ""),
+    planner: () => (typeof viewPlanner === "function" ? viewPlanner() : ""),
+    contracts: () => (typeof viewContracts === "function" ? viewContracts() : ""),
+    quality: () => (typeof viewQuality === "function" ? viewQuality() : ""),
+    innovation: () => (typeof viewInnovation === "function" ? viewInnovation() : ""),
     ledger: () => (typeof viewLedger === "function" ? viewLedger(r.p1) : "")
   };
   const page = document.getElementById("page");
