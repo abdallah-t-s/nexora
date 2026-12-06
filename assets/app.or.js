@@ -380,7 +380,10 @@ function viewOR(sub) {
     : tab === "queue" ? orQueueView() : tab === "knapsack" ? orKnapView() : tab === "game" ? orGameView()
     : tab === "decision" ? orDecisionView() : tab === "sim" ? orSimView() : orNetView();
   const notBuilt = '<div class="note warn" style="margin-top:18px">' + icon("alert", 16) + "<span><b>" + esc(t("or.not_built")) + ":</b> " + esc(t("or.not_built_list")) + "</span></div>";
-  return head + body + notBuilt;
+  const nlpTab = '<div class="card" style="padding:14px;margin-top:14px"><div class="row-between" style="gap:10px;flex-wrap:wrap;align-items:center"><div><b style="font-size:13px">' + esc(L("البرمجة غير الخطية", "Nonlinear programming")) +
+    '</b><div class="small muted" style="margin-top:4px">' + esc(L("سعر بيطلّع أعلى إيراد، ميزانية بعائد متناقص، وأقل مخاطرة على الأصول — بمحرك حقيقي على الجهاز.", "The best price, a budget with diminishing returns, and the least risky mix - by a real engine on the device.")) + "</div></div>" +
+    '<a class="btn btn-ghost" href="#/nlp">' + esc(L("افتح", "Open")) + "</a></div></div>";
+  return head + body + nlpTab + notBuilt;
 }
 
 function orSolve(tab) {
