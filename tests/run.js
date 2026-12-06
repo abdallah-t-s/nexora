@@ -823,6 +823,17 @@ ok("Search: suggestions are real titles, never invented ones", (function () { co
 ok("Search: suggestions need two letters", SX.suggest(sxRecs, "n", 5, { company: "co1" }).length === 0);
 ok("Search: a suggestion also answers to the record's other-language name", (function () { const rs = [{ id: "z", type: "customers", title: "شركة النيل للتقنية", tags: "Nile Tech", company_id: "co1", scope: "work" }]; const s2 = SX.suggest(rs, "nile", 5, { company: "co1" }); return s2.length === 1 && s2[0] === "شركة النيل للتقنية"; })(), JSON.stringify(SX.suggest([{ id: "z", type: "customers", title: "شركة النيل للتقنية", tags: "Nile Tech", company_id: "co1", scope: "work" }], "nile", 5, { company: "co1" })));
 
+ok("Search: contracts, suppliers and reports have their own categories", (function () { const k = SX.CATEGORIES.map(function (c) { return c.key; }); return k.indexOf("contracts") > -1 && k.indexOf("suppliers") > -1 && k.indexOf("reports") > -1 && SX.catLabel("contracts", "ar") === "العقود" && SX.catLabel("suppliers", "en") === "Suppliers" && SX.catLabel("reports", "ar") === "التقارير"; })());
+const sxNew = [
+  { id: "k1", type: "contracts", title: "عقد صيانة سنوي", sub: "شركة النيل", body: "ساري", tags: "ساري", company_id: "co1", scope: "work" },
+  { id: "k2", type: "suppliers", title: "تك لاين", sub: "مورد شبكات", body: "٣٠ يوم", tags: "مورد", company_id: "co1", scope: "work" },
+  { id: "k3", type: "reports", title: "تقرير الربع الرابع", sub: "ربع سنوي", body: "ملخص", tags: "ربع سنوي", company_id: "co1", scope: "work" }
+];
+ok("Search: an Arabic contract is found through the synonym table", (function () { const r = SX.query(sxNew, "عقود", { company: "co1" }); return r.total === 1 && r.groups[0].key === "contracts"; })(), JSON.stringify(SX.query(sxNew, "عقود", { company: "co1" }).groups));
+ok("Search: an English supplier word finds the Arabic record", (function () { const r = SX.query(sxNew, "supplier", { company: "co1" }); return r.total === 1 && r.groups[0].items[0].id === "k2"; })(), JSON.stringify(SX.query(sxNew, "supplier", { company: "co1" }).groups));
+ok("Search: a report is found and isolated by its category filter", (function () { const r = SX.query(sxNew, "تقرير", { company: "co1", type: "reports" }); return r.total === 1 && r.counts.reports === 1 && r.counts.contracts === 1; })(), JSON.stringify(SX.query(sxNew, "تقرير", { company: "co1", type: "reports" }).counts));
+ok("Search: the new record types still respect the company filter", SX.query(sxNew, "تك لاين", { company: "co2" }).total === 0);
+
 
 /* --------------------------- notifications -------------------------------- */
 const NF = require(path.join(root, "src/js/notifx.js"));
@@ -1363,5 +1374,68 @@ ok("Ops: the defect rate follows the checklist", (function () {
   return q.units === 100 && q.defects === 4 && Math.abs(q.rate - 4) < 1e-9;
 })(), JSON.stringify(OPSX.quality([{ quantity: 100, checks: [{ label: "a", ok: false, qty: 4 }] }])));
 
-console.log("\nTESTS pass=" + pass + " fail=" + fail);
-if (fail) { console.log("failed: " + failures.join(" | ")); process.exit(1); }
+/* ---------------- nonlinear programming: a model the user writes (6.4) ----- */
+const NLPX = require(path.join(root, "src/js/nlpx.js"));
+const cx = (src, x) => NLPX.compile(src).fn(x);
+ok("NLP: multiplication binds before addition", cx("2+3*x1", [4]) === 14);
+ok("NLP: a power is right associative", cx("2^3^2+x1*0", [0]) === 512);
+ok("NLP: a minus in front squares after the power", cx("-x1^2", [3]) === -9);
+ok("NLP: parentheses and functions are read", Math.abs(cx("sqrt(x1)+abs(0-2)", [9]) - 5) < 1e-12);
+ok("NLP: min and max take several arguments", cx("max(x1,x2)+min(x1,x2)", [3, 7]) === 10);
+ok("NLP: a name that is not a variable is refused, not guessed", NLPX.compile("x9+1").ok === false && /name/.test(NLPX.compile("x9+1").error));
+ok("NLP: an expression with no variable is refused", NLPX.compile("2+2").error === "novar");
+ok("NLP: junk is refused", NLPX.compile("x1+@").ok === false);
+ok("NLP: the user's own model is solved on the device", (function () {
+  const r = NLPX.solveCustom({ expr: "x1^2+x2^2-4*x1-6*x2", lo: 0, hi: 10 });
+  return r.ok && Math.abs(r.x[0] - 2) < 1e-3 && Math.abs(r.x[1] - 3) < 1e-3 && r.status === "converged";
+})(), JSON.stringify(NLPX.solveCustom({ expr: "x1^2+x2^2-4*x1-6*x2", lo: 0, hi: 10 })));
+ok("NLP: the ceiling on the sum is respected", (function () {
+  const r = NLPX.solveCustom({ expr: "-(x1+x2)", lo: 0, hi: 10, cap: 3 });
+  return r.ok && r.x[0] + r.x[1] <= 3.001;
+})(), JSON.stringify(NLPX.solveCustom({ expr: "-(x1+x2)", lo: 0, hi: 10, cap: 3 })));
+
+/* ---------------- governance: the change log (5.8) ------------------------- */
+const TMGOV = require(path.join(root, "src/js/teamx.js")).TMGOV;
+ok("Governance: the change log is summarised by what happened", (function () {
+  const sum = TMGOV.summary([{ at: "2026-12-06T01:00:00Z", coll: "tasks", act: "created" }, { at: "2026-12-06T01:01:00Z", coll: "tasks", act: "updated" }, { at: "2026-12-06T01:02:00Z", coll: "customers", act: "removed" }]);
+  return sum.total === 3 && sum.created === 1 && sum.updated === 1 && sum.removed === 1 && sum.busiest === "tasks" && sum.busiestN === 2;
+})(), JSON.stringify(TMGOV.summary([{ coll: "tasks", act: "created" }, { coll: "tasks", act: "updated" }])));
+ok("Governance: the newest events come first and are capped", (function () {
+  const log = [];
+  for (let i = 0; i < 40; i++) log.push({ at: "2026-12-06T01:00:" + String(i).padStart(2, "0") + "Z", coll: "tasks", act: "created", id: "t" + i, f: "" });
+  const rows = TMGOV.rows(log, 5);
+  return rows.length === 5 && rows[0].id === "t39" && rows[4].id === "t35";
+})());
+ok("Governance: a stored UTC time is shown on the reader's clock", (function () {
+  const iso = "2026-12-06T01:02:00Z";
+  const shown = TMGOV.when(iso);
+  const d = new Date(iso);
+  return /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(shown) && shown.indexOf(String(d.getFullYear())) === 0 && TMGOV.when("junk") === "junk";
+})());
+ok("Governance: a row keeps its time, record and changed fields", (function () {
+  const r = TMGOV.rows([{ at: "2026-12-06T01:02:03Z", coll: "invoices", act: "updated", id: "i1", f: "status,total" }], 1)[0];
+  return r.at === "2026-12-06T01:02:03Z" && r.coll === "invoices" && r.act === "updated" && r.f === "status,total";
+})());
+
+/* ---------------------------------------------------------------------------
+   The data lock (module 11) is the one async engine here: PBKDF2 and AES-GCM
+   are promises, so its tests run last and the summary waits for them.
+   --------------------------------------------------------------------------- */
+(async function () {
+  const CX = require(path.join(root, "src/js/cryptox.js"));
+  ok("Lock: the browser crypto API is there to use", CX.available() === true);
+  const box = await CX.seal("correct horse", '{"a":1}');
+  ok("Lock: sealing produces a sealed box, not plain text", CX.isSealed(box) && box.ct.indexOf('{"a":1}') === -1, JSON.stringify(box && box.ct || "").slice(0, 40));
+  ok("Lock: the right passphrase opens it back to the same text", (await CX.open("correct horse", box)) === '{"a":1}');
+  ok("Lock: the wrong passphrase returns nothing, not a wrong answer", (await CX.open("wrong horse", box)) === null);
+  const tampered = Object.assign({}, box, { ct: box.ct.slice(0, -4) + "AAAA" });
+  ok("Lock: a tampered payload is refused, not decoded into rubbish", (await CX.open("correct horse", tampered)) === null);
+  const box2 = await CX.seal("correct horse", '{"a":1}');
+  ok("Lock: the same text seals to a different ciphertext every time", box2.ct !== box.ct && box2.salt !== box.salt && box2.iv !== box.iv);
+  ok("Lock: a plain object is not mistaken for a sealed box", CX.isSealed({ a: 1 }) === false && CX.isSealed(null) === false && CX.isSealed({ v: 1, ct: "x" }) === false);
+  ok("Lock: an empty passphrase is refused before it becomes a lock", (await CX.seal("", "data")) === null && CX.checkPassphrase("").ok === false);
+  ok("Lock: a short passphrase is named as the reason, not just refused", CX.checkPassphrase("abc").reason === "short" && CX.checkPassphrase("abcdef").ok === true);
+
+  console.log("\nTESTS pass=" + pass + " fail=" + fail);
+  if (fail) { console.log("failed: " + failures.join(" | ")); process.exit(1); }
+})();
