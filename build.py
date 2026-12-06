@@ -216,8 +216,8 @@ def build_app():
     css = bundle_css(["core.css", "app.css"]) + BOOT_CSS
     # or.js holds the maths (the inventory screen computes EOQ too), so it stays in
     # the core bundle; app3.js is only the OR screens and is fetched on demand.
-    core = bundle_js(["i18n.js", "data.js", "tenancy.js", "store.js", "domain.js", "insights.js", "twin.js", "api.js",
-                      "core.js", "charts.js", "or.js", "app.js", "app2.js", "app4.js"])
+    core = bundle_js(["i18n.js", "data.js", "tenancy.js", "cryptox.js", "secx.js", "store.js", "domain.js", "insights.js", "twin.js", "api.js",
+                      "core.js", "charts.js", "or.js", "app.js", "app4.js"])
     orjs = bundle_js(["app3.js"])
     ledgerjs = bundle_js(["ledger.js", "app5.js"])
     hrjs = bundle_js(["app6.js"])
@@ -242,12 +242,17 @@ def build_app():
     minejs = bundle_js(["minex.js", "app24.js"])
     nlpjs = bundle_js(["nlpx.js", "app25.js"])
     bijs = bundle_js(["app26.js"])
-    persjs = bundle_js(["app27.js"])
-    aijs = bundle_js(["app28.js"])
+    persjs = bundle_js(["pxx.js", "app27.js"])
+    aijs = bundle_js(["aix.js", "app28.js"])
+    secjs = bundle_js(["app.security.js"])
+    apijs = bundle_js(["apix.js", "app.api.js"])
+    evtjs = bundle_js(["evtx.js", "app29.js"])
+    coljs = bundle_js(["comx.js", "app30.js"])
+    finjs = bundle_js(["app2.js"])
     _, cssh = write_asset("app.css", css)
     lazy = [("or", orjs), ("ledger", ledgerjs), ("hr", hrjs), ("cal", caljs), ("auto", autojs),
             ("risk", riskjs), ("intel", inteljs), ("twin", twinjs), ("continuity", contjs),
-            ("story", storyjs), ("team", teamjs), ("pcal", pcaljs), ("docs", docsjs), ("search", searchjs), ("notifications", notifjs), ("plans", plansjs), ("operations", opsjs), ("strategy", stratjs), ("learning", learnjs), ("holding", holdjs), ("workflow", wfjs), ("mining", minejs), ("nlp", nlpjs), ("bi", bijs), ("personal", persjs), ("ai", aijs)]
+            ("story", storyjs), ("team", teamjs), ("pcal", pcaljs), ("docs", docsjs), ("search", searchjs), ("notifications", notifjs), ("plans", plansjs), ("operations", opsjs), ("strategy", stratjs), ("learning", learnjs), ("holding", holdjs), ("workflow", wfjs), ("mining", minejs), ("nlp", nlpjs), ("bi", bijs), ("personal", persjs), ("ai", aijs), ("security", secjs), ("api", apijs), ("finance", finjs), ("events", evtjs), ("collab", coljs)]
     lazyh = {}
     for lname, ljs in lazy:
         _, lh = write_asset("app.%s.js" % lname, ljs)
