@@ -29,13 +29,13 @@ const MN_T = {
   confRateL: ["نسبة المطابقة", "Conformance"], cleanL: ["تشغيل نظيف", "Clean runs"], runsL: ["تشغيل", "Runs"],
   devL: ["انحرافات", "Deviations"], confEmpty: ["مفيش تشغيل لسير عمل لسه، فمفيش مطابقة تتحسب.", "No workflow runs yet, so no conformance to compute."],
   noRunsAtAll: ["—", "—"],
-  ceiling: ["الحد الحقيقي: ده سجل الجهاز ده بس، من اللحظة اللي اتضاف فيها السجل. سجلات الأنظمة التانية والتغذية الحية محتاجين سيرفر، والمطابقة هنا بتتقاس على سير عمل معرّف في المنصة نفسها، مش على إجراء موثّق بره.", "The real ceiling: this is this device's own log, from the moment it was added. Logs from other systems and a live feed need a server, and conformance here is measured against a workflow defined inside the platform, not against a procedure documented elsewhere."]
+  ceiling: ["الحد الحقيقي: ده سجل الجهاز ده (كل إنشاء وتعديل وحذف) زائد أي سجل بتستورده من نظام برّه بملف CSV. اللي محتاج سيرفر: تغذية حية من النظام المصدر بدل ملف، ومقارنة بأكثر من مستخدم في نفس الوقت.", "The real ceiling: this device's own log (every create, update and delete) plus any log you import from another system as a CSV. Needs a server: a live feed from the source system instead of a file, and several people reading the same analysis at once."],
 };
 function mn(k) { const v = MN_T[k]; return v ? (APP.lang === "ar" ? v[0] : v[1]) : k; }
 if (typeof I18N !== "undefined") {
   const MN_NOTE = {
-    ar: "العمليات الحقيقية محسوبة من سجل أحداث محلي بيتسجل مع كل كتابة أو تعديل على أي سجل: المسارات ونسبها وزمن الدورة وأبطأ انتقال والتكرار والسجلات الواقفة. السجل للجهاز ده بس ومن لحظة إضافته، وسجلات الأنظمة التانية والتغذية الحية ومقارنة المسار بالإجراء المعتمد آليًا محتاجين سيرفر.",
-    en: "The real processes are computed from a local event log that records every write or change to any record: paths and their shares, cycle time, the slowest transition, rework and stalled records. The log is this device's own and starts when it was added; logs from other systems, a live feed and automatic checks against an approved procedure need a server."
+    ar: "العمليات محسوبة من سجل أحداث حقيقي: كل كتابة أو تعديل على أي سجل بيتسجل، وأي سجل CSV من نظام برّه بيتحوّل أحداث في نفس السجل — المسارات ونسبها وزمن الدورة وأبطأ انتقال والتكرار والسجلات الواقفة ومطابقة سير العمل كلهم منه. التغذية الحية من النظام المصدر محتاجة سيرفر.",
+    en: "The processes are computed from a real event log: every write or change to any record is recorded, and a CSV log from another system becomes events in the same log - paths and shares, cycle time, the slowest transition, rework, stalled records and workflow conformance all come from it. A live feed from the source system needs a server."
   };
   Object.keys(MN_NOTE).forEach(function (lang) { if (I18N[lang]) I18N[lang]["note.mining"] = MN_NOTE[lang]; });
 }
@@ -55,16 +55,49 @@ function mnDur(ms) {
   if (h < 48) return mnNum(h, 1) + " " + mn("hoursL");
   return mnNum(ms / 86400000, 1) + " " + mn("daysL");
 }
+/* ---- import labels and handlers ---- */
+const MN_IMP = {
+  impL: ["استيراد سجل من نظام برّه", "Import a log from another system"],
+  impSub: ["صدّر من نظامك ملف CSV فيه رقم الحالة والنشاط والوقت (وبالاختياري المسؤول)، وارفعه هنا. الصفوف بتتحوّل أحداث حقيقية في نفس السجل، والمسارات والأوقات بتتحسب منها.", "Export a CSV from your system with the case, the activity and the time (and optionally who did it), and upload it here. The rows become real events in the same log, and the paths and times are computed from them."],
+  impRead: ["صفوف مقروءة:", "Rows read:"],
+  impSkipped: ["متخطاة:", "Skipped:"],
+  impMissing: ["مفيش عمود:", "Missing column:"],
+  impAdd: ["ضيف السجل للتحليل", "Add the log to the analysis"],
+  impNote: ["الأعمدة المطلوبة: الحالة والنشاط والوقت. أي صف مالوش وقت مقروء بيتعدّى ومتقولش عليه. السجل بيتخزن مع بياناتك وبيتشال تلقائيًا لو زاد عن 2000 حدث.", "Required columns: case, activity and time. A row with no readable time is skipped and counted. The log is stored with your data and trimmed automatically past 2,000 events."],
+  impDone: ["السجل اتضاف للتحليل", "Log added to the analysis"]
+};
+function mni(k) { const v = MN_IMP[k]; return v ? (APP.lang === "ar" ? v[0] : v[1]) : k; }
+
 function mnBar(v, color) {
   return '<span style="display:block;height:6px;border-radius:3px;background:' + (color || "var(--cyan)") + ";width:" + Math.max(2, Math.min(100, Math.round((v || 0) * 100))) + '%"></span>';
+}
+
+/* The import card: a CSV export from another system becomes events in the same
+   log, so the paths and the times are computed from it like any other record. */
+function mnImportCard() {
+  const st = UI.mnImport || null;
+  const mn = mni;
+  const preview = st ? (st.missing && st.missing.length
+    ? '<div class="note warn" style="margin-top:10px">' + icon("alert", 14) + "<span>" + esc(mn("impMissing") + " " + st.missing.join(", ")) + "</span></div>"
+    : '<div class="small" style="margin-top:10px">' + esc(mn("impRead") + " " + mnNum(st.rows.length, 0) + " · " + mn("impSkipped") + " " + mnNum(st.skipped, 0)) +
+      (st.rows.length ? '<div class="table-wrap" style="margin-top:8px"><table class="tbl"><thead><tr><th>' + esc(mn("caseL")) + "</th><th>" + esc(mn("activityL")) +
+        "</th><th>" + esc(mn("atL")) + "</th></tr></thead><tbody>" + st.rows.slice(0, 4).map((r) => "<tr><td>" + esc(r.case) + "</td><td>" + esc(r.activity) + "</td><td>" + esc(String(r.at).slice(0, 19).replace("T", " ")) + "</td></tr>").join("") +
+        "</tbody></table></div>" : "") + "</div>") : "";
+  const canAdd = !!(st && st.rows && st.rows.length && !(st.missing && st.missing.length));
+  return card(mn("impL"), mn("impSub"),
+    '<input id="mn_file" type="file" accept=".csv,.txt,text/csv,text/plain" class="input">' + '<div id="mnPreview">' + preview + "</div>" +
+    '<div style="margin-top:10px"><button class="btn btn-primary btn-sm" data-act="mn-import-add"' + (canAdd ? "" : " disabled") + ">" + esc(mn("impAdd")) + "</button></div>" +
+    '<div class="small muted" style="margin-top:8px">' + esc(mn("impNote")) + "</div>");
 }
 
 function viewMining() {
   const ev = Array.isArray(DB.data.evlog) ? DB.data.evlog : [];
   const s = MINEX.summary(ev, new Date().toISOString());
   const head = '<div class="page-head"><div><h1>' + esc(mn("title")) + '</h1><p class="sub">' + esc(mn("sub")) + "</p></div></div>";
+  const imp = mnImportCard();
 
   if (!s.events) return head + '<div class="note" style="margin-top:14px">' + icon("info", 15) + "<span>" + esc(mn("noEvents")) + "</span></div>" +
+    '<div style="margin-top:14px">' + imp + "</div>" +
     '<div class="note" style="margin-top:12px">' + icon("info", 15) + "<span>" + esc(mn("ceiling")) + "</span></div>";
 
   const tiles = '<div class="grid g3" style="gap:12px">' +
@@ -124,5 +157,29 @@ function viewMining() {
   }).join("") : '<div class="small muted">' + esc(mn("noSlow")) + "</div>";
   const opsCard = '<section class="card" style="padding:14px;margin-top:14px"><b style="font-size:13px">' + esc(mn("opsL")) + "</b>" + ops + "</section>";
 
-  return head + tiles + varCard + confCard + slowCard + sideCard + opsCard + '<div class="note" style="margin-top:12px">' + icon("info", 15) + "<span>" + esc(mn("ceiling")) + "</span></div>";
+  return head + tiles + imp + varCard + confCard + slowCard + sideCard + opsCard + '<div class="note" style="margin-top:12px">' + icon("info", 15) + "<span>" + esc(mn("ceiling")) + "</span></div>";
 }
+
+/* --------------------------- external log import --------------------------- */
+document.addEventListener("change", function (e) {
+  if (!e.target || e.target.id !== "mn_file") return;
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  trackRead(readFileText(f).then(function (txt) {
+    UI.mnImport = MINEX.parseCSV(txt);
+    renderPage();
+  }).catch(function () { UI.mnImport = { rows: [], skipped: 0, missing: ["case", "activity", "at"] }; renderPage(); }));
+});
+document.addEventListener("click", function (e) {
+  const add = e.target && e.target.closest ? e.target.closest("[data-act='mn-import-add']") : null;
+  if (!add) return;
+  if (!DB.allow("write")) return;
+  const st = UI.mnImport;
+  if (!st || !st.rows || !st.rows.length) return;
+  const ev = Array.isArray(DB.data.evlog) ? DB.data.evlog : [];
+  DB.data.evlog = ev.concat(MINEX.importEvents(st.rows)).slice(-2000);
+  DB.save();
+  UI.mnImport = null;
+  toast(mni("impDone"), "ok");
+  renderPage();
+});
