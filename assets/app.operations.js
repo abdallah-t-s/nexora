@@ -32,7 +32,13 @@ const OPSX = {
     return this.toNumber(run.minutes);
   },
   quantity(run) { return Math.max(0, this.toNumber(run && run.quantity)); },
-  defects(run) { return Math.max(0, this.toNumber(run && run.defectQty)); },
+  checksOf(run) { return run && Array.isArray(run.checks) && run.checks.length ? run.checks : null; },
+  failedChecks(run) { const c = this.checksOf(run); return c ? c.filter((x) => x && x.ok === false).length : 0; },
+  defects(run) {
+    const c = this.checksOf(run);
+    if (c) return c.reduce((a, x) => a + (x && x.ok === false ? Math.max(0, this.toNumber(x.qty)) : 0), 0);
+    return Math.max(0, this.toNumber(run && run.defectQty));
+  },
 
   usableRuns(runs) { return (runs || []).filter((r) => this.quantity(r) > 0); },
   runsFor(procedureId, runs) { return (runs || []).filter((r) => r && r.procedureId === procedureId); },
@@ -158,6 +164,7 @@ const OPS_T = {
   dateL: ["التاريخ", "Date"],
   qtyL: ["عدد الوحدات", "Units"],
   defectL: ["العيوب", "Defects"],
+  defPerStep: ["معيب في الخطوة", "Defective in step"],
   stageMinL: ["دقائق كل خطوة", "Minutes per step"],
   runOk: ["تم تسجيل التشغيل", "Run recorded"],
   runDel: ["اتمسح التشغيل", "Run deleted"],
@@ -169,7 +176,7 @@ const OPS_T = {
   stdShort: ["دقيقة معيارية", "min standard"],
   longestL: ["أطول خطوة", "Longest step"],
   areaNone: ["من غير مجال", "No area"],
-  ceiling: ["اللي محتاج سيرفر: قراءة مباشرة من الماكينات أو الحساسات، وكشف الاختناق آليًا من سجلات أنظمة تانية، وبيانات جودة من الموردين. اللي هنا حقيقي: الإجراءات، والتشغيلات، وكل حساب فوقهم على الجهاز.", "Needs a server: live machine and sensor feeds, automatic bottleneck mining from outside systems, and supplier quality data. What is real here: the procedures, the runs, and every calculation over them on the device."],
+  ceiling: ["اللي محتاج سيرفر: قراءة مباشرة من الماكينات أو الحساسات، وبيانات جودة من الموردين (محتاجة سجلات موردين). اللي هنا حقيقي: الإجراءات الموثقة، والتشغيلات، وفحص الجودة خطوة بخطوة، وكل حساب فوقهم على الجهاز.", "Needs a server: a live feed from machines or sensors, and supplier quality data (that needs supplier records). What is here is real: the documented procedures, the runs, the step-by-step quality check, and every figure computed from them on the device."],
   s_noSteps: ["الإجراء مفيهوش خطوات متسجلة.", "The procedure has no recorded steps."],
   s_untested: ["الإجراء ده متسجل من غير أي تشغيل، فمفيش قياس فعلي عليه.", "This procedure has no runs, so there is nothing measured about it yet."],
   s_noUnits: ["كل التشغيلات المسجلة من غير وحدات، فمفيش زمن للوحدة.", "Every recorded run has zero units, so there is no time per unit."],
@@ -209,14 +216,15 @@ function opsRunForm() {
   const proc = procs.find((p) => p.id === sel);
   const steps = OPSX.steps(proc);
   const perStep = steps.length ? steps.map((s, i) =>
-    '<div class="field" style="min-width:120px"><label>' + esc(s.name) + " (" + esc(ops("targetL")) + " " + esc(opsNum(s.targetMin, 0)) + ")</label>" +
-    '<input class="input" id="opsS' + i + '" type="number" step="any" min="0" value="' + esc(String(s.targetMin || 0)) + '"></div>').join("") : "";
+    '<div class="field" style="min-width:150px"><label>' + esc(s.name) + " (" + esc(ops("targetL")) + " " + esc(opsNum(s.targetMin, 0)) + ")</label>" +
+    '<div class="row" style="gap:6px"><input class="input" id="opsS' + i + '" type="number" step="any" min="0" aria-label="' + esc(s.name + " · " + ops("stageMinL")) + '" value="' + esc(String(s.targetMin || 0)) + '" title="' + esc(ops("stageMinL")) + '" style="max-width:90px">' +
+    '<input class="input" id="opsQ' + i + '" type="number" step="1" min="0" value="0" title="' + esc(ops("defPerStep")) + '" aria-label="' + esc(ops("defPerStep")) + '" style="max-width:80px"></div></div>').join("") : "";
   return '<section class="card" style="padding:14px;margin-top:14px"><b style="font-size:13px">' + esc(ops("addRun")) + "</b>" +
     '<div class="grid g2" style="gap:12px;margin-top:10px">' +
-    '<div class="field"><label>' + esc(ops("procsL")) + '</label><select class="select" id="opsProc" data-act="ops-pick">' + opsProcOptions(sel) + "</select></div>" +
-    '<div class="field"><label>' + esc(ops("dateL")) + '</label><input class="input" id="opsDate" type="date" value="' + esc(todayISO()) + '"></div>' +
-    '<div class="field"><label>' + esc(ops("qtyL")) + '</label><input class="input" id="opsQty" type="number" step="1" min="0" value="1"></div>' +
-    '<div class="field"><label>' + esc(ops("defectL")) + '</label><input class="input" id="opsDef" type="number" step="1" min="0" value="0"></div>' +
+    '<div class="field"><label>' + esc(ops("procsL")) + '</label><select class="select" id="opsProc" data-act="ops-pick" aria-label="' + esc(ops("procsL")) + '">' + opsProcOptions(sel) + "</select></div>" +
+    '<div class="field"><label>' + esc(ops("dateL")) + '</label><input class="input" id="opsDate" type="date" aria-label="' + esc(ops("dateL")) + '" value="' + esc(todayISO()) + '"></div>' +
+    '<div class="field"><label>' + esc(ops("qtyL")) + '</label><input class="input" id="opsQty" type="number" step="1" min="0" value="1" aria-label="' + esc(ops("qtyL")) + '"></div>' +
+    (steps.length ? "" : '<div class="field"><label>' + esc(ops("defectL")) + '</label><input class="input" id="opsDef" type="number" step="1" min="0" value="0" aria-label="' + esc(ops("defectL")) + '"></div>') +
     "</div>" +
     (steps.length ? '<div style="margin-top:10px"><div class="small muted" style="margin-bottom:6px">' + esc(ops("stageMinL")) + "</div>" +
       '<div class="row" style="gap:10px;flex-wrap:wrap">' + perStep + "</div></div>"
@@ -341,14 +349,20 @@ document.addEventListener("click", function (e) {
     const el = document.getElementById("opsS" + i);
     return el ? OPSX.toNumber(el.value) : s.targetMin;
   });
+  const checks = steps.map((s, i) => {
+    const el = document.getElementById("opsQ" + i);
+    const qty = el ? OPSX.toNumber(el.value) : 0;
+    return { label: s.name, ok: !(qty > 0), qty: qty };
+  });
   const rec = {
     id: uid("run"),
     procedureId: pid,
     date: (document.getElementById("opsDate") || {}).value || todayISO(),
     quantity: OPSX.toNumber((document.getElementById("opsQty") || {}).value),
-    defectQty: OPSX.toNumber((document.getElementById("opsDef") || {}).value),
+    defectQty: checks.length ? checks.reduce((a, c) => a + (c.ok ? 0 : c.qty), 0) : OPSX.toNumber((document.getElementById("opsDef") || {}).value),
     stageMin: stageMin
   };
+  if (checks.length) rec.checks = checks;
   DB.add("opsRuns", rec);
   toast(ops("runOk"), "ok");
   renderPage();
