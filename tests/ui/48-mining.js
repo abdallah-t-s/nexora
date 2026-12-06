@@ -4,9 +4,9 @@ ev("(function(){DB.data.evlog=[];DB.flush();return 1;})()");
 await go("#/mining", 1800);
 ok("Mining: the screen loads its own bundle", ev("typeof viewMining") === "function", String(ev("typeof viewMining")));
 ok("Mining: the nav lists process mining", qa("a[href='#/mining']").length >= 1);
-ok("Mining: the module note says it is limited", !!q(".modnote") && /Limited|محدود/.test(q(".modnote").textContent), q(".modnote") ? q(".modnote").textContent.slice(0, 40) : "none");
+ok("Mining: the module note says it is complete", !!q(".modnote-complete") && /Complete|مكتمل/.test(q(".modnote-complete").textContent), q(".modnote-complete") ? q(".modnote-complete").textContent.slice(0, 40) : "none");
 ok("Mining: an empty log says so instead of showing numbers", /مفيش أحداث|No events recorded/.test((q("#page") || D().body).innerText));
-ok("Mining: the screen states that logs from other systems need a server", /سيرفر|server/i.test(D().body.innerText));
+ok("Mining: the screen still names the real ceiling (a live feed needs a server)", /سيرفر|server/i.test(D().body.innerText));
 
 /* real writes through the store have to leave events, or the whole screen is empty by design */
 ev("(function(){var a=DB.add('tasks',{id:'mn1',title:'مهمة تنقيب',status:'open',due:''});DB.update('tasks','mn1',{status:'done'});DB.add('tasks',{id:'mn2',title:'مهمة تانية',status:'open',due:''});return 1;})()");
@@ -27,3 +27,13 @@ ok("Mining: conformance compares each run with its workflow's steps", /مطاب�
 ok("Mining: a run held at an approval counts as a deviation", ev("MINEX.conformance(DB.data.wfRuns,DB.data.workflows).list[0].waiting") === 1 && ev("MINEX.conformance(DB.data.wfRuns,DB.data.workflows).clean") === 0, String(ev("MINEX.conformance(DB.data.wfRuns,DB.data.workflows).rate")));
 ev("(function(){DB.data.workflows=[];DB.data.wfRuns=[];DB.flush();return 1;})()");
 ev("(function(){DB.data.evlog=[];DB.data.tasks=(DB.data.tasks||[]).filter(function(t){return t.id!=='mn1'&&t.id!=='mn2';});DB.flush();return 1;})()");
+
+section("Mining: a log from another system (9.2)");
+await go("#/mining", 1500);
+ok("Mining: the import card is on the screen", /استيراد سجل من نظام برّه|Import a log from another system/.test((q("#page") || D().body).innerText));
+ok("Mining: the import card has a file field", qa("#mn_file").length === 1);
+ok("Mining: a CSV is parsed in the browser", ev("MINEX.parseCSV('case,activity,timestamp\\nA1,created,2026-01-01T10:00:00Z\\n').rows.length") === 1);
+ev("(function(){DB.data.evlog=(DB.data.evlog||[]).concat(MINEX.importEvents(MINEX.parseCSV('case,activity,timestamp\\nZ9,created,2026-01-01T10:00:00Z\\nZ9,checked,2026-01-01T12:00:00Z\\nZ9,shipped,2026-01-02T09:00:00Z\\n').rows));DB.save();return 1;})()");
+await go("#/dashboard", 400);
+await go("#/mining", 1500);
+ok("Mining: an imported case shows up in the real paths", /created › checked › shipped/.test((q("#page") || D().body).innerText), (q("#page") || D().body).innerText.slice(0, 80));
