@@ -139,9 +139,11 @@ function saDetail(ranked) {
   const step = SAX.nextStep(l, saCtx());
   const factors = hit.factors.map(function (f) {
     const extra = f.code === "source" ? (f.rate == null ? saL("saNoRate") : f.rate + "%") : f.code === "deadline" ? (f.days == null ? "—" : (f.days < 0 ? saL("saOverdue") : f.days + " " + saL("saDays"))) : "";
-    return '<div class="row-between small" style="gap:10px;margin-top:4px"><span>' + esc(saL("saF_" + f.code)) + (extra ? ' <span class="muted">(' + esc(extra) + ")</span>" : "") + '</span><span><bdi>' + f.points + "</bdi> / " + f.max + "</span></div>";
+    return '<div class="row-between small" style="gap:10px;margin-top:4px"><span>' + esc(saL("saF_" + f.code)) + (extra ? ' <span class="muted">(' + esc(extra) + ")</span>" : "") + '</span><span dir="ltr"><bdi>' + f.points + "</bdi> / " + f.max + "</span></div>";
   }).join("");
   const d = st.draft && st.draft.id === l.id ? st.draft : SAX.offerDraft(l, { today: saToday() });
+  /* the draft names the deal in the language on screen, not always the Arabic name */
+  if (!st.draft || st.draft.id !== l.id) d.subject = saName(l);
   const body = saL("saDraftTpl", { c: d.customer, s: d.subject, v: saMoney(d.total), u: d.validUntil });
   return '<section class="card" style="margin-top:14px"><div class="card-title">' + esc(saName(l)) + '</div>' +
     '<div class="card-sub">' + esc(saL("saNext")) + ": " + esc(saL("saNs_" + step.code)) + "</div>" +
