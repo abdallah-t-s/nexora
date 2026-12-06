@@ -39,6 +39,9 @@ BUDGET = {
     "assets/app.quality.js": 10_000,
     "assets/app.innovation.js": 10_000,
     "assets/app.procurement.js": 12_000,
+    # module 6.16: the language layer, the model and the screen, in their own lazy file so
+    # the first paint never pays for them; it carries its own copy in both languages
+    "assets/app.aior.js": 10_000,
     "index.html": 45_000,
 }
 # what a phone downloads before the app is interactive
