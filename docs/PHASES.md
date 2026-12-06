@@ -20,6 +20,6 @@ What each phase shipped and how it was checked. Dates are the working day in Cai
 - `node tests/run.js` — 84/84.
 - `dist/tests.html` — 246/246.
 - `tests/landing.py` — 14/14.
-- P12: double-entry ledger as its own lazy bundle (trial balance, profit and loss, balance sheet), inventory purchase orders and receiving, dependency scheduling, and the source and tests published to the repo.
+- P13: module 6.16 (AI + operations research) as its own lazy bundle. A problem written in Arabic or English is read into stock, demand, unit cost, lead times and a deadline, the transportation model is solved by the real engine, the result is explained with the constraints that bound it and the difference from a hand-built plan, and the decision becomes a project with one task per lane. The language step is a stated grammar that refuses anything outside it rather than guessing. `node tests/run.js` 850/850, `dist/tests.html` 1053/1053, `budget.py` PASS (the new bundle 8.7 KB gzip, first load 98 KB of 100 KB).
 - P11: inventory purchasing (reorder plan, purchase orders, receiving) and the dependency schedule; source and tests published to the repo so the site can be rebuilt from `main`.
 - Landing page 83 KB raw / 26 KB gzip; first load (shell + CSS + core) 87 KB gzip; OR screens load later at 9.6 KB gzip.
