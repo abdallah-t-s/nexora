@@ -149,7 +149,21 @@ const PLX = (function () {
     });
   }
 
-  return { DAY: DAY, DEFAULT_CAP: DEFAULT_CAP, DEFAULT_DAYS: DEFAULT_DAYS, milestoneWeights: milestoneWeights, goalProgress: goalProgress, score: score, rank: rank, week: week, atRisk: atRisk };
+  /* An owner is stored as whatever the task carries: a handle, an email or a
+     member id. Show the person's name when the member list knows them, and the
+     stored value when it does not, rather than printing a raw handle. */
+  function ownerName(o, members) {
+    const k = String(o === undefined || o === null ? "" : o).trim();
+    if (!k) return "";
+    const list = Array.isArray(members) ? members : [];
+    const low = k.toLowerCase();
+    const m = list.filter(function (x) {
+      return x && (String(x.email || "").toLowerCase() === low || String(x.id || "") === k || String(x.name || "") === k);
+    })[0];
+    return (m && m.name) ? String(m.name) : k;
+  }
+
+  return { DAY: DAY, DEFAULT_CAP: DEFAULT_CAP, ownerName: ownerName, DEFAULT_DAYS: DEFAULT_DAYS, milestoneWeights: milestoneWeights, goalProgress: goalProgress, score: score, rank: rank, week: week, atRisk: atRisk };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = PLX;
