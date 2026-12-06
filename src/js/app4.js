@@ -15,177 +15,6 @@ function lastDays(count) {
   return out;
 }
 
-function viewPersonal(sub) {
-  const P = DB.personal;
-  const tab = ["tasks", "goals", "habits", "finance"].indexOf(sub) > -1 ? sub : "overview";
-  const banner = '<div class="personal-banner">' + icon("shield", 18) + "<span>" + esc(t("per.isolation")) + "</span></div>";
-  const head = '<div class="page-head"><div><h1>' + esc(t("per.title")) + '</h1><p class="sub">' + esc(t("per.sub")) + "</p></div>" +
-    '<div class="page-actions"><button class="btn btn-primary" data-act="new" data-schema="ptasks">' + icon("plus", 15) + esc(t("per.new_task")) + "</button></div></div>";
-  const tabs = '<div class="tabs" style="margin-bottom:18px">' +
-    [["overview", "per.tab.overview"], ["tasks", "per.tab.tasks"], ["goals", "per.tab.goals"], ["habits", "per.tab.habits"], ["finance", "per.tab.finance"]].map((x) =>
-      '<a class="tab' + (tab === x[0] ? " is-active" : "") + '" href="#/personal/' + x[0] + '">' + esc(t(x[1])) + "</a>").join("") + "</div>";
-
-  const today = todayISO();
-  const monthKeyNow = today.slice(0, 7);
-  const spend = P.expenses.filter((e) => (e.date || "").slice(0, 7) === monthKeyNow).reduce((a, b) => a + Number(b.amount || 0), 0);
-  const budget = Number(P.settings.budget || 0);
-
-  if (tab === "overview") {
-    const todayTasks = P.tasks.filter((x) => !x.done && x.due <= today);
-    const goalsHTML = P.goals.map((g) => {
-      const pct = g.target ? Math.min(100, Math.round((Number(g.current) / Number(g.target)) * 100)) : 0;
-      return '<div style="margin-bottom:13px"><div class="row-between small" style="margin-bottom:6px"><span>' + esc(g.title) + '</span><b class="num">' + pct + "%</b></div>" +
-        progressBar(pct) + '<div class="tiny muted" style="margin-top:4px">' + fmtNum(g.current) + " / " + fmtNum(g.target) + " " + esc(g.unit || "") + "</div></div>";
-    }).join("");
-    const days = lastDays(7);
-    const habitsHTML = P.habits.map((h) => '<div class="habit-row"><div><div style="font-size:13px;font-weight:600">' + esc(pick(h, "name")) + '</div><div class="tiny muted">' + habitStreak(h) + " " + esc(t("per.streak")) + "</div></div>" +
-      '<div class="habit-days">' + days.map((d) => '<div class="habit-day' + ((h.logs || []).indexOf(d) > -1 ? " on" : "") + (d === today ? " today" : "") + '">' + d.slice(8) + "</div>").join("") + "</div></div>").join("");
-    return head + banner + tabs +
-      '<div class="kpis" style="margin-bottom:16px">' +
-        kpi(t("per.today_tasks"), String(todayTasks.length), L(P.tasks.filter((x) => !x.done).length + " مفتوحة", P.tasks.filter((x) => !x.done).length + " open")) +
-        kpi(t("per.spend_month"), fmtMoney(spend, true), budget ? L("من " + fmtMoney(budget, true), "of " + fmtMoney(budget, true)) : "") +
-        kpi(t("per.goals_progress"), P.goals.length ? Math.round(P.goals.reduce((a, g) => a + (g.target ? Math.min(100, (g.current / g.target) * 100) : 0), 0) / P.goals.length) + "%" : "—", "") +
-        kpi(t("per.habits_week"), String(P.habits.length), L("عادة متابعة", "habits tracked")) +
-      "</div>" +
-      '<div class="grid g2">' +
-        card(t("per.today_tasks"), "", todayTasks.length ? '<div class="stack" style="gap:2px">' + todayTasks.map((x) =>
-          '<div class="row-between" style="padding:10px 2px;border-bottom:1px solid var(--line)"><span class="row" style="gap:10px"><input type="checkbox" aria-label="' + esc(x.title) + '" data-act="ptoggle" data-id="' + x.id + '"><span style="font-size:13px">' + esc(x.title) + '</span></span>' +
-          '<span class="small muted nowrap">' + esc(fmtDate(x.due)) + "</span></div>").join("") + "</div>" : emptyState(t("per.done_today"), "", "checkCircle")) +
-        card(t("per.goals_progress"), "", goalsHTML || emptyState(t("per.empty"), "", "target")) +
-      "</div>" +
-      '<div style="margin-top:16px">' + card(t("per.habits_week"), "", habitsHTML || emptyState(t("per.empty"), "", "flame")) + "</div>";
-  }
-
-  if (tab === "tasks") {
-    const rows = P.tasks.slice().sort((a, b) => (a.due || "").localeCompare(b.due || ""));
-    return head + banner + tabs + '<div class="card card-tight">' + dataTable([
-      { label: "", render: (r) => '<input type="checkbox" aria-label="' + esc(r.title || r.name || "") + '" data-act="ptoggle" data-id="' + r.id + '"' + (r.done ? " checked" : "") + ">" },
-      { label: t("per.f.title"), render: (r) => '<span style="' + (r.done ? "text-decoration:line-through;color:var(--muted)" : "font-weight:600") + '">' + esc(r.title) + "</span>" },
-      { label: t("per.f.due"), render: (r) => '<span class="small' + (!r.done && r.due < today ? " trend-down" : " muted") + '">' + esc(fmtDate(r.due)) + "</span>" },
-      { label: t("common.actions"), align: "end", render: (r) => rowActions("ptasks", r.id) }
-    ], rows, { empty: t("per.empty"), icon: "check" }) + "</div>";
-  }
-
-  if (tab === "goals") {
-    const cards = P.goals.map((g) => {
-      const pct = g.target ? Math.min(100, Math.round((Number(g.current) / Number(g.target)) * 100)) : 0;
-      return '<div class="card"><div class="row-between" style="align-items:flex-start"><div><div class="card-title">' + esc(g.title) + '</div><div class="card-sub">' + esc(t("per.f.deadline")) + ": " + esc(fmtDate(g.deadline)) + "</div></div>" +
-        '<div class="row" style="gap:4px"><button class="btn-quiet" data-act="goalinc" data-id="' + g.id + '" title="+1">' + icon("plus", 15) + "</button>" +
-        '<button class="btn-quiet" data-act="edit" data-schema="pgoals" data-id="' + g.id + '" aria-label="' + esc(t("common.edit")) + '" title="' + esc(t("common.edit")) + '">' + icon("edit", 15) + "</button>" +
-        '<button class="btn-quiet" data-act="del" data-schema="pgoals" data-id="' + g.id + '" aria-label="' + esc(t("common.delete")) + '" title="' + esc(t("common.delete")) + '">' + icon("trash", 15) + "</button></div></div>" +
-        '<div class="row-between small" style="margin:14px 0 7px"><span class="muted">' + fmtNum(g.current) + " / " + fmtNum(g.target) + " " + esc(g.unit || "") + '</span><b>' + pct + "%</b></div>" + progressBar(pct) + "</div>";
-    }).join("");
-    return head + banner + tabs + '<div class="row" style="margin-bottom:14px"><button class="btn btn-primary" data-act="new" data-schema="pgoals">' + icon("plus", 15) + esc(t("per.new_goal")) + "</button></div>" +
-      (P.goals.length ? '<div class="grid g2">' + cards + "</div>" : emptyState(t("per.empty"), "", "target"));
-  }
-
-  if (tab === "habits") {
-    const days = lastDays(7);
-    const rows = P.habits.map((h) => '<div class="habit-row"><div><div style="font-size:13.5px;font-weight:600">' + esc(pick(h, "name")) + '</div>' +
-      '<div class="tiny muted">' + habitStreak(h) + " " + esc(t("per.streak")) + " · " + (h.logs || []).length + " " + esc(L("مرة", "times")) + "</div></div>" +
-      '<div class="row" style="gap:10px"><div class="habit-days">' + days.map((d) => '<button class="habit-day' + ((h.logs || []).indexOf(d) > -1 ? " on" : "") + (d === today ? " today" : "") + '" data-act="habit" data-id="' + h.id + '" data-date="' + d + '">' + d.slice(8) + "</button>").join("") + "</div>" +
-      '<button class="btn-quiet" data-act="del" data-schema="phabits" data-id="' + h.id + '" aria-label="' + esc(t("common.delete")) + '" title="' + esc(t("common.delete")) + '">' + icon("trash", 14) + "</button></div></div>").join("");
-    return head + banner + tabs + '<div class="row" style="margin-bottom:14px"><button class="btn btn-primary" data-act="new" data-schema="phabits">' + icon("plus", 15) + esc(t("per.new_habit")) + "</button></div>" +
-      (P.habits.length ? '<div class="card"><div class="habit-grid">' + rows + "</div></div>" : emptyState(t("per.empty"), "", "flame"));
-  }
-
-  const left = budget - spend;
-  const rows = P.expenses.slice().sort((a, b) => (b.date || "").localeCompare(a.date || ""));
-  return head + banner + tabs +
-    '<div class="grid g2" style="margin-bottom:16px">' +
-      card(t("per.spend_month"), "", '<div class="big-num num">' + fmtMoney(spend) + "</div>" +
-        (budget ? '<div class="row-between small" style="margin:12px 0 7px"><span class="muted">' + esc(t("per.balance")) + '</span><b style="color:' + (left >= 0 ? "#3ED9A4" : "#FF8A93") + '">' + fmtMoney(left) + "</b></div>" + progressBar(budget ? (spend / budget) * 100 : 0, spend > budget) : "")) +
-      card(t("per.budget"), "", '<div class="field"><label>' + esc(t("per.budget")) + '</label><input class="input" type="number" id="pbudget" value="' + budget + '">' +
-        '<button class="btn btn-ghost btn-sm" style="margin-top:8px" data-act="savebudget">' + esc(t("common.save")) + "</button></div>") +
-    "</div>" +
-    '<div class="row" style="margin-bottom:14px"><button class="btn btn-primary" data-act="new" data-schema="pexpenses">' + icon("plus", 15) + esc(t("per.new_expense")) + "</button></div>" +
-    '<div class="card card-tight">' + dataTable([
-      { label: t("per.f.category"), render: (r) => '<span class="cell-main">' + esc(r.category) + "</span>" },
-      { label: t("common.date"), render: (r) => '<span class="small muted">' + esc(fmtDate(r.date)) + "</span>" },
-      { label: t("common.amount"), align: "end", render: (r) => '<span class="num">' + fmtMoney(r.amount) + "</span>" },
-      { label: t("common.actions"), align: "end", render: (r) => rowActions("pexpenses", r.id) }
-    ], rows, { empty: t("per.empty"), icon: "wallet" }) + "</div>";
-}
-
-/* ---------------- not-built pages ---------------- */
-function viewNotBuilt(kind) {
-  const isAI = kind === "ai";
-  return '<div class="page-head"><div><h1>' + esc(t(isAI ? "ai.title" : "auto.title")) + '</h1><p class="sub">' + esc(t(isAI ? "ai.lead" : "auto.lead")) + "</p></div></div>" +
-    '<div class="grid g2">' +
-      card(L("ليه مش شغالة", "Why it is not running"), "", '<div class="note warn">' + icon("alert", 16) + "<span>" + esc(t(isAI ? "ai.why" : "auto.why")) + "</span></div>") +
-      card(t(isAI ? "ai.what_works" : "ai.what_works"), "", '<div class="note">' + icon("checkCircle", 16) + "<span>" + esc(t(isAI ? "ai.works_list" : "ai.works_list")) + "</span></div>" +
-        '<div style="margin-top:12px"><a class="btn btn-ghost" href="#/or">' + icon("sigma", 15) + esc(t("nav.or")) + "</a></div>") +
-    "</div>" +
-    '<div style="margin-top:16px">' + card(t(isAI ? "ai.planned" : "ai.planned"), "", '<ul class="stack" style="gap:9px">' +
-      (isAI ? t("ai.planned_list") : t("auto.why")).split(/[،,]/).filter(Boolean).map((x) => '<li class="row" style="gap:9px;align-items:flex-start;font-size:13px"><span class="muted">' + icon("chevronLeft", 14) + "</span><span>" + esc(x.trim()) + "</span></li>").join("") +
-      "</ul>") + "</div>" +
-    '<div style="margin-top:18px"><a class="btn btn-ghost" href="#/dashboard">' + esc(t("soon.back")) + "</a></div>";
-}
-
-
-/* ---------------- AI / insights (local, computed) ---------------- */
-function renderAnswer(res) {
-  if (!res) return "";
-  if (res.intent === "unknown") {
-    return '<div class="note warn">' + icon("alert", 16) + "<span>" + esc(res.title) + ". " + esc(L("جرّب سؤال زي: ", "Try a question like: ")) + AI_SUGGEST.map((x) => esc(L(x[0], x[1]))).join(" · ") + "</span></div>";
-  }
-  return '<div class="stack" style="gap:8px"><div style="font-weight:600">' + esc(res.title) + "</div>" +
-    res.rows.map((r) => '<div class="row-between small"><span class="muted">' + esc(r[0]) + '</span><b class="num">' + esc(r[1]) + "</b></div>").join("") +
-    (res.href ? '<a class="btn btn-ghost btn-sm" style="align-self:flex-start;margin-top:6px" href="' + res.href + '">' + esc(L("افتح الشاشة", "Open the screen")) + "</a>" : "") +
-    '<p class="small muted" style="margin-top:6px">' + esc(L("الإجابة محسوبة من بياناتك المحلية لحظة السؤال.", "Computed from your local data at the moment you asked.")) + "</p></div>";
-}
-const AI_SUGGEST = [["الفواتير المتأخرة", "overdue invoices"], ["أكبر العملاء", "top customers"], ["الإيرادات", "revenue"], ["توقع الشهر الجاي", "forecast next month"], ["مخزون ناقص", "low stock"]];
-function viewAI() {
-  const ins = computeInsights();
-  const sev = { high: ["b-danger", L("عاجل", "High")], med: ["b-warn", L("متوسط", "Medium")], low: ["b-cyan", L("منخفض", "Low")], info: ["b-muted", L("معلومة", "Info")] };
-  const ev = (e) => Object.keys(e).filter((k) => typeof e[k] === "number").map((k) => k + "=" + (Math.abs(e[k]) < 10 && e[k] % 1 ? e[k].toFixed(2) : Math.round(e[k]))).join(" · ");
-  return '<div class="page-head"><div><h1>' + esc(t("ai.title")) + '</h1><p class="sub">' + esc(L("تحليلات محسوبة من بياناتك: اتجاهات وشذوذ وتوقع وتصنيف مخاطر، بقوالب نصية ومن غير نموذج لغوي.", "Insights computed from your data: trends, anomalies, forecasts and risk flags, from templates and without a language model.")) + "</p></div></div>" +
-    card(L("اسأل بياناتك", "Ask your data"), L("السؤال بيتحوّل لاستعلام حقيقي على بياناتك المحلية. مش محادثة مع نموذج لغوي.", "Your question is mapped to a real query on your local data. It is not a chat with a language model."),
-      '<div class="row" style="gap:9px"><input id="aiq" class="input" style="flex:1" placeholder="' + esc(L("مثلًا: إيه الفواتير المتأخرة؟", "e.g. which invoices are overdue?")) + '" autocomplete="off">' +
-      '<button class="btn btn-primary" data-act="aiask">' + esc(L("اسأل", "Ask")) + "</button></div>" +
-      '<div class="row" style="gap:7px;flex-wrap:wrap;margin-top:10px">' + AI_SUGGEST.map((x) => '<button class="chip" data-act="aichip" data-q="' + esc(x[1]) + '">' + esc(L(x[0], x[1])) + "</button>").join("") + "</div>" +
-      '<div id="aiAnswer" style="margin-top:14px"></div>') +
-    '<div style="margin-top:16px">' + card(L("تحليلات من بياناتك", "Insights from your data"), ins.length + L(" نتيجة، مرتبة بالأهمية", " findings, ordered by severity"),
-      ins.length ? '<div class="stack" style="gap:0">' + ins.map((i) => '<a class="row" href="' + (i.href || "#/ai") + '" style="gap:11px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)">' +
-        badge(sev[i.severity][1], sev[i.severity][0]) + '<div><div style="font-size:13.5px;line-height:1.7">' + esc(L(i.ar, i.en)) + '</div><div class="small muted num" style="margin-top:3px">' + esc(ev(i.evidence)) + "</div></div></a>").join("") + "</div>"
-        : '<p class="small muted">' + esc(L("البيانات مش كافية لتحليل.", "Not enough data to analyse.")) + "</p>") + "</div>" +
-    '<div class="grid g2" style="margin-top:16px">' +
-      card(L("اللي بيحسبه فعلًا", "What it really computes"), "", '<div class="note">' + icon("checkCircle", 16) + "<span>" + esc(L("انحدار خطي للاتجاه، درجة الانحراف (z-score) للشذوذ، نسب التركّز، أعمار الفواتير، تغطية المخزون مقابل زمن التوريد، حرق الميزانية مقابل التقدم، وتوقع من محرك بحوث العمليات. كل رقم في النص طالع من حساب وبيتعرض تحته.", "Linear regression for trend, z-scores for anomalies, concentration shares, invoice aging, stock cover against lead time, budget burn against progress, and a forecast from the OR engine. Every number in a sentence comes from a calculation and is shown under it.")) + "</span></div>") +
-      card(L("اللي محتاج نموذج لغوي وسيرفر", "What needs a language model and a server"), "", '<div class="note warn">' + icon("alert", 16) + "<span>" + esc(L("محادثة حرة، كتابة ملخصات، فهم أسئلة غير محفوظة، وتحليل مستندات. ده محتاج مفتاح API وسيرفر يحميه. نقطة الربط جاهزة: API.aiChat() في api.js بترفض دلوقتي بصراحة، وتتبدّل بنداء HTTP لما السيرفر يتوفر.", "Free chat, written summaries, understanding unseen questions and document analysis. That needs an API key and a server to protect it. The seam is ready: API.aiChat() in api.js rejects honestly today and is swapped for an HTTP call once a server exists.")) + "</span></div>") +
-    "</div>";
-}
-
-
-/* ---------------- BI dashboards ---------------- */
-function viewBI() {
-  const b = biData(); const money = (v) => fmtMoney(v, true);
-  const segRows = Object.keys(b.segments).sort((x, y) => b.segments[y] - b.segments[x]).map((k) => ({ label: t("crm.seg." + k) !== "crm.seg." + k ? t("crm.seg." + k) : k, value: b.segments[k], display: money(b.segments[k]) }));
-  const catRows = Object.keys(b.expenseByCategory).sort((x, y) => b.expenseByCategory[y] - b.expenseByCategory[x]).map((k) => ({ label: EXP_CATS[k] ? L(EXP_CATS[k].ar, EXP_CATS[k].en) : k, value: b.expenseByCategory[k], display: money(b.expenseByCategory[k]) }));
-  const ageRows = b.aging.map((a, i) => ({ label: L(a.ar, a.en) + " (" + a.count + ")", value: a.amount, display: money(a.amount), color: i === 0 ? "var(--cyan)" : i < 3 ? "#F5B445" : "#F0616D" }));
-  const stageRows = b.stages.map((s) => ({ label: t("crm.stage." + s.stage) + " (" + s.count + ")", value: s.value, display: money(s.value) }));
-  const abcCount = { A: 0, B: 0, C: 0 }; b.abc.forEach((i) => abcCount[i.cls]++);
-  return '<div class="page-head"><div><h1>' + esc(L("لوحات التحليل (BI)", "BI dashboards")) + '</h1><p class="sub">' + esc(L("كل رسم محسوب من سجلاتك وقت فتح الصفحة.", "Every chart is computed from your records when the page opens.")) + "</p></div></div>" +
-    '<div class="grid g4">' +
-      kpi(L("نسبة التحصيل", "Collection rate"), Math.round(b.collectionRate * 100) + "%", L("المسدّد من إجمالي الفواتير", "paid share of all invoices")) +
-      kpi(L("أصناف A", "Class A items"), String(abcCount.A), L("80% من قيمة المخزون", "80% of stock value")) +
-      kpi(L("فرص مفتوحة", "Open leads"), String(b.stages.filter((s) => s.stage !== "won" && s.stage !== "lost").reduce((a, s) => a + s.count, 0)), "") +
-      kpi(L("متأخرات +60 يوم", "Over 60 days late"), money(b.aging[3].amount + b.aging[4].amount), "") +
-    "</div>" +
-    '<div class="grid g2" style="margin-top:16px">' +
-      card(L("الإيراد المحصّل حسب شريحة العميل", "Collected revenue by customer segment"), "", hbarList(segRows)) +
-      card(L("المصروفات حسب البند", "Expenses by category"), "", hbarList(catRows)) +
-      card(L("أعمار الفواتير غير المسدّدة", "Aging of unpaid invoices"), L("المبلغ حسب أيام التأخر", "Amount by days late"), hbarList(ageRows)) +
-      card(L("قمع المبيعات بالقيمة", "Sales funnel by value"), "", hbarList(stageRows)) +
-    "</div>" +
-    '<div style="margin-top:16px">' + card(L("تصنيف المخزون ABC", "Inventory ABC classification"), L("مرتّب بقيمة المخزون (الكمية × التكلفة)", "Ranked by stock value (quantity × cost)"),
-      dataTable([
-        { label: t("inv.f.name") !== "inv.f.name" ? t("inv.f.name") : L("الصنف", "Item"), render: (r) => esc(r.name) },
-        { label: L("القيمة", "Value"), align: "end", render: (r) => '<span class="num">' + fmtMoney(r.value) + "</span>" },
-        { label: L("التراكمي", "Cumulative"), align: "end", render: (r) => '<span class="num">' + Math.round(r.cum * 100) + "%</span>" },
-        { label: L("الفئة", "Class"), render: (r) => badge(r.cls, r.cls === "A" ? "b-violet" : r.cls === "B" ? "b-cyan" : "b-muted") }
-      ], b.abc, { empty: t("common.no_data"), icon: "box" })) + "</div>";
-}
-
 /* ---------------- settings ---------------- */
 function viewSettings() {
   const d = DB.data;
@@ -266,13 +95,13 @@ function renderBell() {
 /* ---------------- render + wiring ---------------- */
 /* Code-split bundles: the OR screens and their maths are fetched the first time
    the OR route is opened, so the first paint never pays for them. */
-const LAZY_BUNDLES = { or: "assets/app.or.js", ledger: "assets/app.ledger.js", hr: "assets/app.hr.js", calendar: "assets/app.cal.js", automation: "assets/app.auto.js", risk: "assets/app.risk.js", intel: "assets/app.intel.js", twin: "assets/app.twin.js", continuity: "assets/app.continuity.js", story: "assets/app.story.js", team: "assets/app.team.js", pcal: "assets/app.pcal.js", docs: "assets/app.docs.js", companies: "assets/app.team.js", search: "assets/app.search.js", notifications: "assets/app.notifications.js", plans: "assets/app.plans.js", operations: "assets/app.operations.js", strategy: "assets/app.strategy.js", learning: "assets/app.learning.js", holding: "assets/app.holding.js", workflow: "assets/app.workflow.js", mining: "assets/app.mining.js", nlp: "assets/app.nlp.js" };
+const LAZY_BUNDLES = { or: "assets/app.or.js", ledger: "assets/app.ledger.js", hr: "assets/app.hr.js", calendar: "assets/app.cal.js", automation: "assets/app.auto.js", risk: "assets/app.risk.js", intel: "assets/app.intel.js", twin: "assets/app.twin.js", continuity: "assets/app.continuity.js", bi: "assets/app.bi.js", personal: "assets/app.personal.js", ai: "assets/app.ai.js", story: "assets/app.story.js", team: "assets/app.team.js", pcal: "assets/app.pcal.js", docs: "assets/app.docs.js", companies: "assets/app.team.js", search: "assets/app.search.js", notifications: "assets/app.notifications.js", plans: "assets/app.plans.js", operations: "assets/app.operations.js", strategy: "assets/app.strategy.js", learning: "assets/app.learning.js", holding: "assets/app.holding.js", workflow: "assets/app.workflow.js", mining: "assets/app.mining.js", nlp: "assets/app.nlp.js" };
 const LAZY_LOADED = {};
 function bundleReady(name) {
   if (!LAZY_BUNDLES[name] || LAZY_LOADED[name]) return true;
   // one rule for every bundle: view + the capitalised bundle name, with the two that
   // were named before that rule as the exceptions
-  const fn = name === "or" ? "viewOR" : name === "story" ? "viewStoryMode" : "view" + name.charAt(0).toUpperCase() + name.slice(1);
+  const fn = name === "or" ? "viewOR" : name === "story" ? "viewStoryMode" : name === "bi" ? "viewBI" : name === "ai" ? "viewAI" : "view" + name.charAt(0).toUpperCase() + name.slice(1);
   return typeof window[fn] === "function";
 }
 function loadBundle(name, cb) {
@@ -327,8 +156,8 @@ function renderPage(focusId) {
   const views = {
     dashboard: viewDashboard, crm: () => (r.p1 === "customer" ? viewCustomer(r.p2) : viewCRM(r.p1)), projects: () => viewProjects(r.p1, r.p2),
     tasks: viewTasks, finance: () => viewFinance(r.p1), hr: () => (typeof viewHR === "function" ? viewHR(r.p1) : ""), inventory: viewInventory,
-    or: () => viewOR(r.p1), personal: () => viewPersonal(r.p1),
-    ai: viewAI, bi: viewBI, twin: () => (typeof viewTwin === "function" ? viewTwin() : ""), automation: () => (typeof viewAutomation === "function" ? viewAutomation() : ""), risk: () => (typeof viewRisk === "function" ? viewRisk() : ""), intel: () => (typeof viewIntel === "function" ? viewIntel() : ""), settings: viewSettings, calendar: () => (typeof viewCalendar === "function" ? viewCalendar() : ""), knowledge: viewKnowledge,
+    or: () => viewOR(r.p1), personal: () => (typeof viewPersonal === "function" ? viewPersonal(r.p1) : ""),
+    ai: () => (typeof viewAI === "function" ? viewAI() : ""), bi: () => (typeof viewBI === "function" ? viewBI() : ""), twin: () => (typeof viewTwin === "function" ? viewTwin() : ""), automation: () => (typeof viewAutomation === "function" ? viewAutomation() : ""), risk: () => (typeof viewRisk === "function" ? viewRisk() : ""), intel: () => (typeof viewIntel === "function" ? viewIntel() : ""), settings: viewSettings, calendar: () => (typeof viewCalendar === "function" ? viewCalendar() : ""), knowledge: viewKnowledge,
     story: () => (typeof viewStoryMode === "function" ? viewStoryMode() : ""),
     continuity: () => (typeof viewContinuity === "function" ? viewContinuity() : ""),
     team: () => (typeof viewTeam === "function" ? viewTeam() : ""),
@@ -469,7 +298,7 @@ document.addEventListener("click", (e) => {
   }
   else if (act === "aiask" || act === "aichip") {
     const inp = document.getElementById("aiq"); if (act === "aichip") inp.value = tgt.dataset.q;
-    const box = document.getElementById("aiAnswer"); if (box) box.innerHTML = renderAnswer(answerQuery(inp.value)) || '<p class="small muted">' + esc(L("اكتب سؤال.", "Type a question.")) + "</p>";
+    const box = document.getElementById("aiAnswer"); if (box) box.innerHTML = (typeof renderAnswer === "function" ? renderAnswer(answerQuery(inp.value)) : "") || '<p class="small muted">' + esc(L("اكتب سؤال.", "Type a question.")) + "</p>";
   }
   else if (act === "autotoggle") {
     const a = automationList().filter((x) => x.id === tgt.dataset.key)[0];
