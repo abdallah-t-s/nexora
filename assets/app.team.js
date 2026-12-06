@@ -57,6 +57,35 @@ function teamCounts(list) {
   return c;
 }
 
+const TMGOV = {
+  rows(log, limit) {
+    const list = Array.isArray(log) ? log : [];
+    return list.slice(-(limit || 30)).reverse().map((e) => ({
+      at: String((e && e.at) || ""), coll: String((e && e.coll) || ""),
+      act: String((e && e.act) || ""), id: String((e && e.id) || ""), f: String((e && e.f) || "")
+    }));
+  },
+  when(iso) {
+    const d = new Date(String(iso || ""));
+    if (isNaN(d.getTime())) return String(iso || "");
+    const p = (n) => String(n).padStart(2, "0");
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+  },
+  summary(log) {
+    const out = { created: 0, updated: 0, removed: 0, total: 0, colls: {}, busiest: "", busiestN: 0 };
+    (Array.isArray(log) ? log : []).forEach((e) => {
+      if (!e || !e.coll) return;
+      out.total++;
+      if (out[e.act] !== undefined) out[e.act]++;
+      out.colls[e.coll] = (out.colls[e.coll] || 0) + 1;
+    });
+    Object.keys(out.colls).forEach((k) => { if (out.colls[k] > out.busiestN) { out.busiest = k; out.busiestN = out.colls[k]; } });
+    return out;
+  }
+};
+
+if (typeof module !== "undefined" && module.exports) module.exports = { TMGOV: TMGOV };
+
 /* ---- app13.js ---- */
 function tmMembers() { DB.data.members = Array.isArray(DB.data.members) ? DB.data.members : []; return DB.data.members; }
 function tmRoleName(k) { const r = Tenancy.roles[k]; return r ? r[APP.lang] || r.en : k; }
@@ -84,8 +113,25 @@ function viewTeam() {
   const matrix = '<div class="table-wrap"><table class="tbl matrix"><thead><tr><th></th>' + TEAM_ACTIONS.map((a) => "<th>" + esc(tmActionName(a)) + "</th>").join("") + "</tr></thead><tbody>" +
     teamMatrix(Tenancy.roles).map((r) => "<tr" + (r.role === me ? ' style="font-weight:700"' : "") + "><th style=\"text-align:start\">" + esc(tmRoleName(r.role)) + "</th>" + r.cells.map((c) => '<td class="num" aria-label="' + esc(tmActionName(c.action) + ": " + (c.yes ? L("مسموح", "allowed") : L("ممنوع", "not allowed"))) + '">' + (c.yes ? "✓" : "–") + "</td>").join("") + "</tr>").join("") + "</tbody></table></div>";
   const enforced = '<p class="small"><b>' + esc(L("بيتمنع فعلاً (متجرب بتستات):", "Blocked for real (covered by tests):")) + "</b> " + esc(L("إضافة وتعديل وحذف السجلات من النماذج (عملاء، فرص، مشروعات، مهام، فواتير، مصروفات، موظفين، مخزون)، تعليم فاتورة كمدفوعة، نقل مرحلة الفرصة، تغيير حالة المهمة، إعادة ضبط البيانات، استيراد واستعادة النسخ.", "adding, editing and deleting records from forms (customers, leads, projects, tasks, invoices, expenses, employees, inventory), marking an invoice paid, moving a lead stage, changing a task status, resetting data, importing and restoring backups.")) + "</p>" +
-    '<p class="small"><b>' + esc(L("لسه مش متراجع:", "Not checked yet:")) + "</b> " + esc(L("أي شاشة تانية بتحفظ بطريقتها (الحضور والإجازات، قواعد الأتمتة، سجل المخاطر، سيناريوهات التوأم، وغيرها). اعتبرها مفتوحة. وضع القصة ليه أدوار خاصة بكل قصة. بيانات الحياة الشخصية مش جزء من صلاحيات الشركة.", "any other screen that saves in its own way (attendance and leave, automation rules, risk register, twin scenarios, and more). Treat them as open. Story Mode has its own roles per story. Personal life data is outside company roles.")) + "</p>" +
+    '<p class="small"><b>' + esc(L("وكل كتابة تانية كمان:", "Every other write too:")) + "</b> " + esc(L("أي شاشة بتحفظ بطريقتها بتتقفل عند نفس النقطة: كل كتابة بتنزل للتخزين من مكان واحد، والدور اللي مش مسموحله بترجّع آخر نسخة محفوظة. وضع القصة ليه أدوار خاصة بكل قصة. بيانات الحياة الشخصية مش جزء من صلاحيات الشركة.", "any screen that saves in its own way is stopped at the same point: every write reaches storage through one place, and a role that cannot write gets the last saved document back. Story Mode has its own roles per story. Personal life data is outside company roles.")) + "</p>" +
     '<p class="small muted">' + esc(L("ده مش أمان: مفيش تسجيل دخول، فأي حد على المتصفح ده يقدر يرجّع الدور من فوق. الأمان الحقيقي محتاج سيرفر.", "This is not security: there is no login, so anyone on this browser can switch the role back above. Real security needs a server.")) + "</p>";
+  const govLog = (DB.data && DB.data.evlog) || [];
+  const govSum = TMGOV.summary(govLog);
+  const govRows = TMGOV.rows(govLog, 30);
+  const govTable = govRows.length ? '<div class="table-wrap"><table class="tbl"><thead><tr><th>' + esc(L("الوقت", "Time")) + "</th><th>" + esc(L("السجل", "Collection")) + "</th><th>" + esc(L("العملية", "Action")) + "</th><th>" + esc(L("الحقول", "Fields")) + "</th></tr></thead><tbody>" +
+    govRows.map((r) => "<tr><td>" + esc(TMGOV.when(r.at)) + "</td><td>" + esc(r.coll) + "</td><td>" + esc(r.act) + "</td><td>" + esc(r.f || "—") + "</td></tr>").join("") + "</tbody></table></div>"
+    : '<p class="small muted">' + esc(L("مفيش تغييرات مسجلة لسه.", "No changes recorded yet.")) + "</p>";
+  const govCard = '<div style="margin-top:16px">' + card(L("الحكامة وسجل التغييرات", "Governance and the change log"),
+    L("كل كتابة على أي سجل بتتسجل بتاريخها وباللي اتغير، والسجل ده هو اللي الحكامة بتقرأه.", "Every write to any record is recorded with its time and what changed, and this log is what governance reads."),
+    '<div class="row" style="gap:22px;flex-wrap:wrap;margin-bottom:12px">' +
+      '<div><div class="small muted">' + esc(L("كل الأحداث", "All events")) + '</div><div class="num" style="font-size:18px">' + esc(String(govSum.total)) + "</div></div>" +
+      '<div><div class="small muted">' + esc(L("إنشاء", "Created")) + '</div><div class="num" style="font-size:18px">' + esc(String(govSum.created)) + "</div></div>" +
+      '<div><div class="small muted">' + esc(L("تعديل", "Updated")) + '</div><div class="num" style="font-size:18px">' + esc(String(govSum.updated)) + "</div></div>" +
+      '<div><div class="small muted">' + esc(L("حذف", "Removed")) + '</div><div class="num" style="font-size:18px">' + esc(String(govSum.removed)) + "</div></div>" +
+      '<div><div class="small muted">' + esc(L("أكتر سجل اتلمس", "Busiest collection")) + '</div><div class="small">' + esc(govSum.busiest ? govSum.busiest + " · " + govSum.busiestN : "—") + "</div></div></div>" +
+    govTable +
+    '<p class="small" style="margin-top:10px"><b>' + esc(L("سياسة المحرك المحلي:", "The local engine's policy:")) + "</b> " + esc(L("مفيش موديل بيتنادى ومفيش بيانات بتطلع من الجهاز: كل تحليل بيتحسب هنا من سجلاتك، والنسخة الاحتياطية بتنزل بإيدك.", "no model is called and no data leaves the device: every analysis is computed here from your records, and the backup only leaves when you download it.")) + "</p>" +
+    '<p class="small muted">' + esc(L("اللي مش مبني: سجل برومبتات وتدفق بيانات لموديل (محتاج موديل)، وسجل تدقيق خارجي مش ممكن التلاعب فيه، وتتبع لكل مستخدم (محتاج حسابات وسيرفر).", "Not built: a prompt and data-flow log for a model (that needs a model), a tamper-evident external audit trail, and per-user tracking (that needs accounts and a server).")) + "</p>") + "</div>";
   return '<div class="page-head"><div><h1>' + esc(L("الفريق والصلاحيات", "Team & roles")) + '</h1><p class="sub">' + esc(L("مين على الجهاز ده وإيه المسموح لكل دور.", "Who is on this device and what each role may do.")) + "</p></div></div>" +
     '<div class="grid g4">' +
       kpi(L("أعضاء نشطين", "Active members"), String(cnt.owner + cnt.admin + cnt.member + cnt.viewer), cnt.inactive ? cnt.inactive + " " + L("موقوف", "inactive") : L("كلهم نشطين", "All active")) +
@@ -96,7 +142,7 @@ function viewTeam() {
     '<div style="margin-top:16px">' + card(L("اشتغل بدور", "Act as a role"), L("معاينة محلية: الدور بيتحفظ على الجهاز ده بس، مش في النسخة الاحتياطية.", "A local preview: saved on this device only, not in the backup."), '<div class="row" style="gap:8px;flex-wrap:wrap">' + chips + "</div>") + "</div>" +
     '<div style="margin-top:16px">' + card(L("الأعضاء", "Members"), L("أسماء وأدوار بس. العضو مش بيسجّل دخول.", "Names and roles only. A member cannot sign in."), addForm + '<div class="table-wrap"><table class="tbl"><thead><tr><th>' + esc(L("الاسم", "Name")) + "</th><th>" + esc(L("الدور", "Role")) + "</th><th>" + esc(L("الحالة", "Status")) + "</th><th></th></tr></thead><tbody>" + rows + "</tbody></table></div>") + "</div>" +
     '<div style="margin-top:16px">' + card(L("الصلاحيات حسب الدور", "Permissions by role"), "", matrix) + "</div>" +
-    '<div style="margin-top:16px">' + card(L("إيه اللي بيتطبق فعلاً", "What is actually enforced"), "", enforced) + "</div>";
+    '<div style="margin-top:16px">' + card(L("إيه اللي بيتطبق فعلاً", "What is actually enforced"), "", enforced) + "</div>" + govCard;
 }
 function tmDone(r, okMsg) {
   if (r && r.ok === false) { toast(tmReason(r.reason), "err"); return false; }
