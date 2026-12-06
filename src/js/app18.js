@@ -7,6 +7,10 @@
 const PL_T = {
   title: ["الاشتراك والخطط", "Subscription & plans"],
   sub: ["الخطة بتحدد عدد الأعضاء والشركات والوحدات المتاحة. الحدود دي مفعّلة فعلاً: إضافة عضو أو شركة فوق الحد بترفض، والوحدة اللي مش في خطتك مش بتفتح.", "The plan sets how many members and companies you get and which modules are included. Those limits are enforced: adding a member or a company past the limit is refused, and a module outside your plan does not open."],
+  usageL: ["الاستهلاك الحالي", "Current usage"],
+  usedL: ["مستخدم", "used"],
+  overL: ["فوق حد الخطة", "over the plan limit"],
+  usageNote: ["الأرقام دي مقروءة من بياناتك على الجهاز دلوقتي: عدد الأعضاء، عدد الشركات، الوحدات المتاحة في خطتك، وحجم البيانات المخزنة.", "These numbers are read from your data on this device now: members, companies, the modules your plan includes, and the size of the stored data."],
   ceiling: ["الدفع والفواتير والاشتراك بفواتير شهرية محتاجين سيرفر. اللي هنا حقيقي: كتالوج الخطط، الخطة المخزنة مع بياناتك، والحدود اللي بتتنفذ على الجهاز.", "Charging, invoices and monthly billing need a server. What is real here: the plan catalogue, the plan stored with your data, and the limits enforced on the device."],
   currentL: ["خطتك الحالية", "Your current plan"],
   choose: ["اختار الخطة", "Choose this plan"],
@@ -37,6 +41,22 @@ function plModules() { return typeof NAV !== "undefined" ? NAV.reduce(function (
 
 function plRow(label, value) {
   return '<div class="row-between small" style="padding:4px 0"><span class="muted">' + esc(label) + "</span><b>" + esc(value) + "</b></div>";
+}
+
+/* The usage card: each meter is a limit the catalogue sets, filled with what the
+   device actually holds. */
+function plUsageCard(cur) {
+  const u = PLANSX.usage(cur, DB.data, plModules());
+  const rows = u.rows.map(function (r) {
+    const color = r.over ? "var(--danger)" : r.pct >= 0.9 ? "var(--warn)" : "var(--cyan)";
+    const label = r.key === "members" ? pl("membersL") : r.key === "companies" ? pl("companiesL") : r.key === "modules" ? pl("modulesL") : pl("storageL");
+    return '<div style="padding:6px 0"><div class="row-between small"><span>' + esc(label) + '</span><span>' +
+      esc(String(r.used) + " / " + String(r.limit) + (r.unit ? " " + r.unit : "")) + (r.over ? ' <b style="color:var(--danger)">' + esc(pl("overL")) + "</b>" : "") + "</span></div>" +
+      '<span style="display:block;height:6px;border-radius:3px;background:var(--line);margin-top:4px"><span style="display:block;height:6px;border-radius:3px;width:' +
+      Math.max(2, Math.round(r.pct * 100)) + "%;background:" + color + '"></span></span></div>';
+  }).join("");
+  return '<section class="card" style="padding:14px;margin-top:14px"><b style="font-size:13px">' + esc(pl("usageL")) + "</b>" + rows +
+    '<div class="small muted" style="margin-top:8px">' + esc(pl("usageNote")) + "</div></section>";
 }
 
 function viewPlans() {
@@ -82,7 +102,7 @@ function viewPlans() {
       : esc(pl("noneLocked"))) + "</div></section>";
 
   const ceiling = '<div class="note" style="margin-top:12px">' + icon("info", 15) + "<span>" + esc(pl("ceiling")) + "</span></div>";
-  return head + current + '<div class="grid g2" style="margin-top:14px;gap:12px">' + cards + "</div>" + locked + ceiling;
+  return head + current + plUsageCard(cur) + '<div class="grid g2" style="margin-top:14px;gap:12px">' + cards + "</div>" + locked + ceiling;
 }
 
 document.addEventListener("click", function (e) {
