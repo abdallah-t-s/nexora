@@ -50,6 +50,58 @@ const LEARNX = {
     return { pct: s.total ? s.done / s.total : null, done: s.done, total: s.total, hours: s.hours, doneHours: s.doneHours };
   },
 
+
+  /* ------------------------- spaced repetition ------------------------------
+     A short SM-2 over a topic: grade 0 (forgot) resets it to today, 3 (hard),
+     4 (good) and 5 (easy) move the next review out. The ease is clamped to
+     1.3..2.8 so one bad day cannot make a topic impossible to schedule. */
+  addDays(iso, days) {
+    if (!iso) return "";
+    const d = new Date(String(iso).slice(0, 10) + "T00:00:00Z");
+    if (!isFinite(d)) return "";
+    d.setUTCDate(d.getUTCDate() + (Number(days) || 0));
+    return d.toISOString().slice(0, 10);
+  },
+  review(prev, grade, today) {
+    const p = prev || {};
+    const g = Math.max(0, Math.min(5, Number(grade) || 0));
+    const base = p.ease && p.ease >= 1.3 ? Number(p.ease) : 2.5;
+    const reps = Number(p.reps) || 0, interval = Number(p.interval) || 0;
+    let ease = base + (0.1 - (5 - g) * (0.08 + (5 - g) * 0.02));
+    ease = Math.max(1.3, Math.min(2.8, ease));
+    let reps2, next;
+    if (g < 3) { reps2 = 0; next = 0; }
+    else if (reps === 0) { reps2 = 1; next = 1; }
+    else if (reps === 1) { reps2 = 2; next = 6; }
+    else { reps2 = reps + 1; next = Math.round(Math.max(1, interval) * ease); }
+    return { ease: Math.round(ease * 100) / 100, interval: next, reps: reps2, due: this.addDays(today, next), last: today, grade: g };
+  },
+  /* Every topic that carries a review state, flattened out of the plans. */
+  reviewList(plans) {
+    const out = [];
+    (plans || []).forEach((p) => {
+      (this.topics(p) || []).forEach((t, i) => {
+        if (!t || !t.review || !t.review.due) return;
+        out.push({ planId: p.id, planTitle: p.title || "", index: i, name: t.name || "", done: !!t.done, review: t.review });
+      });
+    });
+    return out;
+  },
+  reviewDue(plans, today) {
+    const day = String(today || "").slice(0, 10);
+    return this.reviewList(plans).filter((r) => r.review.due <= day && !r.done)
+      .sort((a, b) => String(a.review.due).localeCompare(String(b.review.due)));
+  },
+  reviewStats(plans, today) {
+    const list = this.reviewList(plans), day = String(today || "").slice(0, 10), week = this.addDays(day, 7);
+    return {
+      scheduled: list.length,
+      due: this.reviewDue(plans, today).length,
+      soon: list.filter((r) => !r.done && r.review.due > day && r.review.due <= week).length,
+      mastered: list.filter((r) => (Number(r.review.interval) || 0) >= 21).length
+    };
+  },
+
   daysLeft(date, today) {
     if (!date || !today) return null;
     const d = Date.parse(date), t = Date.parse(today);
