@@ -1,3 +1,11 @@
+/* The story module note travels with this bundle instead of the core dictionary. */
+if (typeof I18N !== "undefined") {
+  const STORY_NOTE = {
+    ar: "كتابة وربط ودمج وتفريع وإصدارات وصور وصوت ورسم وتصدير لقصة من مكونات، كله على جهازك. الملفات محدودة الحجم، ومفيش تسجيل صوت ولا مونتاج ولا مشاركة بين مستخدمين: ده محتاج سيرفر.",
+    en: "Write, link, merge, branch, version, draw, attach images and audio, and export a story of components, all on this device. Files are size-limited. No audio recording or editing, no sharing between users: that needs a server."
+  };
+  Object.keys(STORY_NOTE).forEach(function (lang) { if (I18N[lang]) I18N[lang]["note.story"] = STORY_NOTE[lang]; });
+}
 /* ==========================================================================
    NEXORA Story Mode screen (own bundle, assets/app.story.js). All logic is in
    storyx.js; this file draws it and wires the buttons. Stories live in
