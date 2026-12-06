@@ -34,6 +34,7 @@ const WF_T = {
   op_eq: ["يساوي", "equals"], op_neq: ["مش يساوي", "not equal"], op_gt: ["أكبر من", "greater than"], op_lt: ["أصغر من", "less than"], op_has: ["فيه قيمة", "has a value"],
   save: ["احفظ", "Save"], cancel: ["إلغاء", "Cancel"], edit: ["تعديل", "Edit"],
   runL: ["شغّل", "Run"], runsL: ["سجل التشغيل", "Run log"],
+  dateL: ["التاريخ", "Date"],
   pickRecord: ["اختار سجل", "Pick a record"],
   noDefs: ["مفيش سير عمل متعرّف لسه.", "No workflows defined yet."],
   noRuns: ["مفيش تشغيل لسه.", "No runs yet."],
@@ -48,15 +49,26 @@ const WF_T = {
   r_owner: ["المسؤول ناقص", "Owner missing"], r_text: ["النص ناقص", "Text missing"], r_field: ["اسم الحقل ناقص", "Field name missing"],
   saved: ["اتحفظ سير العمل", "Workflow saved"], ran: ["اتشغّل سير العمل", "Workflow ran"],
   dec: ["اتسجل القرار", "Decision recorded"], retried: ["اتعادت الخطوة", "Step retried"], removed: ["اتحذف", "Deleted"],
-  ceiling: ["الحد الحقيقي: التشغيل بيبدأ بإيدك من الشاشة، ومحدش بيتبلّغ بره الجهاز. التشغيل في الخلفية وبمواعيد، والموافقات بين ناس داخلين بحسابات حقيقية، والويب هوكس محتاجين سيرفر.", "The real ceiling: a run starts by hand from this screen, and nobody outside this device is notified. Background and scheduled runs, approvals between real signed-in people, and webhooks need a server."],
+  ceiling: ["الحد الحقيقي: المعاد بيتفحص لما التطبيق يفتح، فسير العمل بيتشغّل أول ما تفتح بعد معاده، ومش بيشتغل والتطبيق مقفول. الموافقة بتتقرر على الجهاز ده، ومحدش بره الجهاز بيتبلّغ. التشغيل والتطبيق مقفول، والموافقات بين ناس داخلين بحسابات حقيقية، والويب هوكس محتاجين سيرفر.", "The real ceiling: the schedule is checked when the app opens, so a workflow runs the first time the app is open after its time and never while the app is closed. An approval is decided on this device and nobody outside it is notified. Running while the app is closed, approvals between real signed-in people, and webhooks need a server."],
   emptyRun: ["مفيش تشغيل لسه", "No runs yet"],
+  schedL: ["التشغيل التلقائي", "Automatic run"],
+  schedNone: ["من غير", "Off"], schedDaily: ["كل يوم", "Every day"], schedEvery: ["كل كام يوم", "Every N days"],
+  timeL: ["الساعة", "Time"], daysL: ["كل كام يوم", "Days between"],
+  nextRun: ["الجاي", "Next"], neverL: ["مش متظبط", "Not set"],
+  approvalsL: ["الموافقات المستنية", "Approvals waiting"],
+  noApprovals: ["مفيش موافقات مستنية.", "No approvals waiting."],
+  whoL: ["مين يوافق", "Who approves"], whoAny: ["أي حد", "Anyone"],
+  runBySched: ["اتشغّل بمعاده", "Ran on its schedule"],
+  dueRan: ["اتشغّل سير عمل معاده", "A scheduled workflow ran"],
+  schedBad: ["معاد التشغيل مش مظبوط", "The schedule time is not valid"],
+  noRec: ["مفيش سجل يشغّل عليه", "No record to run on"],
   noRetryDone: ["الخطوة دي خلصت خلاص، مش بتتعاد", "That step already succeeded, it does not run twice"],
   noRetry: ["مفيش خطوة فاشلة تتعاد", "No failed step to retry"]
 };
 if (typeof I18N !== "undefined") {
   const WF_NOTE = {
-    ar: "مسار من خطوات مرتبة على سجل واحد بشرط لكل خطوة: مهمة، تعيين مسؤول، إشعار، تغيير حقل، أو موافقة بتوقف المسار. كل تشغيل متسجل خطوة بخطوة، والفاشل بيتعاد، ومهمة كل خطوة بتتضاف للسجلات الحقيقية. التشغيل في الخلفية وبمواعيد والموافقات بين ناس بحسابات حقيقية والويب هوكس محتاجين سيرفر.",
-    en: "An ordered path of steps over one record, each with its own condition: a task, an owner, a notification, a field change, or an approval that holds the path. Every run is recorded step by step, a failed step can be retried, and the tasks a step produces are added to the real records. Background and scheduled runs, approvals between real signed-in people, and webhooks need a server."
+    ar: "مسار من خطوات مرتبة على سجل واحد بشرط لكل خطوة: مهمة، تعيين مسؤول، إشعار، تغيير حقل، أو موافقة بتوقف المسار ومكتوب فيها مين يوافق. كل تشغيل متسجل خطوة بخطوة، والفاشل بيتعاد، والمهمة بتتضاف للسجلات الحقيقية باسم المسؤول اللي اتحدد. سير العمل ممكن يبقى ليه معاد (كل يوم أو كل كام يوم) وبيتفحص لما التطبيق يفتح، فبيتشغّل أول ما تفتح بعد معاده — والتشغيل والتطبيق مقفول، والموافقات بين ناس داخلين بحسابات حقيقية، والويب هوكس محتاجين سيرفر.",
+    en: "An ordered path of steps over one record, each with its own condition: a task, an owner, a notification, a field change, or an approval that holds the path and names who decides it. Every run is recorded step by step, a failed step can be retried, and a task is added to the real records with the owner the run set. A workflow can carry a schedule (every day, or every N days), checked when the app opens, so it runs the first time the app is open after its time - running while the app is closed, approvals between real signed-in people, and webhooks need a server."
   };
   Object.keys(WF_NOTE).forEach(function (lang) { if (I18N[lang]) I18N[lang]["note.workflow"] = WF_NOTE[lang]; });
 }
@@ -70,10 +82,14 @@ function wfRuns() { if (!Array.isArray(DB.data.wfRuns)) DB.data.wfRuns = []; ret
    task list once, and the step is marked applied so a second run cannot double them. */
 function wfApply(run) {
   const made = [];
+  let owner = "";
   (run.steps || []).forEach((s) => {
-    if (s.status !== "done" || s.applied || !s.out) return;
+    if (s.status !== "done" || !s.out) return;
+    /* an owner set earlier in the run is the owner the task is handed to */
+    if (s.out.owner) owner = s.out.owner;
+    if (s.applied) return;
     if (s.out.coll === "tasks" && s.out.title) {
-      DB.add("tasks", { title: s.out.title, status: "open", due: "", note: wf("title") + " · " + (run.name || "") });
+      DB.add("tasks", { title: s.out.title, status: "open", due: "", owner: owner, note: wf("title") + " · " + (run.name || "") });
       made.push(s.out.title);
     }
     s.applied = true;
@@ -98,6 +114,7 @@ function wfBuilder() {
   const fields = [];
   if (kind === "task") fields.push('<input class="input" id="wfTitle" aria-label="' + wfEsc(wf("stepTitle")) + '" placeholder="' + wfEsc(wf("stepTitle")) + '">');
   if (kind === "assign") fields.push('<input class="input" id="wfOwner" aria-label="' + wfEsc(wf("ownerL")) + '" placeholder="' + wfEsc(wf("ownerL")) + '">');
+  if (kind === "approval") fields.push('<input class="input" id="wfWho" aria-label="' + wfEsc(wf("whoL")) + '" placeholder="' + wfEsc(wf("whoL")) + '" style="max-width:150px">');
   if (kind === "notify" || kind === "approval") fields.push('<input class="input" id="wfText" aria-label="' + wfEsc(wf("textL")) + '" placeholder="' + wfEsc(wf("textL")) + '">');
   if (kind === "field") fields.push('<input class="input" id="wfField" aria-label="' + wfEsc(wf("fieldNameL")) + '" placeholder="' + wfEsc(wf("fieldNameL")) + '"><input class="input" id="wfValue" aria-label="' + wfEsc(wf("valueL")) + '" placeholder="' + wfEsc(wf("valueL")) + '">');
   const cond = '<input class="input" id="wfCondField" aria-label="' + wfEsc(wf("condL")) + '" placeholder="' + wfEsc(wf("condL")) + '" style="max-width:170px">' +
@@ -107,6 +124,10 @@ function wfBuilder() {
     '<label class="small">' + wfEsc(wf("nameL")) + '<input class="input" id="wfName" value="' + wfEsc(d.name || "") + '"></label>' +
     '<label class="small">' + wfEsc(wf("targetL")) + '<select class="input" id="wfTarget">' + WFX.TARGETS.map((t2) => '<option value="' + t2 + '"' + (d.target === t2 ? " selected" : "") + ">" + wfEsc(t2) + "</option>").join("") + "</select></label>" +
     '<label class="small">' + wfEsc(wf("onErrorL")) + '<select class="input" id="wfOnError"><option value="stop"' + (d.onError !== "continue" ? " selected" : "") + ">" + wfEsc(wf("stopL")) + '</option><option value="continue"' + (d.onError === "continue" ? " selected" : "") + ">" + wfEsc(wf("contL")) + "</option></select></label></div>" +
+    '<div class="row" style="gap:10px;flex-wrap:wrap;align-items:end;margin-top:10px">' +
+    '<label class="small">' + wfEsc(wf("schedL")) + '<select class="input" id="wfSched" style="max-width:150px">' + WFX.SCHED_KINDS.map((k) => '<option value="' + k + '"' + ((d.sched && d.sched.kind === k) || (!d.sched && k === "none") ? " selected" : "") + ">" + wfEsc(wf(k === "none" ? "schedNone" : k === "daily" ? "schedDaily" : "schedEvery")) + "</option>").join("") + "</select></label>" +
+    '<label class="small">' + wfEsc(wf("timeL")) + '<input class="input" id="wfSchedTime" type="time" value="' + wfEsc((d.sched && d.sched.time) || "09:00") + '" style="max-width:120px"></label>' +
+    '<label class="small">' + wfEsc(wf("daysL")) + '<input class="input" id="wfSchedDays" type="number" min="1" max="365" value="' + wfEsc(String((d.sched && d.sched.days) || 2)) + '" style="max-width:90px"></label></div>' +
     '<div style="margin-top:12px"><b style="font-size:13px">' + wfEsc(wf("stepsL")) + "</b>" +
     ((d.steps || []).length ? (d.steps || []).map((s, i) => '<div class="row-between"><div style="flex:1">' + wfStepRow(s, i) + '</div><button class="btn-quiet" data-act="wf-rm-step" data-i="' + i + '" aria-label="' + wfEsc(wf("delL")) + '">' + icon("trash", 14) + "</button></div>").join("") : '<div class="small muted">' + wfEsc(wf("noSteps")) + "</div>") +
     "</div>" +
@@ -120,7 +141,8 @@ function wfDefCard(d) {
   const opts = (DB.data[d.target] || []).slice(0, 200);
   const last = wfRuns().filter((r) => r.defId === d.id).slice(-1)[0];
   return '<section class="card" style="padding:14px"><div class="row-between" style="gap:8px;align-items:flex-start"><div>' +
-    '<div class="card-title">' + wfEsc(d.name) + '</div><div class="card-sub">' + wfEsc(d.target) + " · " + (d.steps || []).length + " " + wfEsc(wf("stepsL")) + (last ? " · " + wfChip(last.status) : "") + "</div></div>" +
+    '<div class="card-title">' + wfEsc(d.name) + '</div><div class="card-sub">' + wfEsc(d.target) + " · " + (d.steps || []).length + " " + wfEsc(wf("stepsL")) + (last ? " · " + wfChip(last.status) : "") +
+    (d.sched && d.sched.kind !== "none" ? " · " + wfEsc(wf(d.sched.kind === "daily" ? "schedDaily" : "schedEvery")) + " " + wfEsc(d.sched.time) + (d.sched.kind === "every" ? " (" + wfEsc(String(d.sched.days)) + ")" : "") + " · " + wfEsc(wf("nextRun")) + " " + wfEsc(WFX.schedNext(d.sched, new Date()) || wf("neverL")) : "") + "</div></div>" +
     '<div class="t-actions"><button class="btn-quiet" data-act="wf-edit" data-id="' + wfEsc(d.id) + '" aria-label="' + wfEsc(wf("edit")) + '">' + icon("edit", 14) + "</button>" +
     '<button class="btn-quiet" data-act="wf-del" data-id="' + wfEsc(d.id) + '" aria-label="' + wfEsc(wf("delL")) + '">' + icon("trash", 14) + "</button></div></div>" +
     ((d.steps || []).length ? (d.steps || []).map((s, i) => wfStepRow(s, i)).join("") : '<div class="small muted">' + wfEsc(wf("noSteps")) + "</div>") +
@@ -134,25 +156,56 @@ function wfRunRow(r) {
   const chips = (r.steps || []).map((s) => wfChip(s.status)).join(" ");
   const waiting = (r.steps || []).map((s, i) => ({ s: s, i: i })).filter((x) => x.s.status === "waiting")[0];
   const failed = (r.steps || []).map((s, i) => ({ s: s, i: i })).filter((x) => x.s.status === "failed")[0];
-  return "<tr><td>" + wfEsc(r.name || (def ? def.name : "")) + "</td><td>" + wfEsc(r.recordLabel || r.recordId) + "</td><td>" + wfEsc(r.started) +
+  const who = waiting && waiting.s.who ? ' <span class="small muted">' + wfEsc(waiting.s.who) + "</span>" : "";
+  return "<tr><td>" + wfEsc(r.name || (def ? def.name : "")) + (r.trigger === "sched" ? ' <span class="badge b-muted">' + wfEsc(wf("runBySched")) + "</span>" : "") + "</td><td>" + wfEsc(r.recordLabel || r.recordId) + "</td><td>" + wfEsc(r.started) +
     "</td><td>" + wfChip(r.status) + "</td><td>" + chips + "</td><td>" +
-    (waiting ? '<button class="btn-quiet" data-act="wf-approve" data-run="' + wfEsc(r.id) + '" data-i="' + waiting.i + '" title="' + wfEsc(wf("approveL")) + '">' + icon("check", 14) + "</button>" +
+    (waiting ? who + '<button class="btn-quiet" data-act="wf-approve" data-run="' + wfEsc(r.id) + '" data-i="' + waiting.i + '" title="' + wfEsc(wf("approveL")) + '">' + icon("check", 14) + "</button>" +
       '<button class="btn-quiet" data-act="wf-reject" data-run="' + wfEsc(r.id) + '" data-i="' + waiting.i + '" title="' + wfEsc(wf("rejectL")) + '">' + icon("x", 14) + "</button>" : "") +
     (failed ? '<button class="btn-quiet" data-act="wf-retry" data-run="' + wfEsc(r.id) + '" data-i="' + failed.i + '" title="' + wfEsc(wf("retryL")) + '">' + icon("activity", 14) + "</button>" : "") + "</td></tr>";
 }
 
+/* A due schedule runs the first time the app is open at or after its time. The first
+   record of the target is the one it runs on, and the day is marked so it fires once. */
+function wfRunDue() {
+  const now = new Date();
+  const due = WFX.dueDefs(wfDefs(), now);
+  let made = 0;
+  due.forEach((d) => {
+    const rec = (DB.data[d.target] || [])[0];
+    if (!rec) return;
+    /* the day is marked before the steps run: a step writes a real record, that write
+       can redraw the screen, and a redraw must not fire the same schedule again */
+    d.sched.lastRun = WFX.dayKey(now);
+    const run = WFX.run(d, rec, todayISO());
+    run.trigger = "sched";
+    const all = wfRuns(); all.push(run); DB.data.wfRuns = all.slice(-100);
+    wfApply(run);
+    made++;
+  });
+  if (made) DB.flush();
+  return made;
+}
+
 function viewWorkflow() {
+  wfRunDue();
   const defs = wfDefs(), runs = wfRuns().slice(-40).reverse();
+  const waiting = WFX.waiting(runs);
   const head = '<div class="page-head"><div><h1>' + wfEsc(wf("title")) + '</h1><p class="sub">' + wfEsc(wf("sub")) + "</p></div>" +
     '<div class="page-actions"><button class="btn btn-primary" data-act="wf-new">' + icon("plus", 15) + wfEsc(wf("newWf")) + "</button></div></div>";
   const builder = UI.wfDraft ? wfBuilder() : "";
   const list = defs.length ? '<div class="grid g2" style="gap:12px;margin-top:14px">' + defs.map(wfDefCard).join("") + "</div>"
     : '<div class="note" style="margin-top:14px">' + icon("info", 15) + "<span>" + wfEsc(wf("noDefs")) + "</span></div>";
+  const inbox = '<section class="card" style="padding:14px;margin-top:14px"><b style="font-size:13px">' + wfEsc(wf("approvalsL")) + "</b>" +
+    (waiting.length ? '<div class="table-wrap" style="margin-top:8px"><table class="tbl"><thead><tr><th>' + wfEsc(wf("nameL")) + "</th><th>" + wfEsc(wf("pickRecord")) + "</th><th>" + wfEsc(wf("whoL")) + "</th><th>" + wfEsc(wf("dateL")) + "</th><th></th></tr></thead><tbody>" +
+      waiting.map((w) => '<tr><td>' + wfEsc(w.run.name) + "</td><td>" + wfEsc(w.run.recordLabel || w.run.recordId) + "</td><td>" + wfEsc(w.who || wf("whoAny")) + "</td><td>" + wfEsc(w.since) + "</td><td>" +
+        '<button class="btn-quiet" data-act="wf-approve" data-run="' + wfEsc(w.run.id) + '" data-i="' + w.i + '" title="' + wfEsc(wf("approveL")) + '">' + icon("check", 14) + "</button>" +
+        '<button class="btn-quiet" data-act="wf-reject" data-run="' + wfEsc(w.run.id) + '" data-i="' + w.i + '" title="' + wfEsc(wf("rejectL")) + '">' + icon("x", 14) + "</button></td></tr>").join("") +
+      "</tbody></table></div>" : '<div class="small muted" style="margin-top:6px">' + wfEsc(wf("noApprovals")) + "</div>") + "</section>";
   const runsTable = '<section class="card" style="padding:14px;margin-top:14px"><b style="font-size:13px">' + wfEsc(wf("runsL")) + "</b>" +
-    '<div class="table-wrap" style="margin-top:10px"><table class="tbl"><thead><tr><th>' + wfEsc(wf("nameL")) + "</th><th>" + wfEsc(wf("pickRecord")) + "</th><th>" + wfEsc(wf("runL")) +
+    '<div class="table-wrap" style="margin-top:10px"><table class="tbl"><thead><tr><th>' + wfEsc(wf("nameL")) + "</th><th>" + wfEsc(wf("pickRecord")) + "</th><th>" + wfEsc(wf("dateL")) +
     "</th><th>" + wfEsc(wf("st_done")) + "</th><th>" + wfEsc(wf("stepsL")) + "</th><th></th></tr></thead><tbody>" +
     (runs.length ? runs.map(wfRunRow).join("") : '<tr><td colspan="6" class="muted small">' + wfEsc(wf("noRuns")) + "</td></tr>") + "</tbody></table></div></section>";
-  return head + builder + list + runsTable + '<div class="note" style="margin-top:12px">' + icon("info", 15) + "<span>" + wfEsc(wf("ceiling")) + "</span></div>";
+  return head + builder + list + inbox + runsTable + '<div class="note" style="margin-top:12px">' + icon("info", 15) + "<span>" + wfEsc(wf("ceiling")) + "</span></div>";
 }
 
 /* ------------------------------- wiring ---------------------------------- */
@@ -165,6 +218,8 @@ function wfCapture() {
   const n = wfVal("#wfName"); if (n || wfVal("#wfName") === "") UI.wfDraft.name = n;
   const t2 = wfVal("#wfTarget"); if (t2) UI.wfDraft.target = t2;
   const oe = wfVal("#wfOnError"); if (oe) UI.wfDraft.onError = oe;
+  const sk = wfVal("#wfSched");
+  if (sk) UI.wfDraft.sched = { kind: sk, time: wfVal("#wfSchedTime") || "09:00", days: Number(wfVal("#wfSchedDays")) || 2, lastRun: (UI.wfDraft.sched && UI.wfDraft.sched.lastRun) || "" };
 }
 document.addEventListener("change", function (e) {
   if (e.target && e.target.id === "wfKind") { wfCapture(); UI.wfKind = e.target.value; renderPage(); }
@@ -174,14 +229,15 @@ document.addEventListener("click", function (e) {
   if (!el || String(el.dataset.act).indexOf("wf-") !== 0) return;
   const act = el.dataset.act;
   e.preventDefault();
-  if (act === "wf-new") { UI.wfDraft = { id: "", name: "", target: "customers", onError: "stop", steps: [] }; UI.wfKind = "task"; renderPage(); return; }
+  if (act === "wf-new") { UI.wfDraft = { id: "", name: "", target: "customers", onError: "stop", sched: { kind: "none", time: "09:00", days: 2, lastRun: "" }, steps: [] }; UI.wfKind = "task"; renderPage(); return; }
   if (act === "wf-cancel") { UI.wfDraft = null; renderPage(); return; }
   if (act === "wf-add-step") {
     wfCapture();
     const s = WFX.emptyStep(UI.wfKind || "task");
     s.title = wfVal("#wfTitle"); s.owner = wfVal("#wfOwner"); s.text = wfVal("#wfText"); s.field = wfVal("#wfField"); s.value = wfVal("#wfValue");
+    s.who = wfVal("#wfWho");
     s.cond = { field: wfVal("#wfCondField"), op: wfVal("#wfCondOp") || "eq", value: wfVal("#wfCondValue") };
-    if (!UI.wfDraft) UI.wfDraft = { id: "", name: "", target: "customers", onError: "stop", steps: [] };
+    if (!UI.wfDraft) UI.wfDraft = { id: "", name: "", target: "customers", onError: "stop", sched: { kind: "none", time: "09:00", days: 2, lastRun: "" }, steps: [] };
     UI.wfDraft.steps.push(s);
     renderPage(); return;
   }
@@ -192,13 +248,15 @@ document.addEventListener("click", function (e) {
     d.name = wfVal("#wfName"); d.target = wfVal("#wfTarget"); d.onError = wfVal("#wfOnError");
     const problems = WFX.validate(d);
     if (problems.length) { toast(wf("r_" + (problems[0].code || "kind")), "err"); return; }
-    if (d.id) { const old = wfDefs().find((x) => x.id === d.id); if (old) Object.assign(old, { name: d.name, target: d.target, onError: d.onError, steps: d.steps }); }
-    else { d.id = "wf_" + Date.now().toString(36); wfDefs().push({ id: d.id, name: d.name, target: d.target, onError: d.onError, steps: d.steps }); }
+    const sched = d.sched && d.sched.kind !== "none" ? { kind: d.sched.kind, time: d.sched.time, days: Number(d.sched.days) || 2, lastRun: d.sched.lastRun || "" } : null;
+    if (!WFX.schedOk(sched)) { toast(wf("schedBad"), "err"); return; }
+    if (d.id) { const old = wfDefs().find((x) => x.id === d.id); if (old) Object.assign(old, { name: d.name, target: d.target, onError: d.onError, steps: d.steps, sched: sched }); }
+    else { d.id = "wf_" + Date.now().toString(36); wfDefs().push({ id: d.id, name: d.name, target: d.target, onError: d.onError, steps: d.steps, sched: sched }); }
     DB.flush(); UI.wfDraft = null; toast(wf("saved"), "ok"); renderPage(); return;
   }
   if (act === "wf-edit") {
     const d = wfDefs().find((x) => x.id === el.dataset.id);
-    if (d) { UI.wfDraft = { id: d.id, name: d.name, target: d.target, onError: d.onError, steps: JSON.parse(JSON.stringify(d.steps || [])) }; UI.wfKind = "task"; }
+    if (d) { UI.wfDraft = { id: d.id, name: d.name, target: d.target, onError: d.onError, sched: d.sched ? JSON.parse(JSON.stringify(d.sched)) : { kind: "none", time: "09:00", days: 2, lastRun: "" }, steps: JSON.parse(JSON.stringify(d.steps || [])) }; UI.wfKind = "task"; }
     renderPage(); return;
   }
   if (act === "wf-del") {
