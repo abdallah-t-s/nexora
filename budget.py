@@ -13,6 +13,10 @@ BUDGET = {
     # screens load on demand. The next feature must go into a bundle, not into core.
     "assets/app.core.js": 90_000,
     "assets/app.or.js": 12_000,
+    # the digital-twin maths moved out of the core: it rides with the twin screen and
+    # the BI screen that reads it, so the first paint does not pay for either
+    "assets/app.twin.js": 12_000,
+    "assets/app.bi.js": 6_000,
     "assets/app.ledger.js": 6_000,
     "assets/app.hr.js": 6_000,
     "assets/app.cal.js": 6_000,
@@ -30,7 +34,9 @@ BUDGET = {
     # module 7.4 events and webhooks: the event log, the outbox, signing and the receiver
     # The events bundle carries the whole screen in both languages plus its own hash and
     # signature code, and it only loads when that screen opens, so it pays for itself.
-    "assets/app.events.js": 13_000,
+    # raised from 13k when the events screen gained the outside link: the whole inbound
+    # path (link building, signature check, arrival card, both languages) lives here
+    "assets/app.events.js": 16_000,
     # module 4.11 communication: channels, mentions, files, meetings
     "assets/app.collab.js": 12_000,
     "assets/app.api.js": 8_000,
