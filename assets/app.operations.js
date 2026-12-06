@@ -136,6 +136,10 @@ const OPSX = {
 if (typeof module !== "undefined" && module.exports) module.exports = OPSX;
 
 /* ---- app19.js ---- */
+if (typeof I18N !== "undefined") {
+  const NX_NOTE = { ar: "إجراءات تشغيلية بخطواتها وزمن معياري لكل خطوة، وتشغيلات مسجلة بعدد الوحدات والعيوب والدقائق الفعلية، وكل رقم محسوب من السجلين: الاختناق ونصيبه، الزمن للوحدة، نسبة العيوب، الفعلي مقابل المعياري، والساعات المستهلكة، مع اقتراحات تحسين كل واحدة معاها الرقم اللي شغّلها. قراءة مباشرة من الماكينات أو الحساسات وكشف اختناق من أنظمة خارجية وبيانات جودة من الموردين محتاجين سيرفر، والشاشة بتقول كده.", en: "Documented procedures with a standard time per step, recorded runs with units, defects and actual minutes, and every figure computed from those two records: the bottleneck and its share, time per unit, defect rate, actual against standard and hours used, with improvement suggestions that each carry the number that fired them. Live machine or sensor feeds, bottleneck mining from outside systems and supplier quality data need a server, and the screen says so." };
+  Object.keys(NX_NOTE).forEach(function (lang) { if (I18N[lang]) I18N[lang]["note.operations"] = NX_NOTE[lang]; });
+}
 const OPS_T = {
   title: ["إدارة العمليات", "Operations"],
   sub: ["سجّل إجراءاتك التشغيلية بخطواتها والزمن المعياري لكل خطوة، وبعدها سجّل كل تشغيل: عدد الوحدات والعيوب والوقت الفعلي لكل خطوة. كل رقم على الشاشة محسوب من السجلين دول.", "Document your procedures with their steps and the standard time for each one, then record every run: units, defects and the actual minutes per step. Every figure here is computed from those two records."],
