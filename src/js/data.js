@@ -206,12 +206,28 @@ function seedDB() {
     { id: id("rsk"), title: "خروج مطوّر رئيسي من الفريق", titleEn: "Loss of a senior developer", category: "people", likelihood: 2, impact: 3, cost: 50000, owner: "طارق حسين", status: "open", mitigation: "توثيق ونقل معرفة", review: shift(30) },
     { id: id("rsk"), title: "انخفاض الطلب الموسمي", titleEn: "Seasonal demand drop", category: "market", likelihood: 3, impact: 2, cost: 35000, owner: "يوسف عادل", status: "closed", mitigation: "عرض موسمي جاهز", review: shift(-5) }
   ];
+  /* three months of sustainability records, so the ESG screen has real figures
+     to compute on the sample data instead of an empty state */
+  const esgPeriods = [];
+  for (let back = 2; back >= 0; back--) {
+    const p = month(back, 1).slice(0, 7);
+    const f = 1 - back * 0.06;
+    esgPeriods.push({
+      id: id("esg"), period: p, site: "المقر الرئيسي",
+      electricityKwh: Math.round(18400 * f), electricityCost: Math.round(18400 * f * 1.75),
+      waterM3: Math.round(320 * f), wasteKg: Math.round(1450 * f), recycledKg: Math.round(1450 * f * (0.31 + back * 0.04)),
+      dieselL: Math.round(420 * f), petrolL: Math.round(680 * f), travelKm: Math.round(9200 * f),
+      headcount: 10, trainingHours: Math.round(14 + back * 4), injuries: back === 1 ? 1 : 0, leavers: back === 2 ? 1 : 0,
+      boardMeetings: 1, policiesApproved: back === 0 ? 2 : 0, ethicsCases: back === 0 ? 1 : 0, ethicsClosed: 0, audits: back === 2 ? 1 : 0
+    });
+  }
   return {
     version: 1,
     createdAt: iso(now),
     company: { name: "شركة الرواد للتقنية", nameEn: "Al Rowad Technology" },
     customers, leads, projects, tasks, invoices, expenses, employees, inventory, notes,
-    attendance, leaves, risks
+    attendance, leaves, risks, esgPeriods,
+    esgTargets: { electricityKwh: 17000, waterM3: 300, wasteKg: 1300, recycledShare: 45 }
   };
 }
 
