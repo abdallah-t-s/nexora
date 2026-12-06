@@ -201,6 +201,9 @@ const SEARCHX = (function () {
     { key: "risks", ar: "المخاطر", en: "Risks" },
     { key: "stories", ar: "القصص", en: "Stories" },
     { key: "members", ar: "الفريق", en: "Team" },
+    { key: "contracts", ar: "العقود", en: "Contracts" },
+    { key: "suppliers", ar: "الموردون", en: "Suppliers" },
+    { key: "reports", ar: "التقارير", en: "Reports" },
     { key: "personal", ar: "الشخصي", en: "Personal" }
   ];
 
