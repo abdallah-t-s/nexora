@@ -18,6 +18,7 @@ const root = path.resolve(__dirname, "..");
 const OR = require(path.join(root, "src/js/or.js"));
 const Ledger = require(path.join(root, "src/js/ledger.js"));
 const AIOR = require(path.join(root, "src/js/aiox.js"));
+const SAX = require(path.join(root, "src/js/sax.js"));
 
 let pass = 0, fail = 0;
 const failures = [];
@@ -1976,6 +1977,60 @@ const SX11 = require(path.join(root, "src/js/secx.js")).SECX;
   const pl = AIOR.plan(p, s1);
   ok("AIOR: the decision becomes one task per lane, and the project budget is the computed cost",
     pl && pl.lanes.length === s1.lanes.length && pl.project.budget === s1.cost && pl.lanes[0].from === 1 && pl.lanes[0].qty === s1.lanes[0].qty);
+})();
+
+(function () {
+  /* --------------------- module 5.4: the sales agent's judgement ------------ */
+  const today = "2026-12-06";
+  const addDays = (n) => new Date(Date.parse(today + "T00:00:00Z") + n * 864e5).toISOString().slice(0, 10);
+  const A = { id: "a", name: "A", company: "CoA", value: 200000, stage: "proposal", probability: 60, source: "ref", owner: "س", due: addDays(5) };
+  const B = { id: "b", name: "B", company: "CoB", value: 100000, stage: "new", probability: 15, source: "web", owner: "", due: addDays(40) };
+  const C = { id: "c", name: "C", company: "CoC", value: 50000, stage: "won", probability: 100, source: "ref", owner: "س", due: addDays(-9) };
+  const D = { id: "d", name: "D", company: "CoD", value: 80000, stage: "lost", probability: 0, source: "web", owner: "س", due: addDays(-30), lossReason: "السعر" };
+  const E = { id: "e", name: "E", company: "CoE", value: 60000, stage: "lost", probability: 0, source: "web", owner: "س", due: addDays(-20) };
+  const leads = [A, B, C, D, E];
+
+  const F = { id: "f", name: "F", company: "CoF", value: 40000, stage: "won", probability: 100, source: "show", owner: "س", due: addDays(-5) };
+  const G = { id: "g", name: "G", company: "CoG", value: 40000, stage: "lost", probability: 0, source: "show", owner: "س", due: addDays(-6), lossReason: "المنافس" };
+  const src = SAX.sourceStats(leads.concat([F, G]));
+  ok("Sales: a source with two decided deals has a win rate computed from them", src.show.decided === 2 && src.show.rate === 50, JSON.stringify(src.show));
+  ok("Sales: a source with one decided deal has no rate instead of an invented one", src.ref.decided === 1 && src.ref.rate === null, JSON.stringify(src.ref));
+  ok("Sales: a source that lost every decided deal reads as a real zero, not as unknown", src.web.decided === 2 && src.web.rate === 0);
+
+  const ctx = { today: today, sourceRate: src };
+  const sa = SAX.scoreLead(A, Object.assign({ openValues: [200000, 100000] }, ctx));
+  /* 20 value + 20 stage + 12 probability + 15 deadline + 0 source (one decided deal is not a rate) + 10 owner = 77 */
+  ok("Sales: the score is the sum of the parts it names", sa.score === 77 && sa.factors.reduce((x, f) => x + f.points, 0) === 77, JSON.stringify(sa.factors));
+  ok("Sales: every part of the score carries its own points and ceiling", sa.factors.length === 6 && sa.factors.every((f) => f.max > 0 && f.points <= f.max));
+  const sa2 = SAX.scoreLead(A, Object.assign({ openValues: [200000, 100000] }, ctx, { sourceRate: { ref: { rate: 50, decided: 2 } } }));
+  ok("Sales: a source with a real win rate adds its points to the score", sa2.score === 85, String(sa2.score));
+  const sb = SAX.scoreLead(B, Object.assign({ openValues: [200000, 100000] }, ctx));
+  ok("Sales: a source that never won and a missing owner cost points and are named, not hidden",
+    sb.score === 18 && sb.factors.filter((f) => f.code === "source")[0].rate === 0 && sb.factors.filter((f) => f.code === "owner")[0].points === 0, JSON.stringify(sb.factors));
+
+  const ranked = SAX.rank(leads, ctx);
+  ok("Sales: ranking covers open deals only and puts the strongest first", ranked.length === 2 && ranked[0].lead.id === "a" && ranked[1].lead.id === "b", ranked.map((r) => r.lead.id).join(","));
+
+  ok("Sales: no owner comes before a routine stage step", SAX.nextStep(B, ctx).code === "assign_owner");
+  const late = Object.assign({}, A, { due: addDays(-2) });
+  ok("Sales: a passed decision date comes before the stage step", SAX.nextStep(late, ctx).code === "overdue_decision");
+  ok("Sales: a proposal closing within a week asks for the decision", SAX.nextStep(A, ctx).code === "ask_for_decision");
+  ok("Sales: a proposal further out is a follow-up", SAX.nextStep(Object.assign({}, A, { due: addDays(20) }), ctx).code === "chase_proposal");
+
+  const loss = SAX.lossReasons(leads);
+  ok("Sales: loss reasons are counted and the deals with none are named separately", loss.total === 2 && loss.rows.length === 1 && loss.rows[0].reason === "السعر" && loss.unrecorded === 1, JSON.stringify(loss));
+
+  const fc = SAX.forecast(leads);
+  ok("Sales: the forecast weights each open deal by its own probability", fc.count === 2 && fc.total === 300000 && fc.weighted === 135000, JSON.stringify({ total: fc.total, weighted: fc.weighted }));
+
+  const draft = SAX.offerDraft(A, { today: today });
+  ok("Sales: the draft carries the customer, the deal's real value and a validity date", draft.customer === "CoA" && draft.total === 200000 && draft.validUntil === addDays(30));
+
+  const gaps = SAX.gaps(leads);
+  ok("Sales: the missing fields are listed per deal", gaps.filter((g) => g.code === "no_owner").length === 1 && gaps.filter((g) => g.code === "no_date").length === 0, JSON.stringify(gaps));
+
+  const f = SAX.funnel(leads);
+  ok("Sales: the funnel counts each stage and refuses a win rate from a single decided deal", f.rows.length === 6 && f.won === 1 && f.lost === 2 && f.winRate === 33.3, JSON.stringify({ won: f.won, lost: f.lost, rate: f.winRate }));
 })();
 
 (function () {
