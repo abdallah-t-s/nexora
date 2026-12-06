@@ -21,6 +21,19 @@ BUDGET = {
     # the companies screen (module 4.2) rides in the team bundle: one lazy file for
     # the two screens that deal with the company, its people and their roles
     "assets/app.team.js": 8_000,
+    # module 11 security screen (five tabs) and the finance+inventory screen, each its
+    # own lazy file so the first paint never pays for them
+    # the security screen now carries its own module note, moved out of the core so the
+    # first paint does not pay for a screen the visitor may never open
+    "assets/app.security.js": 9_000,
+    "assets/app.finance.js": 8_000,
+    # module 7.4 events and webhooks: the event log, the outbox, signing and the receiver
+    # The events bundle carries the whole screen in both languages plus its own hash and
+    # signature code, and it only loads when that screen opens, so it pays for itself.
+    "assets/app.events.js": 13_000,
+    # module 4.11 communication: channels, mentions, files, meetings
+    "assets/app.collab.js": 12_000,
+    "assets/app.api.js": 8_000,
     "index.html": 45_000,
 }
 # what a phone downloads before the app is interactive
