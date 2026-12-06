@@ -153,6 +153,9 @@ const QUERY_INTENTS = [
   { id: "forecast", kw: ["توقع", "الشهر الجاي", "الشهر القادم", "forecast", "predict", "next month"], href: "#/or" }
 ];
 function answerQuery(text) {
+  /* the assistant bundle adds three intents the core does not carry: the company's
+     documents, notes written before, and the report builder */
+  if (typeof AIX !== "undefined" && AIX.extra) { const x = AIX.extra(text, typeof DB !== "undefined" ? DB.data : null); if (x) return x; }
   const q = normQ(text); if (!q) return null;
   let best = null, bestScore = 0;
   QUERY_INTENTS.forEach((it) => {
