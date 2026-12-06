@@ -244,7 +244,7 @@ const MODULE_STATE = {
   personal: "complete", settings: "complete", calendar: "limited", knowledge: "limited",
   projects: "limited", finance: "limited", hr: "limited", inventory: "limited",
   ai: "limited", automation: "limited", risk: "complete", intel: "complete", bi: "complete", twin: "complete"
-, ledger: "limited", search: "limited", notifications: "limited", plans: "complete", continuity: "complete", story: "limited", team: "complete", pcal: "complete", docs: "complete", companies: "complete", holding: "complete", operations: "complete", strategy: "complete", learning: "complete", workflow: "complete", mining: "complete", nlp: "limited" };
+, ledger: "limited", search: "complete", notifications: "limited", plans: "complete", continuity: "complete", story: "limited", team: "complete", pcal: "complete", docs: "complete", companies: "complete", holding: "complete", operations: "complete", strategy: "complete", learning: "complete", workflow: "complete", mining: "complete", nlp: "complete" };
 function moduleNote(name) {
   if (!nxStarted()) return "";
   const st = MODULE_STATE[name];
