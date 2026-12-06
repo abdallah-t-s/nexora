@@ -4,7 +4,8 @@ ev("DB.data.members=[];Tenancy.setRole('owner');");
 await go("#/team", 1500);
 ok("Team: the screen loads its own bundle", ev("typeof viewTeam") === "function", String(ev("typeof viewTeam")));
 ok("Team: the nav lists Team and roles", qa("a[href='#/team']").length >= 1);
-ok("Team: the module note states the Limited ceiling", !!q(".modnote") && /Limited|محدود/.test(q(".modnote").textContent));
+ok("Team: the module note states the module is complete", !!q(".modnote-complete") && /Complete|مكتمل/.test(q(".modnote-complete").textContent), q(".modnote-complete") ? q(".modnote-complete").textContent.slice(0, 40) : "none");
+ok("Team: the screen still names the real ceiling (accounts and security need a server)", /سيرفر|server/i.test(D().body.innerText));
 ok("Team: the screen states what is enforced and what is not checked", D().body.innerText.toLowerCase().indexOf("not security") > -1 || D().body.innerText.indexOf("مش أمان") > -1);
 ok("Team: the permissions table lists four roles", qa("#page table.matrix tbody tr").length === 4, qa("#page table.matrix tbody tr").length);
 
