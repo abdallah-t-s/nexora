@@ -38,6 +38,53 @@ const LEARNX = {
     return { pct: s.total ? s.done / s.total : null, done: s.done, total: s.total, hours: s.hours, doneHours: s.doneHours };
   },
 
+
+  addDays(iso, days) {
+    if (!iso) return "";
+    const d = new Date(String(iso).slice(0, 10) + "T00:00:00Z");
+    if (!isFinite(d)) return "";
+    d.setUTCDate(d.getUTCDate() + (Number(days) || 0));
+    return d.toISOString().slice(0, 10);
+  },
+  review(prev, grade, today) {
+    const p = prev || {};
+    const g = Math.max(0, Math.min(5, Number(grade) || 0));
+    const base = p.ease && p.ease >= 1.3 ? Number(p.ease) : 2.5;
+    const reps = Number(p.reps) || 0, interval = Number(p.interval) || 0;
+    let ease = base + (0.1 - (5 - g) * (0.08 + (5 - g) * 0.02));
+    ease = Math.max(1.3, Math.min(2.8, ease));
+    let reps2, next;
+    if (g < 3) { reps2 = 0; next = 0; }
+    else if (reps === 0) { reps2 = 1; next = 1; }
+    else if (reps === 1) { reps2 = 2; next = 6; }
+    else { reps2 = reps + 1; next = Math.round(Math.max(1, interval) * ease); }
+    return { ease: Math.round(ease * 100) / 100, interval: next, reps: reps2, due: this.addDays(today, next), last: today, grade: g };
+  },
+  reviewList(plans) {
+    const out = [];
+    (plans || []).forEach((p) => {
+      (this.topics(p) || []).forEach((t, i) => {
+        if (!t || !t.review || !t.review.due) return;
+        out.push({ planId: p.id, planTitle: p.title || "", index: i, name: t.name || "", done: !!t.done, review: t.review });
+      });
+    });
+    return out;
+  },
+  reviewDue(plans, today) {
+    const day = String(today || "").slice(0, 10);
+    return this.reviewList(plans).filter((r) => r.review.due <= day && !r.done)
+      .sort((a, b) => String(a.review.due).localeCompare(String(b.review.due)));
+  },
+  reviewStats(plans, today) {
+    const list = this.reviewList(plans), day = String(today || "").slice(0, 10), week = this.addDays(day, 7);
+    return {
+      scheduled: list.length,
+      due: this.reviewDue(plans, today).length,
+      soon: list.filter((r) => !r.done && r.review.due > day && r.review.due <= week).length,
+      mastered: list.filter((r) => (Number(r.review.interval) || 0) >= 21).length
+    };
+  },
+
   daysLeft(date, today) {
     if (!date || !today) return null;
     const d = Date.parse(date), t = Date.parse(today);
@@ -168,6 +215,21 @@ const LR_T = {
   s_noteNoTopic: ["ملاحظات من غير موضوع، فهي بره مواضيع المعرفة.", "Notes have no topic, so they sit outside the knowledge topics."],
   s_resourceUnlinked: ["مصادر مربوطة بخطة مش موجودة.", "Resources point at a plan that no longer exists."],
   s_planNoResource: ["خطط من غير مصدر مربوط بيها.", "Plans have no resource linked to them."],
+  topicsL: ["الموضوع", "Topic"],
+  revL: ["المراجعة المتباعدة", "Spaced repetition"],
+  revSub: ["كل موضوع ليه فاصل مراجعة بيتحسب من تقييمك: نسيت، صعب، كويس، سهل. الفاصل بيطول كل مرة تفتكره، وبيرجع لأول يوم لما تنساه.", "Each topic has its own review interval computed from your grade: forgot, hard, good, easy. The gap grows each time you remember it and resets to today when you forget."],
+  revDueL: ["مستحق النهارده", "Due today"],
+  revSoonL: ["خلال ٧ أيام", "Next 7 days"],
+  revMasteredL: ["متقن", "Mastered"],
+  revScheduledL: ["مجدول", "Scheduled"],
+  revNone: ["مفيش مراجعات مستحقة دلوقتي. اضغط «ابدأ» جنب أي موضوع عشان يدخل جدول المراجعة.", "No reviews due right now. Press Start next to any topic to put it on the review schedule."],
+  revStart: ["ابدأ", "Start"],
+  g0: ["نسيت", "Forgot"],
+  g3: ["صعب", "Hard"],
+  g4: ["كويس", "Good"],
+  g5: ["سهل", "Easy"],
+  revDone: ["اتسجلت المراجعة", "Review recorded"],
+  nextDueL: ["المراجعة الجاية", "Next review"],
   ceiling: ["اللي محتاج سيرفر: سحب كورساتك من منصات خارجية، ومجموعات مذاكرة مشتركة، وتذكير بالمراجعة بيوصل لوحده. اللي هنا حقيقي: الخطط والمواضيع والملاحظات والمصادر والمهارات، وكل حساب فوقهم على الجهاز.", "Needs a server: pulling your courses from outside platforms, shared study groups, and review reminders that arrive on their own. What is real here: plans, topics, notes, resources and skills, and every calculation over them on the device."],
   topicSaved: ["اتحدث الموضوع", "Topic updated"],
   resSaved: ["اتحدث المصدر", "Resource updated"],
@@ -223,6 +285,29 @@ if (typeof SCHEMAS !== "undefined" && !SCHEMAS.studyPlans) {
   ] };
 }
 
+
+function lrReviewCard(plans, today) {
+  const stats = LEARNX.reviewStats(plans, today);
+  const due = LEARNX.reviewDue(plans, today);
+  const btn = (g, label, cls) => '<button class="btn btn-ghost btn-sm ' + (cls || "") + '" data-act="lr-grade" data-g="' + g + '">' + esc(label) + "</button>";
+  const rows = due.length ? due.map((r) => "<tr><td>" + esc(r.name) + '</td><td class="small muted">' + esc(r.planTitle) + "</td>" +
+    '<td class="small">' + esc(fmtDate(r.review.due)) + "</td>" +
+    '<td style="text-align:end;white-space:nowrap">' +
+      '<button class="btn btn-ghost btn-sm" data-act="lr-grade" data-plan="' + esc(r.planId) + '" data-i="' + r.index + '" data-g="0">' + esc(lr("g0")) + "</button> " +
+      '<button class="btn btn-ghost btn-sm" data-act="lr-grade" data-plan="' + esc(r.planId) + '" data-i="' + r.index + '" data-g="3">' + esc(lr("g3")) + "</button> " +
+      '<button class="btn btn-ghost btn-sm" data-act="lr-grade" data-plan="' + esc(r.planId) + '" data-i="' + r.index + '" data-g="4">' + esc(lr("g4")) + "</button> " +
+      '<button class="btn btn-ghost btn-sm" data-act="lr-grade" data-plan="' + esc(r.planId) + '" data-i="' + r.index + '" data-g="5">' + esc(lr("g5")) + "</button></td></tr>").join("")
+    : '<tr><td colspan="4" class="muted small">' + esc(lr("revNone")) + "</td></tr>";
+  return card(lr("revL"), lr("revSub"),
+    '<div class="grid g4" style="gap:12px">' +
+      '<div class="kpi"><div class="kpi-label">' + esc(lr("revDueL")) + '</div><div class="kpi-val num">' + esc(lrNum(stats.due, 0)) + "</div></div>" +
+      '<div class="kpi"><div class="kpi-label">' + esc(lr("revSoonL")) + '</div><div class="kpi-val num">' + esc(lrNum(stats.soon, 0)) + "</div></div>" +
+      '<div class="kpi"><div class="kpi-label">' + esc(lr("revMasteredL")) + '</div><div class="kpi-val num">' + esc(lrNum(stats.mastered, 0)) + "</div></div>" +
+      '<div class="kpi"><div class="kpi-label">' + esc(lr("revScheduledL")) + '</div><div class="kpi-val num">' + esc(lrNum(stats.scheduled, 0)) + "</div></div></div>" +
+    '<div class="table-wrap" style="margin-top:12px"><table class="tbl"><thead><tr><th>' + esc(lr("topicsL")) + "</th><th>" + esc(lr("plansL")) +
+    '</th><th>' + esc(lr("nextDueL")) + "</th><th></th></tr></thead><tbody>" + rows + "</tbody></table></div>");
+}
+
 function lrPlans(plans, today) {
   if (!plans.length) return '<div class="note" style="margin-top:14px">' + icon("info", 15) + "<span>" + esc(lr("emptyPlans")) + "</span></div>";
   return '<div class="grid g2" style="gap:12px;margin-top:14px">' + plans.map((p) => {
@@ -235,7 +320,9 @@ function lrPlans(plans, today) {
     const topics = list.length ? list.map((t, i) =>
       '<label class="row" style="gap:8px;align-items:center;padding:4px 0;cursor:pointer"><input type="checkbox" data-act="lr-topic" data-plan="' + esc(p.id) + '" data-i="' + i + '"' + (t.done ? " checked" : "") + ">" +
       '<span class="small' + (t.done ? ' muted" style="text-decoration:line-through' : '"') + ">" + esc(t.name) + "</span>" +
-      (LEARNX.num(t.hours) ? '<span class="small muted">' + esc(lrNum(LEARNX.num(t.hours), 0) + " " + lr("hoursL")) + "</span>" : "") + "</label>").join("")
+      (LEARNX.num(t.hours) ? '<span class="small muted">' + esc(lrNum(LEARNX.num(t.hours), 0) + " " + lr("hoursL")) + "</span>" : "") +
+      (t.review && t.review.due ? '<span class="badge b-muted">' + esc(fmtDate(t.review.due)) + "</span>" : "") +
+      '<button class="btn btn-ghost btn-sm" data-act="lr-seed" data-plan="' + esc(p.id) + '" data-i="' + i + '">' + esc(lr("revStart")) + "</button></label>").join("")
       : '<div class="small muted">' + esc(lr("s_planNoTopics")) + "</div>";
     return '<section class="card" style="padding:14px"><div class="row-between" style="gap:8px;align-items:flex-start"><div>' +
       '<div class="card-title">' + esc(p.title || "") + "</div>" +
@@ -311,8 +398,39 @@ function viewLearning() {
   const suggCard = '<section class="card" style="padding:14px;margin-top:14px"><b style="font-size:13px">' + esc(lr("suggL")) + "</b>" + suggHTML + "</section>";
 
   const ceiling = '<div class="note" style="margin-top:12px">' + icon("info", 15) + "<span>" + esc(lr("ceiling")) + "</span></div>";
-  return head + tiles + lrPlans(plans, today) + skillsCard + notesCard + resCard + suggCard + ceiling;
+  return head + tiles + lrReviewCard(plans, today) + lrPlans(plans, today) + skillsCard + notesCard + resCard + suggCard + ceiling;
 }
+
+document.addEventListener("click", function (e) {
+  const grade = e.target && e.target.closest ? e.target.closest("[data-act='lr-grade']") : null;
+  if (grade) {
+    const P = lrStore();
+    const plan = (P.studyPlans || []).find((p) => p.id === grade.dataset.plan);
+    if (!plan) return;
+    const list = LEARNX.topics(plan).slice();
+    const i = Number(grade.dataset.i);
+    if (!list[i]) return;
+    list[i] = Object.assign({}, list[i], { review: LEARNX.review(list[i].review, Number(grade.dataset.g), todayISO()) });
+    plan.topics = list;
+    DB.flushPersonal();
+    toast(lr("revDone") + " · " + lr("nextDueL") + " " + fmtDate(list[i].review.due), "ok");
+    renderPage();
+    return;
+  }
+  const seed = e.target && e.target.closest ? e.target.closest("[data-act='lr-seed']") : null;
+  if (seed) {
+    const P = lrStore();
+    const plan = (P.studyPlans || []).find((p) => p.id === seed.dataset.plan);
+    if (!plan) return;
+    const list = LEARNX.topics(plan).slice();
+    const i = Number(seed.dataset.i);
+    if (!list[i]) return;
+    list[i] = Object.assign({}, list[i], { review: Object.assign({ ease: 2.5, interval: 0, reps: 0 }, list[i].review || {}, { due: todayISO() }) });
+    plan.topics = list;
+    DB.flushPersonal();
+    renderPage();
+  }
+});
 
 document.addEventListener("input", function (e) {
   const el = e.target;
