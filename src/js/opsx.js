@@ -43,7 +43,16 @@ const OPSX = {
     return this.toNumber(run.minutes);
   },
   quantity(run) { return Math.max(0, this.toNumber(run && run.quantity)); },
-  defects(run) { return Math.max(0, this.toNumber(run && run.defectQty)); },
+  /* Quality is checked step by step: a run can carry one check per step with the units
+     found defective there, and the run's defects are those added up. A run recorded
+     before checklists existed still counts the single number typed in. */
+  checksOf(run) { return run && Array.isArray(run.checks) && run.checks.length ? run.checks : null; },
+  failedChecks(run) { const c = this.checksOf(run); return c ? c.filter((x) => x && x.ok === false).length : 0; },
+  defects(run) {
+    const c = this.checksOf(run);
+    if (c) return c.reduce((a, x) => a + (x && x.ok === false ? Math.max(0, this.toNumber(x.qty)) : 0), 0);
+    return Math.max(0, this.toNumber(run && run.defectQty));
+  },
 
   /* A run with no units still carries minutes, but it cannot be turned into a
      time per unit, so it is left out of every per-unit figure and named as such. */
