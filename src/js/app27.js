@@ -5,12 +5,12 @@
    ========================================================================== */
 function viewPersonal(sub) {
   const P = DB.personal;
-  const tab = ["tasks", "goals", "habits", "finance"].indexOf(sub) > -1 ? sub : "overview";
+  const tab = ["assistant", "tasks", "goals", "habits", "finance"].indexOf(sub) > -1 ? sub : "overview";
   const banner = '<div class="personal-banner">' + icon("shield", 18) + "<span>" + esc(t("per.isolation")) + "</span></div>";
   const head = '<div class="page-head"><div><h1>' + esc(t("per.title")) + '</h1><p class="sub">' + esc(t("per.sub")) + "</p></div>" +
     '<div class="page-actions"><button class="btn btn-primary" data-act="new" data-schema="ptasks">' + icon("plus", 15) + esc(t("per.new_task")) + "</button></div></div>";
   const tabs = '<div class="tabs" style="margin-bottom:18px">' +
-    [["overview", "per.tab.overview"], ["tasks", "per.tab.tasks"], ["goals", "per.tab.goals"], ["habits", "per.tab.habits"], ["finance", "per.tab.finance"]].map((x) =>
+    [["assistant", "per.tab.assistant"], ["overview", "per.tab.overview"], ["tasks", "per.tab.tasks"], ["goals", "per.tab.goals"], ["habits", "per.tab.habits"], ["finance", "per.tab.finance"]].map((x) =>
       '<a class="tab' + (tab === x[0] ? " is-active" : "") + '" href="#/personal/' + x[0] + '">' + esc(t(x[1])) + "</a>").join("") + "</div>";
 
   const today = todayISO();
@@ -77,6 +77,8 @@ function viewPersonal(sub) {
       (P.habits.length ? '<div class="card"><div class="habit-grid">' + rows + "</div></div>" : emptyState(t("per.empty"), "", "flame"));
   }
 
+  if (tab === "assistant") return head + banner + tabs + pxAssistantHTML();
+
   const left = budget - spend;
   const rows = P.expenses.slice().sort((a, b) => (b.date || "").localeCompare(a.date || ""));
   return head + banner + tabs +
@@ -94,3 +96,86 @@ function viewPersonal(sub) {
       { label: t("common.actions"), align: "end", render: (r) => rowActions("pexpenses", r.id) }
     ], rows, { empty: t("per.empty"), icon: "wallet" }) + "</div>";
 }
+
+/* ==========================================================================
+   Module 8.8 on screen: the personal assistant. It reads the personal space
+   only - never a company record - and says so, because the specification makes
+   that separation a rule rather than a setting.
+   ========================================================================== */
+function pxAssistantHTML() {
+  const P = DB.personal || {};
+  const now = new Date().toISOString();
+  const plan = PXAI.dayPlan(P, now);
+  const pri = PXAI.prioritize(P, now).slice(0, 8);
+  const cm = PXAI.commitments(P, now);
+  const gs = PXAI.goals(P, now);
+  const tips = PXAI.tips(P, now);
+  const today = now.slice(0, 10);
+  const block = (b) => '<div style="margin-bottom:12px"><div class="card-sub">' + esc(b.when) + "</div>" +
+    (b.items.length ? b.items.map((x) => '<div class="row-between" style="padding:8px 2px;border-bottom:1px solid var(--line)"><span class="row" style="gap:9px"><input type="checkbox" data-act="ptoggle" data-id="' + esc(x.id) + '" aria-label="' + esc(x.title) + '"><span style="font-size:13px">' + esc(x.title) + '</span></span><span class="small muted nowrap">' + esc(x.why.slice(0, 2).join(" · ")) + "</span></div>").join("")
+      : '<p class="small muted">' + esc(L("مفيش حاجة هنا.", "Nothing here.")) + "</p>") + "</div>";
+  const dayCard = card(L("خطة النهاردة", "Today's plan"), L(plan.open + " مهمة مفتوحة، منها " + plan.late + " فات ميعادها", plan.open + " open task(s), " + plan.late + " of them late"),
+    plan.blocks.map(block).join("") +
+    '<div style="margin-top:6px"><div class="card-sub">' + esc(L("عادات النهاردة", "Habits due today")) + "</div>" +
+    (plan.habits.length ? '<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px">' + plan.habits.map((h) =>
+      '<button class="btn btn-sm btn-ghost" data-act="habit" data-id="' + esc(h.id) + '" data-date="' + esc(today) + '">' + icon("check", 13) + esc(h.name) + (h.streak ? ' <span class="muted">' + h.streak + "</span>" : "") + "</button>").join("") + "</div>"
+      : '<p class="small muted">' + esc(L("كل العادات متسجلة النهاردة.", "Every habit is logged today.")) + "</p>") + "</div>");
+
+  const priCard = card(L("الأولويات", "Priorities"), L("مرتبة بقواعد مكتوبة: المتأخر، المستحق، الأولوية، والربط بهدف.", "Ordered by written rules: late, due, priority, and a link to a goal."),
+    pri.length ? '<div class="table-wrap"><table class="tbl"><thead><tr><th>' + esc(L("المهمة", "Task")) + "</th><th>" + esc(L("الدرجة", "Score")) + "</th><th>" + esc(L("ليه", "Why")) + "</th><th>" + esc(L("التاريخ", "Date")) + "</th></tr></thead><tbody>" +
+      pri.map((x) => '<tr><td><input type="checkbox" data-act="ptoggle" data-id="' + esc(x.id) + '" aria-label="' + esc(x.title) + '"> ' + esc(x.title) + '</td><td class="num">' + x.score + '</td><td class="small muted">' + esc(x.why.join(" · ")) + '</td><td class="small">' + esc(x.due ? fmtDate(x.due) : "-") + "</td></tr>").join("") + "</tbody></table></div>"
+      : emptyState(L("مفيش مهام مفتوحة", "No open task"), "", "checkCircle"));
+
+  const commitCard = card(L("الالتزامات", "Commitments"), L("اللي وعدت بيه ولسه.", "What you promised and is still open."),
+    '<div class="stack" style="gap:8px">' +
+    '<div class="row-between small"><span class="muted">' + esc(L("فات ميعادها", "Past due")) + '</span><b class="num">' + cm.late.length + "</b></div>" +
+    (cm.late.length ? '<div class="small muted">' + cm.late.slice(0, 4).map((x) => esc(x.title) + " (" + esc(x.due) + ")").join(" · ") + "</div>" : "") +
+    '<div class="row-between small"><span class="muted">' + esc(L("مستحقة النهاردة", "Due today")) + '</span><b class="num">' + cm.today.length + "</b></div>" +
+    '<div class="row-between small"><span class="muted">' + esc(L("من غير تاريخ", "No date")) + '</span><b class="num">' + cm.noDate + "</b></div>" +
+    '<div class="row-between small"><span class="muted">' + esc(L("عادات واقفة", "Habits dropped")) + '</span><b class="num">' + cm.brokenHabits.length + "</b></div>" +
+    (cm.brokenHabits.length ? '<div class="small muted">' + esc(cm.brokenHabits.join(" · ")) + "</div>" : "") + "</div>");
+
+  const goalsCard = card(L("الأهداف والوتيرة", "Goals and the pace"), L("النسبة، والباقي، واللي محتاجه في الأسبوع.", "The share done, what is left, and the weekly pace."),
+    gs.length ? gs.map((g) => '<div style="margin-bottom:12px"><div class="row-between small"><span>' + esc(g.title) + (g.atRisk ? ' <span class="badge b-warn">' + esc(L("في خطر", "At risk")) + "</span>" : "") + '</span><b class="num">' + g.pct + "%</b></div>" +
+      progressBar(g.pct, g.atRisk) + '<div class="tiny muted" style="margin-top:4px">' + esc(g.left + " " + g.unit + " " + L("باقي", "left") + (g.perWeek !== null ? " · " + L(g.perWeek + " في الأسبوع", g.perWeek + " a week") : "") + (g.daysLeft !== null ? " · " + L(g.daysLeft + " يوم", g.daysLeft + " days") : "")) + "</div></div>").join("")
+      : emptyState(L("مفيش أهداف", "No goal"), "", "target"));
+
+  const tipsCard = card(L("تحسين تنظيم الوقت", "Time-management suggestions"), L("كل نصيحة جنبها الرقم اللي طلّعها.", "Every suggestion carries the number that produced it."),
+    '<ul class="small" style="margin:0;padding-inline-start:18px">' + tips.map((t) => "<li>" + esc(L(t.ar, t.en)) + ' <span class="muted">· ' + esc(t.why) + "</span></li>").join("") + "</ul>");
+
+  const cmd = '<div style="margin-bottom:16px">' + card(L("اكتبلي مهمة", "Write me a task"), L("الجملة بتتحوّل لمهمة شخصية بقواعد ثابتة، وبتتشوف قبل ما تتضاف.", "The sentence is read into a personal task by fixed rules, and shown before it is added."),
+    '<div class="row" style="gap:8px"><input class="input" id="pxCmd" style="flex:1" placeholder="' + esc(L("مثلًا: اعمل مهمة تجديد الرخصة بكرة", "e.g. add a task renew the licence tomorrow")) + '" autocomplete="off">' +
+    '<button class="btn btn-primary" data-act="px-add">' + esc(L("افهمها", "Read it")) + "</button></div>" +
+    '<div id="pxPrev" style="margin-top:10px"></div>') + "</div>";
+
+  const privacy = '<div class="note">' + icon("shield", 15) + "<span>" + esc(L("المساعد ده بيقرا المساحة الشخصية بس، ومش بيكتب أي حاجة في سجل الشركة. مدير الشركة مش بيشوف بياناتك الشخصية حتى لو مالك، ومفيش ربط بين الجانبين غير اللي انت بتعمله بنفسك. الحد الحقيقي: الصياغة الحرة والملخصات المكتوبة بكلام جديد محتاجة موديل لغوي وسيرفر؛ اللي هنا قواعد على بياناتك.", "This assistant reads the personal space only and writes nothing into the company trail. A company admin cannot see your personal data even as the owner, and nothing links the two sides except what you do yourself. The real ceiling: free wording and summaries written in new language need a language model and a server; what is here is rules over your own data.")) + "</span></div>";
+
+  return cmd + '<div class="grid g2">' + dayCard + priCard + commitCard + goalsCard + "</div>" + '<div style="margin-top:16px">' + tipsCard + "</div>" + '<div style="margin-top:16px">' + privacy + "</div>";
+}
+
+/* the one action this bundle owns */
+window.nxAct = (function (prev) {
+  return function (act, el) {
+    if (String(act) === "px-add-ok") {
+      if (!DB.allow("write")) return true;
+      const title = el.dataset.title || "", due = el.dataset.due || "";
+      if (!title) return true;
+      if (!Array.isArray(DB.personal.tasks)) DB.personal.tasks = [];
+      DB.personal.tasks.unshift({ id: "pt_" + Date.now().toString(36), title: title, due: due || todayISO(), done: false });
+      DB.flushPersonal();
+      renderPage();
+      toast(L("المهمة الشخصية اتضافت", "The personal task was added"), "ok");
+      return true;
+    }
+    if (String(act) !== "px-add") return prev ? prev(act, el) : false;
+    const inp = document.getElementById("pxPrev") ? document.getElementById("pxCmd") : null;
+    const text = inp ? inp.value : "";
+    const r = PXAI.readTask(text, new Date().toISOString());
+    const box = document.getElementById("pxPrev");
+    if (!box) return true;
+    if (!r.ok) { box.innerHTML = '<div class="note warn">' + icon("alert", 15) + "<span>" + esc(L("مقدرتش أطلع مهمة من الجملة دي.", "I could not read a task out of that sentence.")) + "</span></div>"; return true; }
+    box.innerHTML = '<div class="card"><div class="card-title">' + esc(r.title) + '</div><div class="card-sub">' + esc(r.due ? L("التاريخ: ", "Due: ") + r.due : L("من غير تاريخ", "No date")) + "</div>" +
+      '<button class="btn btn-primary btn-sm" style="margin-top:8px" data-act="px-add-ok" data-title="' + esc(r.title) + '" data-due="' + esc(r.due) + '">' + esc(L("ضيفها", "Add it")) + "</button></div>";
+    return true;
+  };
+})(window.nxAct);
