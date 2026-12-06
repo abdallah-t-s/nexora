@@ -7,7 +7,7 @@
 const SX_T = {
   title: ["البحث الشامل", "Central search"],
   sub: ["بحث واحد في كل سجلات المنصة: عملاء، مشروعات، مهام، موظفين، فواتير، مخزون، معرفة، مستندات، مخاطر، قصص، وفريق. النتيجة بتقولك مصدرها منين ولو دورك يقدر يفتحها.", "One search over every record the platform holds: customers, projects, tasks, employees, invoices, inventory, knowledge, documents, risks, stories and team. Each hit says which module it came from and whether your role may open it."],
-  ceiling: ["المطابقة محلية: تطبيع عربي/إنجليزي، جدول مترادفات، ومطابقة بدايات الكلمات. مفيش فهرسة على سيرفر ومفيش خدمة ذكاء اصطناعي، فالبحث الدلالي هنا معناه «نفس الكلمة أو مرادفها» مش «نفس المعنى». العقود والموردون والتقارير مالهمش سجلات في المنصة لحد دلوقتي، فمش بيظهروا في النتائج.", "Matching is local: Arabic/English normalisation, a synonym table and prefix matching. There is no server index and no AI service, so \"semantic\" here means the same word or a known synonym, not the same meaning. Contracts, suppliers and reports have no records module yet, so they do not appear in results."],
+  ceiling: ["المطابقة محلية: تطبيع عربي/إنجليزي، جدول مترادفات، ومطابقة بدايات الكلمات. مفيش فهرسة على سيرفر ومفيش خدمة ذكاء اصطناعي، فالبحث الدلالي هنا معناه «نفس الكلمة أو مرادفها» مش «نفس المعنى».", "Matching is local: Arabic/English normalisation, a synonym table and prefix matching. There is no server index and no AI service, so \"semantic\" here means the same word or a known synonym, not the same meaning."],
   ph: ["اكتب كلمة، اسم عميل، رقم فاتورة…", "Type a word, a customer name, an invoice number…"],
   all: ["الكل", "All"],
   work: ["العمل", "Work"],
@@ -27,11 +27,94 @@ const SX_T = {
   recs: ["سجل", "records"],
   resN: ["نتيجة", "results"],
   inCat: ["نتيجة", "hits"],
-  kbd: ["Ctrl+K من أي شاشة", "Ctrl+K from any screen"]
+  kbd: ["Ctrl+K من أي شاشة", "Ctrl+K from any screen"],
+  recTitle: ["سجلات المعرفة", "Knowledge records"],
+  recSub: ["العقود والموردون والتقارير بقت سجلات حقيقية: تضيفها من هنا، بتتحفظ في نفس المخزن المحلي، وبتظهر في نتائج البحث فوق.", "Contracts, suppliers and reports are real records now: add them here, they save in the same local store, and they appear in the results above."],
+  recNone: ["مفيش سجلات لسه. اضغط الزر وابدأ.", "No records yet. Use the button to add the first one."],
+  gen: ["اكتب تقرير من أرقامك", "Write a report from your numbers"],
+  genDone: ["التقرير اتكتب من الأرقام اللي في المنصة", "The report was written from the numbers in the platform"]
 };
 
 function sx(key) { const v = SX_T[key]; return v ? (APP.lang === "ar" ? v[0] : v[1]) : key; }
 const SX_UI = { q: "", type: "", scope: "all" };
+
+/* The three record types this module owns. They are registered from this bundle,
+   the same way the operations and strategy bundles register theirs, so the core
+   bundle carries none of their fields or labels. */
+(function () {
+  if (typeof SCHEMAS === "undefined" || SCHEMAS.contracts) return;
+  if (typeof I18N !== "undefined") {
+    (I18N.ar = I18N.ar || {})["sx.newContract"] = "عقد جديد";
+    (I18N.en = I18N.en || {})["sx.newContract"] = "New contract";
+    (I18N.en = I18N.en || {})["sx.newSupplier"] = "New supplier";
+    (I18N.ar = I18N.ar || {})["sx.newSupplier"] = "مورد جديد";
+    (I18N.en = I18N.en || {})["sx.newReport"] = "New report";
+    (I18N.ar = I18N.ar || {})["sx.newReport"] = "تقرير جديد";
+  }
+  SCHEMAS.contracts = { coll: "contracts", prefix: "ctr", titleKey: "sx.newContract", fields: [
+    { k: "title", labelAr: "اسم العقد", label: "Contract name", type: "text", req: true },
+    { k: "party", labelAr: "الطرف الثاني", label: "Counterparty", type: "text" },
+    { k: "value", labelAr: "القيمة", label: "Value", type: "number" },
+    { k: "start", labelAr: "البداية", label: "Start", type: "date" },
+    { k: "end", labelAr: "النهاية", label: "End", type: "date" },
+    { k: "status", labelAr: "الحالة", label: "Status", type: "text" },
+    { k: "notes", labelAr: "ملاحظات", label: "Notes", type: "textarea" }
+  ] };
+  SCHEMAS.suppliers = { coll: "suppliers", prefix: "sup", titleKey: "sx.newSupplier", fields: [
+    { k: "title", labelAr: "اسم المورد", label: "Supplier name", type: "text", req: true },
+    { k: "category", labelAr: "التصنيف", label: "Category", type: "text" },
+    { k: "contact", labelAr: "التواصل", label: "Contact", type: "text" },
+    { k: "terms", labelAr: "شروط الدفع", label: "Payment terms", type: "text" },
+    { k: "rating", labelAr: "التقييم من ٥", label: "Rating out of 5", type: "number" },
+    { k: "notes", labelAr: "ملاحظات", label: "Notes", type: "textarea" }
+  ] };
+  SCHEMAS.reports = { coll: "reports", prefix: "rpt", titleKey: "sx.newReport", fields: [
+    { k: "title", labelAr: "عنوان التقرير", label: "Report title", type: "text", req: true },
+    { k: "kind", labelAr: "النوع", label: "Kind", type: "text" },
+    { k: "period", labelAr: "الفترة", label: "Period", type: "text" },
+    { k: "body", labelAr: "المحتوى", label: "Body", type: "textarea" }
+  ] };
+})();
+
+/* A report written from the numbers the platform already holds: the same records
+   every screen reads, counted here, never typed in by hand and never invented. */
+function sxBuildReport() {
+  const d = (typeof DB !== "undefined" && DB.data) || {};
+  const today = todayISO();
+  const arr = function (k) { return Array.isArray(d[k]) ? d[k] : []; };
+  const inv = arr("invoices");
+  const paid = inv.filter(function (i) { return i.status === "paid"; });
+  const openInv = inv.filter(function (i) { return i.status !== "paid"; });
+  const lateInv = openInv.filter(function (i) { return i.due && i.due < today; });
+  const tasks = arr("tasks");
+  const openTasks = tasks.filter(function (x) { return x.status !== "done"; });
+  const lateTasks = openTasks.filter(function (x) { return x.due && x.due < today; });
+  const low = arr("inventory").filter(function (i) { return Number(i.qty) <= Number(i.reorder); });
+  const total = function (rows) { return rows.reduce(function (a, b) { return a + Number(b.amount || 0); }, 0); };
+  const names = low.slice(0, 3).map(function (i) { return pick(i, "name"); }).join(" · ");
+  const lines = [
+    L("العملاء: " + arr("customers").length, "Customers: " + arr("customers").length),
+    L("فواتير مدفوعة: " + paid.length + " بإجمالي " + fmtMoney(total(paid), true), "Paid invoices: " + paid.length + " totalling " + fmtMoney(total(paid), true)),
+    L("فواتير مفتوحة: " + openInv.length + " بإجمالي " + fmtMoney(total(openInv), true), "Open invoices: " + openInv.length + " totalling " + fmtMoney(total(openInv), true)),
+    L("منها متأخرة السداد: " + lateInv.length + " بإجمالي " + fmtMoney(total(lateInv), true), "Of those overdue: " + lateInv.length + " totalling " + fmtMoney(total(lateInv), true)),
+    L("مهام مفتوحة: " + openTasks.length + "، منها " + lateTasks.length + " متأخرة", "Open tasks: " + openTasks.length + ", " + lateTasks.length + " overdue"),
+    L("أصناف تحت حد إعادة الطلب: " + low.length + (names ? " (" + names + ")" : ""), "Items below the reorder point: " + low.length + (names ? " (" + names + ")" : "")),
+    L("عقود مسجلة: " + arr("contracts").length + " · موردون: " + arr("suppliers").length, "Contracts on file: " + arr("contracts").length + " · suppliers: " + arr("suppliers").length)
+  ];
+  return {
+    title: L("تقرير الحالة " + fmtDate(today), "Status report " + fmtDate(today)),
+    kind: L("تقرير حالة", "Status report"),
+    period: fmtDate(today),
+    body: lines.join("\n")
+  };
+}
+
+/* one line under a record title: the field that matters for its kind */
+function sxRecSub(coll, r) {
+  if (coll === "contracts") return [r.party, r.end ? fmtDate(r.end) : "", r.status].filter(Boolean).join(" · ");
+  if (coll === "suppliers") return [r.category, r.terms, r.rating ? r.rating + "/5" : ""].filter(Boolean).join(" · ");
+  return [r.kind, r.period].filter(Boolean).join(" · ");
+}
 
 /* every collection the platform keeps, mapped to one record shape the engine
    understands. A record carries its source module and the href that opens it. */
@@ -100,6 +183,15 @@ function sxRecords() {
   add("members", d.members, function (r) {
     return { title: pick(r, "name") || r.name, sub: (r.role || "") + (r.email ? " · " + r.email : ""), body: r.email || "", tags: r.role || "", href: "#/team" };
   }, "team");
+  add("contracts", d.contracts, function (r) {
+    return { title: r.title, sub: [r.party, fmtMoney(r.value || 0, true)].filter(Boolean).join(" · "), body: [r.status, r.notes].filter(Boolean).join(" "), tags: r.status || "", href: "#/search" };
+  }, "search");
+  add("suppliers", d.suppliers, function (r) {
+    return { title: r.title, sub: r.category || "", body: [r.terms, r.contact, r.notes].filter(Boolean).join(" "), tags: r.category || "", href: "#/search" };
+  }, "search");
+  add("reports", d.reports, function (r) {
+    return { title: r.title, sub: r.kind || "", body: [r.period, r.body].filter(Boolean).join(" "), tags: r.kind || "", href: "#/search" };
+  }, "search");
   /* the personal side is a separate dataset on purpose; its records are tagged
      so the scope switch can hide them from a work-only view */
   if (p) {
@@ -158,6 +250,28 @@ function sxSuggestHTML() {
     sugg.map(function (s) { return '<button class="chip" data-act="sx-pick" data-v="' + esc(s) + '">' + esc(s) + "</button>"; }).join("") + "</div>";
 }
 
+/* the records this module owns, listed where they are searched from: adding one
+   goes through the platform's own form, so it lands in the same store, the same
+   change log and the same backup as every other record */
+function sxRecordsCard() {
+  const d = (typeof DB !== "undefined" && DB.data) || {};
+  const defs = [["contracts", "sx.newContract"], ["suppliers", "sx.newSupplier"], ["reports", "sx.newReport"]];
+  const secs = defs.map(function (p) {
+    const list = Array.isArray(d[p[0]]) ? d[p[0]] : [];
+    const rows = list.length ? '<div class="grid g2" style="margin-top:8px">' + list.slice(0, 6).map(function (r) {
+      return '<div class="card" style="padding:10px"><div class="row-between" style="gap:8px;align-items:flex-start"><div style="min-width:0">' +
+        '<div class="card-title">' + esc(r.title || "") + "</div>" +
+        '<div class="card-sub">' + esc(sxRecSub(p[0], r)) + "</div></div>" + rowActions(p[0], r.id) + "</div></div>";
+    }).join("") + "</div>" : '<div class="small muted" style="margin-top:6px">' + esc(sx("recNone")) + "</div>";
+    const gen = p[0] === "reports" ? '<button class="btn btn-ghost btn-sm" data-act="sx-report">' + icon("trend", 15) + esc(sx("gen")) + "</button>" : "";
+    return '<div style="margin-top:12px"><div class="row-between" style="gap:8px;align-items:center;flex-wrap:wrap">' +
+      '<b style="font-size:13px">' + esc(SEARCHX.catLabel(p[0], APP.lang)) + ' <span class="badge b-muted">' + list.length + "</span></b>" +
+      '<div class="row" style="gap:6px">' + gen + '<button class="btn btn-ghost btn-sm" data-act="new" data-schema="' + p[0] + '">' + icon("plus", 15) + esc(t(p[1])) + "</button></div></div>" + rows + "</div>";
+  }).join("");
+  return '<section class="card" style="padding:14px;margin-top:12px"><b style="font-size:13px">' + esc(sx("recTitle")) + "</b>" +
+    '<div class="small muted" style="margin-top:4px">' + esc(sx("recSub")) + "</div>" + secs + "</section>";
+}
+
 function viewSearch() {
   const recs = sxRecords();
   const res = SEARCHX.query(recs, SX_UI.q, sxCtx());
@@ -186,7 +300,7 @@ function viewSearch() {
     esc(sx(roleOk ? "roleOk" : "roleNo")) + " · <b>" + esc(typeof Tenancy !== "undefined" ? Tenancy.roles[role][APP.lang] || role : role) + "</b></span></div>";
   const ceiling = '<div class="note" style="margin-top:10px">' + icon("info", 15) + "<span>" + esc(sx("ceiling")) + "</span></div>";
   const results = '<div id="sx-res" style="margin-top:14px">' + sxResultsHTML(res) + "</div>";
-  return head + box + results + access + ceiling;
+  return head + box + results + sxRecordsCard() + access + ceiling;
 }
 
 function sxRenderResults() {
@@ -210,6 +324,13 @@ document.addEventListener("click", function (e) {
   else if (act === "sx-scope") { SX_UI.scope = el.dataset.v || "all"; renderPage(); }
   else if (act === "sx-clear") { SX_UI.q = ""; SX_UI.type = ""; SX_UI.scope = "all"; renderPage("sxq"); }
   else if (act === "sx-pick") { SX_UI.q = el.dataset.v || ""; renderPage("sxq"); }
+  else if (act === "sx-report") {
+    if (typeof DB === "undefined" || !DB.add) return;
+    const rec = DB.add("reports", Object.assign({ id: uid("rpt") }, sxBuildReport()));
+    if (!rec) return;
+    toast(sx("genDone"));
+    renderPage();
+  }
 });
 
 /* one shortcut from anywhere in the platform: Ctrl+K (Cmd+K on a Mac) opens the
