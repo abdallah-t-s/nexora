@@ -19,6 +19,7 @@ const OR = require(path.join(root, "src/js/or.js"));
 const Ledger = require(path.join(root, "src/js/ledger.js"));
 const AIOR = require(path.join(root, "src/js/aiox.js"));
 const SAX = require(path.join(root, "src/js/sax.js"));
+const KAX = require(path.join(root, "src/js/kax.js"));
 
 let pass = 0, fail = 0;
 const failures = [];
@@ -2031,6 +2032,52 @@ const SX11 = require(path.join(root, "src/js/secx.js")).SECX;
 
   const f = SAX.funnel(leads);
   ok("Sales: the funnel counts each stage and refuses a win rate from a single decided deal", f.rows.length === 6 && f.won === 1 && f.lost === 2 && f.winRate === 33.3, JSON.stringify({ won: f.won, lost: f.lost, rate: f.winRate }));
+})();
+
+(function () {
+  /* --------------------- module 5.6: the knowledge agent ------------------- */
+  const corpusData = {
+    notes: [
+      { id: "n1", title: "سياسة الدفع", body: "سياسة الدفع في العقود: الدفع على ثلاث مراحل. الدفعة الأولى 30% عند التوقيع. آخر موعد 2026-01-15. للتواصل finance@nexora.demo" },
+      { id: "n2", title: "عقد التوريد", body: "سياسة الدفع في العقود: الدفع على مرحلتين. الدفعة الأولى 50% عند التوقيع." },
+      { id: "n3", title: "خطة التسويق", body: "خطة التسويق للسنة القادمة تشمل إعلانات رقمية ومعرض تجاري في مارس." }
+    ],
+    contracts: []
+  };
+  const corpus = KAX.buildCorpus(corpusData);
+  ok("Knowledge: the corpus is built from the records that carry text", corpus.length === 3 && corpus[0].coll === "notes");
+
+  const hits = KAX.search(corpus, "الدفع", 5);
+  ok("Knowledge: a search returns the passages that hold the word, with their record", hits.length >= 2 && hits.every((h) => h.sentence.indexOf("الدفع") > -1) && !!hits[0].title);
+  ok("Knowledge: a record that does not hold the word is not returned", hits.filter((h) => h.id === "n3").length === 0);
+
+  const ans = KAX.answer(corpus, "الدفع");
+  ok("Knowledge: the answer is the quoted passages, not a generated sentence", ans.found === true && ans.passages.length > 0 && ans.passages.every((x) => corpus.some((d) => d.text.indexOf(x.sentence) > -1)));
+  const none = KAX.answer(corpus, "زززززز");
+  ok("Knowledge: with no matching record the answer says there is no source", none.found === false && none.passages.length === 0);
+
+  /* Arabic forms: alef and ta-marbuta variants must match the same term */
+  const v1 = KAX.search(corpus, "إدارة", 3), v2 = KAX.search(corpus, "اداره", 3);
+  ok("Knowledge: alef and ta-marbuta variants normalise to the same term", JSON.stringify(v1.map((x) => x.sentence)) === JSON.stringify(v2.map((x) => x.sentence)));
+  ok("Knowledge: normalisation folds case and punctuation", KAX.norm("  HeLLo, World!  ") === "hello world");
+
+  const sum = KAX.summarize(corpus, "n1", 2);
+  ok("Knowledge: the summary keeps at most the asked number of sentences", sum && sum.sentences.length === 2 && sum.total >= 2);
+  const order = sum.sentences.map((s) => KAX.sentences(corpusData.notes[0].body).indexOf(s));
+  ok("Knowledge: the kept sentences stay in the document's reading order", order[0] < order[1]);
+
+  const facts = KAX.extractFacts(corpusData.notes[0].body);
+  const codes = facts.map((f) => f.code);
+  ok("Knowledge: dates, percentages and emails are extracted as written", codes.indexOf("date") > -1 && codes.indexOf("percent") > -1 && codes.indexOf("email") > -1, JSON.stringify(facts));
+  ok("Knowledge: the extracted date is the date in the text", facts.filter((f) => f.code === "date")[0].value === "2026-01-15");
+
+  const rel = KAX.related(corpus, "n1", 5);
+  ok("Knowledge: a record is linked to the one that shares its terms, and not to an unrelated one", rel.length === 1 && rel[0].id === "n2" && rel[0].score > 30, JSON.stringify(rel));
+
+  const cmp = KAX.compare(corpus, 40);
+  ok("Knowledge: two near-identical records carrying different percentages are a conflict, with both figures", cmp.conflicts.length === 1 && cmp.duplicates.length === 0 && cmp.conflicts[0].fa.length && cmp.conflicts[0].fb.length);
+  const same = KAX.compare(KAX.buildCorpus({ notes: [{ id: "a", title: "سياسة", body: "سياسة الإجازات: عشرون يومًا في السنة لكل موظف." }, { id: "b", title: "سياسة 2", body: "سياسة الإجازات: عشرون يومًا في السنة لكل موظف." }] }), 40);
+  ok("Knowledge: two records saying the same thing are a duplicate, not a conflict", same.duplicates.length === 1 && same.conflicts.length === 0);
 })();
 
 (function () {
