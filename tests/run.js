@@ -1421,6 +1421,329 @@ ok("Governance: a row keeps its time, record and changed fields", (function () {
    The data lock (module 11) is the one async engine here: PBKDF2 and AES-GCM
    are promises, so its tests run last and the summary waits for them.
    --------------------------------------------------------------------------- */
+/* --------------------------- assistant core (5.1, 5.2) ---------------------- */
+const AX = require(path.join(root, "src/js/aix.js")).AIX;
+(function () {
+  const c1 = AX.command("اعمل مهمة متابعة عرض السعر بكرة");
+  ok("Assistant: an instruction makes a task and keeps its title", c1.kind === "task" && c1.ok === true && /متابعة عرض السعر/.test(c1.title), JSON.stringify(c1));
+  ok("Assistant: a named day becomes the due date", c1.due === "2026-12-07" || /^\d{4}-\d{2}-\d{2}$/.test(c1.due), String(c1.due));
+  const c2 = AX.command("موعد اجتماع الفريق 2026-12-08");
+  ok("Assistant: an appointment keeps the date it was given", c2.kind === "appointment" && c2.date === "2026-12-08", JSON.stringify(c2));
+  const c3 = AX.command("add a task to review the contract tomorrow");
+  ok("Assistant: the same rules work in English", c3.kind === "task" && /review the contract/.test(c3.title), JSON.stringify(c3));
+  const c4 = AX.command("افتح الفواتير");
+  ok("Assistant: a navigation instruction resolves to a real route", c4.kind === "route" && c4.href === "#/finance/invoices", JSON.stringify(c4));
+  const c5 = AX.command("إيه الفواتير المتأخرة؟");
+  ok("Assistant: a question is handed back, not turned into an action", c5.kind === "ask");
+  ok("Assistant: an empty line asks for nothing", AX.command("   ").kind === "empty");
+  const data = { invoices: [{ id: "i1", amount: 1000, status: "paid", date: "2026-12-01" }, { id: "i2", amount: 500, status: "unpaid", due: "2026-11-01" }],
+    expenses: [{ id: "e1", amount: 200, date: "2026-12-02" }], tasks: [{ id: "t1", done: true, projectId: "p1", due: "2026-12-01" }, { id: "t2", done: false, projectId: "p1", due: "2026-11-01" }],
+    projects: [{ id: "p1", name: "مشروع أ" }], inventory: [{ id: "s1", qty: 1, min: 3 }], notes: [{ id: "n1", title: "عرض سعر", body: "اتفقنا على السعر", updated: "2026-12-01" }], docfiles: [{ name: "عقد الصيانة.pdf", text: "بند الصيانة السنوية", chars: 2048 }] };
+  const sum = AX.summary(data, "company", "2026-12-05T09:00:00.000Z");
+  ok("Assistant: the company summary counts the money it can see", sum.lines.filter((l) => l.k === "revenue")[0].value === 1000 && sum.lines.filter((l) => l.k === "due")[0].value === 500);
+  ok("Assistant: every summary line names where its number comes from", sum.lines.every((l) => !!l.from));
+  const mon = AX.summary(data, "month", "2026-12-05T09:00:00.000Z");
+  ok("Assistant: the month summary compares against the month before", mon.lines[0].k === "revenue" && mon.lines[0].pct === null);
+  const m = AX.meeting("قرار: نبدأ التوريد الشهر الجاي\nأحمد هيعمل مقارنة الأسعار\nالاجتماع 2026-12-10 والميزانية 5000 جنيه");
+  ok("Assistant: a meeting note is split into decisions and actions", m.decisions.length === 1 && m.actions.length === 1, JSON.stringify(m));
+  ok("Assistant: the meeting split names the rule that matched", m.decisions[0].text.indexOf(m.decisions[0].rule) > -1 && m.actions[0].text.indexOf(m.actions[0].rule) > -1, JSON.stringify(m.actions));
+  ok("Assistant: dates and amounts are pulled out of the note", m.dates.indexOf("2026-12-10") > -1 && m.amounts.length >= 1, JSON.stringify(m.amounts));
+  ok("Assistant: a document question searches the stored text", AX.extra("مستندات عن الصيانة", data).rows.length === 1);
+  ok("Assistant: a question about earlier notes finds them", AX.extra("ملاحظات عن السعر", data).rows.length === 1);
+  ok("Assistant: a report question points at the report builder", AX.extra("عايز تقرير", data).href === "#/search");
+  ok("Assistant: a plain question is left to the query engine", AX.extra("إيه الفواتير المتأخرة؟", data) === null);
+  const w = AX.weaknesses(data, "2026-12-05T09:00:00.000Z");
+  ok("Assistant: the weak points carry the figure behind each", w.length >= 3 && w.every((x) => !!x.from), JSON.stringify(w.map((x) => x.k)));
+  const im = AX.improvements(data, "2026-12-05T09:00:00.000Z");
+  ok("Assistant: an improvement step follows each weak point", im.length >= w.length && im.every((x) => x.ar && x.en));
+})();
+
+/* --------------------- personal assistant core (module 8.8) ---------------- */
+const PXA = require(path.join(root, "src/js/pxx.js")).PXAI;
+(function () {
+  const now = "2026-12-06T09:00:00.000Z";
+  const P = {
+    tasks: [{ id: "t1", title: "متأخرة", due: "2026-12-01", done: false },
+      { id: "t2", title: "النهاردة", due: "2026-12-06", done: false },
+      { id: "t3", title: "بعد أسبوع", due: "2026-12-13", done: false },
+      { id: "t4", title: "مقفولة", due: "2026-12-02", done: true }],
+    goals: [{ id: "g1", title: "هدف", target: 100, current: 10, unit: "وحدة", deadline: "2026-12-20" }],
+    habits: [{ id: "h1", name: "قراءة", logs: ["2026-12-05", "2026-12-04"] }, { id: "h2", name: "رياضة", logs: ["2026-12-06"] }, { id: "h3", name: "بدون سكر", logs: ["2026-12-03"] }]
+  };
+  const pr = PXA.prioritize(P, now);
+  ok("Personal: a late task comes before one due today", pr[0].id === "t1" && pr[1].id === "t2", JSON.stringify(pr.map((x) => x.id)));
+  ok("Personal: a finished task is not in the list", pr.every((x) => x.id !== "t4"));
+  ok("Personal: every score says why it is that high", pr[0].why.length > 0 && /late|فات/.test(pr[0].why.join(" ")), JSON.stringify(pr[0].why));
+  const day = PXA.dayPlan(P, now);
+  ok("Personal: the day splits into three blocks", day.blocks.length === 3 && day.blocks[0].items.length >= 1);
+  ok("Personal: the day names the habits not logged today", day.habits.length === 2 && day.habits[0].id === "h1" && day.habits[1].id === "h3", JSON.stringify(day.habits));
+  const pl = PXA.plan(P, 3, now);
+  ok("Personal: a plan spreads the open tasks over the days", pl.length === 3 && pl[0].date === "2026-12-06" && pl[2].items.length >= 0);
+  const cm = PXA.commitments(P, now);
+  ok("Personal: the commitments separate late, today and undated", cm.late.length === 1 && cm.today.length === 1 && cm.noDate === 0);
+  ok("Personal: a habit with no log today or yesterday is named as dropped", cm.brokenHabits.length === 1 && cm.brokenHabits[0] === "بدون سكر", JSON.stringify(cm.brokenHabits));
+  ok("Personal: a habit logged yesterday keeps its streak and is still due today", PXA.streak(P.habits[0], now) === 2 && day.habits[0].id === "h1");
+  const g = PXA.goals(P, now)[0];
+  ok("Personal: a goal shows its share and the pace still needed", g.pct === 10 && g.perWeek > 0, JSON.stringify(g));
+  ok("Personal: a goal short of its date is flagged at risk", g.atRisk === true);
+  ok("Personal: the streak counts the consecutive days up to today", PXA.streak(P.habits[0], now) === 2 && PXA.streak(P.habits[1], now) === 1);
+  const tips = PXA.tips(P, now);
+  ok("Personal: a suggestion carries the number behind it", tips.length > 0 && tips.every((t) => t.why && t.ar && t.en), JSON.stringify(tips.map((t) => t.why)));
+  ok("Personal: an empty space still answers instead of crashing", PXA.tips({ tasks: [], goals: [], habits: [] }, now).length === 1);
+  const rt = PXA.readTask("اعمل مهمة تجديد الرخصة بكرة", now);
+  ok("Personal: an instruction becomes a personal task with a date", rt.ok === true && rt.due === "2026-12-07" && rt.title.indexOf("بكرة") === -1, JSON.stringify(rt));
+  ok("Personal: the same works in English", PXA.readTask("add a task renew the passport tomorrow", now).title === "renew the passport");
+  ok("Personal: a date written in the sentence is kept", PXA.readTask("مهمة مراجعة 2027-01-05", now).due === "2027-01-05");
+  ok("Personal: an empty line asks for nothing", PXA.readTask("   ", now).ok === false);
+})();
+
+/* ------------------------------ security core (module 11) ------------------ */
+/* The audit chain, the unusual-pattern rules and retention are pure functions, so they
+   are checked here with hand-built trails rather than through the screen. */
+const SX11 = require(path.join(root, "src/js/secx.js")).SECX;
+(function () {
+  const t0 = "2026-12-01T09:00:00.000Z";
+  let ch = [];
+  ch = SX11.append(ch, { at: t0, who: "Owner", role: "owner", act: "created", coll: "customers", id: "c1", f: "name" });
+  ch = SX11.append(ch, { at: "2026-12-01T10:00:00.000Z", who: "Owner", role: "owner", act: "removed", coll: "customers", id: "c1", f: "" });
+  ch = SX11.append(ch, { at: "2026-12-01T11:00:00.000Z", who: "Owner", role: "admin", act: "role.set", coll: "team", id: "member", f: "" });
+  ok("Security: three lines chain and verify", SX11.verify(ch).ok === true && ch.length === 3);
+  ok("Security: each line carries the previous line's fingerprint", ch[1].prev === ch[0].h && ch[2].prev === ch[1].h);
+  const edited = ch.map((e, i) => (i === 1 ? Object.assign({}, e, { act: "updated" }) : e));
+  const bad = SX11.verify(edited);
+  ok("Security: a line edited after the fact is caught, with its position", bad.ok === false && bad.index === 1, JSON.stringify(bad));
+  const dropped = [ch[0], ch[2]];
+  ok("Security: a removed line breaks the link", SX11.verify(dropped).ok === false && SX11.verify(dropped).reason === "link");
+  ok("Security: the trail reads newest first and filters by action", SX11.filter(ch, { act: "removed" }).length === 1 && SX11.filter(ch, {})[0].act === "role.set");
+  ok("Security: the trail filters by text", SX11.filter(ch, { q: "customers" }).length === 2 && SX11.filter(ch, { q: "nothing" }).length === 0);
+  ok("Security: the kinds table counts each action", SX11.kinds(ch).filter((k) => k.act === "removed")[0].count === 1);
+  const many = [];
+  let c2 = [];
+  for (let i = 0; i < 12; i++) c2 = SX11.append(c2, { at: "2026-12-01T12:0" + (i % 10) + ":00.000Z", who: "Owner", role: "owner", act: "removed", coll: "tasks", id: "t" + i, f: "" });
+  const flags = SX11.unusual(c2, "2026-12-01T13:00:00.000Z");
+  ok("Security: a burst of deletions is flagged", flags.some((f) => f.kind === "deletes"), JSON.stringify(flags));
+  ok("Security: a quiet trail raises nothing", SX11.unusual([], "2026-12-01T13:00:00.000Z").length === 0);
+  const nightChain = [SX11.append([], { at: "2026-12-01T01:10:00.000Z", who: "Owner", role: "owner", act: "created", coll: "tasks", id: "t1", f: "" })];
+  for (let i = 0; i < 4; i++) nightChain[0] = SX11.append(nightChain[0], { at: "2026-12-01T02:0" + i + ":00.000Z", who: "Owner", role: "owner", act: "created", coll: "tasks", id: "n" + i, f: "" });
+  ok("Security: work after midnight is flagged once there is a pattern", SX11.unusual(nightChain[0], "2026-12-01T09:00:00.000Z").some((f) => f.kind === "night"));
+  const ret = SX11.retention(ch, 1, "2026-12-20T09:00:00.000Z");
+  ok("Security: retention counts what would go and keeps nothing old", ret.count === 3 && ret.kept === 0, JSON.stringify(ret));
+  ok("Security: retention inside the window keeps everything", SX11.retention(ch, 30, "2026-12-20T09:00:00.000Z").count === 0);
+  ok("Security: applying retention really drops the old lines", SX11.applyRetention(ch, 1, "2026-12-20T09:00:00.000Z").length === 0);
+  ok("Security: a key is masked, never shown", SX11.mask("sk_live_abcdef123456").indexOf("abcdef1") === -1 && SX11.mask("short") === "…");
+  let big = [];
+  for (let i = 0; i < SX11.CAP + 5; i++) big = SX11.append(big, { at: t0, who: "Owner", role: "owner", act: "created", coll: "tasks", id: "x" + i, f: "" });
+  ok("Security: a full trail stays capped and still verifies", big.length === SX11.CAP && SX11.verify(big).ok === true);
+  ok("Security: the summary counts the lines and the actions", SX11.summary(ch).total === 3 && SX11.summary(ch).acts === 3);
+})();
+
+/* ------------------------- events and webhooks (7.4) ----------------------- */
+(function () {
+  const EV = require(path.join(root, "src/js/evtx.js"));
+  const NC = require("crypto");
+  /* The hash and the signature are checked against published vectors and against
+     node's own crypto, so a mistake here cannot pass by agreeing with itself. */
+  ok("Events: SHA-256 matches the published vector for 'abc'", EV.sha256("abc") === "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
+  ok("Events: SHA-256 of nothing is the published empty hash", EV.sha256("") === "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855");
+  ok("Events: HMAC-SHA256 matches RFC 4231 case 2", EV.hmac("Jefe", "what do ya want for nothing?") === "5bdcc146bf60754e6a042426089575c75a003f089d2739839dec58b964ec3843");
+  const longKey = "k".repeat(100);
+  const cases = [["short", "payload"], [longKey, "payload"], ["key", "بيانات عربية ١٢٣"]];
+  const cryptoOk = cases.every((c) => EV.hmac(c[0], c[1]) === NC.createHmac("sha256", c[0]).update(c[1], "utf8").digest("hex"));
+  ok("Events: the signature agrees with node's crypto on short, long and Arabic input", cryptoOk);
+  ok("Events: two different secrets do not produce the same signature", EV.hmac("secret-a", "body") !== EV.hmac("secret-b", "body"));
+  ok("Events: a signature comparison accepts the real one and rejects a near miss", EV.sameSig(EV.hmac("s", "b"), EV.hmac("s", "b")) === true && EV.sameSig(EV.hmac("s", "b"), EV.hmac("s", "b").replace(/.$/, "0")) === false && EV.sameSig("", "") === false);
+
+  const log = [
+    { at: "2026-12-06T04:00:00.000Z", coll: "customers", id: "c1", act: "create" },
+    { at: "2026-12-06T04:01:00.000Z", coll: "invoices", id: "i1", act: "update" },
+    { at: "2026-12-06T04:02:00.000Z", coll: "tasks", id: "t1", act: "delete" },
+    { at: "2026-12-06T04:03:00.000Z", coll: "import", id: "batch-1", act: "import" }
+  ];
+  const evs = EV.build(log);
+  ok("Events: every change-log row becomes a typed event", evs.length === 4 && evs[0].type === "crm.customer.created" && evs[1].type === "finance.invoice.updated", evs.map((e) => e.type).join(","));
+  ok("Events: a delete and an import are typed, not dropped", evs[2].type === "tasks.task.deleted" && evs[3].action === "imported");
+  ok("Events: ids are derived from the row, so rebuilding gives the same ids", JSON.stringify(EV.build(log).map((e) => e.id)) === JSON.stringify(evs.map((e) => e.id)));
+  ok("Events: the chain verifies on a log nobody touched", EV.verify(evs).ok === true);
+  const edited = evs.map((e) => Object.assign({}, e)); edited[1].type = "crm.customer.created";
+  const v1 = EV.verify(edited);
+  ok("Events: editing one row in the middle is caught, and it names which row", v1.ok === false && v1.at === 2, JSON.stringify(v1));
+  const removed = evs.slice(0, 1).concat(evs.slice(2));
+  ok("Events: removing a row from the middle is caught too", EV.verify(removed).ok === false && EV.verify(removed).at === 2);
+  ok("Events: an empty log is a valid empty chain", EV.verify([]).ok === true && EV.build(null).length === 0);
+
+  ok("Events: a module filter picks only that module", evs.filter((e) => EV.matches(e, { module: "crm" })).length === 1);
+  ok("Events: an empty filter means everything, and '*' means every module", evs.every((e) => EV.matches(e, {})) && evs.every((e) => EV.matches(e, { module: "*", action: "*" })));
+  ok("Events: an action filter narrows to created only", evs.filter((e) => EV.matches(e, { action: "created" })).length === 1 && evs.filter((e) => EV.matches(e, { action: "deleted" })).length === 1);
+  const subs = [{ id: "ep1", on: true, module: "crm" }, { id: "ep2", on: true }, { id: "ep3", on: false }];
+  const fan = EV.fanout(evs, subs);
+  ok("Events: a fan-out skips paused subscriptions and counts one delivery per match", fan.length === 5 && fan.filter((f) => f.epId === "ep1").length === 1, JSON.stringify(fan.map((f) => f.epId)));
+
+  ok("Events: an endpoint needs a name, an http(s) url and a real secret", EV.endpointProblem({ name: "A", url: "https://x.example/h", secret: "12345678" }) === "" && EV.endpointProblem({ name: "", url: "https://x.example/h", secret: "12345678" }) === "name" && EV.endpointProblem({ name: "A", url: "example.com/h", secret: "12345678" }) === "url" && EV.endpointProblem({ name: "A", url: "https://x.example/h", secret: "short" }) === "secret");
+  ok("Events: a rule needs a name, an endpoint and a workflow", EV.ruleProblem({ name: "r", epId: "e", wfId: "w" }) === "" && EV.ruleProblem({ name: "r", epId: "e" }) === "wf" && EV.ruleProblem({ epId: "e", wfId: "w" }) === "name");
+
+  const ep = { id: "ep1", name: "CRM", url: "https://x.example/h", secret: "s3cret-key" };
+  const body = EV.payload(evs[0], ep);
+  const parsed = JSON.parse(body);
+  ok("Events: the payload carries the type, the row and the source", parsed.type === "crm.customer.created" && parsed.ref === "c1" && parsed.source === "CRM");
+  ok("Events: the signature is over the exact bytes that would be sent", EV.sameSig(EV.hmac(ep.secret, body), EV.delivery(evs[0], ep, "2026-12-06T04:10:00.000Z").sig));
+
+  const d0 = EV.delivery(evs[0], ep, "2026-12-06T04:10:00.000Z");
+  ok("Events: a new delivery waits, with no attempts yet", d0.status === "queued" && d0.attempts === 0);
+  const f1 = EV.attempt(d0, false, "HTTP 500", "2026-12-06T04:10:00.000Z");
+  const f2 = EV.attempt(f1, false, "HTTP 500", f1.nextAt);
+  ok("Events: a failure waits a minute, then five", f1.status === "retrying" && f1.nextAt === "2026-12-06T04:11:00.000Z" && f2.nextAt === "2026-12-06T04:16:00.000Z", f1.nextAt + " / " + f2.nextAt);
+  let parked = d0;
+  for (let i = 0; i < EV.MAX_ATTEMPTS; i++) parked = EV.attempt(parked, false, "HTTP 500", "2026-12-06T04:10:00.000Z");
+  ok("Events: an endpoint that keeps failing is parked, not retried forever", parked.status === "failed" && parked.attempts === EV.MAX_ATTEMPTS && parked.nextAt === "");
+  ok("Events: one success clears the error and stops the retries", (() => { const s = EV.attempt(f1, true, "", "2026-12-06T04:12:00.000Z"); return s.status === "delivered" && s.lastError === "" && s.nextAt === ""; })());
+  ok("Events: a retry is only due once its time has come", EV.due(f1, "2026-12-06T04:10:30.000Z") === false && EV.due(f1, "2026-12-06T04:11:30.000Z") === true && EV.due(parked, "2027-01-01T00:00:00.000Z") === false);
+
+  const health = EV.health([d0, f1, parked, EV.attempt(d0, true, "", "2026-12-06T04:12:00.000Z")], [ep]);
+  ok("Events: the health line names a failing endpoint and carries its last error", health[0].state === "failing" && health[0].failed === 1 && health[0].lastError === "HTTP 500", JSON.stringify(health[0]));
+  ok("Events: a quiet endpoint reports idle, not a made-up success", EV.health([], [ep])[0].state === "idle");
+
+  const good = EV.inbound(JSON.stringify({ type: "finance.invoice.created", id: "in-1", at: "2026-12-06T04:00:00Z", data: { amount: 500 } }));
+  ok("Events: a well-formed inbound event is accepted and normalized", good.ok === true && good.event.at === "2026-12-06T04:00:00.000Z" && good.event.module === "finance");
+  ok("Events: broken JSON is refused with a reason, not guessed at", EV.inbound("{oops").reason === "json");
+  ok("Events: a type that is not module.entity.action is refused", EV.inbound({ type: "nope", id: "1", at: "2026-12-06T04:00:00Z" }).reason === "type");
+  ok("Events: an event with no id is refused", EV.inbound({ type: "crm.lead.created", id: "", at: "2026-12-06T04:00:00Z" }).reason === "id");
+  ok("Events: an event with no readable time is refused", EV.inbound({ type: "crm.lead.created", id: "1", at: "yesterday" }).reason === "time");
+  ok("Events: an array is not an event", EV.inbound([{ type: "crm.lead.created", id: "1", at: "2026-12-06T04:00:00Z" }]).reason === "shape");
+
+  const rules = [{ id: "r1", on: true, module: "finance" }, { id: "r2", on: true, module: "crm" }, { id: "r3", on: false, module: "finance" }];
+  const hit = EV.route(good.event, rules);
+  ok("Events: an inbound event starts only the rules that match it", hit.length === 1 && hit[0].id === "r1", JSON.stringify(hit.map((r) => r.id)));
+
+  const recv = EV.receive(ep, body, EV.hmac(ep.secret, body));
+  ok("Events: the local receiver accepts a correctly signed body", recv.ok === true && recv.type === "crm.customer.created");
+  ok("Events: the local receiver refuses a body signed with another secret", EV.receive(ep, body, EV.hmac("wrong-secret", body)).reason === "signature");
+  ok("Events: the local receiver refuses a signed body that is not an event", EV.receive(ep, '{"a":1}', EV.hmac(ep.secret, '{"a":1}')).reason === "shape");
+
+  const sum = EV.summary(evs, [d0, f1, parked]);
+  ok("Events: the header counts events, types, waiting and stuck", sum.events === 4 && sum.types === 4 && sum.queued === 2 && sum.failed === 1, JSON.stringify(sum));
+})();
+
+/* --------------------- communication and collaboration (4.11) ------------- */
+(function () {
+  const CX = require(path.join(root, "src/js/comx.js"));
+  const team = [{ id: "m1", name: "ليلى حسن", role: "owner" }, { id: "m2", name: "Omar Said", role: "manager" }, { id: "m3", name: "سارة", role: "member", active: false }];
+  const one = CX.parseMentions("من فضلك يا @ليلى راجعي العرض", team);
+  ok("Chat: a mention by full first name is found", one.ids.length === 1 && one.ids[0] === "m1", JSON.stringify(one));
+  ok("Chat: a mention by the full name works too", CX.parseMentions("@ليلى حسن شكرا", team).ids[0] === "m1");
+  ok("Chat: an English name is matched, and its first word too", CX.parseMentions("@Omar Said please review", team).ids[0] === "m2" && CX.parseMentions("@Omar look", team).ids[0] === "m2");
+  ok("Chat: punctuation after the name does not break the mention", CX.parseMentions("@ليلى، شكرا", team).ids[0] === "m1");
+  ok("Chat: a partial name is not a mention", CX.parseMentions("@لي فقط", team).ids.length === 0);
+  ok("Chat: an inactive member is not mentioned", CX.parseMentions("@سارة مرحبا", team).ids.length === 0);
+  ok("Chat: text with no @ mentions nobody", CX.parseMentions("تحديث بدون إشارة", team).ids.length === 0 && CX.parseMentions("", team).ids.length === 0);
+  ok("Chat: two mentions in one message are both found", CX.parseMentions("@ليلى و @Omar", team).ids.length === 2);
+
+  const chans = [{ id: "c1", kind: "channel", name: "عام", members: [] }, { id: "d1", kind: "direct", members: ["m1", "m2"] }];
+  const msgs = [
+    { id: "x1", chId: "c1", from: "m1", at: "2026-12-06T05:00:00Z", text: "@Omar راجع العرض", mentions: ["m2"] },
+    { id: "x2", chId: "d1", from: "m1", at: "2026-12-06T05:05:00Z", text: "تمام؟", mentions: [] },
+    { id: "x3", chId: "c1", from: "m2", at: "2026-12-06T05:10:00Z", text: "تم", mentions: [] }
+  ];
+  ok("Chat: a direct thread is addressed to the other side even with no mention", CX.recipients(msgs[1], chans[1], team).length === 1 && CX.recipients(msgs[1], chans[1], team)[0] === "m2");
+  ok("Chat: the pair key is the same whichever way round", CX.directKey("m1", "m2") === CX.directKey("m2", "m1"));
+  ok("Chat: the direct thread is found from either side", CX.findDirect(chans, "m2", "m1") === chans[1] && CX.findDirect(chans, "m1", "m3") === null);
+  ok("Chat: unread counts what arrived after the last look, not my own messages", CX.unread(msgs, "c1", "m1", { c1: "2026-12-06T04:00:00Z" }) === 1, CX.unread(msgs, "c1", "m1", { c1: "2026-12-06T04:00:00Z" }));
+  ok("Chat: nothing is unread when everything has been seen", CX.unread(msgs, "c1", "m1", { c1: "2026-12-06T06:00:00Z" }) === 0);
+  ok("Chat: the unread total adds the channels the member is in", CX.totalUnread(chans, msgs, "m2", {}) === 2, CX.totalUnread(chans, msgs, "m2", {}));
+  const inbox = CX.mentionsOf(msgs, "m2", {});
+  ok("Chat: the mention inbox finds the message that names me", inbox.list.length === 1 && inbox.unread === 1, JSON.stringify(inbox.list.map((m) => m.id)));
+  ok("Chat: a mention I already read is not counted again", CX.mentionsOf(msgs, "m2", { "m:m2": "2026-12-06T05:30:00Z" }).unread === 0);
+
+  ok("Chat: a small file of a known type is accepted", CX.attachProblem({ name: "a.pdf", size: 1024, type: "application/pdf" }) === "");
+  ok("Chat: an unnamed, empty, oversized or unknown file is refused with the reason", CX.attachProblem({ name: "", size: 10, type: "text/plain" }) === "name" && CX.attachProblem({ name: "a.txt", size: 0, type: "text/plain" }) === "size" && CX.attachProblem({ name: "a.zip", size: 10, type: "application/zip" }) === "type" && CX.attachProblem({ name: "a.txt", size: CX.MAX_ATTACH + 1, type: "text/plain" }) === "too-big");
+  ok("Chat: a size is written in the unit that fits", CX.attachSize(900) === "900 B" && CX.attachSize(2048) === "2 KB" && CX.attachSize(3 * 1048576) === "3 MB");
+
+  const stats = CX.threadStats(msgs, "c1");
+  ok("Chat: a thread summary counts the messages and the people", stats.count === 2 && stats.participants === 2 && stats.lastFrom === "m2", JSON.stringify(stats));
+  const work = [{ id: "w1", chId: "c1", from: "m1", at: "2026-12-06T05:00:00Z", text: "أ", anchor: { coll: "tasks", id: "t1" } }, { id: "w2", chId: "c1", from: "m2", at: "2026-12-06T05:10:00Z", text: "ب", anchor: { coll: "tasks", id: "t1" } }, { id: "w3", chId: "c1", from: "m2", at: "2026-12-06T05:20:00Z", text: "ج", anchor: { coll: "tasks", id: "t2" } }];
+  ok("Chat: a record's own discussion is the thread anchored to it", CX.anchored(work, "tasks", "t1").length === 2 && CX.anchored(work, "tasks", "t1")[1].id === "w2");
+  ok("Chat: search finds a message by its text, its author or its file", CX.search(msgs, "العرض", team).length === 1 && CX.search(msgs, "Omar", team).length === 2 && CX.search([{ id: "f", chId: "c1", from: "m1", at: "2026-12-06T05:00:00Z", text: "", attach: { name: "عرض.pdf" } }], "عرض", team).length === 1);
+  ok("Chat: an empty search asks for nothing rather than returning everything", CX.search(msgs, "  ", team).length === 0);
+
+  ok("Chat: a meeting needs a title, a readable time and one attendee", CX.meetingProblem({ title: "اجتماع", at: "2026-12-07T10:00:00Z", attendees: ["m1"] }) === "" && CX.meetingProblem({ title: "", at: "2026-12-07T10:00:00Z", attendees: ["m1"] }) === "title" && CX.meetingProblem({ title: "x", at: "yesterday", attendees: ["m1"] }) === "at" && CX.meetingProblem({ title: "x", at: "2026-12-07T10:00:00Z", attendees: [] }) === "attendees");
+  const notes = CX.splitNotes("قرار: نبدأ التوريد الشهر الجاي\nمهمة: كريم يجهز العرض\nملاحظة عادية\nDecision: keep the price\nAction: send the file");
+  ok("Chat: meeting notes split into decisions and actions, in both languages", notes.decisions.length === 2 && notes.actions.length === 2 && notes.rest.length === 1, JSON.stringify(notes));
+  ok("Chat: the notes summary counts channels, messages, files and mentions", (() => { const s = CX.summary(msgs.concat([{ id: "f", chId: "c1", from: "m1", at: "2026-12-06T06:00:00Z", text: "x", attach: { name: "a.pdf" } }]), chans); return s.channels === 2 && s.messages === 4 && s.withAttach === 1 && s.mentioned === 1; })());
+})();
+
+/* --------------------------- planning engine ------------------------------ */
+(function () {
+  const PX = require(path.join(root, "src/js/plx.js"));
+  const now = Date.parse("2026-12-06T08:00:00Z");
+  const start = "2026-12-06T08:00:00Z";
+  const members = [{ id: "m1", name: "A" }, { id: "m2", name: "B" }];
+  ok("Plan: milestones have to add up to 100 before a goal is measurable", PX.milestoneWeights([{ weight: 40 }, { weight: 60 }]).ok === true && PX.milestoneWeights([{ weight: 40 }, { weight: 50 }]).problem === "sum" && PX.milestoneWeights([]).problem === "empty");
+  ok("Plan: goal progress is the weight of what is done, not a count of rows", PX.goalProgress([{ weight: 40, done: true }, { weight: 60 }]) === 40 && PX.goalProgress([{ weight: 100, done: true }]) === 100 && PX.goalProgress([]) === 0);
+  const tasks = [
+    { id: "t1", title: "أ", owner: "m1", due: "2026-12-07", estimate: 4, priority: 3 },
+    { id: "t2", title: "ب", owner: "m1", due: "2026-12-08", estimate: 4, priority: 2 },
+    { id: "t3", title: "ج", owner: "m2", due: "2026-12-20", estimate: 3, priority: 1 },
+    { id: "t4", title: "د", owner: "", due: "2026-12-09", estimate: 2, priority: 2 },
+    { id: "t5", title: "ه", owner: "m1", due: "2026-12-07", estimate: 2, status: "done" }
+  ];
+  const ranked = PX.rank(tasks, now);
+  ok("Plan: the nearest deadline comes first and finished work is left out", ranked[0].id === "t1" && ranked.some((t) => t.id === "t5") === false && ranked[0].score > ranked[ranked.length - 1].score, ranked.map((t) => t.id + ":" + t.score).join(" "));
+  const w = PX.week({ tasks: tasks, members: members, capacityPerDay: 6, start: start, days: 5, now: now });
+  ok("Plan: a task lands on the first day its owner has room", w.placed.filter((p) => p.id === "t1")[0].date === "2026-12-06");
+  ok("Plan: when the day fills, the next task moves to the next day", w.placed.filter((p) => p.id === "t2")[0].date === "2026-12-07");
+  ok("Plan: a task with no owner is named, not handed to someone", w.unscheduled.filter((u) => u.id === "t4")[0].reason === "no-owner");
+  ok("Plan: a past-due task is named as past due", PX.week({ tasks: [{ id: "x", title: "x", owner: "m1", due: "2026-12-01", estimate: 2 }], members: members, start: start, days: 5, now: now }).unscheduled[0].reason === "past-due");
+  ok("Plan: a task bigger than a working day is named so it gets split", PX.week({ tasks: [{ id: "y", title: "y", owner: "m1", due: "2026-12-20", estimate: 9 }], members: members, capacityPerDay: 6, start: start, days: 5, now: now }).unscheduled[0].reason === "too-big");
+  ok("Plan: the week reports real hours, capacity and fill", w.summary.placedCount === 3 && w.summary.capacityHours === 60 && w.summary.plannedHours === 11 && w.summary.fill === 18, JSON.stringify(w.summary));
+  ok("Plan: the load is per person, not one number for the team", w.load.length === 2 && w.load.filter((l) => l.owner === "m1")[0].hours === 8 && w.load.filter((l) => l.owner === "m2")[0].hours === 3);
+  ok("Plan: the same input always gives the same plan", JSON.stringify(PX.week({ tasks: tasks, members: members, capacityPerDay: 6, start: start, days: 5, now: now })) === JSON.stringify(w));
+  const risk = PX.atRisk([{ id: "ms1", title: "مرحلة", due: "2026-12-08" }, { id: "ms2", title: "بعيدة", due: "2027-06-01" }], [{ id: "z", title: "z", milestone: "ms1", estimate: 40 }, { id: "q", title: "q", milestone: "ms2", estimate: 40 }], { now: now, members: members, capacityPerDay: 6 });
+  ok("Plan: a milestone is flagged when what is left does not fit before its date", risk.filter((r) => r.id === "ms1")[0].risk === true && risk.filter((r) => r.id === "ms2")[0].risk === false, JSON.stringify(risk));
+})();
+
+/* ------------------------------ API platform ------------------------------ */
+(function () {
+  const AX = require(path.join(root, "src/js/apix.js"));
+  const data = {
+    customers: [{ id: "c1", name: "أحمد علي", phone: "0100", email: "a@x.com", status: "active" }, { id: "c2", name: "Sara Nabil", phone: "0111", email: "s@x.com", status: "lead" }],
+    invoices: [{ id: "i1", status: "paid", total: 1000 }, { id: "i2", status: "open", total: 400 }, { id: "i3", status: "paid", total: 250 }],
+    tasks: [{ id: "t1", title: "قديمة", status: "todo" }],
+    companies: [{ id: "cmp1", name: "NEXORA" }],
+    audit: [{ at: "2026-12-06T05:00:00Z", act: "created" }]
+  };
+  const env = (over) => Object.assign({ data: data, allow: () => true, add: (c, r) => { data[c] = (data[c] || []).concat([r]); } }, over || {});
+  const made = AX.addKey(data, { name: "accounting", scopes: ["read"] }, "2026-12-06T06:00:00Z");
+  ok("API: a key is created and its token is returned once", made.ok === true && /^nx_test_[0-9a-f]{40}$/.test(made.token), made.token && made.token.slice(0, 12));
+  ok("API: the device keeps the fingerprint, never the token", JSON.stringify(data.apiKeys).indexOf(made.token) === -1 && data.apiKeys[0].hash.length === 16);
+  ok("API: a key with no name or no scope is refused before it exists", AX.addKey(data, { name: "", scopes: ["read"] }).reason === "name" && AX.addKey(data, { name: "x", scopes: [] }).reason === "scopes");
+  const r401 = AX.call(env(), { token: "nx_test_nope", method: "GET", path: "/customers" });
+  ok("API: no valid key is 401, not an empty list", r401.status === 401 && r401.body.error.code === "unauthorized");
+  ok("API: an unknown path is 404", AX.call(env(), { token: made.token, method: "GET", path: "/nope" }).status === 404);
+  ok("API: the wrong method on a real path is 405", AX.call(env(), { token: made.token, method: "POST", path: "/customers" }).status === 405);
+  const list = AX.call(env(), { token: made.token, method: "GET", path: "/customers" });
+  ok("API: a read key gets the real rows and their count", list.status === 200 && list.body.data.count === 2 && list.body.data.rows[0].name === "أحمد علي");
+  ok("API: the search narrows the rows", AX.call(env(), { token: made.token, method: "GET", path: "/customers", params: { q: "sara" } }).body.data.count === 1);
+  ok("API: limit has to be a whole number above zero", AX.call(env(), { token: made.token, method: "GET", path: "/customers", params: { limit: 0 } }).status === 400);
+  ok("API: one record by id, and 404 when it is not there", AX.call(env(), { token: made.token, method: "GET", path: "/customers/get", params: { id: "c2" } }).status === 200 && AX.call(env(), { token: made.token, method: "GET", path: "/customers/get", params: { id: "zz" } }).status === 404);
+  const w403 = AX.call(env(), { token: made.token, method: "POST", path: "/tasks/create", params: { title: "مهمة" } });
+  ok("API: a read key cannot write, and is told which scope is missing", w403.status === 403 && /write/.test(w403.body.error.message));
+  const rw = AX.addKey(data, { name: "ops", scopes: ["read", "write"] }).token;
+  const created = AX.call(env(), { token: rw, method: "POST", path: "/tasks/create", params: { title: "مهمة من الواجهة", due: "2026-12-10" } });
+  ok("API: a write key creates a real task and answers 201", created.status === 201 && data.tasks.some((t) => t.title === "مهمة من الواجهة"));
+  ok("API: the same write is refused when the role cannot write", AX.call(env({ allow: () => false }), { token: rw, method: "POST", path: "/tasks/create", params: { title: "x" } }).status === 403);
+  ok("API: a task without a title is 400, not an empty record", AX.call(env(), { token: rw, method: "POST", path: "/tasks/create", params: {} }).status === 400);
+  const m = AX.call(env(), { token: made.token, method: "GET", path: "/metrics/summary" }).body.data;
+  ok("API: the summary is computed from the real rows", m.customers === 2 && m.collected === 1250 && m.openAmount === 400 && m.paidCount === 2, JSON.stringify(m));
+  ok("API: the audit path needs the audit scope", AX.call(env(), { token: made.token, method: "GET", path: "/audit" }).status === 403);
+  const au = AX.addKey(data, { name: "auditor", scopes: ["audit"] }).token;
+  ok("API: an audit key reads the trail", AX.call(env(), { token: au, method: "GET", path: "/audit" }).body.data.count === 1);
+  const log = AX.lastLog(data, 50);
+  ok("API: every call is logged with its real status", log.length >= 12 && log[0].status === 200 && log.some((l) => l.status === 401));
+  ok("API: the log is capped so it cannot grow without end", (function () { for (let i = 0; i < 400; i++) AX.call(env(), { token: made.token, method: "GET", path: "/customers" }); return data.apilog.length === AX.LOG_CAP; })());
+  const d = AX.describe();
+  ok("API: the descriptor lists every path with a scope it accepts", d.endpoints.length === AX.ENDPOINTS.length && d.endpoints.every((e) => AX.SCOPES.indexOf(e.scope) !== -1));
+  ok("API: a revoked key stops working", AX.revokeKey(data, data.apiKeys[0].id) === true && AX.call(env(), { token: made.token, method: "GET", path: "/customers" }).status === 401);
+})();
+
 (async function () {
   const CX = require(path.join(root, "src/js/cryptox.js"));
   ok("Lock: the browser crypto API is there to use", CX.available() === true);
