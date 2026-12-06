@@ -34,6 +34,10 @@ BUDGET = {
     # module 4.11 communication: channels, mentions, files, meetings
     "assets/app.collab.js": 12_000,
     "assets/app.api.js": 8_000,
+    "assets/app.planner.js": 9_000,
+    "assets/app.contracts.js": 10_000,
+    "assets/app.quality.js": 10_000,
+    "assets/app.innovation.js": 10_000,
     "index.html": 45_000,
 }
 # what a phone downloads before the app is interactive
