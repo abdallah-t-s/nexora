@@ -32,6 +32,41 @@ const HOLDX = {
     };
   },
 
+
+  statement(list, today) {
+    const rows = Array.isArray(list) ? list : [];
+    const cat = {};
+    const per = rows.map((c) => {
+      const d = c.data || {};
+      const inv = Array.isArray(d.invoices) ? d.invoices : [];
+      const paid = inv.filter((i) => i && i.status === "paid");
+      const unpaid = inv.filter((i) => i && i.status !== "paid");
+      const collected = HOLDX.sum(paid, (i) => i.amount);
+      const invoiced = HOLDX.sum(inv, (i) => i.amount);
+      const expenses = HOLDX.sum(d.expenses, (e) => e.amount);
+      (Array.isArray(d.expenses) ? d.expenses : []).forEach((e) => {
+        const k = (e && e.category) || "other";
+        cat[k] = (cat[k] || 0) + HOLDX.num(e.amount);
+      });
+      const overdue = HOLDX.sum(unpaid.filter((i) => i.due && today && i.due < today), (i) => i.amount);
+      return { id: c.id, name: c.name || c.id, nameEn: c.nameEn || c.name || c.id,
+        collected: collected, invoiced: invoiced, expenses: expenses, net: collected - expenses,
+        receivable: HOLDX.sum(unpaid, (i) => i.amount), overdue: overdue,
+        stock: HOLDX.sum(d.inventory, (i) => HOLDX.num(i.qty) * HOLDX.num(i.cost)) };
+    });
+    const totals = { collected: 0, invoiced: 0, expenses: 0, net: 0, receivable: 0, overdue: 0, stock: 0 };
+    per.forEach((r) => { Object.keys(totals).forEach((k) => { totals[k] += HOLDX.num(r[k]); }); });
+    per.forEach((r) => { r.contribution = totals.net !== 0 ? r.net / totals.net : 0; r.margin = r.collected > 0 ? r.net / r.collected : null; });
+    const categories = Object.keys(cat).map((k) => ({ category: k, amount: cat[k], share: totals.expenses > 0 ? cat[k] / totals.expenses : 0 }))
+      .sort((a, b) => b.amount - a.amount);
+    return {
+      rows: per, totals: totals, categories: categories,
+      receivableCurrent: totals.receivable - totals.overdue,
+      overdueShare: totals.receivable > 0 ? totals.overdue / totals.receivable : 0,
+      margin: totals.collected > 0 ? totals.net / totals.collected : null
+    };
+  },
+
   compute(list, today) {
     const rows = (Array.isArray(list) ? list : []).map((c) => ({
       id: c.id, name: c.name || c.id, nameEn: c.nameEn || c.name || c.id, m: HOLDX.metrics(c.data, today)
@@ -89,7 +124,20 @@ const HD_T = {
   refreshL: ["حدّث", "Refresh"],
   manageL: ["الشركات", "Companies"],
   activeL: ["المفتوحة", "Open"],
-  ceiling: ["الحد الحقيقي: ده تجميع على الجهاز لشركات محفوظة على الجهاز ده. القوائم المجمّعة المحاسبية الحقيقية، والحسابات المشتركة اللي بتفتح الشركة عند أكتر من شخص، وصلاحيات بين الشركات محتاجة سيرفر.", "The real ceiling: this is an on-device roll-up of companies stored on this device. Real consolidated financial statements, shared accounts that open a company for more than one person, and permissions between companies need a server."],
+  stmtL: ["القوائم المجمّعة", "Consolidated statement"],
+  companyL: ["الشركة", "Company"],
+  collectedL: ["المحصّل", "Collected"],
+  marginL: ["هامش", "Margin"],
+  contribL: ["مساهمة في صافي المجموعة", "Share of group net"],
+  catL: ["المصروفات حسب البند", "Expenses by category"],
+  amountL: ["المبلغ", "Amount"],
+  shareL: ["النسبة", "Share"],
+  recvL: ["المستحقات", "Receivables"],
+  currentL: ["لسه في موعدها", "Current"],
+  overdueShareL: ["نسبة المتأخر", "Past due share"],
+  stockL: ["قيمة المخزون", "Stock value"],
+  noExpenses: ["مفيش مصروفات مسجلة.", "No expenses recorded."],
+  ceiling: ["الحد الحقيقي: ده تجميع على الجهاز لشركات محفوظة على الجهاز ده، والقوائم المجمّعة بتتحسب من سجلات كل شركة زي ما هي. اللي محتاج سيرفر: حسابات مشتركة بتفتح لكل شركة بصلاحيات، وإقفال الحسابات بين الشركات (معاملات داخلية تتشال)، وقوائم مراجعة معتمدة من محاسب خارجي.", "The real ceiling: this is a roll-up on the device over companies stored on the device, and the consolidated statement is computed from each company's own records as they are. Needs a server: shared accounts that open each company with its own permissions, inter-company closing (internal transactions eliminated), and statements signed off by an outside accountant."],
   f_empty: ["شركة من غير أي سجلات.", "A company with no records."],
   f_loss: ["شركة مصروفاتها أكتر من إيرادها المحصّل.", "A company spends more than it collected."],
   f_expenseNoRevenue: ["شركة عليها مصروفات ومفيش فيها إيراد محصّل.", "A company carries expenses with no collected revenue."],
@@ -194,8 +242,33 @@ function viewHolding() {
     : '<div class="small muted">' + esc(hd("noFindings")) + "</div>";
   const findCard = '<section class="card" style="padding:14px;margin-top:14px"><b style="font-size:13px">' + esc(hd("findingsL")) + "</b>" + findings + "</section>";
 
+  const st = HOLDX.statement(hdList(), todayISO());
+  const stRows = st.rows.map((r) => "<tr><td><bdi>" + esc(hdName(r)) + "</bdi></td>" +
+    '<td style="text-align:end">' + esc(hdNum(r.collected, 0)) + '</td><td style="text-align:end">' + esc(hdNum(r.expenses, 0)) +
+    '</td><td style="text-align:end;color:' + (r.net < 0 ? "var(--danger)" : "inherit") + '">' + esc(hdNum(r.net, 0)) +
+    '</td><td style="text-align:end">' + esc(r.margin === null ? "—" : hdPct(r.margin)) +
+    '</td><td style="text-align:end">' + esc(hdPct(Math.abs(r.contribution))) + "</td></tr>").join("");
+  const catRows = st.categories.length ? st.categories.map((c) => "<tr><td>" + esc(c.category) + '</td><td style="text-align:end">' + esc(hdNum(c.amount, 0)) +
+    '</td><td style="text-align:end">' + esc(hdPct(c.share)) + "</td></tr>").join("") : '<tr><td colspan="3" class="muted small">' + esc(hd("noExpenses")) + "</td></tr>";
+  const stmtCard = '<section class="card" style="padding:14px;margin-top:14px"><b style="font-size:13px">' + esc(hd("stmtL")) + "</b>" +
+    '<div class="table-wrap" style="margin-top:10px"><table class="tbl"><thead><tr><th>' + esc(hd("companyL")) + '</th><th style="text-align:end">' + esc(hd("collectedL")) +
+    '</th><th style="text-align:end">' + esc(hd("expensesL")) + '</th><th style="text-align:end">' + esc(hd("netL")) + '</th><th style="text-align:end">' + esc(hd("marginL")) +
+    '</th><th style="text-align:end">' + esc(hd("contribL")) + "</th></tr></thead><tbody>" + stRows +
+    '<tr style="font-weight:600"><td>' + esc(hd("groupL")) + '</td><td style="text-align:end">' + esc(hdNum(st.totals.collected, 0)) +
+    '</td><td style="text-align:end">' + esc(hdNum(st.totals.expenses, 0)) + '</td><td style="text-align:end">' + esc(hdNum(st.totals.net, 0)) +
+    '</td><td style="text-align:end">' + esc(st.margin === null ? "—" : hdPct(st.margin)) + '</td><td style="text-align:end">100%</td></tr></tbody></table></div>' +
+    '<div class="grid g2" style="gap:12px;margin-top:14px">' +
+      '<div><b class="small">' + esc(hd("catL")) + '</b><div class="table-wrap" style="margin-top:8px"><table class="tbl"><thead><tr><th>' + esc(hd("catL")) +
+        '</th><th style="text-align:end">' + esc(hd("amountL")) + '</th><th style="text-align:end">' + esc(hd("shareL")) + "</th></tr></thead><tbody>" + catRows + "</tbody></table></div></div>" +
+      '<div><b class="small">' + esc(hd("recvL")) + "</b>" +
+        '<div class="row-between small" style="padding:6px 0"><span class="muted">' + esc(hd("currentL")) + "</span><b>" + esc(hdNum(st.receivableCurrent, 0)) + "</b></div>" +
+        '<div class="row-between small" style="padding:6px 0"><span class="muted">' + esc(hd("overdueL")) + "</span><b>" + esc(hdNum(st.totals.overdue, 0)) + "</b></div>" +
+        '<div class="row-between small" style="padding:6px 0"><span class="muted">' + esc(hd("overdueShareL")) + "</span><b>" + esc(hdPct(st.overdueShare)) + "</b></div>" +
+        '<div class="row-between small" style="padding:6px 0"><span class="muted">' + esc(hd("stockL")) + "</span><b>" + esc(hdNum(st.totals.stock, 0)) + "</b></div></div>" +
+    "</div></section>";
+
   const ceiling = '<div class="note" style="margin-top:12px">' + icon("info", 15) + "<span>" + esc(hd("ceiling")) + "</span></div>";
-  return head + tiles + tableCard + concCard + findCard + ceiling;
+  return head + tiles + tableCard + stmtCard + concCard + findCard + ceiling;
 }
 
 document.addEventListener("click", function (e) {
