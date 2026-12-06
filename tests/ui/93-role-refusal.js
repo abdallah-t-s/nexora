@@ -27,3 +27,17 @@ click("[data-submit='1']"); await wait(500);
 ok("Roles: as owner the same form saves", ev("DB.data.customers.length") === refCount + 1, String(ev("DB.data.customers.length")));
 ev("DB.data.customers = DB.data.customers.filter(function(c){return c.name !== 'عميل تجربة'});DB.flush();renderPage();");
 ok("Roles: the probe record is gone and the role is back to owner", ev("DB.data.customers.filter(function(c){return c.name==='عميل تجربة'}).length") === 0 && ev("Tenancy.role()") === "owner");
+
+/* a screen that changes the data directly instead of going through the store is stopped
+   at the one point every write passes through */
+ev("Tenancy.setRole('viewer');"); await wait(200);
+const directBefore = ev("DB.data.customers.length");
+ev("(function(){DB.data.customers.push({id:'probe_direct',name:'كتابة مباشرة'});DB.flush();return 1;})()");
+await wait(500);
+ok("Roles: a direct write from any screen is thrown away", ev("DB.data.customers.length") === directBefore && ev("(DB.data.customers||[]).some(function(c){return c.id==='probe_direct'})") === false, String(ev("DB.data.customers.length")));
+ok("Roles: and the reader is told why", refMsgs().indexOf("مشاهد") > -1, refMsgs());
+ev("Tenancy.setRole('owner');"); await wait(200);
+ev("(function(){DB.data.customers.push({id:'probe_ok',name:'كتابة المالك'});DB.flush();return 1;})()");
+await wait(500);
+ok("Roles: as owner the same direct write is kept", ev("(DB.data.customers||[]).some(function(c){return c.id==='probe_ok'})") === true);
+ev("(function(){DB.data.customers=DB.data.customers.filter(function(c){return c.id!=='probe_ok'});DB.flush();return 1;})()");
