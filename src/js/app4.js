@@ -50,7 +50,27 @@ function viewSettings() {
     "</div>" +
     '<div style="margin-top:16px">' + card(t("set.arch"), "", '<p class="small muted" style="line-height:1.75">' + esc(t("set.arch_txt")) + "</p>" +
       '<div class="stack" style="gap:8px;margin-top:12px">' + ["set.arch_l1", "set.arch_l2", "set.arch_l3", "set.arch_l4"].map((k) =>
-        '<div class="row" style="gap:9px;align-items:flex-start;font-size:12.5px;color:var(--text-soft)"><span style="color:var(--cyan)">' + icon("chevronLeft", 14) + "</span><span>" + esc(t(k)) + "</span></div>").join("") + "</div>") + "</div>";
+        '<div class="row" style="gap:9px;align-items:flex-start;font-size:12.5px;color:var(--text-soft)"><span style="color:var(--cyan)">' + icon("chevronLeft", 14) + "</span><span>" + esc(t(k)) + "</span></div>").join("") + "</div>") + "</div>" + lockCard();
+}
+
+/* The lock, where the user turns it on: what it protects, what it costs if the
+   passphrase is forgotten, and the state it is in right now. */
+function lockCard() {
+  const on = typeof DB !== "undefined" && DB.lockOn;
+  const sup = typeof CRYPTOX !== "undefined" && CRYPTOX.available();
+  const body = !sup
+    ? '<div class="note warn">' + icon("alert", 15) + "<span>" + esc(L("المتصفح ده مش بيدعم تشفير البيانات.", "This browser does not offer encryption.")) + "</span></div>"
+    : on
+      ? '<div class="note">' + icon("lock", 15) + "<span>" + esc(L("القفل شغال: كل اللي بيتكتب على الجهاز مشفّر بكلمة سرك.", "The lock is on: everything written to this device is encrypted with your passphrase.")) + "</span></div>" +
+        '<div class="field" style="margin-top:10px;max-width:280px"><label for="lockOffPass">' + esc(L("كلمة السر الحالية", "Current passphrase")) + '</label><input class="input" id="lockOffPass" type="password" autocomplete="current-password"></div>' +
+        '<button class="btn btn-ghost" style="margin-top:10px" data-act="lock-off">' + esc(L("شيل القفل", "Remove the lock")) + "</button>"
+      : '<div class="note warn">' + icon("alert", 15) + "<span>" + esc(L("لو نسيت كلمة السر مفيش طريقة تفتح البيانات. صدّر نسخة احتياطية الأول. وتشغيل القفل بيمسح النسخ المحلية اللي في المتصفح.", "A forgotten passphrase cannot be recovered. Export a backup first. Turning the lock on clears the plaintext recovery snapshots kept in this browser.")) + "</span></div>" +
+        '<div class="field" style="margin-top:10px;max-width:280px"><label for="lockOnPass">' + esc(L("كلمة سر جديدة (٦ حروف على الأقل)", "New passphrase (6 characters or more)")) + '</label><input class="input" id="lockOnPass" type="password" autocomplete="new-password"></div>' +
+        '<div class="field" style="margin-top:8px;max-width:280px"><label for="lockOnPass2">' + esc(L("تأكيدها", "Confirm it")) + '</label><input class="input" id="lockOnPass2" type="password" autocomplete="new-password"></div>' +
+        '<button class="btn btn-primary" style="margin-top:10px" data-act="lock-on">' + esc(L("شغّل القفل", "Turn the lock on")) + "</button>";
+  return '<div style="margin-top:16px">' + card(L("قفل البيانات", "Data lock"),
+    L("بياناتك بتتخزن على جهازك. القفل بيشفّرها بكلمة سر انت اللي تختارها، ومفيش نسخة منها على أي سيرفر.", "Your data is stored on this device. The lock encrypts it with a passphrase you choose, and no copy of it exists on any server."),
+    body) + "</div>";
 }
 
 /* ---------------- global search ---------------- */
@@ -95,7 +115,7 @@ function renderBell() {
 /* ---------------- render + wiring ---------------- */
 /* Code-split bundles: the OR screens and their maths are fetched the first time
    the OR route is opened, so the first paint never pays for them. */
-const LAZY_BUNDLES = { or: "assets/app.or.js", ledger: "assets/app.ledger.js", hr: "assets/app.hr.js", calendar: "assets/app.cal.js", automation: "assets/app.auto.js", risk: "assets/app.risk.js", intel: "assets/app.intel.js", twin: "assets/app.twin.js", continuity: "assets/app.continuity.js", bi: "assets/app.bi.js", personal: "assets/app.personal.js", ai: "assets/app.ai.js", story: "assets/app.story.js", team: "assets/app.team.js", pcal: "assets/app.pcal.js", docs: "assets/app.docs.js", companies: "assets/app.team.js", search: "assets/app.search.js", notifications: "assets/app.notifications.js", plans: "assets/app.plans.js", operations: "assets/app.operations.js", strategy: "assets/app.strategy.js", learning: "assets/app.learning.js", holding: "assets/app.holding.js", workflow: "assets/app.workflow.js", mining: "assets/app.mining.js", nlp: "assets/app.nlp.js" };
+const LAZY_BUNDLES = { or: "assets/app.or.js", ledger: "assets/app.ledger.js", hr: "assets/app.hr.js", calendar: "assets/app.cal.js", automation: "assets/app.auto.js", risk: "assets/app.risk.js", intel: "assets/app.intel.js", twin: "assets/app.twin.js", continuity: "assets/app.continuity.js", bi: "assets/app.bi.js", personal: "assets/app.personal.js", ai: "assets/app.ai.js", story: "assets/app.story.js", team: "assets/app.team.js", pcal: "assets/app.pcal.js", docs: "assets/app.docs.js", companies: "assets/app.team.js", search: "assets/app.search.js", notifications: "assets/app.notifications.js", plans: "assets/app.plans.js", operations: "assets/app.operations.js", strategy: "assets/app.strategy.js", learning: "assets/app.learning.js", holding: "assets/app.holding.js", workflow: "assets/app.workflow.js", mining: "assets/app.mining.js", nlp: "assets/app.nlp.js", security: "assets/app.security.js", finance: "assets/app.finance.js", inventory: "assets/app.finance.js", events: "assets/app.events.js", collab: "assets/app.collab.js", api: "assets/app.api.js" };
 const LAZY_LOADED = {};
 function bundleReady(name) {
   if (!LAZY_BUNDLES[name] || LAZY_LOADED[name]) return true;
@@ -104,12 +124,18 @@ function bundleReady(name) {
   const fn = name === "or" ? "viewOR" : name === "story" ? "viewStoryMode" : name === "bi" ? "viewBI" : name === "ai" ? "viewAI" : "view" + name.charAt(0).toUpperCase() + name.slice(1);
   return typeof window[fn] === "function";
 }
+const LAZY_WAITING = {};
 function loadBundle(name, cb) {
   const src = LAZY_BUNDLES[name];
+  /* two renders can ask for the same bundle before it lands; the second ask waits for
+     the first script instead of injecting it again (a second copy throws on its own consts) */
+  if (LAZY_WAITING[src]) { LAZY_WAITING[src].push(cb); return; }
+  LAZY_WAITING[src] = [cb];
+  const done = () => { const q = LAZY_WAITING[src] || []; delete LAZY_WAITING[src]; q.forEach((f) => f()); };
   const el = document.createElement("script");
   el.src = src;
-  el.onload = () => { Object.keys(LAZY_BUNDLES).forEach((k) => { if (LAZY_BUNDLES[k] === src) LAZY_LOADED[k] = true; }); cb(); };
-  el.onerror = () => { toast(t("common.load_error"), "err"); };
+  el.onload = () => { Object.keys(LAZY_BUNDLES).forEach((k) => { if (LAZY_BUNDLES[k] === src) LAZY_LOADED[k] = true; }); done(); };
+  el.onerror = () => { delete LAZY_WAITING[src]; toast(t("common.load_error"), "err"); };
   document.head.appendChild(el);
 }
 /* ============ Knowledge: local text notes ============ */
@@ -155,7 +181,7 @@ function renderPage(focusId) {
   }
   const views = {
     dashboard: viewDashboard, crm: () => (r.p1 === "customer" ? viewCustomer(r.p2) : viewCRM(r.p1)), projects: () => viewProjects(r.p1, r.p2),
-    tasks: viewTasks, finance: () => viewFinance(r.p1), hr: () => (typeof viewHR === "function" ? viewHR(r.p1) : ""), inventory: viewInventory,
+    tasks: viewTasks, finance: () => (typeof viewFinance === "function" ? viewFinance(r.p1) : ""), hr: () => (typeof viewHR === "function" ? viewHR(r.p1) : ""), inventory: () => (typeof viewInventory === "function" ? viewInventory() : ""),
     or: () => viewOR(r.p1), personal: () => (typeof viewPersonal === "function" ? viewPersonal(r.p1) : ""),
     ai: () => (typeof viewAI === "function" ? viewAI() : ""), bi: () => (typeof viewBI === "function" ? viewBI() : ""), twin: () => (typeof viewTwin === "function" ? viewTwin() : ""), automation: () => (typeof viewAutomation === "function" ? viewAutomation() : ""), risk: () => (typeof viewRisk === "function" ? viewRisk() : ""), intel: () => (typeof viewIntel === "function" ? viewIntel() : ""), settings: viewSettings, calendar: () => (typeof viewCalendar === "function" ? viewCalendar() : ""), knowledge: viewKnowledge,
     story: () => (typeof viewStoryMode === "function" ? viewStoryMode() : ""),
@@ -172,8 +198,12 @@ function renderPage(focusId) {
     learning: () => (typeof viewLearning === "function" ? viewLearning() : ""),
     holding: () => (typeof viewHolding === "function" ? viewHolding() : ""),
     workflow: () => (typeof viewWorkflow === "function" ? viewWorkflow() : ""),
+    events: () => (typeof viewEvents === "function" ? viewEvents() : ""),
+    collab: () => (typeof viewCollab === "function" ? viewCollab() : ""),
     mining: () => (typeof viewMining === "function" ? viewMining() : ""),
     nlp: () => (typeof viewNlp === "function" ? viewNlp() : ""),
+    security: () => (typeof viewSecurity === "function" ? viewSecurity() : ""),
+    api: () => (typeof viewApi === "function" ? viewApi() : ""),
     ledger: () => (typeof viewLedger === "function" ? viewLedger(r.p1) : "")
   };
   const page = document.getElementById("page");
@@ -233,6 +263,35 @@ document.addEventListener("click", (e) => {
   }
   else if (act === "demo-clear") confirmDialog(L("تمسح المثال؟", "Clear the sample?"), L("هيشيل بيانات المثال كلها ويرجّع اسم الشركة للاسم الافتراضي، ويسيب الإعدادات واللغة زي ما هي، وتقدر ترجّعه من الإعدادات في أي وقت.", "This removes the sample rows and puts the company name back to the default. Your settings and language stay as they are, and you can restore the sample from Settings at any time."), () => { Tenancy.collections.forEach((c) => { if (Array.isArray(DB.data[c])) DB.data[c] = []; }); resetCompanyIdentity(); nxStart("mine"); DB.flush(); toast(L("المنصة فاضية، ابدأ", "The platform is empty, go ahead")); renderPage(); });
   else if (act === "new") openRecordForm(tgt.dataset.schema);
+  else if (act === "lock-unlock") {
+    const box = document.getElementById("lockPass");
+    const err = document.getElementById("lockErr");
+    tgt.disabled = true;
+    DB.unlock(box ? box.value : "").then(function (ok) {
+      if (ok) { init(); return; }
+      tgt.disabled = false;
+      if (err) { err.textContent = L("كلمة السر غلط. مفيش حاجة اتغيرت.", "That passphrase is wrong. Nothing was changed."); err.style.display = "block"; }
+      if (box) { box.value = ""; box.focus(); }
+    });
+  }
+  else if (act === "lock-on") {
+    const a = document.getElementById("lockOnPass"), b = document.getElementById("lockOnPass2");
+    const v = a ? a.value : "", w = b ? b.value : "";
+    if (v !== w) { toast(L("الكلمتين مش زي بعض.", "The two passphrases do not match."), "err"); return; }
+    const chk = typeof CRYPTOX !== "undefined" ? CRYPTOX.checkPassphrase(v) : { ok: false, reason: "unsupported" };
+    if (!chk.ok) { toast(chk.reason === "short" ? L("كلمة السر قصيرة: ٦ حروف على الأقل.", "Too short: 6 characters or more.") : L("اكتب كلمة سر.", "Type a passphrase."), "err"); return; }
+    DB.setLock(v).then(function (r) {
+      toast(r.ok ? L("القفل اتشغّل. البيانات على الجهاز بقت مشفّرة.", "The lock is on. What is stored on this device is encrypted now.") : L("القفل ما اتشغّلش. البيانات زي ما هي.", "The lock did not turn on. Your data is unchanged."), r.ok ? "ok" : "err");
+      renderPage();
+    });
+  }
+  else if (act === "lock-off") {
+    const i2 = document.getElementById("lockOffPass");
+    DB.removeLock(i2 ? i2.value : "").then(function (r) {
+      toast(r.ok ? L("القفل اتشال. البيانات بقت في نص عادي على الجهاز.", "The lock is off. Data is stored in clear text again.") : L("كلمة السر غلط، القفل زي ما هو.", "Wrong passphrase; the lock stays on."), r.ok ? "ok" : "err");
+      renderPage();
+    });
+  }
   else if (act === "edit") openRecordForm(tgt.dataset.schema, tgt.dataset.id);
   else if (act === "del") deleteRecord(tgt.dataset.schema, tgt.dataset.id);
   else if (act === "go") location.hash = tgt.dataset.href.replace(/^#/, "");
@@ -316,6 +375,7 @@ document.addEventListener("click", (e) => {
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
     toast(t("common.export_done"));
   }
+  else if (typeof window.nxAct === "function" && window.nxAct(act, tgt)) { /* a bundle owns this action */ }
   else if (act === "resetdemo") {
     confirmDialog(t("common.reset_demo"), t("common.reset_demo_q"), () => { if (!DB.reset()) return; toast(t("common.reset_done")); });
   }
@@ -353,14 +413,36 @@ document.addEventListener("input", (e) => {
   else if (el.id === "crmQ") { UI.crmQ = el.value; renderPage("crmQ"); }
   else if (el.id === "gsearch") { renderSearch(el.value); }
   else if (el.id === "knQ") { UI.knQ = el.value; renderPage("knQ"); }
+  else if (el.id === "secQ") { UI.secQ = el.value; renderPage("secQ"); }
   else if (el.id && el.id.indexOf("twin_") === 0) { const o = document.getElementById("twinOut"); if (o && typeof twinOutHTML === "function") o.innerHTML = twinOutHTML(twinInputs()); }
 });
 
+/* The one screen between a sealed store and the app. It shows nothing but the box:
+   a locked store has no company name, no counts and no records to show. */
+function showLockScreen() {
+  const root = document.getElementById("root");
+  if (!root) return;
+  root.innerHTML = '<div style="max-width:420px;margin:12vh auto;padding:0 16px">' +
+    '<div class="card" style="padding:22px">' +
+      '<div class="row" style="gap:9px;align-items:center;color:var(--cyan)">' + icon("lock", 18) +
+        '<b style="color:var(--text)">' + esc(L("البيانات مقفولة", "Your data is locked")) + "</b></div>" +
+      '<p class="small muted" style="margin-top:9px;line-height:1.7">' + esc(L("البيانات على الجهاز ده مشفّرة. اكتب كلمة السر عشان تفتحها.", "The data on this device is encrypted. Enter your passphrase to open it.")) + "</p>" +
+      '<input class="input" id="lockPass" type="password" autocomplete="current-password" style="margin-top:12px" placeholder="' + esc(L("كلمة السر", "Passphrase")) + '" aria-label="' + esc(L("كلمة السر", "Passphrase")) + '">' +
+      '<div id="lockErr" class="small" style="color:var(--danger);margin-top:9px;display:none"></div>' +
+      '<button class="btn btn-primary" style="margin-top:12px;width:100%" data-act="lock-unlock">' + esc(L("افتح", "Unlock")) + "</button>" +
+    "</div></div>";
+  const i = document.getElementById("lockPass");
+  if (i) i.focus();
+}
+
 async function init() {
-  /* open the data layer first: IndexedDB, migrating any v0.1 localStorage data */
-  if (typeof DB.init === 'function') {
+  /* open the data layer first: IndexedDB, migrating any v0.1 localStorage data.
+     After an unlock the store is already open, so it is not opened a second time. */
+  if (typeof DB.init === 'function' && !DB.pass) {
     try { await Promise.race([DB.init(), new Promise((r) => setTimeout(r, 2500))]); } catch (e) {}
   }
+  /* a sealed store cannot render the app: the passphrase comes first */
+  if (DB.locked) { showLockScreen(); return; }
   if (!DB.data || !DB.data.customers) DB.load();
   if (typeof Tenancy !== "undefined" && Tenancy.applyRole) Tenancy.applyRole();
   DB.onDeny = () => toast(t("team.denied") + " (" + Tenancy.roles[Tenancy.role()][APP.lang] + ")", "err");
