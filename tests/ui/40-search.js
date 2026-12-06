@@ -6,8 +6,9 @@ ev("(function(){var d=DB.data;d.customers=[{id:'sxc1',name:'شركة النيل 
 await go("#/search", 1500);
 ok("Search: the screen loads its own bundle", ev("typeof viewSearch") === "function", String(ev("typeof viewSearch")));
 ok("Search: the nav lists the central search", qa("a[href='#/search']").length >= 1);
-ok("Search: the module note says it is limited", !!q(".modnote") && /Limited|محدود/.test(q(".modnote").textContent), q(".modnote") ? q(".modnote").textContent.slice(0, 60) : "none");
+ok("Search: the module note now says it is complete", !!q(".modnote") && /Complete|مكتمل/.test(q(".modnote").textContent), q(".modnote") ? q(".modnote").textContent.slice(0, 60) : "none");
 ok("Search: the ceiling is stated on screen", /embeddings|سيرفر|server/i.test(D().body.innerText));
+ok("Search: the ceiling no longer claims the three record types are missing", !/مالهمش سجلات|no records yet, so/.test(D().body.innerText));
 ok("Search: the empty state asks for two letters", /حرفين|two letters/.test(D().body.innerText));
 
 async function sxType(v) {
@@ -30,6 +31,31 @@ ok("Search: suggestions follow the box while it changes", /اقتراحات|Sugg
 await sxType("zzzz");
 ok("Search: a query with no suggestion empties the suggestion row", String(((q("#sx-sug") || {}).innerText || "")).trim() === "", String(((q("#sx-sug") || {}).innerText || "")).slice(0, 60));
 ok("Search: a query with no match shows the empty state", /مفيش نتائج|No results/.test(q("#sx-res").innerText));
+
+/* the records this module owns: registered from its own bundle, added through the
+   platform form, saved in the same store, and found by the same search */
+ok("Search: the three record types are registered as platform schemas", ev("!!(SCHEMAS.contracts && SCHEMAS.suppliers && SCHEMAS.reports)"), String(ev("typeof SCHEMAS.contracts")));
+ok("Search: the records card offers an add button for each one", qa("[data-act='new']").length >= 3, String(qa("[data-act='new']").length));
+ok("Search: an empty record list says so instead of showing fake rows", /مفيش سجلات|No records yet/.test((q("section.card:last-of-type") || {}).innerText || D().body.innerText));
+ev("(function(){DB.add('contracts',{id:'sxk1',title:'عقد صيانة سنوي',party:'شركة النيل',value:240000,end:'2027-01-31',status:'ساري'});return 1;})()");
+await go("#/search", 1200);
+ok("Search: a saved contract appears in the records card", /عقد صيانة سنوي/.test(D().body.innerText));
+await sxType("عقود");
+ok("Search: the saved contract is found by the Arabic word for contracts", /عقد صيانة سنوي/.test((q("#sx-res") || {}).innerText || ""), ((q("#sx-res") || {}).innerText || "").slice(0, 80));
+ok("Search: the contract hit names the search module as its source", /search/.test((q("#sx-res") || {}).innerText || ""));
+await sxType("contract");
+ok("Search: the same contract is found by the English word", /عقد صيانة سنوي/.test((q("#sx-res") || {}).innerText || ""), ((q("#sx-res") || {}).innerText || "").slice(0, 80));
+ok("Search: a report can be written from the platform's own numbers", (function () { return !!q("[data-act='sx-report']"); })());
+ev("(function(){window.__sxKeep={t:DB.data.tasks,i:DB.data.invoices,r:DB.data.reports};DB.data.tasks=[{id:'sxt1',title:'مهمة متأخرة',status:'open',due:'2020-01-01'}];DB.data.invoices=[{id:'sxi2',number:'INV-1',amount:5000,status:'sent',due:'2020-01-01'}];DB.flush();return 1;})()");
+click("[data-act='sx-report']");
+await wait(900);
+ok("Search: the written report carries the real open task and invoice counts", (function () { const b = String(ev("(function(){var a=DB.data.reports||[];return a.length?a[a.length-1].body:'';})()") || ""); return /مهام مفتوحة|Open tasks/.test(b) && /متأخرة السداد|overdue/.test(b) && /1/.test(b); })(), String(ev("(function(){var a=DB.data.reports||[];return a.length?a[a.length-1].body:'';})()") || "").slice(0, 120));
+ok("Search: the written report is a real record, listed and searchable", /تقرير الحالة|Status report/.test(D().body.innerText));
+await sxType("تقرير");
+ok("Search: the written report is found by the word for report", /تقرير الحالة|Status report/.test((q("#sx-res") || {}).innerText || ""), ((q("#sx-res") || {}).innerText || "").slice(0, 80));
+ev("(function(){DB.data.tasks=window.__sxKeep.t;DB.data.invoices=window.__sxKeep.i;DB.data.reports=window.__sxKeep.r;DB.flush();delete window.__sxKeep;return 1;})()");
+await sxType("zzzz");
+ev("(function(){const i=DB.data.contracts.findIndex(function(x){return x.id==='sxk1';});if(i>-1)DB.data.contracts.splice(i,1);DB.flush();return 1;})()");
 
 click("[data-act='sx-clear']");
 await wait(300);
