@@ -1121,5 +1121,42 @@ ok("Mining: a waiting, rejected or skipped step is counted as a deviation of its
 })(), JSON.stringify(mnConf.list[0]));
 ok("Mining: conformance with no runs is null, not zero", (function () { const c = MNX.conformance([], mnDefs); return c.total === 0 && c.rate === null; })());
 
+/* ---------------------- nonlinear programming (6.4) ----------------------- */
+const NLP = require(path.join(root, "src/js/nlpx.js"));
+const nlQuad = NLP.solve({ f: (x) => Math.pow(x[0] - 3, 2) + Math.pow(x[1] + 1, 2) }, [0, 0]);
+ok("NLP: an unconstrained quadratic lands on its known minimum", close(nlQuad.x[0], 3, 1e-4) && close(nlQuad.x[1], -1, 1e-4) && nlQuad.status === "converged", JSON.stringify(nlQuad));
+ok("NLP: a linear constraint is met, not ignored", (function () {
+  const r = NLP.solve({ f: (x) => x[0] * x[0] + x[1] * x[1], g: [(x) => 1 - (x[0] + x[1])] }, [0.1, 0.1]);
+  return close(r.x[0], 0.5, 1e-3) && close(r.x[1], 0.5, 1e-3) && r.violation < 1e-6;
+})(), JSON.stringify(NLP.solve({ f: (x) => x[0] * x[0] + x[1] * x[1], g: [(x) => 1 - (x[0] + x[1])] }, [0.1, 0.1])));
+ok("NLP: bounds are respected", (function () {
+  const r = NLP.solve({ f: (x) => Math.pow(x[0] - 10, 2), lo: [0], hi: [4] }, [1]);
+  return close(r.x[0], 4, 1e-6);
+})());
+ok("NLP: the numerical gradient matches the analytic one", (function () {
+  const g = NLP.grad((x) => x[0] * x[0] * x[1] + Math.sin(x[1]), [2, 0.5]);
+  return close(g[0], 2 * 2 * 0.5, 1e-4) && close(g[1], 4 + Math.cos(0.5), 1e-4);
+})());
+
+const nlPrice = NLP.price(1000, 4, 120), nlPriceC = NLP.priceClosed(1000, 4, 120);
+ok("NLP: the price model matches its closed form when capacity binds", close(nlPrice.price, nlPriceC.price, 1e-3) && close(nlPrice.revenue, nlPriceC.revenue, 1e-2), nlPrice.price + " vs " + nlPriceC.price);
+ok("NLP: the price model keeps units inside the capacity", nlPrice.units <= 120 + 1e-6);
+ok("NLP: without a binding capacity the price is half the choke price", (function () { const r = NLP.price(1000, 4, 600); return close(r.price, 125, 1e-2); })(), String(NLP.price(1000, 4, 600).price));
+
+const nlItems = [{ k: 10, c: 2 }, { k: 6, c: 3 }, { k: 4, c: 1 }];
+const nlProd = NLP.production(nlItems, 100), nlProdC = NLP.productionClosed(nlItems, 100);
+ok("NLP: the budget model matches its closed form", nlProd.plan.every((x, i) => close(x, nlProdC.plan[i], 0.2)) && close(nlProd.output, nlProdC.output, 0.05), JSON.stringify(nlProd.plan) + " vs " + JSON.stringify(nlProdC.plan));
+ok("NLP: the budget model does not overspend", nlProd.spend <= 100 + 1e-6, String(nlProd.spend));
+
+const nlCov = [[0.04, 0.006, 0.002], [0.006, 0.09, 0.004], [0.002, 0.004, 0.16]];
+const nlPort = NLP.portfolio(nlCov, null, null);
+ok("NLP: portfolio weights add to one and are never negative", close(nlPort.weights.reduce((a, b) => a + b, 0), 1, 1e-9) && nlPort.weights.every((w) => w >= -1e-12), JSON.stringify(nlPort.weights));
+ok("NLP: the least risky mix beats an even split", nlPort.risk < NLP.portfolio(nlCov, null, null).risk + 1e-12 && nlPort.risk < 0.0261, String(nlPort.risk));
+ok("NLP: the KKT check is small at the answer", nlPort.kktGap < 1e-3, String(nlPort.kktGap));
+ok("NLP: the simplex projection lands on the simplex", (function () {
+  const p = NLP.simplexProj([0.5, -0.2, 0.9]);
+  return close(p.reduce((a, b) => a + b, 0), 1, 1e-12) && p.every((v) => v >= 0);
+})(), JSON.stringify(NLP.simplexProj([0.5, -0.2, 0.9])));
+
 console.log("\nTESTS pass=" + pass + " fail=" + fail);
 if (fail) { console.log("failed: " + failures.join(" | ")); process.exit(1); }
