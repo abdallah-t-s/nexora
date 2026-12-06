@@ -52,6 +52,8 @@ BUDGET = {
     "assets/app.portal.js": 20_000,
     # module 7.5 integrations: consent registry, iCalendar and vCard, and the screen
     "assets/app.integrations.js": 20_000,
+    # module 5.7 agent workforce: the thirteen agents, the lead agent and the screen
+    "assets/app.workforce.js": 22_000,
     "index.html": 45_000,
 }
 # what a phone downloads before the app is interactive
