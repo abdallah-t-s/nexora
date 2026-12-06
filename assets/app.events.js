@@ -288,6 +288,41 @@ const EVTX = (function () {
     return { ok: true, reason: "", type: String(parsed.type), id: String(parsed.id || "") };
   }
 
+  function inboundLink(base, ep, ev) {
+    const body = payload(ev, ep);
+    const sig = hmac(ep && ep.secret, body);
+    const b = String(base || "");
+    const hash = (b.match(/#.*$/) || ["#/events"])[0];
+    const u = b.replace(/[?#].*$/, "");
+    return u + "?ep=" + encodeURIComponent(String((ep && ep.id) || "")) + "&in=" + encodeURIComponent(body) + "&sig=" + sig + hash;
+  }
+
+  function queryOf(search) {
+    const q = String(search || "").replace(/^\?/, "");
+    const out = {};
+    q.split("&").forEach(function (kv) {
+      const i = kv.indexOf("=");
+      if (i > 0) out[kv.slice(0, i)] = kv.slice(i + 1);
+    });
+    return out;
+  }
+
+  function fromLink(search, eps) {
+    const p = queryOf(search);
+    if (!p.in) return { ok: false, reason: "none" };
+    let body = "";
+    try { body = decodeURIComponent(p.in); } catch (e) { return { ok: false, reason: "json" }; }
+    let id = "";
+    try { id = decodeURIComponent(p.ep || ""); } catch (e) { id = ""; }
+    const ep = (Array.isArray(eps) ? eps : []).filter(function (x) { return x && x.id === id; })[0];
+    if (!ep) return { ok: false, reason: "endpoint" };
+    const r = receive(ep, body, String(p.sig || ""));
+    if (!r.ok) return { ok: false, reason: r.reason };
+    const inb = inbound(body);
+    if (!inb.ok) return { ok: false, reason: inb.reason };
+    return { ok: true, reason: "", ep: ep, event: inb.event };
+  }
+
   function summary(events, deliveries) {
     const ev = Array.isArray(events) ? events : [];
     const dl = Array.isArray(deliveries) ? deliveries : [];
@@ -308,7 +343,8 @@ const EVTX = (function () {
     build: build, verify: verify, matches: matches, fanout: fanout,
     endpointProblem: endpointProblem, ruleProblem: ruleProblem,
     payload: payload, delivery: delivery, attempt: attempt, due: due, health: health,
-    inbound: inbound, route: route, receive: receive, summary: summary, addMinutes: addMinutes
+    inbound: inbound, route: route, receive: receive, summary: summary, addMinutes: addMinutes,
+    inboundLink: inboundLink, fromLink: fromLink, queryOf: queryOf
   };
 })();
 
@@ -355,17 +391,23 @@ const EV_T = {
   r_json: ["مش JSON صحيح", "not valid JSON"], r_shape: ["شكله مش حدث", "not an event shape"], r_type: ["النوع لازم يكون وحدة.سجل.حركة", "the type must be module.record.action"],
   r_id: ["ناقص رقم الحدث", "the event id is missing"], r_time: ["الوقت مش مقروء", "the time is not readable"], r_signature: ["التوقيع مش مطابق", "the signature does not match"],
   inEmpty: ["مفيش أحداث واردة لسه.", "No inbound events yet."], routedL: ["قواعد اشتغلت", "rules matched"],
-  ceiling: ["الحد الحقيقي: السجل والبصمة والطابور والمحاولات والتوقيع والتحقق حقيقيين على الجهاز ده، والإرسال بيخرج فعلًا من المتصفح بـPOST موقّع ونتيجته الحقيقية هي اللي بتتسجل. اللي محتاج سيرفر: نقطة نهاية تسمح للأصل ده (CORS) وتستقبل الحدث، ونظام برّه يبعت حدث للصفحة من غير ما تلصقه بنفسك.", "The real ceiling: the log, the chain, the outbox, the attempts, signing and verification are real on this device, and the send really leaves this browser as a signed POST with its real outcome recorded. What needs a server: an endpoint that allows this origin (CORS) and accepts the event, and an outside system delivering an event to this page without you pasting it."],
+  ceiling: ["الحد الحقيقي: السجل والبصمة والطابور والمحاولات والتوقيع والتحقق حقيقيين على الجهاز ده، والإرسال بيخرج فعلًا من المتصفح بـPOST موقّع ونتيجته الحقيقية هي اللي بتتسجل. اللي محتاج سيرفر: نقطة نهاية تسمح للأصل ده (CORS) وتستقبل الحدث، ونظام عايز يبعت POST للسيرفر من غير متصفح. اللي بقى شغال من غير سيرفر: أي نظام يفتح لينك موقّع، والصفحة بتتحقق من التوقيع بنفس سر النقطة قبل ما تسجّل الحدث.", "The real ceiling: the log, the chain, the outbox, the attempts, signing and verification are real on this device, and the send really leaves this browser as a signed POST with its real outcome recorded. What needs a server: an endpoint that allows this origin (CORS) and accepts the event, and a system that must POST to you needs a server. What now works without one: any system that opens a signed link, and the page checks the signature against the endpoint's own secret before it records the event."],
   sumEvents: ["حدث", "events"], sumTypes: ["نوع", "types"], sumQueued: ["مستني", "waiting"], sumFailed: ["واقف", "stuck"], sumDelivered: ["اتسلّم", "delivered"],
   saved: ["اتحفظ", "Saved"], queuedN: ["حدث اتجهّز للإرسال", "events queued"], delivered: ["اتسلّم للمستقبل المحلي", "delivered to the local receiver"],
   fired: ["القاعدة اشتغلت", "Rule fired"], verified: ["الفحص تم", "Verified"], needEp: ["محتاج اسم وعنوان https ومفتاح ٨ حروف على الأقل.", "Needs a name, an https URL and a secret of 8 characters or more."],
   sigL: ["التوقيع", "Signature"], bodyL: ["الحمولة", "Payload"], onL: ["مفعّلة", "On"], offL: ["متوقفة", "Paused"],
-  modL: ["الوحدة", "Module"], actL: ["الحركة", "Action"]
+  modL: ["الوحدة", "Module"], actL: ["الحركة", "Action"],
+  linkL: ["لينك يفتحه نظام من برّه", "A link an outside system opens"],
+  linkHint: ["أي نظام يقدر يفتح لينك (webhook relay، أو cron بيدرّب متصفح، أو لينك في إيميل) يوصّل الحدث للصفحة دي من غير سيرفر. الصفحة بتتحقق من التوقيع بنفس سر النقطة قبل ما تسجّل أي حاجة.", "Any system that can open a URL (a webhook relay, a cron job driving a browser, a link in an email) delivers the event into this page without a server. The page checks the signature with the endpoint's own secret before it records anything."],
+  linkMake: ["اعمل لينك لحدث", "Make a link"], linkCopy: ["انسخ اللينك", "Copy the link"],
+  linkGot: ["حدث وصل من برّه والتوقيع سليم", "An event arrived from outside, signature valid"],
+  linkBad: ["اللينك مرفوض", "The link was refused"], linkNone: ["محتاج نقطة نهاية الأول", "Add an endpoint first"],
+  r_endpoint: ["نقطة النهاية مش موجودة هنا", "the endpoint is not here"]
 };
 if (typeof I18N !== "undefined") {
   const EV_NOTE = {
-    ar: "سجل أحداث مبني على التغييرات الحقيقية في بياناتك، ببصمة مربوطة بالحدث اللي قبله فلو حد عدّل السجل بايده يبان. نقاط نهاية بقواعد، وطابور إرسال بعدّاد محاولات وإعادة محاولة بمهل متزايدة، وتوقيع HMAC-SHA256، واستقبال حدث من برّه، وقواعد بتشغّل سير عمل. الإرسال حقيقي من المتصفح لنقطة النهاية اللي إنت ظبطتها، ونتيجته الحقيقية هي اللي بتتسجل. اللي محتاج سيرفر: إن نظام برّه يبعت حدث للصفحة من غير ما تلصقه بنفسك.",
-    en: "An event log built from the real changes in your data, with a fingerprint chained to the event before it so a hand-edited log shows. Endpoints with filters, an outbox with attempt counting and backoff, HMAC-SHA256 signing, inbound events, and rules that start workflows. The send is a real request from this browser to the endpoint you configured, and its real outcome is what gets recorded. What needs a server: an outside system delivering an event to this page without you pasting it."
+    ar: "سجل أحداث مبني على التغييرات الحقيقية في بياناتك، ببصمة مربوطة بالحدث اللي قبله فلو حد عدّل السجل بايده يبان. نقاط نهاية بقواعد، وطابور إرسال بعدّاد محاولات وإعادة محاولة بمهل متزايدة، وتوقيع HMAC-SHA256، واستقبال حدث من برّه، وقواعد بتشغّل سير عمل. الإرسال حقيقي من المتصفح لنقطة النهاية اللي إنت ظبطتها، ونتيجته الحقيقية هي اللي بتتسجل. اللي محتاج سيرفر: نظام عايز يبعت POST للسيرفر. اللي بقى شغال من غير سيرفر: أي نظام يفتح لينك موقّع، والصفحة بتتحقق من التوقيع بنفس سر النقطة قبل ما تسجّل الحدث.",
+    en: "An event log built from the real changes in your data, with a fingerprint chained to the event before it so a hand-edited log shows. Endpoints with filters, an outbox with attempt counting and backoff, HMAC-SHA256 signing, inbound events, and rules that start workflows. The send is a real request from this browser to the endpoint you configured, and its real outcome is what gets recorded. What needs a server: a system that must POST to you. What now works without one: any system that opens a signed link, with the page checking the signature against the endpoint's own secret before it records the event."
   };
   Object.keys(EV_NOTE).forEach(function (lang) { if (I18N[lang]) I18N[lang]["note.events"] = EV_NOTE[lang]; });
 }
@@ -468,7 +510,43 @@ function evInRows() {
   }).join("");
 }
 
+function evCheckLink() {
+  if (UI.evtLinkDone) return;
+  const q = String((typeof location !== "undefined" && location.search) || "");
+  if (!/(^|[?&])in=/.test(q)) return;
+  let seen = "";
+  try { seen = sessionStorage.getItem("nexora.evtDone") || ""; } catch (e) { seen = ""; }
+  if (seen === q) { UI.evtLinkDone = 1; return; }
+  let wantEp = "";
+  try { wantEp = decodeURIComponent(EVTX.queryOf(q).ep || ""); } catch (e) { wantEp = ""; }
+  const haveEp = evEps().some(function (x) { return x.id === wantEp; });
+  if (!haveEp) {
+    const t0 = UI.evtLinkT0 || (UI.evtLinkT0 = Date.now());
+    if (Date.now() - t0 < 8000) { setTimeout(evCheckLink, 250); return; }
+  }
+  try { sessionStorage.setItem("nexora.evtDone", q); } catch (e) {}
+  UI.evtLinkDone = 1;
+  const r = EVTX.fromLink(q, evEps());
+  const log = evIns();
+  const row = { at: r.ok ? r.event.at : new Date().toISOString(), ok: !!r.ok, reason: r.reason, type: r.ok ? r.event.type : "", routed: 0 };
+  if (r.ok) {
+    const hits = EVTX.route(r.event, evRules());
+    row.routed = hits.length;
+    log.push(row);
+    DB.data.evtIn = log.slice(-50);
+    DB.flush();
+    hits.forEach(function (rule) { evFireRule(rule, r.event); });
+  } else {
+    log.push(row);
+    DB.data.evtIn = log.slice(-50);
+    DB.flush();
+  }
+  UI.evtLinkResult = { ok: !!r.ok, reason: r.reason };
+  try { history.replaceState(null, "", location.pathname + "#/events"); } catch (e) {}
+}
+
 function viewEvents() {
+  evCheckLink();
   const sum = evSummary();
   const mods = Object.keys(EVTX.MODULE_OF).map(function (k) { return EVTX.MODULE_OF[k]; }).filter(function (v, i, a) { return a.indexOf(v) === i; }).sort();
   const head = '<div class="page-head"><div><h1>' + evEsc(ev("title")) + '</h1><p class="sub">' + evEsc(ev("sub")) + "</p></div>" +
@@ -499,6 +577,13 @@ function viewEvents() {
     '<div class="table-wrap" style="margin-top:10px"><table class="tbl"><thead><tr><th>' + evEsc(ev("typeL")) + "</th><th>" + evEsc(ev("ruleEp")) + "</th><th>" + evEsc(ev("st_queued")) + "</th><th>" + evEsc(ev("attemptsL")) + "</th><th>" + evEsc(ev("nextL")) + "</th><th>" + evEsc(ev("errL")) + "</th></tr></thead><tbody>" +
     evOutboxRows() + "</tbody></table></div></section>";
   const inbound = '<section class="card" style="padding:14px;margin-top:14px"><b style="font-size:13px">' + evEsc(ev("inL")) + '</b><div class="small muted" style="margin:6px 0 8px">' + evEsc(ev("inHint")) + "</div>" +
+    '<div class="row" style="gap:8px;margin:2px 0 10px;flex-wrap:wrap;align-items:center">' +
+      (eps.length ? '<select class="input" id="ev_link_ep" aria-label="' + evEsc(ev("linkL")) + '" style="max-width:240px">' + eps.map(function (x) { return '<option value="' + evEsc(x.id) + '">' + evEsc(x.name) + "</option>"; }).join("") + "</select>" : '<span class="small muted">' + evEsc(ev("linkNone")) + "</span>") +
+      (eps.length ? '<button class="btn btn-ghost btn-sm" data-act="evt-link">' + evEsc(ev("linkMake")) + "</button>" : "") + "</div>" +
+    (UI.evtLink ? '<div class="small muted" style="margin-bottom:6px">' + evEsc(ev("linkHint")) + "</div>" +
+      '<input class="input" id="ev_link" readonly value="' + evEsc(UI.evtLink) + '" aria-label="' + evEsc(ev("linkL")) + '" style="font-family:ui-monospace,monospace;font-size:11px">' +
+      '<div class="row" style="gap:8px;margin:8px 0 10px"><button class="btn btn-ghost btn-sm" data-act="evt-link-copy">' + evEsc(ev("linkCopy")) + "</button></div>" : "") +
+    (UI.evtLinkResult ? '<div class="small" style="margin-bottom:8px">' + (UI.evtLinkResult.ok ? '<span class="badge b-ok">' + evEsc(ev("linkGot")) + "</span>" : '<span class="badge b-danger">' + evEsc(ev("linkBad")) + " · " + evEsc(ev("r_" + UI.evtLinkResult.reason)) + "</span>") + "</div>" : "") +
     '<textarea class="input" id="ev_in" rows="3" aria-label="' + evEsc(ev("inL")) + '" style="font-family:ui-monospace,monospace;font-size:12px">' + evEsc(UI.evtIn || "") + "</textarea>" +
     '<div class="row" style="gap:8px;margin-top:10px"><button class="btn btn-primary btn-sm" data-act="evt-recv">' + evEsc(ev("inRecv")) + "</button>" +
     (UI.evtInResult ? '<span class="small">' + (UI.evtInResult.ok ? '<span class="badge b-ok">' + evEsc(ev("inOk")) + " · " + UI.evtInResult.routed + " " + evEsc(ev("routedL")) + "</span>" : '<span class="badge b-danger">' + evEsc(ev("inBad")) + " · " + evEsc(ev("r_" + UI.evtInResult.reason)) + "</span>") + "</span>" : "") + "</div>" +
@@ -623,6 +708,23 @@ document.addEventListener("click", function (e) {
     UI.evtVerify = EVTX.verify(evs);
     toast(UI.evtVerify.ok ? ev("verifyOk") : ev("verifyBad") + " #" + UI.evtVerify.at, UI.evtVerify.ok ? "ok" : "err");
     renderPage(); return;
+  }
+  if (act === "evt-link") {
+    const eps = evEps();
+    const sel = document.getElementById("ev_link_ep");
+    const ep = eps.filter(function (x) { return x.id === (sel && sel.value); })[0] || eps[0];
+    if (!ep) { toast(ev("linkNone"), "err"); return; }
+    const evs = evEvents();
+    const evt = evs[0] || { id: "ev_link_" + Date.now(), type: "platform.events.test", at: new Date().toISOString(), seq: 0, ref: "", f: "" };
+    UI.evtLink = EVTX.inboundLink(location.href.split(/[?#]/)[0], ep, evt);
+    renderPage(); return;
+  }
+  if (act === "evt-link-copy") {
+    const box = document.getElementById("ev_link");
+    if (box) { box.focus(); box.select(); }
+    const done = function () { toast(ev("linkCopy"), "ok"); };
+    if (navigator.clipboard && navigator.clipboard.writeText && box) navigator.clipboard.writeText(box.value).then(done, function () {});
+    return;
   }
   if (act === "evt-recv") {
     UI.evtIn = evVal("#ev_in");
