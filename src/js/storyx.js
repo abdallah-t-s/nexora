@@ -29,7 +29,13 @@ function storyAddComponent(st, d) {
     category: String(d.category || "").trim(), tags: storyTags(d.tags), body: String(d.body || ""), layer: Number(d.layer) || 0,
     branch: st.branches.some(function (b) { return b.id === d.branch; }) ? d.branch : "main", props: d.props && typeof d.props === "object" ? d.props : {},
     createdAt: new Date().toISOString() };
-  c.media = []; if (Array.isArray(d.media)) d.media.forEach(function (m) { var v = storyCheckMedia(m); if (v.ok && c.media.length < STORY_MAX_MEDIA) c.media.push(storyPutBlob(st, v.media)); });
+  c.media = []; if (Array.isArray(d.media)) d.media.forEach(function (m) {
+    var v = storyCheckMedia(m); if (!v.ok || c.media.length >= STORY_MAX_MEDIA) return;
+    var ref = storyPutBlob(st, v.media);
+    /* a media item can carry its own trim, volume and fades - an import must not drop them */
+    if (m && m.clip) { var k = storyClip({ clip: m.clip }); if (k.end > 0 || k.start > 0 || k.gain !== 1 || k.fadeIn > 0 || k.fadeOut > 0) ref.clip = k; }
+    c.media.push(ref);
+  });
   st.components.push(c); st.updated = c.createdAt;
   return { ok: true, component: c };
 }
@@ -249,7 +255,7 @@ function storyExport(st, part) {
     branches: full ? st.branches : [{ id: "main", name: "main", parent: null, from: null }],
     timeline: st.timeline.filter(function (t) { return keep[t.component]; }), versions: full ? st.versions : [], blobs: storyExportBlobs(st, comps) }, null, 2);
 }
-function storyImportMedia(list, blobs) { return (Array.isArray(list) ? list : []).map(function (m) { return m && blobs && typeof blobs[m.hash] === "string" ? { kind: m.kind, name: m.name, data: blobs[m.hash] } : null; }).filter(Boolean); }
+function storyImportMedia(list, blobs) { return (Array.isArray(list) ? list : []).map(function (m) { return m && blobs && typeof blobs[m.hash] === "string" ? { kind: m.kind, name: m.name, data: blobs[m.hash], clip: m.clip } : null; }).filter(Boolean); }
 function storyExportBlobs(st, comps) { var out = {}; comps.forEach(function (c) { (c.media || []).forEach(function (m) { if ((st.blobs || {})[m.hash]) out[m.hash] = st.blobs[m.hash]; }); }); return out; }
 /* Import always creates fresh ids, so importing twice never collides. */
 function storyImport(text) {
@@ -348,17 +354,23 @@ function storyDetach(st, id, index) {
 /* ---- a clip's edit: where playback starts and stops, and how loud. The bytes are never re-encoded, so
    export, versions and the byte caps keep seeing the original file; the edit rides on the reference. ---- */
 function storyClip(m) {
-  var t = (m && m.clip) || {}, num = function (v, d) { v = Number(v); return isNaN(v) ? d : v; };
-  return { start: Math.max(0, num(t.start, 0)), end: Math.max(0, num(t.end, 0)), gain: Math.min(2, Math.max(0, num(t.gain, 1))) };
+  var t = (m && m.clip) || {}, num = function (v, d) { v = Number(v); return isNaN(v) ? d : v; }, fade = function (v) { return Math.min(STORY_FADE_MAX_SEC, Math.max(0, num(v, 0))); };
+  return { start: Math.max(0, num(t.start, 0)), end: Math.max(0, num(t.end, 0)), gain: Math.min(2, Math.max(0, num(t.gain, 1))), fadeIn: fade(t.fadeIn), fadeOut: fade(t.fadeOut) };
 }
+/* A fade is a ramp at the start and at the end of the clip's own window. It only takes effect when the
+   clips are mixed: the browser's own player has no fade, and pretending otherwise would be a lie. */
+var STORY_FADE_MAX_SEC = 10;
 function storyClipSet(st, id, index, clip) {
   var c = storyGet(st, id); if (!c || !c.media || !c.media[index]) return { ok: false, reason: "missing" };
   var m = c.media[index]; if (m.kind !== "audio") return { ok: false, reason: "media" };
-  var start = Number(clip && clip.start), end = Number(clip && clip.end), gain = Number(clip && clip.gain);
+  var start = Number(clip && clip.start), end = Number(clip && clip.end), gain = Number(clip && clip.gain), was = storyClip(m);
+  var fadeIn = clip && clip.fadeIn !== undefined ? Number(clip.fadeIn) : was.fadeIn;
+  var fadeOut = clip && clip.fadeOut !== undefined ? Number(clip.fadeOut) : was.fadeOut;
   if (isNaN(start) || isNaN(end) || start < 0 || end < 0) return { ok: false, reason: "range" };
   if (end > 0 && end <= start) return { ok: false, reason: "range" };
   if (isNaN(gain) || gain < 0 || gain > 2) return { ok: false, reason: "gain" };
-  m.clip = { start: start, end: end, gain: gain };
+  if (isNaN(fadeIn) || isNaN(fadeOut) || fadeIn < 0 || fadeOut < 0 || fadeIn > STORY_FADE_MAX_SEC || fadeOut > STORY_FADE_MAX_SEC) return { ok: false, reason: "fade" };
+  m.clip = { start: start, end: end, gain: gain, fadeIn: fadeIn, fadeOut: fadeOut };
   st.updated = new Date().toISOString();
   return { ok: true, clip: m.clip };
 }
@@ -388,7 +400,8 @@ function storyMixPlan(clips, cap) {
     if (!m || m.kind !== "audio" || isNaN(dur) || dur <= 0) return { ok: false, reason: "media" };
     var from = k.start > 0 ? k.start : 0, to = k.end > 0 ? k.end : dur;
     if (to <= from || to > dur + 0.01) return { ok: false, reason: "range" };
-    tracks.push({ index: i, from: from, dur: to - from, gain: k.gain });
+    var len = to - from, fi = Math.min(k.fadeIn, len), fo = Math.min(k.fadeOut, Math.max(0, len - fi));
+    tracks.push({ index: i, from: from, dur: len, gain: k.gain, fadeIn: fi, fadeOut: fo });
     if (to - from > longest) longest = to - from;
   }
   if (longest > c) return { ok: false, reason: "mixlong" };
