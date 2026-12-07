@@ -372,6 +372,14 @@ function storyTextBytes(st) {
   try { return JSON.stringify(copy).length; } catch (e) { return 0; }
 }
 function storyStoreUse(st) { return storyMediaBytes(st) + storyTextBytes(st); }
+/* The list screen needs the same measure over every story, before one is opened. */
+function storyAllStoreUse(list, budget) {
+  var l = list || [], used = 0, i;
+  for (i = 0; i < l.length; i++) used += storyStoreUse(l[i]);
+  var b = Number(budget) > 0 ? Number(budget) : STORY_STORE_BUDGET;
+  var pct = Math.min(100, Math.round(used * 100 / b));
+  return { used: used, budget: b, pct: pct, band: used >= b ? "full" : used >= b * 0.8 ? "near" : "ok", count: l.length };
+}
 function storyStoreBand(st, budget) {
   var b = Number(budget) > 0 ? Number(budget) : STORY_STORE_BUDGET, used = storyStoreUse(st);
   var pct = Math.min(100, Math.round(used * 100 / b));
