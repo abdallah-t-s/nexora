@@ -98,3 +98,36 @@ ok("Events: the refusal is shown on screen", D().body.textContent.indexOf("ال�
 const evtStuck = ev("(DB.data.outbox||[]).filter(function(d){return d.status==='retrying'}).length");
 ok("Events: a retrying delivery carries the time of its next try", evtStuck === 0 || ev("(DB.data.outbox||[]).filter(function(d){return d.status==='retrying'})[0].nextAt.length") > 10);
 ok("Events: the outbox table draws the deliveries", qa(".tbl").length >= 3);
+
+/* the outside link: a real arrival into the page, not a paste */
+/* the link carries the newest event in the log, so give that event's module a rule
+   to match: the arrival must start it and add its task */
+const evtNewestMod = ev("evEvents()[0].module");
+click("[data-act='evt-new-rule']"); await wait(400);
+setv("#evr_name", "قاعدة اللينك"); setv("#evr_mod", evtNewestMod);
+click("[data-act='evt-add-rule']"); await wait(500);
+ok("Events: a rule now matches the newest event's module", ev("(DB.data.evtRules||[]).length") === 2, ev("(DB.data.evtRules||[]).length"));
+click("[data-act='evt-link']"); await wait(700);
+const evtLink = q("#ev_link") ? q("#ev_link").value : "";
+ok("Events: an endpoint can be given a link an outside system opens", evtLink.indexOf("?ep=") > 0 && /[?&]sig=[0-9a-f]{64}/.test(evtLink) && evtLink.indexOf("#/events") > 0, evtLink.slice(0, 70));
+const evtInN3 = ev("(DB.data.evtIn||[]).length");
+const evtTaskN3 = ev("(DB.data.tasks||[]).length");
+f.src = evtLink;
+await wait(2500);
+await waitFor(() => ev("typeof DB !== 'undefined' && !!DB && !!DB.data") === true, 60000);
+await waitFor(() => ev("(DB.data.evtIn||[]).length") === evtInN3 + 1, 60000);
+await wait(900);
+ok("Events: opening the link delivers the event into the page", ev("(DB.data.evtIn||[]).slice(-1)[0].ok") === true, ev("JSON.stringify((DB.data.evtIn||[]).slice(-1)[0]||{})"));
+ok("Events: the arrived event started the rule and added its task", ev("(DB.data.tasks||[]).length") > evtTaskN3);
+ok("Events: the arrival is on the screen, not only in the store", D().body.textContent.indexOf("حدث وصل من برّه") > -1);
+f.src = evtLink;
+await wait(2500);
+await waitFor(() => ev("typeof DB !== 'undefined' && !!DB && !!DB.data") === true, 60000);
+ok("Events: the same link a second time does not deliver the event twice", ev("(DB.data.evtIn||[]).length") === evtInN3 + 1, ev("(DB.data.evtIn||[]).length") + " vs " + (evtInN3 + 1));
+const evtSwapped = evtLink.replace(/in=[^&]*/, "in=%7B%22type%22%3A%22finance.invoice.created%22%2C%22id%22%3A%22x%22%2C%22at%22%3A%222026-12-07T00%3A00%3A00Z%22%7D");
+f.src = evtSwapped;
+await wait(2500);
+await waitFor(() => ev("typeof DB !== 'undefined' && !!DB && !!DB.data") === true, 60000);
+await waitFor(() => ev("(DB.data.evtIn||[]).length") === evtInN3 + 2, 60000);
+ok("Events: a link whose payload was swapped is refused with a reason", ev("(DB.data.evtIn||[]).slice(-1)[0].ok") === false && ev("(DB.data.evtIn||[]).slice(-1)[0].reason") === "signature", ev("(DB.data.evtIn||[]).slice(-1)[0].reason"));
+await go("#/events", 1400);
