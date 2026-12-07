@@ -262,7 +262,7 @@ function mnImportCard() {
         "</tbody></table></div>" : "") + "</div>") : "";
   const canAdd = !!(st && st.rows && st.rows.length && !(st.missing && st.missing.length));
   return card(mn("impL"), mn("impSub"),
-    '<input id="mn_file" type="file" accept=".csv,.txt,text/csv,text/plain" class="input">' + '<div id="mnPreview">' + preview + "</div>" +
+    '<input id="mn_file" type="file" accept=".csv,.txt,text/csv,text/plain" class="input" aria-label="' + esc(mn("impL")) + '">' + '<div id="mnPreview">' + preview + "</div>" +
     '<div style="margin-top:10px"><button class="btn btn-primary btn-sm" data-act="mn-import-add"' + (canAdd ? "" : " disabled") + ">" + esc(mn("impAdd")) + "</button></div>" +
     '<div class="small muted" style="margin-top:8px">' + esc(mn("impNote")) + "</div>");
 }
