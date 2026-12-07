@@ -3,7 +3,7 @@
 <style>body{font:13px/1.5 monospace;background:#0b1535;color:#f8faff;padding:16px} .P{color:#3ED9A4} .F{color:#FF8A93}</style>
 </head><body>
 <div id="out">running…</div>
-<iframe id="f" src="app.html?lang=ar#/dashboard" style="width:1400px;height:900px;border:0;opacity:.15"></iframe>
+<iframe id="f" src="app.html?lang=ar&storage=local#/dashboard" style="width:1400px;height:900px;border:0;opacity:.15"></iframe>
 <script>
 const log = [];
 let curSection = "setup"; const sections = {};
@@ -24,6 +24,13 @@ async function waitFor(fn, hops) {
     if (i % 400 === 399) await wait(25); else await new Promise((r) => setTimeout(r, 0));
   }
   return !!fn();
+}
+/* A file fetch pauses the virtual clock while it is in flight, so real time passes
+   without spending the test budget. Steps that depend on real work landing (a page
+   opening its data layer, a lazily loaded bundle) take a slice of this before looking. */
+async function realSleep(slices) {
+  const n = slices || 20;
+  for (let i = 0; i < n; i++) { try { await fetch("app.html?vt=" + Math.random(), { cache: "no-store" }); } catch (e) { return; } }
 }
 const f = document.getElementById("f");
 const W = () => f.contentWindow;
