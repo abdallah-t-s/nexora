@@ -101,6 +101,75 @@ def stated_totals():
     return numbers
 
 
+# Numbers the docs state about the product itself. Each one is counted in the source and the
+# phrase that carries it is checked in the doc, so a list that grows cannot leave the doc behind.
+CLAIMS = [
+    ("src/js/app12.js", "STORY_LIB", 32, r"a library of (\d+) templates"),
+    ("src/js/intgx.js", "CATALOG", 15, r"a catalog of the (\d+) services"),
+    ("src/js/notifx.js", "KINDS", 12, r"the twelve kinds"),
+    ("src/js/awx.js", "AGENTS", 13, r"the thirteen agents"),
+    ("src/js/apix.js", "ENDPOINTS", 9, r"(\d+) paths \(describe"),
+]
+
+
+def array_len(path, name):
+    """Count the entries of one top-level array literal in a source file."""
+    src = (DOC.parent.parent / path).read_text(encoding="utf-8")
+    m = re.search(r"(?:const|var|let)\s+" + name + r"\s*=\s*\[", src)
+    if not m:
+        return None
+    i = src.index("[", m.start())
+    depth, j, items = 0, i, 1
+    while j < len(src):
+        c = src[j]
+        if c in "[{(":
+            depth += 1
+        elif c in "]})":
+            depth -= 1
+            if depth == 0:
+                break
+        elif c == "," and depth == 1:
+            items += 1
+        j += 1
+    return items
+
+
+def claims_problems():
+    text = DOC.read_text(encoding="utf-8")
+    problems = []
+    for path, name, expected, pattern in CLAIMS:
+        n = array_len(path, name)
+        if n != expected:
+            problems.append("%s %s holds %s entries, the docs say %d" % (path, name, n, expected))
+        found = re.search(pattern, text, re.I)
+        if not found:
+            problems.append("the doc no longer states %d for %s" % (expected, name))
+        elif found.groups() and int(found.group(1)) != expected:
+            problems.append("the doc says %s for %s, the source has %d" % (found.group(1), name, expected))
+    return problems
+
+
+def module_state_counts():
+    """The per-screen statuses live in the app, so count them there rather than trusting the doc."""
+    src = (DOC.parent.parent / "src" / "js" / "app.js").read_text(encoding="utf-8")
+    block = re.search(r"const MODULE_STATE = \{(.*?)\}\;", src, re.S)
+    if not block:
+        return None
+    pairs = re.findall(r'([a-z0-9_]+):\s*"([a-z]+)"', block.group(1))
+    return (len(pairs),
+            sum(1 for _, v in pairs if v == "complete"),
+            sum(1 for _, v in pairs if v == "limited"))
+
+
+def stated_screens():
+    text = DOC.read_text(encoding="utf-8")
+    entries = re.search(r"the app has (\d+) entries in `MODULE_STATE`", text)
+    split = re.search(r": (\d+) complete and (\d+) limited", text)
+    if not entries or not split:
+        return None
+    return int(entries.group(1)), int(split.group(1)), int(split.group(2))
+
+
 def main(argv):
     found = count()
     tallies = {WORKING: 0, LIMITED: 0, NEEDS: 0}
@@ -130,6 +199,14 @@ def main(argv):
                 ok = False
         if "Working: %d modules" % tallies[WORKING] not in DOC.read_text(encoding="utf-8"):
             print("TOTALS WRONG: the Working line is not %d" % tallies[WORKING])
+            ok = False
+        for problem in claims_problems():
+            print("CLAIM WRONG: " + problem)
+            ok = False
+        live, stated = module_state_counts(), stated_screens()
+        if live and stated and live != stated:
+            print("PER-SCREEN WRONG: the doc says %d entries, %d complete, %d limited; the app has %d, %d, %d"
+                  % (stated + live))
             ok = False
         print("COVERAGE " + ("PASS" if ok else "FAIL"))
     return 0 if ok else 1
