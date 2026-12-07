@@ -115,7 +115,7 @@ function renderBell() {
 /* ---------------- render + wiring ---------------- */
 /* Code-split bundles: the OR screens and their maths are fetched the first time
    the OR route is opened, so the first paint never pays for them. */
-const LAZY_BUNDLES = { or: "assets/app.or.js", ledger: "assets/app.ledger.js", hr: "assets/app.hr.js", calendar: "assets/app.cal.js", automation: "assets/app.auto.js", risk: "assets/app.risk.js", intel: "assets/app.intel.js", twin: "assets/app.twin.js", continuity: "assets/app.continuity.js", bi: "assets/app.bi.js", personal: "assets/app.personal.js", ai: "assets/app.ai.js", story: "assets/app.story.js", team: "assets/app.team.js", pcal: "assets/app.pcal.js", docs: "assets/app.docs.js", companies: "assets/app.team.js", search: "assets/app.search.js", notifications: "assets/app.notifications.js", plans: "assets/app.plans.js", operations: "assets/app.operations.js", strategy: "assets/app.strategy.js", learning: "assets/app.learning.js", holding: "assets/app.holding.js", workflow: "assets/app.workflow.js", mining: "assets/app.mining.js", nlp: "assets/app.nlp.js", security: "assets/app.security.js", finance: "assets/app.finance.js", inventory: "assets/app.finance.js", events: "assets/app.events.js", collab: "assets/app.collab.js", api: "assets/app.api.js", planner: "assets/app.planner.js", contracts: "assets/app.contracts.js", quality: "assets/app.quality.js", innovation: "assets/app.innovation.js", procurement: "assets/app.procurement.js", aior: "assets/app.aior.js", salesagent: "assets/app.sales.js", knowledgeagent: "assets/app.knowledgeagent.js", opsagent: "assets/app.opsagent.js", portal: "assets/app.portal.js", integrations: "assets/app.integrations.js", workforce: "assets/app.workforce.js", industry: "assets/app.industry.js", esg: "assets/app.esg.js", globalbi: "assets/app.globalbi.js" };
+const LAZY_BUNDLES = { or: "assets/app.or.js", ledger: "assets/app.ledger.js", hr: "assets/app.hr.js", calendar: "assets/app.cal.js", automation: "assets/app.auto.js", risk: "assets/app.risk.js", intel: "assets/app.intel.js", twin: "assets/app.twin.js", continuity: "assets/app.continuity.js", bi: "assets/app.bi.js", personal: "assets/app.personal.js", ai: "assets/app.ai.js", story: "assets/app.story.js", team: "assets/app.team.js", pcal: "assets/app.pcal.js", docs: "assets/app.docs.js", companies: "assets/app.team.js", search: "assets/app.search.js", notifications: "assets/app.notifications.js", plans: "assets/app.plans.js", operations: "assets/app.operations.js", strategy: "assets/app.strategy.js", learning: "assets/app.learning.js", holding: "assets/app.holding.js", workflow: "assets/app.workflow.js", mining: "assets/app.mining.js", nlp: "assets/app.nlp.js", security: "assets/app.security.js", finance: "assets/app.finance.js", inventory: "assets/app.finance.js", events: "assets/app.events.js", collab: "assets/app.collab.js", api: "assets/app.api.js", planner: "assets/app.planner.js", contracts: "assets/app.contracts.js", quality: "assets/app.quality.js", innovation: "assets/app.innovation.js", procurement: "assets/app.procurement.js", aior: "assets/app.aior.js", salesagent: "assets/app.sales.js", knowledgeagent: "assets/app.knowledgeagent.js", opsagent: "assets/app.opsagent.js", portal: "assets/app.portal.js", integrations: "assets/app.integrations.js", workforce: "assets/app.workforce.js", industry: "assets/app.industry.js", esg: "assets/app.esg.js", globalbi: "assets/app.globalbi.js", competitive: "assets/app.competitive.js", eco: "assets/app.eco.js" };
 const LAZY_LOADED = {};
 function bundleReady(name) {
   if (!LAZY_BUNDLES[name] || LAZY_LOADED[name]) return true;
@@ -219,6 +219,8 @@ function renderPage(focusId) {
     industry: () => (typeof viewIndustry === "function" ? viewIndustry() : ""),
     esg: () => (typeof viewESG === "function" ? viewESG() : ""),
     globalbi: () => (typeof viewGlobalBI === "function" ? viewGlobalBI() : ""),
+    competitive: () => (typeof viewCompetitive === "function" ? viewCompetitive() : ""),
+    eco: () => (typeof viewEco === "function" ? viewEco() : ""),
     ledger: () => (typeof viewLedger === "function" ? viewLedger(r.p1) : "")
   };
   const page = document.getElementById("page");
@@ -465,6 +467,9 @@ async function init() {
   document.getElementById("root").innerHTML = shellHTML();
   DB.on(() => renderPage());
   renderPage();
+  /* if the data layer was still opening when the shell was drawn, draw again once it
+     settles: the screen must not keep showing the starter data over the real store */
+  if (typeof DB.onReady === "function") DB.onReady(function () { if (DB.data) renderPage(); });
   window.addEventListener("hashchange", () => renderPage());
   const gs = document.getElementById("gsearch");
   if (gs) gs.addEventListener("keydown", (ev) => { if (ev.key === "Escape") { gs.blur(); renderSearch(""); } });
