@@ -73,6 +73,12 @@ Because the whole story is one object, backup, export, import and versions treat
   fifths, and names the browser's own ceiling when the budget is reached. The story list shows the
   same measure across every story, so the space is visible before a story is opened. The real limit belongs to
   the browser; the meter makes it visible before a write fails.
+- **Mixing**: a component with two or more audio clips gets a "Mix clips" button. It decodes each
+  clip in the browser, layers them from zero inside each clip's own trim window at its own volume,
+  renders one mono track offline and attaches the result as a new audio file named `mix-...`. The mix
+  is an ordinary clip afterwards: it can be trimmed, given a volume, used in a scene and exported with
+  the story. Two clips minimum; a mix longer than three minutes, or a clip whose window runs past its
+  own end, is refused with its reason and nothing is written.
 - **Permissions**: each story can carry a member list. The screen asks `storyCan()` before every
   write. A viewer reads and exports only. A story without a member list is open to whoever has
   the browser.
@@ -80,9 +86,10 @@ Because the whole story is one object, backup, export, import and versions treat
 
 ## Not built (needs more work or a server)
 
-- No mixing or layering: each clip carries its own trim and volume, but two clips cannot be blended
-  into one track, and there is no waveform, scrubbing or fades. Playback is the browser's own player, so sound output cannot be checked
-  by the automatic tests, only that the player and its source exist. The microphone itself cannot be
+- No waveform, scrubbing or fades. A mix is rendered once: changing a source clip's trim or volume
+  afterwards does not change the mixed file, it has to be mixed again. Playback is the browser's own
+  player, so sound output cannot be checked by the automatic tests, only that the player, its source
+  and the decoded buffer exist. The microphone itself cannot be
   heard by a headless run either: the screen test drives the whole flow with a stand-in recorder that
   returns a real WAV blob, so everything after the capture is the app's own code.
 - No real multi-user: no accounts, no sync, no shared editing. The member list is the seam.
