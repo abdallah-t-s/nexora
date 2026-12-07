@@ -49,6 +49,16 @@ Because the whole story is one object, backup, export, import and versions treat
   redo (20 steps each), on as many layers as you like. Every layer can be raised or lowered in the
   stack, hidden, or given its own opacity; saving a drawing combines the visible layers at their
   opacities. Fill works inside a closed outline.
+- **Recording**: record a clip in the browser with the microphone and attach it to a component. The
+  clip takes the same path as a picked audio file, so it is stored once, counts against the audio
+  and story caps, travels with export and versions, and plays in the panel and the preview. A
+  recording stops at two minutes on its own, and a clip that arrives longer than that is refused with
+  its reason. Without microphone permission the screen says so and changes nothing.
+- **Clip edit**: any audio file or recording can be trimmed - a start and an end in seconds - and
+  played at its own volume from 0 to 200 percent. The edit rides on the reference, so the stored
+  bytes, the byte caps, versions and export are untouched; the player starts at the trim, stops at
+  its end and snaps back if the listener seeks before it. An end at or before the start, or a volume
+  outside the range, is refused with its reason and the clip keeps the window it had.
 - **Visual preview**: the preview slider draws a stage. Each component on screen at that time is
   drawn in layer order at its stage position (x, y, width in percent), with its image or its name.
   Audio of those components shows a player.
@@ -58,6 +68,10 @@ Because the whole story is one object, backup, export, import and versions treat
 - **Search**: by name or text, tag, type and category, combined.
 - **Versions**: save a named copy, see what changed against the current state, restore. A restore
   saves the state it replaced first.
+- **Storage meter**: the media panel counts what the stories use - each file once, plus the story
+  text - against a 5 MB planning budget, shows the number and the share, warns when it passes four
+  fifths, and names the browser's own ceiling when the budget is reached. The real limit belongs to
+  the browser; the meter makes it visible before a write fails.
 - **Permissions**: each story can carry a member list. The screen asks `storyCan()` before every
   write. A viewer reads and exports only. A story without a member list is open to whoever has
   the browser.
@@ -65,12 +79,16 @@ Because the whole story is one object, backup, export, import and versions treat
 
 ## Not built (needs more work or a server)
 
-- No audio recording, mixing or editing. Audio is attached and played with the browser's own player.
-  Sound output cannot be checked by the automatic tests, only that the player and its source exist.
+- No mixing or layering: each clip carries its own trim and volume, but two clips cannot be blended
+  into one track, and there is no waveform, scrubbing or fades. Playback is the browser's own player, so sound output cannot be checked
+  by the automatic tests, only that the player and its source exist. The microphone itself cannot be
+  heard by a headless run either: the screen test drives the whole flow with a stand-in recorder that
+  returns a real WAV blob, so everything after the capture is the app's own code.
 - No real multi-user: no accounts, no sync, no shared editing. The member list is the seam.
 - Stage position can be set by dragging an actor on the preview or with number fields. The drawing pad has an undo (20 steps).
-- Files live in the same browser store as everything else, so total size is limited by the browser.
-  The screen pages the list (60 at a time). Tests: 5,000 components with 3,000 links draw and search
+- Files live in the same browser store as everything else, so the real cap is the browser's, not
+  ours: the meter measures against a 5 MB budget and cannot raise it. The screen pages the list
+  (60 at a time). Tests: 5,000 components with 3,000 links draw and search
   in the screen in well under the time limits set in `tests/ui/35-story-media.js`.
 
 ## Where the code is
@@ -81,7 +99,7 @@ Because the whole story is one object, backup, export, import and versions treat
 | `src/js/app12.js` | The screen and its events, including the drawing pad and timeline drag |
 | `assets/app.story.js` | The built bundle, loaded when the screen opens |
 | `tests/run.js` section "Story Mode" | Logic tests |
-| `tests/ui/34-story.js`, `tests/ui/35-story-media.js` | Screen tests in a real browser |
+| `tests/ui/34-story.js`, `tests/ui/35-story-media.js`, `tests/ui/58-story-rec.js` | Screen tests in a real browser |
 
 To move stories to a server, replace `stStories()` and `DB.save()` in `app12.js`; `storyx.js` does
 not change.
