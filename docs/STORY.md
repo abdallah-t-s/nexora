@@ -70,7 +70,8 @@ Because the whole story is one object, backup, export, import and versions treat
   saves the state it replaced first.
 - **Storage meter**: the media panel counts what the stories use - each file once, plus the story
   text - against a 5 MB planning budget, shows the number and the share, warns when it passes four
-  fifths, and names the browser's own ceiling when the budget is reached. The real limit belongs to
+  fifths, and names the browser's own ceiling when the budget is reached. The story list shows the
+  same measure across every story, so the space is visible before a story is opened. The real limit belongs to
   the browser; the meter makes it visible before a write fails.
 - **Permissions**: each story can carry a member list. The screen asks `storyCan()` before every
   write. A viewer reads and exports only. A story without a member list is open to whoever has
