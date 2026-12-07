@@ -41,11 +41,22 @@ const Store = {
   /* the data lock (module 11): with it on, what reaches the disk is one sealed box.
      The passphrase is never stored, only held in memory for this session. */
   lockOn: false, pass: null, locked: false, _sealedReg: null, sealFailed: false,
+  /* screens that need the data can wait for it: the store says when it has settled
+     instead of leaving them to a stopwatch that may run out before the data arrives */
+  _readyFns: [],
 
   /* ---------------------------- IndexedDB driver --------------------------- */
   idbOpen() {
     return new Promise((resolve) => {
       if (typeof indexedDB === "undefined") return resolve(null);
+      /* a switch to run on the localStorage path only: the headless test harness turns
+         it on so every run takes the same path (its clock is virtual, so a real
+         database open can land after the assertions). It sticks for the tab, so a page
+         that the app reloads itself keeps the same path. */
+      try {
+        if (/[?&]storage=local/.test(location.search)) sessionStorage.setItem("nexora.storage", "local");
+        if (sessionStorage.getItem("nexora.storage") === "local") return resolve(null);
+      } catch (e) {}
       /* some sandboxes (file:// origins, private modes) never answer the open
          request; never let that stall the UI */
       let settled = false;
@@ -100,6 +111,9 @@ const Store = {
       return raw ? JSON.parse(raw) : null;
     } catch (e) { return null; }
   },
+  onReady(fn) { if (this.ready) { try { fn(); } catch (e) {} return; } this._readyFns.push(fn); },
+  _notifyReady() { const fns = this._readyFns || []; this._readyFns = []; fns.forEach(function (f) { try { f(); } catch (e) {} }); },
+
   async init() {
     const db = await this.idbOpen();
     let per = null;
@@ -117,7 +131,7 @@ const Store = {
     this._ensurePersonal();
     /* companies: a registry, the active id, and one dataset per company */
     const loaded = await this.loadCompanies();
-    if (this.locked) { this.data = seedDB(); this._ensure(); this.ready = true; return this.data; }
+    if (this.locked) { this.data = seedDB(); this._ensure(); this.ready = true; this._notifyReady(); return this.data; }
     let biz = loaded;
     if (!biz || !biz.customers) {
       const legacy = this.readLegacy("business");
@@ -132,6 +146,7 @@ const Store = {
     this._dirty = { business: true, personal: true };
     await this.persistNow();
     this.ready = true;
+    this._notifyReady();
     return this.data;
   },
 
@@ -439,7 +454,7 @@ const Store = {
   /* Every collection a view may write to must exist, even in an old saved document. */
   _ensure() {
     ["customers", "leads", "projects", "tasks", "invoices", "expenses", "employees", "inventory", "notes",
-      "purchases", "attendance", "leaves", "appointments", "notifications", "automations", "autoLog", "workflows", "wfRuns", "evlog", "risks", "scenarios", "stories", "members", "procedures", "opsRuns", "objectives", "kpis", "initiatives", "audit", "approvals", "intKeys", "esgPeriods", "markets", "marketPeriods"].forEach((k) => { if (!Array.isArray(this.data[k])) this.data[k] = []; });
+      "purchases", "attendance", "leaves", "appointments", "notifications", "automations", "autoLog", "workflows", "wfRuns", "evlog", "risks", "scenarios", "stories", "members", "procedures", "opsRuns", "objectives", "kpis", "initiatives", "audit", "approvals", "intKeys", "esgPeriods", "markets", "marketPeriods", "competitors", "ciOffers", "ciTrends", "mxExt", "mxReviews", "mxManifests"].forEach((k) => { if (!Array.isArray(this.data[k])) this.data[k] = []; });
     /* A store created before the HR register existed has employees but no attendance.
        Fill the starter register once, from the same generator the first-run seed uses. */
     if (!this.data.stratPlan || typeof this.data.stratPlan !== "object" || Array.isArray(this.data.stratPlan)) this.data.stratPlan = {};
