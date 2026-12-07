@@ -357,13 +357,53 @@ function storyClip(m) {
   var t = (m && m.clip) || {}, num = function (v, d) { v = Number(v); return isNaN(v) ? d : v; }, fade = function (v) { return Math.min(STORY_FADE_MAX_SEC, Math.max(0, num(v, 0))); };
   return { start: Math.max(0, num(t.start, 0)), end: Math.max(0, num(t.end, 0)), gain: Math.min(2, Math.max(0, num(t.gain, 1))), fadeIn: fade(t.fadeIn), fadeOut: fade(t.fadeOut) };
 }
+/* Peaks for a waveform: one number per bucket, the loudest sample in it, 0 to 1. Pure maths so the
+   drawing code has nothing to decide and a test can check it without a browser. */
+function storyPeaks(samples, buckets) {
+  var n = samples ? samples.length : 0, b = Math.max(1, Math.floor(Number(buckets)) || 1), out = [], i, j, peak, from, to, step;
+  if (!n) { for (i = 0; i < b; i++) out.push(0); return out; }
+  step = n / b;
+  for (i = 0; i < b; i++) {
+    from = Math.floor(i * step); to = Math.min(n, Math.floor((i + 1) * step));
+    if (to <= from) to = Math.min(n, from + 1);
+    peak = 0;
+    for (j = from; j < to; j++) { var v = samples[j] < 0 ? -samples[j] : samples[j]; if (v > peak) peak = v; }
+    out.push(Math.round(peak * 1000) / 1000);
+  }
+  return out;
+}
+/* The volume a clip should be at, t seconds into its window, with a window that is win seconds long
+   (0 when the length is not known yet). The mix renders the same two ramps, and the plain player
+   follows this rule too, so a fade is heard wherever the clip is played. Pure maths, so a test can
+   check it without a browser. */
+function storyGainAt(clip, t, win) {
+  var c = clip || {}, num = function (v, d) { v = Number(v); return isNaN(v) ? d : v; };
+  var gain = Math.min(2, Math.max(0, num(c.gain, 1)));
+  var fi = Math.min(STORY_FADE_MAX_SEC, Math.max(0, num(c.fadeIn, 0))), fo = Math.min(STORY_FADE_MAX_SEC, Math.max(0, num(c.fadeOut, 0)));
+  var at = Math.max(0, num(t, 0)), w = Math.max(0, num(win, 0)), g = gain;
+  if (fi > 0) g = Math.min(g, gain * (at / fi));
+  if (fo > 0 && w > 0) g = Math.min(g, gain * ((w - at) / fo));
+  return Math.max(0, Math.min(2, Math.round(g * 1000) / 1000));
+}
+/* Turn a drag across a waveform into a clip window. a and b are fractions of the file's duration;
+   the smaller one is the start. A window shorter than a twentieth of a second is a click, not a
+   drag, so it is refused and the clip keeps the window it had. Pure maths, so a test can check it. */
+function storyScrub(a, b, dur) {
+  var d = Number(dur), lo = Math.min(Number(a), Number(b)), hi = Math.max(Number(a), Number(b));
+  if (!(d > 0) || isNaN(lo) || isNaN(hi)) return { ok: false, reason: "range" };
+  lo = Math.min(1, Math.max(0, lo)); hi = Math.min(1, Math.max(0, hi));
+  var start = Math.round(lo * d * 100) / 100, end = Math.round(hi * d * 100) / 100;
+  if (end - start < 0.05) return { ok: false, reason: "short" };
+  return { ok: true, start: start, end: end };
+}
 /* A fade is a ramp at the start and at the end of the clip's own window. It only takes effect when the
    clips are mixed: the browser's own player has no fade, and pretending otherwise would be a lie. */
 var STORY_FADE_MAX_SEC = 10;
 function storyClipSet(st, id, index, clip) {
   var c = storyGet(st, id); if (!c || !c.media || !c.media[index]) return { ok: false, reason: "missing" };
   var m = c.media[index]; if (m.kind !== "audio") return { ok: false, reason: "media" };
-  var start = Number(clip && clip.start), end = Number(clip && clip.end), gain = Number(clip && clip.gain), was = storyClip(m);
+  var start = Number(clip && clip.start), end = Number(clip && clip.end), was = storyClip(m);
+  var gain = clip && clip.gain !== undefined ? Number(clip.gain) : was.gain;
   var fadeIn = clip && clip.fadeIn !== undefined ? Number(clip.fadeIn) : was.fadeIn;
   var fadeOut = clip && clip.fadeOut !== undefined ? Number(clip.fadeOut) : was.fadeOut;
   if (isNaN(start) || isNaN(end) || start < 0 || end < 0) return { ok: false, reason: "range" };
