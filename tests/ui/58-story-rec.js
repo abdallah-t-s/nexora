@@ -119,6 +119,14 @@ ev("(function(){var s=stCur(),c=storyGet(s,STORY.sel),md=(c.media||[]).filter(fu
 ev("renderPage()"); await wait(350);
 const mixFreshAfter = /out of date|قديم/.test(D().body.innerText);
 ok("Mix: a mix whose source clip changed is marked out of date", !mixFreshBefore && mixFreshAfter, "before=" + mixFreshBefore + " after=" + mixFreshAfter);
+/* the same file attached twice: one hash, two rows, and both rows get a waveform */
+const dupData = ev("(function(){var s=stCur(),c=storyGet(s,STORY.sel);var a=(c.media||[]).filter(function(m){return m.kind==='audio'&&!m.mix;})[0];return a?storyMediaData(s,a):'';})()");
+setv("#sc_type", "sound"); setv("#sc_name", "Twin");
+click("[data-act='st-add']"); await wait(350);
+ev("(function(){var s=stCur();STORY.sel=s.components[s.components.length-1].id;renderPage();return 'ok';})()"); await wait(300);
+ev("(function(){var s=stCur(),c=storyGet(s,STORY.sel);storyAttach(s,c.id,{name:'same-1.wav',data:" + JSON.stringify(dupData) + "});storyAttach(s,c.id,{name:'same-2.wav',data:" + JSON.stringify(dupData) + "});renderPage();return 'ok';})()");
+for (let i = 0; i < 30 && qa("canvas.st-wave[data-drawn]").length < 2; i++) { await realSleep(200); await wait(60); }
+ok("Wave: the same file attached twice draws a waveform on both rows", qa("canvas.st-wave").length === 2 && qa("canvas.st-wave[data-drawn]").length === 2, qa("canvas.st-wave").length + " canvases, " + qa("canvas.st-wave[data-drawn]").length + " drawn");
 ev("STORY.id='';STORY.sel='';renderPage()"); await wait(400);
 ok("Storage: the story list shows the space all stories use", !!q("#st_liststore") && q("#st_liststore").textContent.indexOf("%") > 0, q("#st_liststore") && q("#st_liststore").textContent);
 ok("Storage: the list number is the one the logic computes", ev("document.querySelector('#st_liststore').textContent.indexOf(String(storyAllStoreUse(stStories()).pct))") > -1, ev("document.querySelector('#st_liststore').textContent"));
