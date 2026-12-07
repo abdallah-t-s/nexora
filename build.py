@@ -263,13 +263,15 @@ def build_app():
     indjs = bundle_js(["indx.js", "app.industry.js"])
     esgjs = bundle_js(["esgx.js", "app.esg.js"])
     gbijs = bundle_js(["gbix.js", "app.globalbi.js"])
+    cijs = bundle_js(["cix.js", "app.competitive.js"])
+    ecojs = bundle_js(["mkx.js", "app.marketplace.js"])
     evtjs = bundle_js(["evtx.js", "app29.js"])
     coljs = bundle_js(["comx.js", "app30.js"])
     finjs = bundle_js(["app2.js"])
     _, cssh = write_asset("app.css", css)
     lazy = [("or", orjs), ("ledger", ledgerjs), ("hr", hrjs), ("cal", caljs), ("auto", autojs),
             ("risk", riskjs), ("intel", inteljs), ("twin", twinjs), ("continuity", contjs),
-            ("story", storyjs), ("team", teamjs), ("pcal", pcaljs), ("docs", docsjs), ("search", searchjs), ("notifications", notifjs), ("plans", plansjs), ("operations", opsjs), ("strategy", stratjs), ("learning", learnjs), ("holding", holdjs), ("workflow", wfjs), ("mining", minejs), ("nlp", nlpjs), ("bi", bijs), ("personal", persjs), ("ai", aijs), ("security", secjs), ("api", apijs), ("planner", plannerjs), ("contracts", contractjs), ("quality", qualityjs), ("innovation", innovjs), ("procurement", procjs), ("aior", aiorjs), ("sales", salesjs), ("knowledgeagent", kagsjs), ("opsagent", opsagentjs), ("portal", portaljs), ("integrations", integjs), ("workforce", awfjs), ("industry", indjs), ("esg", esgjs), ("globalbi", gbijs), ("finance", finjs), ("events", evtjs), ("collab", coljs)]
+            ("story", storyjs), ("team", teamjs), ("pcal", pcaljs), ("docs", docsjs), ("search", searchjs), ("notifications", notifjs), ("plans", plansjs), ("operations", opsjs), ("strategy", stratjs), ("learning", learnjs), ("holding", holdjs), ("workflow", wfjs), ("mining", minejs), ("nlp", nlpjs), ("bi", bijs), ("personal", persjs), ("ai", aijs), ("security", secjs), ("api", apijs), ("planner", plannerjs), ("contracts", contractjs), ("quality", qualityjs), ("innovation", innovjs), ("procurement", procjs), ("aior", aiorjs), ("sales", salesjs), ("knowledgeagent", kagsjs), ("opsagent", opsagentjs), ("portal", portaljs), ("integrations", integjs), ("workforce", awfjs), ("industry", indjs), ("esg", esgjs), ("globalbi", gbijs), ("competitive", cijs), ("eco", ecojs), ("finance", finjs), ("events", evtjs), ("collab", coljs)]
     lazyh = {}
     for lname, ljs in lazy:
         _, lh = write_asset("app.%s.js" % lname, ljs)
