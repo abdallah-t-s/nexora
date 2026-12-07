@@ -781,6 +781,25 @@ ok("Fade: the two fades never overlap inside one track", call('(function(){var p
 /* export and import must carry a clip's trim, volume and fades, not just the bytes */
 ok("Export: a clip keeps its trim, volume and fade through export and import", call('(function(){var W="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";var st=storyNew("rt");var r=storyAddComponent(st,{type:"sound",name:"Bed"});storyAttach(st,r.component.id,{name:"a.wav",data:W});storyAttach(st,r.component.id,{name:"b.wav",data:W});storyClipSet(st,r.component.id,0,{start:0,end:0,gain:0.7,fadeIn:0.5,fadeOut:0.5});var back=storyImport(storyExport(st));var m=back.story.components[0].media[0];var k=storyClip(m);return JSON.stringify([back.ok,back.story.components[0].media.length,k.gain,k.fadeIn,k.fadeOut,storyMediaData(back.story,m)===W]);})()') === '[true,2,0.7,0.5,0.5,true]');
 ok("Export: a clip left at its defaults gains no clip object on import", call('(function(){var W="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";var st=storyNew("rt2");var r=storyAddComponent(st,{type:"sound",name:"Bed"});storyAttach(st,r.component.id,{name:"a.wav",data:W});var back=storyImport(storyExport(st));return typeof back.story.components[0].media[0].clip;})()') === "undefined");
+
+/* waveform peaks: pure maths, no browser needed */
+ok("Wave: peaks report the loudest sample in each bucket", call('JSON.stringify(storyPeaks([0,0.5,-0.9,0.2,0,0,0,0],4))') === '[0.5,0.9,0,0]');
+ok("Wave: a silent file is a flat line", call('JSON.stringify(storyPeaks([0,0,0,0],2))') === '[0,0]');
+ok("Wave: an empty file still answers with the buckets asked for", call('JSON.stringify(storyPeaks([],3))') === '[0,0,0]');
+ok("Wave: peaks are rounded to three places", call('JSON.stringify(storyPeaks([0.123456],1))') === '[0.123]');
+ok("Wave: the bucket count is what the drawing code asks for", call('storyPeaks([1,2,3,4,5,6,7,8,9,10],10).length') === 10);
+
+ok("Scrub: a drag across the picture becomes a window in seconds", call('JSON.stringify(storyScrub(0.25,0.5,4))') === '{"ok":true,"start":1,"end":2}');
+ok("Scrub: a drag backwards gives the same window", call('JSON.stringify(storyScrub(0.5,0.25,4))') === '{"ok":true,"start":1,"end":2}');
+ok("Scrub: a drag shorter than a twentieth of a second is refused", call('storyScrub(0.5,0.505,10).ok') === false);
+ok("Scrub: a drag past the end of the file stops at the end", call('JSON.stringify(storyScrub(0.9,1.4,2))') === '{"ok":true,"start":1.8,"end":2}');
+ok("Scrub: a file with no length cannot be scrubbed", call('storyScrub(0.1,0.2,0).ok') === false);
+ok("Fade: a fade-in starts at silence and reaches the clip's volume", call('JSON.stringify([storyGainAt({start:0,end:4,gain:1,fadeIn:1,fadeOut:0},0,4),storyGainAt({start:0,end:4,gain:1,fadeIn:1,fadeOut:0},0.5,4),storyGainAt({start:0,end:4,gain:1,fadeIn:1,fadeOut:0},2,4)])') === '[0,0.5,1]');
+ok("Fade: a fade-out falls back to silence at the end of the window", call('JSON.stringify([storyGainAt({start:0,end:4,gain:1,fadeIn:0,fadeOut:1},3.5,4),storyGainAt({start:0,end:4,gain:1,fadeIn:0,fadeOut:1},4,4)])') === '[0.5,0]');
+ok("Fade: the clip's own volume scales the ramp", call('storyGainAt({start:0,end:4,gain:0.5,fadeIn:0,fadeOut:0},2,4)') === 0.5);
+ok("Fade: a window of unknown length still fades in and leaves the end alone", call('JSON.stringify([storyGainAt({start:0,end:0,gain:1,fadeIn:1,fadeOut:1},0,0),storyGainAt({start:0,end:0,gain:1,fadeIn:1,fadeOut:1},3,0)])') === '[0,1]');
+ok("Fade: a time before the window starts is silence when there is a fade in", call('storyGainAt({start:0,end:4,gain:1,fadeIn:2,fadeOut:0},-3,4)') === 0);
+ok("Scrub: a patch that only sets the window keeps the clip's volume", call('(function(){var st={components:[{id:"c1",media:[{hash:"h1",kind:"audio",clip:{start:0,end:0,gain:0.7,fadeIn:0,fadeOut:0}}]}]};var r=storyClipSet(st,"c1",0,{start:0.1,end:0.5});return r.ok&&st.components[0].media[0].clip.gain===0.7&&st.components[0].media[0].clip.start===0.1;})()') === true);
 ok("Media: a version keeps the blob alive after the component drops it", call('(function(){var s=storyNew("x");var c=storyAddComponent(s,{type:"scene",name:"s"}).component;storyAttach(s,c.id,{data:PNG});storySnapshot(s,"v");storyDetach(s,c.id,0);var k=s.versions[0].data.components[0].media[0].hash;return !!s.blobs[k];})()') === true);
 ok("Media: restoring that version brings the image back", call('(function(){var s=storyNew("x");var c=storyAddComponent(s,{type:"scene",name:"s"}).component;storyAttach(s,c.id,{data:PNG});storySnapshot(s,"v");storyDetach(s,c.id,0);storyRestore(s,s.versions[0].id);return storyFirstImage(s,s.components[0])===PNG;})()') === true);
 ok("Media: versions do not copy the file bytes", call('(function(){var s=storyNew("x");var c=storyAddComponent(s,{type:"scene",name:"s"}).component;storyAttach(s,c.id,{data:PNG});storySnapshot(s,"v");return JSON.stringify(s.versions[0]).indexOf("iVBOR")===-1;})()') === true);
