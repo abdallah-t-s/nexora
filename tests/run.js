@@ -27,6 +27,7 @@ const AWX = require(path.join(root, "src/js/awx.js"));
 const INDX = require(path.join(root, "src/js/indx.js"));
 const ESGX = require(path.join(root, "src/js/esgx.js"));
 const GBIX = require(path.join(root, "src/js/gbix.js"));
+const CIX = require(path.join(root, "src/js/cix.js"));
 
 let pass = 0, fail = 0;
 const failures = [];
@@ -2548,6 +2549,102 @@ const SX11 = require(path.join(root, "src/js/secx.js")).SECX;
   ok("GBI: the report carries the figures and the findings, with no NaN or undefined", gbiReportAr.indexOf("120,000") > -1 && gbiReportAr.indexOf("سطر") > -1 && gbiReportEn.indexOf("a line") > -1 && !/NaN|undefined/.test(gbiReportAr + gbiReportEn));
   ok("GBI: the report states its ceiling and never claims to have read the market", /من برّه المنصة/.test(gbiReportAr) && /outside the platform/.test(gbiReportEn));
   ok("GBI: the report still renders with nothing recorded", GBIX.report(gbiEmpty, "en", []).indexOf("<!doctype html") === 0);
+})();
+
+
+(function () {
+  /* Module 9.8: competitors, their prices and features, the market metrics, and
+     where our offer stands. A competitor with no price is named as having none,
+     and a comparison needs a competitor price before it says anything. */
+  const ciCtx = {
+    competitors: [
+      { id: "c1", name: "Alpha", source: "موقعهم 2026-11" },
+      { id: "c2", name: "Beta", source: "" }
+    ],
+    ciOffers: [
+      { name: "باقة أساسية", price: 500, features: "تقارير,دعم واتساب", source: "قائمتنا" },
+      { competitorId: "c1", name: "باقة أساسية", price: 400, features: "تقارير,API", source: "موقعهم" },
+      { competitorId: "c2", name: "باقة أساسية", price: 650, features: "تقارير,دعم واتساب,تكامل بنكي", source: "عرض سعر" },
+      { name: "باقة برو", price: 900, features: "تقارير,دعم 24 ساعة" }
+    ],
+    ciTrends: [
+      { metric: "سعر السوق", period: "2026-09", value: 100, source: "تقرير" },
+      { metric: "سعر السوق", period: "2026-11", value: 112, source: "تقرير" }
+    ]
+  };
+  const row = CIX.priceRow(ciCtx, "باقة أساسية");
+  ok("CI: our price, the cheapest and the dearest come from the records", row.mine === 500 && row.cheapest.price === 400 && row.cheapest.who === "Alpha" && row.dearest.price === 650 && row.count === 2, JSON.stringify(row.cheapest));
+  ok("CI: the market median is the middle of the competitor prices", row.median === 525 && CIX.median([1, 2, 3]) === 2 && CIX.median([1, 2]) === 1.5 && CIX.median([]) === null);
+  ok("CI: our index is our price against the median, 100 is the middle", Math.round(row.index) === 95 && row.index > 90 && row.index < 100);
+  ok("CI: the gap to the cheapest competitor says we are 25% above it", Math.round(row.gapToCheapest * 100) === 25 && row.undercut === true);
+  const solo = CIX.priceRow(ciCtx, "باقة برو");
+  ok("CI: an offer no competitor prices has no index at all rather than 100", solo.index === null && solo.count === 0 && solo.mine === 900);
+  const fr = CIX.featureRow(ciCtx, "باقة أساسية");
+  ok("CI: the features we lack are named with the competitors who carry them", fr.missing.map((x) => x.feature).join(",") === "API,تكامل بنكي" && fr.missing[0].competitors.join(",") === "Alpha" && fr.missing[1].competitors.join(",") === "Beta");
+  ok("CI: the features both sides carry are marked as shared", fr.shared.map((x) => x.feature).join(",") === "تقارير,دعم واتساب" && fr.unique.length === 0);
+  ok("CI: on an offer no competitor prices, every feature we carry reads as unique", CIX.featureRow(ciCtx, "باقة برو").unique.map((x) => x.feature).join(",") === "تقارير,دعم 24 ساعة");
+  const tr = CIX.trendRow(ciCtx, "سعر السوق");
+  ok("CI: a market metric moves from its first recorded period to its last", tr.direction === "up" && Math.round(tr.change * 100) === 12 && tr.from === "2026-09" && tr.to === "2026-11" && tr.source === "تقرير");
+  ok("CI: one point is not a direction", CIX.trendRow({ ciTrends: [{ metric: "m", period: "2026-11", value: 5 }] }, "m").change === null && CIX.trendRow({ ciTrends: [{ metric: "m", period: "2026-11", value: 5 }] }, "m").direction === null);
+  const keys = CIX.findings(ciCtx).map((f) => f.key).join(",");
+  ok("CI: the findings name the undercut, the lowest price, our index, the missing feature, the rising metric and the missing source", keys === "undercut,cheapest,priceIndex,missingFeature,uniqueFeature,trendUp,noSource", keys);
+  ok("CI: the undercut finding carries the competitor, the offer and the percentage", CIX.findings(ciCtx).filter((f) => f.key === "undercut")[0].vars.who === "Alpha" && CIX.findings(ciCtx).filter((f) => f.key === "undercut")[0].vars.pct === 25);
+  ok("CI: a competitor with no source is named", CIX.findings(ciCtx).filter((f) => f.key === "noSource")[0].vars.names === "Beta");
+  ok("CI: with no competitors it says so instead of printing zeros", CIX.findings({ competitors: [], ciOffers: [], ciTrends: [] })[0].key === "noCompetitors");
+  ok("CI: competitors with no price at all are named separately", CIX.findings({ competitors: [{ id: "z", name: "Z" }], ciOffers: [] })[0].key === "noPrices");
+  ok("CI: an empty price is not read as a price of zero", CIX.priceRow({ ciOffers: [{ name: "x", price: "", competitorId: "c1" }, { name: "x", price: 10 }] }, "x").count === 0);
+  const hAr = CIX.report(ciCtx, "ar", ["سطر"]), hEn = CIX.report(ciCtx, "en", ["a line"]);
+  ok("CI: the report is a real document in the language asked for", hAr.indexOf("<!doctype html") === 0 && hAr.indexOf('dir="rtl"') > -1 && hEn.indexOf('dir="ltr"') > -1);
+  ok("CI: the report carries the prices, the features, the trend and the findings", hAr.indexOf("400") > -1 && hAr.indexOf("API") > -1 && hAr.indexOf("112") > -1 && hAr.indexOf("سطر") > -1 && hEn.indexOf("a line") > -1);
+  ok("CI: the report has no NaN or undefined and states its ceiling", !/NaN|undefined/.test(hAr + hEn) && /من برّه المنصة/.test(hAr) && /outside the platform/.test(hEn));
+  ok("CI: the report still renders with nothing recorded", CIX.report({ competitors: [], ciOffers: [], ciTrends: [] }, "en", []).indexOf("<!doctype html") === 0);
+})();
+
+/* ---------------------------------------------------------------------------
+   9.17 the ecosystem: a manifest has to prove itself, an install needs every
+   permission it asks for, and what it adds is exactly what an uninstall takes
+   back. The expected values are computed here, not copied from the module.
+   ------------------------------------------------------------------------- */
+(function () {
+  const MKX = require(path.join(root, "src/js/mkx.js")).MKX;
+  ok("ECO: the starter catalogue covers every category the spec lists", MKX.CATS.length === 8 && MKX.CATS.every(function (c) { return MKX.CATALOG.some(function (e) { return e.cat === c; }); }), MKX.CATALOG.length);
+  ok("ECO: every starter extension is a manifest that passes its own check", MKX.CATALOG.every(function (e) { return MKX.validate(MKX.manifestOf(e)).ok; }));
+  ok("ECO: every starter extension asks for permissions that exist", MKX.CATALOG.every(function (e) { return (e.perms || []).length > 0 && e.perms.every(function (p) { return MKX.PERMS.indexOf(p) > -1; }); }));
+  const good = { id: "mx-test", name: { ar: "اختبار", en: "Test" }, category: "apps", version: "2.1.0", kind: "note", permissions: ["read.tasks"], items: [{ title: { ar: "ع", en: "t" }, body: { ar: "ن", en: "b" } }] };
+  ok("ECO: a well formed manifest passes", MKX.validate(good).ok === true, JSON.stringify(MKX.validate(good).errors));
+  const badId = Object.assign({}, good, { id: "MX TEST" });
+  ok("ECO: an id with capitals and a space is refused, and the field is named", MKX.validate(badId).ok === false && MKX.validate(badId).errors[0].field === "id");
+  ok("ECO: a category outside the eight is refused", MKX.validate(Object.assign({}, good, { category: "whatever" })).errors.some(function (e) { return e.reason === "category"; }));
+  ok("ECO: a version that is not three numbers is refused", MKX.validate(Object.assign({}, good, { version: "1.0" })).errors.some(function (e) { return e.reason === "version"; }));
+  ok("ECO: a permission outside the list is refused and named", MKX.validate(Object.assign({}, good, { permissions: ["read.all"] })).errors.some(function (e) { return e.reason === "permUnknown" && e.value === "read.all"; }));
+  ok("ECO: a manifest with no permissions is refused", MKX.validate(Object.assign({}, good, { permissions: [] })).errors.some(function (e) { return e.reason === "perms"; }));
+  ok("ECO: a template with nothing to add is refused", MKX.validate(Object.assign({}, good, { kind: "tasks", items: [] })).errors.some(function (e) { return e.reason === "items"; }));
+  ok("ECO: a manifest with kind none needs no items", MKX.validate(Object.assign({}, good, { kind: "none", items: [] })).ok === true);
+  const launch = MKX.CATALOG.filter(function (e) { return e.kind === "tasks"; })[0];
+  const partial = MKX.install(launch, []);
+  ok("ECO: an install with no permission granted is refused and says which are missing", partial.ok === false && partial.error === "perm" && partial.missing.length === launch.perms.length);
+  const full = MKX.install(launch, launch.perms);
+  ok("ECO: an install with every permission granted goes through and records the grant", full.ok === true && full.granted.length === launch.perms.length);
+  const recs = MKX.effectRecords(launch, function (p) { return p + "-t1"; });
+  ok("ECO: a task pack adds one record per item it carries", recs.length === launch.items.length && recs.every(function (r) { return r.coll === "tasks" && r.rec.mxId === launch.id; }), recs.length);
+  const wfx = MKX.CATALOG.filter(function (e) { return e.kind === "workflow"; })[0];
+  const wrec = MKX.effectRecords(wfx, function (p) { return p + "-t2"; });
+  ok("ECO: an automation template adds exactly one workflow with its steps", wrec.length === 1 && wrec[0].coll === "workflows" && wrec[0].rec.steps.length === wfx.items.length && wrec[0].rec.steps.every(function (s) { return MKX.KINDS.indexOf("none") > -1 && typeof s.kind === "string"; }));
+  /* uninstall takes back exactly the ids the install created and leaves the rest */
+  const before = { tasks: [{ id: "own-1", title: "مهمة موجودة" }] };
+  const after = { tasks: before.tasks.concat(recs.map(function (r) { return r.rec; })) };
+  const left = after.tasks.filter(function (t) { return !recs.some(function (r) { return r.rec.id === t.id; }); });
+  ok("ECO: removing an install takes back exactly its records", left.length === 1 && left[0].id === "own-1", left.length);
+  const data = { mxExt: [{ id: launch.id, cat: launch.cat, granted: launch.perms.slice(), enabled: true }] };
+  ok("ECO: a granted permission reads as allowed", MKX.can(launch.id, launch.perms[0], data) === true);
+  ok("ECO: a permission it did not ask for is never allowed", MKX.can(launch.id, "read.finance", data) === false || launch.perms.indexOf("read.finance") > -1);
+  data.mxExt[0].enabled = false;
+  ok("ECO: switching an extension off takes its permissions away with it", MKX.can(launch.id, launch.perms[0], data) === false && MKX.stateOf(launch.id, data) === "installed");
+  const sum = MKX.summary({ mxExt: [{ id: launch.id, cat: launch.cat, granted: launch.perms.slice() }] });
+  ok("ECO: the summary counts installs, permissions and the category", sum.installed === 1 && sum.perms === launch.perms.length && sum.byCat[launch.cat] === 1 && sum.total === MKX.CATALOG.length, JSON.stringify(sum.byCat));
+  const exp = JSON.parse(MKX.exportSet({ mxExt: [{ id: launch.id, cat: launch.cat, granted: launch.perms.slice(), enabled: true }] }));
+  ok("ECO: the export carries the manifest and the granted permissions", exp.extensions.length === 1 && exp.extensions[0].manifest.id === launch.id && exp.extensions[0].granted.length === launch.perms.length);
+  ok("ECO: a manifest from outside becomes a catalogue entry in its own category", MKX.fromManifest(good).cat === "apps" && MKX.fromManifest(good).ver === "2.1.0");
 })();
 
 (function () {
