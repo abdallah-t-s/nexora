@@ -1630,6 +1630,21 @@ const SX11 = require(path.join(root, "src/js/secx.js")).SECX;
 
   const sum = EV.summary(evs, [d0, f1, parked]);
   ok("Events: the header counts events, types, waiting and stuck", sum.events === 4 && sum.types === 4 && sum.queued === 2 && sum.failed === 1, JSON.stringify(sum));
+  /* the outside link: an arrival that needs no server */
+  const EPL = { id: "ep_link", name: "Outside", secret: "s3cret-key-123" };
+  const EVL = { id: "ev_link1", type: "finance.invoice.updated", at: "2026-12-07T00:00:00.000Z", seq: 3, ref: "INV-9", f: "amount=900" };
+  const linkL = EV.inboundLink("https://x.test/app.html#/events", EPL, EVL);
+  ok("Events: the outside link carries the endpoint, the payload, its signature and the route", /[?&]ep=ep_link/.test(linkL) && /[?&]in=/.test(linkL) && /[?&]sig=[0-9a-f]{64}/.test(linkL) && /#\/events$/.test(linkL), linkL.slice(0, 90));
+  const qL = linkL.split("?")[1].split("#")[0];
+  const gotL = EV.fromLink("?" + qL, [EPL]);
+  ok("Events: the page verifies the link with the endpoint's own secret", gotL.ok === true && gotL.event.type === "finance.invoice.updated" && gotL.event.inbound === true, gotL.reason);
+  ok("Events: a link whose payload was edited is refused", EV.fromLink("?" + qL.replace("finance", "financf"), [EPL]).reason === "signature");
+  ok("Events: a link signed with another secret is refused", EV.fromLink("?" + qL, [{ id: "ep_link", secret: "different-secret" }]).reason === "signature");
+  ok("Events: a link naming an endpoint this device does not have is refused", EV.fromLink("?" + qL, [{ id: "other", secret: "s3cret-key-123" }]).reason === "endpoint");
+  ok("Events: a link with no event in it is not an arrival", EV.fromLink("?x=1", [EPL]).ok === false && EV.fromLink("?x=1", [EPL]).reason === "none");
+  ok("Events: the same event and endpoint always give the same link", EV.inboundLink("https://x.test/app.html", EPL, EVL) === EV.inboundLink("https://x.test/app.html", EPL, EVL));
+  ok("Events: an Arabic payload survives the trip through the link", EV.fromLink("?" + EV.inboundLink("https://x.test/a.html", EPL, { id: "ev_ar", type: "crm.customer.created", at: "2026-12-07T00:00:00.000Z", f: "اسم العميل شركة النور" }).split("?")[1].split("#")[0], [EPL]).event.f === "اسم العميل شركة النور");
+
 })();
 
 /* --------------------- communication and collaboration (4.11) ------------- */
