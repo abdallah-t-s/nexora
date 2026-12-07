@@ -6,14 +6,17 @@
    The twin is a simple monthly model with its assumptions shown on screen. It is
    not a forecast of the market and it knows nothing that is not in the data.
    ========================================================================== */
-const AGING_BUCKETS = [
+/* This file ships inside two lazy bundles (the twin screen and the BI screen that
+   reads biData), so its top-level bindings use var: a second script may re-declare
+   them without a SyntaxError, and the two copies are identical. */
+var AGING_BUCKETS = [
   { key: "current", ar: "لسه مستحقش", en: "Not due yet", min: -Infinity, max: 0 },
   { key: "d30", ar: "1-30 يوم", en: "1-30 days", min: 1, max: 30 },
   { key: "d60", ar: "31-60 يوم", en: "31-60 days", min: 31, max: 60 },
   { key: "d90", ar: "61-90 يوم", en: "61-90 days", min: 61, max: 90 },
   { key: "d90p", ar: "أكتر من 90", en: "Over 90", min: 91, max: Infinity }
 ];
-const VARIABLE_COST_CATS = ["hardware", "services", "travel"];
+var VARIABLE_COST_CATS = ["hardware", "services", "travel"];
 
 function daysBetween(a, b) { return Math.round((new Date(b) - new Date(a)) / 86400000); }
 
