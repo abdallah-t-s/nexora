@@ -37,4 +37,7 @@ ok("Clip: the trim is kept on the clip", ev("JSON.stringify(storyClip(stCur().co
 ok("Clip: the player carries the clip so playback can follow it", ev("(function(){var a=document.querySelector('audio[data-clip]');if(!a)return 'none';var c=JSON.parse(a.dataset.clip);return c.start+'|'+c.end;})()") === "1|2", ev("(function(){var a=document.querySelector('audio[data-clip]');return a?a.dataset.clip:'none';})()"));
 setv("#st_tr0", "5"); await wait(300);
 ok("Clip: an end before the start is refused and the window is kept", ev("storyClip(stCur().components[0].media[0]).start") === 1, ev("JSON.stringify(storyClip(stCur().components[0].media[0]))"));
+ev("STORY.id='';STORY.sel='';renderPage()"); await wait(400);
+ok("Storage: the story list shows the space all stories use", !!q("#st_liststore") && q("#st_liststore").textContent.indexOf("%") > 0, q("#st_liststore") && q("#st_liststore").textContent);
+ok("Storage: the list number is the one the logic computes", ev("document.querySelector('#st_liststore').textContent.indexOf(String(storyAllStoreUse(stStories()).pct))") > -1, ev("document.querySelector('#st_liststore').textContent"));
 ev("DB.data.stories=[];STORY.id='';STORY.sel='';DB.save();");
