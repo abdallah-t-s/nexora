@@ -756,6 +756,16 @@ ok("Storage: the list meter adds up every story", call('(function(){var a=storyN
 ok("Storage: an empty list reads zero", call('(function(){var u=storyAllStoreUse([]);return u.used===0&&u.pct===0&&u.band==="ok"&&u.count===0;})()') === true);
 ok("Storage: the list meter names a full store", call('(function(){var a=storyNew("a");var u=storyAllStoreUse([a],50);return u.band==="full"&&u.pct===100;})()') === true);
 ok("Storage: the list meter reports how many stories it counted", call('(function(){var a=storyNew("a");return storyAllStoreUse([a]).count===1;})()') === true);
+
+/* mixing: several clips layered from zero into one track */
+ok("Mix: two clips layer into one plan", call('(function(){var p=storyMixPlan([{kind:"audio",dur:2,clip:{start:0,end:0,gain:1}},{kind:"audio",dur:3,clip:{start:1,end:2,gain:0.5}}]);return p.ok&&p.count===2&&p.duration===2&&p.tracks[1].from===1&&p.tracks[1].dur===1&&p.tracks[1].gain===0.5;})()') === true);
+ok("Mix: one clip is not a mix", call('storyMixPlan([{kind:"audio",dur:2}]).reason') === "none");
+ok("Mix: an empty list is refused", call('storyMixPlan([]).reason') === "none");
+ok("Mix: a clip that is not audio is refused", call('storyMixPlan([{kind:"audio",dur:2},{kind:"image",dur:1}]).reason') === "media");
+ok("Mix: a clip with no length is refused", call('storyMixPlan([{kind:"audio",dur:2},{kind:"audio"}]).reason') === "media");
+ok("Mix: a window past the end of the clip is refused", call('storyMixPlan([{kind:"audio",dur:2},{kind:"audio",dur:1,clip:{start:0,end:5,gain:1}}]).reason') === "range");
+ok("Mix: a mix longer than the cap is refused", call('storyMixPlan([{kind:"audio",dur:2},{kind:"audio",dur:9}],3).reason') === "mixlong");
+ok("Mix: the name is stamped with the moment it was made", call('storyMixName(new Date(2026,11,7,10,5,3).getTime())') === "mix-20261207-100503");
 ok("Media: detaching removes the reference and drops an unused blob", call('(function(){var s=storyNew("x");var c=storyAddComponent(s,{type:"scene",name:"s"}).component;storyAttach(s,c.id,{data:PNG});storyDetach(s,c.id,0);return c.media.length===0&&Object.keys(s.blobs).length===0;})()') === true);
 ok("Media: a version keeps the blob alive after the component drops it", call('(function(){var s=storyNew("x");var c=storyAddComponent(s,{type:"scene",name:"s"}).component;storyAttach(s,c.id,{data:PNG});storySnapshot(s,"v");storyDetach(s,c.id,0);var k=s.versions[0].data.components[0].media[0].hash;return !!s.blobs[k];})()') === true);
 ok("Media: restoring that version brings the image back", call('(function(){var s=storyNew("x");var c=storyAddComponent(s,{type:"scene",name:"s"}).component;storyAttach(s,c.id,{data:PNG});storySnapshot(s,"v");storyDetach(s,c.id,0);storyRestore(s,s.versions[0].id);return storyFirstImage(s,s.components[0])===PNG;})()') === true);
