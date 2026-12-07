@@ -77,7 +77,10 @@ build that leaves the totals stale does not finish.
 ## 6. Route smoke
 
 `sh tests/smoke.sh` opens every navigation route (56 of them) in both languages, once on an
-empty account and once on the sample, and fails on any page error or `console.error`. It takes
+empty account and once on the sample, and fails on any page error, any `console.error`, or any
+control with no name a screen reader can say (an `aria-label`, a `title`, a `<label>`, a
+placeholder, or the visible text). `renderPage` fills in the names it can derive on every render
+(`a11yNames` in `core.js`), so a new field only needs a placeholder or a label. It takes
 about fifteen seconds and it is the cheapest way to catch a route that throws only when a list
 is empty or only when it is full. The last line is `SMOKE PASS` or `SMOKE FAIL`, and each run
 prints its route count and error count.
