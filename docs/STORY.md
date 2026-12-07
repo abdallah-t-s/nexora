@@ -79,9 +79,14 @@ Because the whole story is one object, backup, export, import and versions treat
   is an ordinary clip afterwards: it can be trimmed, given a volume, used in a scene and exported with
   the story. Every clip's trim, volume and fade travel with the file when a story is exported and come
   back on import. A clip can carry a fade of up to ten seconds at its start and its
-  end, and the mix ramps it; the browser's own player has no fade, so a fade is heard in the mix and
-  not in the clip's own preview. Two clips minimum; a mix longer than three minutes, or a clip whose window runs past its
+  end, and the mix ramps it; the plain player follows the same ramp while it plays, so a fade is
+  heard there too. Two clips minimum; a mix longer than three minutes, or a clip whose window runs past its
   own end, is refused with its reason and nothing is written.
+- **Waveform**: every audio clip in the media panel draws its own waveform on a small canvas, from
+  that file's decoded bytes, with the part inside the clip's trim window bright and the rest dim, so
+  the trim is visible before playing. The peaks are cached per file for the session and nothing extra
+  is stored. Dragging across it sets that clip's window (a drag shorter than a twentieth of a
+  second is a click and changes nothing), and the From and To fields do the same for a keyboard.
 - **Permissions**: each story can carry a member list. The screen asks `storyCan()` before every
   write. A viewer reads and exports only. A story without a member list is open to whoever has
   the browser.
@@ -89,8 +94,7 @@ Because the whole story is one object, backup, export, import and versions treat
 
 ## Not built (needs more work or a server)
 
-- No waveform or scrubbing, and a fade lives only in the mix: the plain player has no fade, so a
-  clip played on its own sounds un-faded. A mix is rendered once: changing a source clip's trim or volume
+- A mix is rendered once: changing a source clip's trim or volume
   afterwards does not change the mixed file, it has to be mixed again. Playback is the browser's own
   player, so sound output cannot be checked by the automatic tests, only that the player, its source
   and the decoded buffer exist. The microphone itself cannot be
@@ -120,5 +124,5 @@ not change.
 
 Logic tests cover each function, its refusals and the large-story timing. The screen tests drive
 the real buttons: create, add, edit, search, filter, link, drag and drop merge, branches,
-timeline, preview, versions, library, file import through the file field, viewer restrictions,
-delete and light mode.
+timeline, preview, versions, library, file import through the file field, waveform drawing and
+dragging it to trim, viewer restrictions, delete and light mode.
