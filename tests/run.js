@@ -26,6 +26,7 @@ const INTGX = require(path.join(root, "src/js/intgx.js"));
 const AWX = require(path.join(root, "src/js/awx.js"));
 const INDX = require(path.join(root, "src/js/indx.js"));
 const ESGX = require(path.join(root, "src/js/esgx.js"));
+const GBIX = require(path.join(root, "src/js/gbix.js"));
 
 let pass = 0, fail = 0;
 const failures = [];
@@ -2497,6 +2498,56 @@ const SX11 = require(path.join(root, "src/js/secx.js")).SECX;
   ok("ESG: with no records at all the report says so instead of printing zeros", ESGX.report(esgEmpty, "").findings[0].code === "noRecords" && ESGX.report(esgEmpty, "").co2.perPerson === null && ESGX.recycledShare([]) === null);
   ok("ESG: a period with no headcount leaves the per-person figures out and says why", ESGX.intensity([{ period: "2026-11", electricityKwh: 100 }]).perPerson === null && ESGX.intensity([{ period: "2026-11", electricityKwh: 100 }]).reason === "headcount");
   ok("ESG: the emission factors are stated with the numbers the screen prints", ESGX.FACTORS.electricityKwh === 0.45 && ESGX.FACTORS.dieselL === 2.68 && ESGX.stats().targets === 4);
+})();
+
+
+(function () {
+  /* Module 9.14: markets, their periods, the regions, the concentration and the
+     opportunity score. A market with no record is named as such, never counted as
+     zero, and a comparison needs two periods before it says anything. */
+  const gbiCtx = {
+    markets: [
+      { id: "m1", name: "مصر", region: "MENA", status: "active" },
+      { id: "m2", name: "Kenya", region: "Africa", status: "active" },
+      { id: "m3", name: "UAE", region: "MENA", status: "exploring" }
+    ],
+    marketPeriods: [
+      { marketId: "m1", period: "2026-10", revenue: 100000, cost: 60000 },
+      { marketId: "m1", period: "2026-11", revenue: 120000, cost: 70000, pipeline: 50000 },
+      { marketId: "m2", period: "2026-11", revenue: 30000, cost: 40000 }
+    ]
+  };
+  const rs = GBIX.rows(gbiCtx), t = GBIX.totals(rs);
+  const by = (id) => rs.filter((r) => r.id === id)[0];
+
+  ok("GBI: a market's figures come from its newest recorded period", by("m1").period === "2026-11" && by("m1").revenue === 120000 && by("m1").margin === 50000, JSON.stringify(by("m1")));
+  ok("GBI: growth is measured against the period before, and needs two of them", Math.round(by("m1").growth * 1000) / 1000 === 0.2 && by("m2").growth === null);
+  ok("GBI: a market with no period has no figures at all rather than zeros", by("m3").revenue === null && by("m3").margin === null && by("m3").growth === null && by("m3").count === 0);
+  ok("GBI: a figure that was not recorded is not read as zero", GBIX.row({ markets: [{ id: "x", name: "X" }], marketPeriods: [{ marketId: "x", period: "2026-11", revenue: 500 }] }, { id: "x", name: "X" }).margin === null);
+  ok("GBI: the totals add the markets together and say how many carry a record", t.revenue === 150000 && t.cost === 110000 && t.margin === 40000 && t.withData === 2 && t.markets === 3, JSON.stringify(t));
+  ok("GBI: the total margin is the total margin over the total revenue", Math.round(t.marginPct * 1000) / 1000 === 0.267, String(t.marginPct));
+  ok("GBI: each market's share is its revenue of the whole book", Math.round(GBIX.shares(rs)[0].share * 100) === 80 && Math.round(GBIX.shares(rs)[1].share * 100) === 20);
+  ok("GBI: concentration is the Herfindahl index over the revenue, 6800 here", GBIX.hhi(rs) === 6800 && GBIX.hhi([{ revenue: null }]) === null, String(GBIX.hhi(rs)));
+  const regs = GBIX.regions(rs);
+  ok("GBI: the regions group the markets and carry their own share", regs.length === 2 && regs[0].region === "MENA" && regs[0].markets === 2 && regs[0].revenue === 120000 && Math.round(regs[0].share * 100) === 80 && regs[1].region === "Africa" && regs[1].revenue === 30000, JSON.stringify(regs));
+  const s1 = GBIX.score(by("m1"), t), s2 = GBIX.score(by("m2"), t), s3 = GBIX.score(by("m3"), t);
+  ok("GBI: the opportunity score uses the parts it has and says how many of four", s1.value === 83 && s1.used === 4 && s1.of === 4, JSON.stringify(s1));
+  ok("GBI: a market missing an input loses that part instead of being scored as zero", s2.used === 2 && s2.value === 15, JSON.stringify(s2));
+  ok("GBI: a market with no input at all gets no score", s3.value === null && s3.used === 0);
+  ok("GBI: a negative margin drags the score down rather than up", s2.value < s1.value);
+  ok("GBI: the trend is the last recorded periods, oldest first", GBIX.trend(gbiCtx, "m1", 6).map((p) => p.period).join(",") === "2026-10,2026-11" && GBIX.trend(gbiCtx, "m1", 1).length === 1);
+  const fs = GBIX.findings(gbiCtx).map((f) => f.key).join(",");
+  ok("GBI: the findings name the best margin, the loss, the growth, the concentration and the gaps", fs === "bestMargin,negativeMargin,fastestGrowth,concentration,topMarket,noPeriods,onePeriod", fs);
+  ok("GBI: the loss finding carries the market and the amount", GBIX.findings(gbiCtx).filter((f) => f.key === "negativeMargin")[0].vars.market === "Kenya" && GBIX.findings(gbiCtx).filter((f) => f.key === "negativeMargin")[0].vars.amount === -10000);
+  const gbiEmpty = { markets: [], marketPeriods: [] };
+  ok("GBI: with nothing recorded it says so instead of printing zeros", GBIX.findings(gbiEmpty)[0].key === "noMarkets" && GBIX.totals(GBIX.rows(gbiEmpty)).revenue === null && GBIX.hhi(GBIX.rows(gbiEmpty)) === null);
+  ok("GBI: markets with no period at all are named separately", GBIX.findings({ markets: [{ id: "a", name: "A" }], marketPeriods: [] })[0].key === "noRecords");
+  const gbiReportAr = GBIX.report(gbiCtx, "ar", ["سطر"]);
+  const gbiReportEn = GBIX.report(gbiCtx, "en", ["a line"]);
+  ok("GBI: the report is a real document in the language asked for", gbiReportAr.indexOf('<!doctype html') === 0 && gbiReportAr.indexOf('dir="rtl"') > -1 && gbiReportEn.indexOf('dir="ltr"') > -1);
+  ok("GBI: the report carries the figures and the findings, with no NaN or undefined", gbiReportAr.indexOf("120,000") > -1 && gbiReportAr.indexOf("سطر") > -1 && gbiReportEn.indexOf("a line") > -1 && !/NaN|undefined/.test(gbiReportAr + gbiReportEn));
+  ok("GBI: the report states its ceiling and never claims to have read the market", /من برّه المنصة/.test(gbiReportAr) && /outside the platform/.test(gbiReportEn));
+  ok("GBI: the report still renders with nothing recorded", GBIX.report(gbiEmpty, "en", []).indexOf("<!doctype html") === 0);
 })();
 
 (function () {
