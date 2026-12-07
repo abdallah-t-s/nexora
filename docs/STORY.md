@@ -87,8 +87,9 @@ Because the whole story is one object, backup, export, import and versions treat
 - **Waveform**: every audio clip in the media panel draws its own waveform on a small canvas, from
   that file's decoded bytes, with the part inside the clip's trim window bright and the rest dim, so
   the trim is visible before playing. The peaks are cached per file for the session and nothing extra
-  is stored. Dragging across it sets that clip's window (a drag shorter than a twentieth of a
-  second is a click and changes nothing), and the From and To fields do the same for a keyboard.
+  is stored. Attaching the same file to two clips draws a waveform on both rows. Dragging across it
+  sets that clip's window (a drag shorter than a twentieth of a second is a click and changes
+  nothing), and the From and To fields do the same for a keyboard.
 - **Permissions**: each story can carry a member list. The screen asks `storyCan()` before every
   write. A viewer reads and exports only. A story without a member list is open to whoever has
   the browser.
