@@ -240,6 +240,25 @@ function confirmDialog(title, body, onYes) {
   });
 }
 
+/* Every control on a page needs a name a screen reader can say. A field that only carries a
+   placeholder takes it as its label, a field with a <label for> takes that text, and a checkbox with
+   neither takes the text of the row it sits in. Nothing is invented: a control that still has no
+   name is left alone so the check in tests/smoke.sh can name it. */
+function a11yNames(root) {
+  if (!root || !root.querySelectorAll) return 0;
+  let fixed = 0;
+  root.querySelectorAll("input, select, textarea").forEach((el) => {
+    if (el.type === "hidden" || el.hasAttribute("aria-label") || el.hasAttribute("aria-labelledby") || el.getAttribute("title")) return;
+    let name = (el.getAttribute("placeholder") || "").trim();
+    if (!name && el.id) { const lab = root.querySelector('label[for="' + el.id + '"]'); if (lab) name = (lab.textContent || "").trim(); }
+    if (!name && (el.type === "checkbox" || el.type === "radio")) { const row = el.closest("tr, li, .row, .card"); if (row) name = (row.textContent || "").trim().slice(0, 80); }
+    if (!name) return;
+    el.setAttribute("aria-label", name);
+    fixed++;
+  });
+  return fixed;
+}
+
 /* ---------------- small ui helpers ---------------- */
 function badge(text, kind) { return '<span class="badge ' + (kind || "b-muted") + '">' + esc(text) + "</span>"; }
 function progressBar(pct, warn) {
