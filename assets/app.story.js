@@ -448,8 +448,8 @@ function storyMoveItem(st, itemId, start, duration) {
 /* ---- app12.js ---- */
 if (typeof I18N !== "undefined") {
   const STORY_NOTE = {
-    ar: "كتابة وربط ودمج وتفريع وإصدارات وصور وصوت ورسم وتسجيل صوت من المتصفح وتصدير لقصة من مكونات، كله على جهازك. الملفات محدودة الحجم والتسجيل بيقف عند دقيقتين. مفيش مونتاج ولا مزج للصوت، ولا مشاركة بين مستخدمين: ده محتاج سيرفر.",
-    en: "Write, link, merge, branch, version, draw, attach images and audio, record a clip in the browser, and export a story of components, all on this device. Files are size-limited and a recording stops at two minutes. No audio mixing or editing, and no sharing between users: that needs a server."
+    ar: "كتابة وربط ودمج وتفريع وإصدارات وصور وصوت ورسم وتسجيل صوت من المتصفح، وتقصيص مقاطع الصوت وضبط مستواها وتلاشيها ومزجها في مسار واحد، وتصدير لقصة من مكونات، كله على جهازك. الملفات محدودة الحجم والتسجيل بيقف عند دقيقتين. اللي ناقص: مشاركة حقيقية بين مستخدمين، وده محتاج سيرفر.",
+    en: "Write, link, merge, branch, version, draw, attach images and audio, record a clip in the browser, trim clips, set their level and fades, mix them into one track, and export a story of components, all on this device. Files are size-limited and a recording stops at two minutes. What is missing: real sharing between users, which needs a server."
   };
   Object.keys(STORY_NOTE).forEach(function (lang) { if (I18N[lang]) I18N[lang]["note.story"] = STORY_NOTE[lang]; });
 }
@@ -529,8 +529,10 @@ function stDrawWaves() {
       const peaks = storyPeaks(buf.getChannelData(0), 96);
       if (Object.keys(STORY_WAVE).length > 60) STORY_WAVE = {};
       STORY_WAVE[cv.dataset.h] = { peaks: peaks, dur: buf.duration };
-      const again = document.querySelector("canvas.st-wave[data-h='" + cv.dataset.h + "']");
-      if (again) { stPaintWave(again, peaks, buf.duration, storyClip(m)); again.dataset.drawn = "1"; }
+      Array.prototype.forEach.call(document.querySelectorAll("canvas.st-wave[data-h='" + cv.dataset.h + "']"), (again) => {
+        if (again.dataset.drawn) return;
+        stPaintWave(again, peaks, buf.duration, storyClip(m)); again.dataset.drawn = "1";
+      });
     }).catch(() => {});
   });
 }
