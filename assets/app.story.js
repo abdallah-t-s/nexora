@@ -23,7 +23,12 @@ function storyAddComponent(st, d) {
     category: String(d.category || "").trim(), tags: storyTags(d.tags), body: String(d.body || ""), layer: Number(d.layer) || 0,
     branch: st.branches.some(function (b) { return b.id === d.branch; }) ? d.branch : "main", props: d.props && typeof d.props === "object" ? d.props : {},
     createdAt: new Date().toISOString() };
-  c.media = []; if (Array.isArray(d.media)) d.media.forEach(function (m) { var v = storyCheckMedia(m); if (v.ok && c.media.length < STORY_MAX_MEDIA) c.media.push(storyPutBlob(st, v.media)); });
+  c.media = []; if (Array.isArray(d.media)) d.media.forEach(function (m) {
+    var v = storyCheckMedia(m); if (!v.ok || c.media.length >= STORY_MAX_MEDIA) return;
+    var ref = storyPutBlob(st, v.media);
+    if (m && m.clip) { var k = storyClip({ clip: m.clip }); if (k.end > 0 || k.start > 0 || k.gain !== 1 || k.fadeIn > 0 || k.fadeOut > 0) ref.clip = k; }
+    c.media.push(ref);
+  });
   st.components.push(c); st.updated = c.createdAt;
   return { ok: true, component: c };
 }
@@ -230,7 +235,7 @@ function storyExport(st, part) {
     branches: full ? st.branches : [{ id: "main", name: "main", parent: null, from: null }],
     timeline: st.timeline.filter(function (t) { return keep[t.component]; }), versions: full ? st.versions : [], blobs: storyExportBlobs(st, comps) }, null, 2);
 }
-function storyImportMedia(list, blobs) { return (Array.isArray(list) ? list : []).map(function (m) { return m && blobs && typeof blobs[m.hash] === "string" ? { kind: m.kind, name: m.name, data: blobs[m.hash] } : null; }).filter(Boolean); }
+function storyImportMedia(list, blobs) { return (Array.isArray(list) ? list : []).map(function (m) { return m && blobs && typeof blobs[m.hash] === "string" ? { kind: m.kind, name: m.name, data: blobs[m.hash], clip: m.clip } : null; }).filter(Boolean); }
 function storyExportBlobs(st, comps) { var out = {}; comps.forEach(function (c) { (c.media || []).forEach(function (m) { if ((st.blobs || {})[m.hash]) out[m.hash] = st.blobs[m.hash]; }); }); return out; }
 function storyImport(text) {
   var p; try { p = JSON.parse(text); } catch (e) { return { ok: false, reason: "parse" }; }
@@ -318,17 +323,21 @@ function storyDetach(st, id, index) {
   c.media.splice(index, 1); storyGC(st); st.updated = new Date().toISOString(); return { ok: true };
 }
 function storyClip(m) {
-  var t = (m && m.clip) || {}, num = function (v, d) { v = Number(v); return isNaN(v) ? d : v; };
-  return { start: Math.max(0, num(t.start, 0)), end: Math.max(0, num(t.end, 0)), gain: Math.min(2, Math.max(0, num(t.gain, 1))) };
+  var t = (m && m.clip) || {}, num = function (v, d) { v = Number(v); return isNaN(v) ? d : v; }, fade = function (v) { return Math.min(STORY_FADE_MAX_SEC, Math.max(0, num(v, 0))); };
+  return { start: Math.max(0, num(t.start, 0)), end: Math.max(0, num(t.end, 0)), gain: Math.min(2, Math.max(0, num(t.gain, 1))), fadeIn: fade(t.fadeIn), fadeOut: fade(t.fadeOut) };
 }
+var STORY_FADE_MAX_SEC = 10;
 function storyClipSet(st, id, index, clip) {
   var c = storyGet(st, id); if (!c || !c.media || !c.media[index]) return { ok: false, reason: "missing" };
   var m = c.media[index]; if (m.kind !== "audio") return { ok: false, reason: "media" };
-  var start = Number(clip && clip.start), end = Number(clip && clip.end), gain = Number(clip && clip.gain);
+  var start = Number(clip && clip.start), end = Number(clip && clip.end), gain = Number(clip && clip.gain), was = storyClip(m);
+  var fadeIn = clip && clip.fadeIn !== undefined ? Number(clip.fadeIn) : was.fadeIn;
+  var fadeOut = clip && clip.fadeOut !== undefined ? Number(clip.fadeOut) : was.fadeOut;
   if (isNaN(start) || isNaN(end) || start < 0 || end < 0) return { ok: false, reason: "range" };
   if (end > 0 && end <= start) return { ok: false, reason: "range" };
   if (isNaN(gain) || gain < 0 || gain > 2) return { ok: false, reason: "gain" };
-  m.clip = { start: start, end: end, gain: gain };
+  if (isNaN(fadeIn) || isNaN(fadeOut) || fadeIn < 0 || fadeOut < 0 || fadeIn > STORY_FADE_MAX_SEC || fadeOut > STORY_FADE_MAX_SEC) return { ok: false, reason: "fade" };
+  m.clip = { start: start, end: end, gain: gain, fadeIn: fadeIn, fadeOut: fadeOut };
   st.updated = new Date().toISOString();
   return { ok: true, clip: m.clip };
 }
@@ -354,7 +363,8 @@ function storyMixPlan(clips, cap) {
     if (!m || m.kind !== "audio" || isNaN(dur) || dur <= 0) return { ok: false, reason: "media" };
     var from = k.start > 0 ? k.start : 0, to = k.end > 0 ? k.end : dur;
     if (to <= from || to > dur + 0.01) return { ok: false, reason: "range" };
-    tracks.push({ index: i, from: from, dur: to - from, gain: k.gain });
+    var len = to - from, fi = Math.min(k.fadeIn, len), fo = Math.min(k.fadeOut, Math.max(0, len - fi));
+    tracks.push({ index: i, from: from, dur: len, gain: k.gain, fadeIn: fi, fadeOut: fo });
     if (to - from > longest) longest = to - from;
   }
   if (longest > c) return { ok: false, reason: "mixlong" };
@@ -440,7 +450,7 @@ function stCur() { const l = stStories(); for (let i = 0; i < l.length; i++) if 
 function stSave() { DB.save(); renderPage(); }
 function stCan(act) { const s = stCur(); return !s || storyCan(s, Tenancy.user.id, act); }
 function stTypeName(ty) { const m = { character: ["شخصية", "Character"], background: ["خلفية", "Background"], tool: ["أداة", "Tool"], effect: ["مؤثر", "Effect"], sound: ["صوت", "Sound"], music: ["موسيقى", "Music"], place: ["مكان", "Place"], scene: ["مشهد", "Scene"], chapter: ["فصل", "Chapter"], timeline: ["تايم لاين", "Timeline"], custom: ["مخصص", "Custom"] }; return L(m[ty][0], m[ty][1]); }
-function stReason(r) { const m = { name: ["الاسم مطلوب", "A name is required"], self: ["مينفعش تربط المكون بنفسه", "A component cannot link to itself"], duplicate: ["الربط ده موجود", "That link already exists"], type: ["الدمج بين نفس النوع بس", "Merge works within one type"], same: ["ده نفس المكون", "That is the same component"], range: ["المدى مش صحيح", "Invalid range"], main: ["الفرع الرئيسي مينفعش يتحذف", "The main branch cannot be deleted"], denied: ["مفيش صلاحية", "Not allowed"], missing: ["مش موجود", "Not found"], parent: ["الفرع الأب مش موجود", "Parent branch not found"], role: ["دور مش معروف", "Unknown role"], media: ["الملف مش صورة أو صوت صالح", "Not a valid image or audio file"], long: ["التسجيل أطول من دقيقتين", "A recording is longer than two minutes"], gain: ["الصوت لازم يكون بين 0% و200%", "Volume has to be between 0% and 200%"], none: ["محتاج مقطعين صوت على الأقل", "Two audio clips at least"], busy: ["فيه مزيج شغال دلوقتي", "A mix is already running"], mixlong: ["المزيج أطول من 3 دقائق", "The mix is longer than three minutes"], size: ["الملف أكبر من الحد المسموح (صورة 600 ك.ب، صوت 1.5 م.ب)", "File is over the limit (image 600 KB, audio 1.5 MB)"], count: ["الحد الأقصى 4 ملفات للمكون", "At most 4 files per component"], total: ["وصلت للحد الأقصى لملفات القصة (12 م.ب)", "The story reached its file limit (12 MB)"] }; return m[r] ? L(m[r][0], m[r][1]) : String(r); }
+function stReason(r) { const m = { name: ["الاسم مطلوب", "A name is required"], self: ["مينفعش تربط المكون بنفسه", "A component cannot link to itself"], duplicate: ["الربط ده موجود", "That link already exists"], type: ["الدمج بين نفس النوع بس", "Merge works within one type"], same: ["ده نفس المكون", "That is the same component"], range: ["المدى مش صحيح", "Invalid range"], main: ["الفرع الرئيسي مينفعش يتحذف", "The main branch cannot be deleted"], denied: ["مفيش صلاحية", "Not allowed"], missing: ["مش موجود", "Not found"], parent: ["الفرع الأب مش موجود", "Parent branch not found"], role: ["دور مش معروف", "Unknown role"], media: ["الملف مش صورة أو صوت صالح", "Not a valid image or audio file"], long: ["التسجيل أطول من دقيقتين", "A recording is longer than two minutes"], gain: ["الصوت لازم يكون بين 0% و200%", "Volume has to be between 0% and 200%"], none: ["محتاج مقطعين صوت على الأقل", "Two audio clips at least"], busy: ["فيه مزيج شغال دلوقتي", "A mix is already running"], fade: ["التلاشي لازم يكون بين 0 و10 ثواني", "A fade has to be between 0 and 10 seconds"], mixlong: ["المزيج أطول من 3 دقائق", "The mix is longer than three minutes"], size: ["الملف أكبر من الحد المسموح (صورة 600 ك.ب، صوت 1.5 م.ب)", "File is over the limit (image 600 KB, audio 1.5 MB)"], count: ["الحد الأقصى 4 ملفات للمكون", "At most 4 files per component"], total: ["وصلت للحد الأقصى لملفات القصة (12 م.ب)", "The story reached its file limit (12 MB)"] }; return m[r] ? L(m[r][0], m[r][1]) : String(r); }
 var STORY_REC = { rec: null, chunks: [], t0: 0, timer: null };
 var ST_MIXING = "";
 function stWavEncode(buffer) {
@@ -478,7 +488,15 @@ function stMixClips(s, c) {
       const off = new OC(1, Math.ceil(plan.duration * rate), rate);
       plan.tracks.forEach((t) => {
         const src = off.createBufferSource(), gain = off.createGain();
-        src.buffer = bufs[t.index]; gain.gain.value = t.gain;
+        src.buffer = bufs[t.index];
+        if (t.fadeIn > 0 || t.fadeOut > 0) {
+          gain.gain.setValueAtTime(t.fadeIn > 0 ? 0 : t.gain, 0);
+          if (t.fadeIn > 0) gain.gain.linearRampToValueAtTime(t.gain, t.fadeIn);
+          if (t.fadeOut > 0) {
+            gain.gain.setValueAtTime(t.gain, Math.max(t.fadeIn, t.dur - t.fadeOut));
+            gain.gain.linearRampToValueAtTime(0, t.dur);
+          }
+        } else { gain.gain.value = t.gain; }
         src.connect(gain); gain.connect(off.destination); src.start(0, t.from, t.dur);
       });
       const rendered = await off.startRendering();
@@ -620,7 +638,7 @@ function stPadLayerHTML() {
   return '<div class="small muted" style="margin-top:6px">' + esc(L("كل الطبقات الظاهرة بتظهر على اللوحة. الحفظ بيجمع الطبقات الظاهرة.", "Every visible layer shows on the pad. Saving combines the visible layers.")) + '</div><div class="row" id="st_padLayers" style="gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center">' + chips + '<button class="btn btn-ghost btn-sm" data-act="st-padlayeradd" aria-label="' + esc(L("طبقة جديدة", "New layer")) + '">' + esc(L("طبقة جديدة", "New layer")) + '</button></div>' + '<div class="row" style="gap:8px;margin-top:8px;align-items:center"><span class="small muted">' + esc(L("شفافية الطبقة الحالية", "Active layer opacity")) + '</span><input id="st_layop" type="range" min="10" max="100" step="5" value="' + aop + '" aria-label="' + esc(L("شفافية الطبقة الحالية", "Active layer opacity")) + '"><span class="small muted" id="st_layopv">' + aop + '%</span></div>';
 }
 function stMediaPanel(s, c, w) {
-  const st = storyStage(c), list = (c.media || []).map((m, i) => '<div class="row" style="gap:8px;align-items:center;margin:6px 0">' + (m.kind === "image" ? '<img alt="" class="st-media" src="' + storyMediaData(s, m) + '" style="height:48px;border-radius:6px">' : '<audio class="st-media" controls preload="none" src="' + storyMediaData(s, m) + '" data-clip="' + esc(JSON.stringify(storyClip(m))) + '" style="height:36px"></audio>') + '<span class="small muted">' + esc(m.name + " · " + Math.round(m.size / 1024) + " KB") + "</span>" + (w && m.kind === "audio" ? (function () { const cp = storyClip(m); return '<span class="small muted">' + esc(L("من", "From")) + '</span><input class="input" id="st_tr' + i + '" type="number" min="0" step="0.1" value="' + cp.start + '" style="max-width:80px" aria-label="' + esc(L("من ثانية", "From second")) + '" title="' + esc(L("من ثانية", "From second")) + '"><span class="small muted">' + esc(L("لـ", "To")) + '</span><input class="input" id="st_te' + i + '" type="number" min="0" step="0.1" value="' + cp.end + '" style="max-width:80px" aria-label="' + esc(L("لثانية", "To second")) + '" title="' + esc(L("لثانية", "To second")) + '"><input id="st_tg' + i + '" type="range" min="0" max="200" step="10" value="' + Math.round(cp.gain * 100) + '" aria-label="' + esc(L("الصوت %", "Volume %")) + '"><span class="small muted" id="st_tgv' + i + '">' + Math.round(cp.gain * 100) + '%</span>'; })() : "") + (w ? '<button class="btn btn-ghost btn-sm" data-act="st-detach" data-i="' + i + '">×</button>' : "") + "</div>").join("");
+  const st = storyStage(c), list = (c.media || []).map((m, i) => '<div class="row" style="gap:8px;align-items:center;margin:6px 0">' + (m.kind === "image" ? '<img alt="" class="st-media" src="' + storyMediaData(s, m) + '" style="height:48px;border-radius:6px">' : '<audio class="st-media" controls preload="none" src="' + storyMediaData(s, m) + '" data-clip="' + esc(JSON.stringify(storyClip(m))) + '" style="height:36px"></audio>') + '<span class="small muted">' + esc(m.name + " · " + Math.round(m.size / 1024) + " KB") + "</span>" + (w && m.kind === "audio" ? (function () { const cp = storyClip(m); return '<span class="small muted">' + esc(L("من", "From")) + '</span><input class="input" id="st_tr' + i + '" type="number" min="0" step="0.1" value="' + cp.start + '" style="max-width:80px" aria-label="' + esc(L("من ثانية", "From second")) + '" title="' + esc(L("من ثانية", "From second")) + '"><span class="small muted">' + esc(L("لـ", "To")) + '</span><input class="input" id="st_te' + i + '" type="number" min="0" step="0.1" value="' + cp.end + '" style="max-width:80px" aria-label="' + esc(L("لثانية", "To second")) + '" title="' + esc(L("لثانية", "To second")) + '"><input id="st_tg' + i + '" type="range" min="0" max="200" step="10" value="' + Math.round(cp.gain * 100) + '" aria-label="' + esc(L("الصوت %", "Volume %")) + '"><span class="small muted" id="st_tgv' + i + '">' + Math.round(cp.gain * 100) + '%</span>' + '<span class="small muted">' + esc(L("تلاشي", "Fade")) + '</span><input class="input" id="st_tf' + i + '" type="number" min="0" max="10" step="0.1" value="' + cp.fadeIn + '" style="max-width:70px" aria-label="' + esc(L("تلاشي ثانية", "Fade seconds")) + '" title="' + esc(L("تلاشي في الأول والآخر، بالثواني", "Fade in and out, in seconds")) + '">'; })() : "") + (w ? '<button class="btn btn-ghost btn-sm" data-act="st-detach" data-i="' + i + '">×</button>' : "") + "</div>").join("");
   return '<h4 style="margin:16px 0 8px">' + esc(L("صور وصوت ورسم", "Images, audio and drawing")) + '</h4>' + (list || '<p class="small muted">' + esc(L("مفيش ملفات", "No files")) + "</p>") +
     (function () { const u = storyStoreBand(s), kb = (n) => Math.round(n / 1024) + " KB"; return '<div class="small muted" id="st_store" style="margin-top:6px">' + esc(L("المساحة المستخدمة في المتصفح: ", "Browser storage used: ")) + '<bdi dir="ltr">' + kb(u.used) + " / " + kb(u.budget) + " · " + u.pct + "%</bdi>" + (u.band === "full" ? ' · ' + esc(L("وصلت لحد المتصفح", "the browser store is full")) : u.band === "near" ? ' · ' + esc(L("قربت من الحد", "close to the limit")) : "") + "</div>"; })() +
     (w ? '<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px"><label class="btn btn-ghost btn-sm" style="cursor:pointer">' + esc(L("إضافة صورة أو صوت", "Add image or audio")) + '<input id="se_media" type="file" accept="image/*,audio/*" style="display:none"></label>' + (stRecSupported() ? '<button class="btn btn-ghost btn-sm" data-act="st-rec">' + esc(STORY_REC.rec ? L("وقّف التسجيل", "Stop recording") : L("سجّل صوت", "Record audio")) + '</button><span id="st_rectime" class="small muted"></span>' + ((c.media || []).filter((m) => m.kind === "audio").length > 1 ? '<button class="btn btn-ghost btn-sm" data-act="st-mix"' + (ST_MIXING === c.id ? ' disabled' : '') + '>' + esc(ST_MIXING === c.id ? L("بيدمج…", "Mixing…") : L("دمج المقاطع", "Mix clips")) + '</button>' : '') : '<span class="small muted">' + esc(L("المتصفح ده مش بيدعم التسجيل", "This browser cannot record audio")) + '</span>') + '<span class="small muted">' + esc(L("حتى 4 ملفات، صورة 600 ك.ب وصوت 1.5 م.ب", "Up to 4 files, image 600 KB, audio 1.5 MB")) + "</span></div>" +
@@ -752,11 +770,11 @@ document.addEventListener("change", (e) => {
     const f = el.files && el.files[0], s = stCur(); if (!f || !s || !STORY.sel) return;
     if (!storyCan(s, Tenancy.user.id, "write")) { toast(stReason("denied"), "err"); return; }
     trackRead(readFileDataURL(f).then((data) => { const r = storyAttach(s, STORY.sel, { name: f.name, data: data }); if (!r.ok) { toast(stReason(r.reason), "err"); return; } DB.save(); toast(L("اتضاف الملف", "File added")); renderPage(); }).catch(() => toast(stReason("read"), "err")));
-  } else if (/^st_t(?:r|e|g)\d+$/.test(el.id)) {
-    const s = stCur(), i = Number(el.id.replace(/^st_t(?:r|e|g)/, "")); if (!s) return;
+  } else if (/^st_t(?:r|e|g|f)\d+$/.test(el.id)) {
+    const s = stCur(), i = Number(el.id.replace(/^st_t(?:r|e|g|f)/, "")); if (!s) return;
     if (!storyCan(s, Tenancy.user.id, "write")) { toast(stReason("denied"), "err"); return; }
     const num = (id) => { const n = document.getElementById(id); return n ? n.value : ""; };
-    const r = storyClipSet(s, STORY.sel, i, { start: num("st_tr" + i), end: num("st_te" + i), gain: Number(num("st_tg" + i)) / 100 });
+    const r = storyClipSet(s, STORY.sel, i, { start: num("st_tr" + i), end: num("st_te" + i), gain: Number(num("st_tg" + i)) / 100, fadeIn: num("st_tf" + i), fadeOut: num("st_tf" + i) });
     if (!r.ok) { toast(stReason(r.reason), "err"); return; }
     DB.save(); renderPage();
   } else if (el.id === "st_import" || el.id === "st_importparts") {
