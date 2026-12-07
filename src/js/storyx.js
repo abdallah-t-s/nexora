@@ -372,6 +372,21 @@ function storyPeaks(samples, buckets) {
   }
   return out;
 }
+/* A mix is rendered once, so it can fall behind the clips it was made from. The signature records
+   the source clips' windows, volumes and fades in order; a mix whose signature no longer matches is
+   out of date, and the screen says so instead of letting a stale file pass as current. */
+function storyMixSig(clips) {
+  return (clips || []).map(function (m) { var c = storyClip(m); return [c.start, c.end, c.gain, c.fadeIn, c.fadeOut].join("/"); }).join("|");
+}
+function storyMixStale(comp) {
+  var md = (comp && comp.media) || [], out = [];
+  md.forEach(function (m) {
+    if (!m || !m.mix) return;
+    var srcs = md.filter(function (x) { return x && x !== m && x.kind === "audio"; });
+    if (storyMixSig(srcs) !== m.mix.sig) out.push(m.hash);
+  });
+  return out;
+}
 /* The volume a clip should be at, t seconds into its window, with a window that is win seconds long
    (0 when the length is not known yet). The mix renders the same two ramps, and the plain player
    follows this rule too, so a fade is heard wherever the clip is played. Pure maths, so a test can
