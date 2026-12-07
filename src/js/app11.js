@@ -73,7 +73,7 @@ function viewContinuity() {
       '<button class="btn btn-primary" data-act="cont-backup">' + esc(L("تنزيل نسخة احتياطية", "Download backup")) + "</button>" +
       (h.ok ? "" : "<ul class='small' style='margin-top:12px'>" + h.issues.slice(0, 8).map((i) => "<li>" + esc(contIssueText(i)) + "</li>").join("") + "</ul>")) + "</div>" +
     '<div style="margin-top:16px">' + card(L("استعادة", "Restore"), L("اختار ملف نسخة. هتشوف الفرق قبل ما أي حاجة تتغير.", "Choose a backup file. You see what changes before anything is replaced."),
-      '<input id="cont_file" type="file" accept="application/json,.json" class="input"><div id="contPreview" style="margin-top:14px"></div>') + "</div>" +
+      '<input id="cont_file" type="file" accept="application/json,.json" class="input" aria-label="' + esc(L("ملف النسخة الاحتياطية", "Backup file")) + '"><div id="contPreview" style="margin-top:14px"></div>') + "</div>" +
     '<div style="margin-top:16px">' + contSnapsCard() + "</div>" +
     '<div style="margin-top:16px">' + card(L("مسار الاسترجاع", "Recovery path"), "",
       '<ol class="small" style="line-height:1.9;padding-inline-start:20px"><li>' + esc(L("نزّل نسخة احتياطية بشكل دوري وخزنها برا المتصفح.", "Download a backup regularly and keep it outside the browser.")) + "</li><li>" + esc(L("لو البيانات اتمسحت أو اتبوّظت: افتح الشاشة دي واختار الملف.", "If data is lost or damaged: open this screen and choose the file.")) + "</li><li>" + esc(L("راجع جدول الفرق، وبعدين اضغط استعادة.", "Read the change table, then press restore.")) + "</li><li>" + esc(L("لو الاستعادة طلعت غلط: استعد ملف الأمان اللي نزل قبلها.", "If the restore was wrong: restore the safety file that downloaded before it.")) + "</li></ol>") + "</div>";
