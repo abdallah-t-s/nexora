@@ -325,12 +325,58 @@ function storyAttach(st, id, m) {
   if (storyMediaBytes(st) + v.media.size > STORY_TOTAL_CAP) return { ok: false, reason: "total" };
   var ref = storyPutBlob(st, v.media); c.media.push(ref); st.updated = new Date().toISOString(); return { ok: true, media: ref };
 }
+/* ---- recording: a recorded clip is audio bytes like any other file, so it goes through storyAttach. Two
+   guards belong here rather than in the screen: the length cap (a stop the user forgot) and the byte cap,
+   which storyCheckMedia already applies. ---- */
+var STORY_REC_MAX_SEC = 120;
+function storyRecName(at) {
+  var d = at ? new Date(at) : new Date();
+  function p(n) { return (n < 10 ? "0" : "") + n; }
+  return "recording-" + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + "-" + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds());
+}
+function storyRecAttach(st, id, clip) {
+  clip = clip || {};
+  var sec = Number(clip.sec);
+  if (clip.sec === undefined || isNaN(sec) || sec < 0) return { ok: false, reason: "media" };
+  if (sec > STORY_REC_MAX_SEC) return { ok: false, reason: "long" };
+  return storyAttach(st, id, { name: clip.name || storyRecName(clip.at), data: clip.data });
+}
 function storyDetach(st, id, index) {
   var c = storyGet(st, id); if (!c || !c.media || !c.media[index]) return { ok: false, reason: "missing" };
   c.media.splice(index, 1); storyGC(st); st.updated = new Date().toISOString(); return { ok: true };
 }
+/* ---- a clip's edit: where playback starts and stops, and how loud. The bytes are never re-encoded, so
+   export, versions and the byte caps keep seeing the original file; the edit rides on the reference. ---- */
+function storyClip(m) {
+  var t = (m && m.clip) || {}, num = function (v, d) { v = Number(v); return isNaN(v) ? d : v; };
+  return { start: Math.max(0, num(t.start, 0)), end: Math.max(0, num(t.end, 0)), gain: Math.min(2, Math.max(0, num(t.gain, 1))) };
+}
+function storyClipSet(st, id, index, clip) {
+  var c = storyGet(st, id); if (!c || !c.media || !c.media[index]) return { ok: false, reason: "missing" };
+  var m = c.media[index]; if (m.kind !== "audio") return { ok: false, reason: "media" };
+  var start = Number(clip && clip.start), end = Number(clip && clip.end), gain = Number(clip && clip.gain);
+  if (isNaN(start) || isNaN(end) || start < 0 || end < 0) return { ok: false, reason: "range" };
+  if (end > 0 && end <= start) return { ok: false, reason: "range" };
+  if (isNaN(gain) || gain < 0 || gain > 2) return { ok: false, reason: "gain" };
+  m.clip = { start: start, end: end, gain: gain };
+  st.updated = new Date().toISOString();
+  return { ok: true, clip: m.clip };
+}
 function storyMediaData(st, m) { return (st.blobs || {})[m.hash] || ""; }
 function storyFirstImage(st, c) { var m = (c.media || []).filter(function (x) { return x.kind === "image" && storyMediaData(st, x); })[0]; return m ? storyMediaData(st, m) : ""; }
+/* ---- how much of the browser store the stories use. The real cap belongs to the browser, so the screen
+   measures against a budget we plan for and names the ceiling when it is reached instead of failing blind. ---- */
+var STORY_STORE_BUDGET = 5 * 1024 * 1024;
+function storyTextBytes(st) {
+  var copy = {}; Object.keys(st).forEach(function (k) { if (k !== "blobs") copy[k] = st[k]; });
+  try { return JSON.stringify(copy).length; } catch (e) { return 0; }
+}
+function storyStoreUse(st) { return storyMediaBytes(st) + storyTextBytes(st); }
+function storyStoreBand(st, budget) {
+  var b = Number(budget) > 0 ? Number(budget) : STORY_STORE_BUDGET, used = storyStoreUse(st);
+  var pct = Math.min(100, Math.round(used * 100 / b));
+  return { used: used, budget: b, pct: pct, band: used >= b ? "full" : used >= b * 0.8 ? "near" : "ok" };
+}
 function storyAudio(st, c) { return (c.media || []).filter(function (x) { return x.kind === "audio" && storyMediaData(st, x); }).map(function (x) { return { name: x.name, data: storyMediaData(st, x) }; }); }
 
 /* ---- stage position of a component in the preview, in percent of the stage ---- */
