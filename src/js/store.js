@@ -117,7 +117,7 @@ const Store = {
     this._ensurePersonal();
     /* companies: a registry, the active id, and one dataset per company */
     const loaded = await this.loadCompanies();
-    if (this.locked) { this.data = seedDB(); this._ensure(); return this.data; }
+    if (this.locked) { this.data = seedDB(); this._ensure(); this.ready = true; return this.data; }
     let biz = loaded;
     if (!biz || !biz.customers) {
       const legacy = this.readLegacy("business");
@@ -131,6 +131,7 @@ const Store = {
     this.registerActive();
     this._dirty = { business: true, personal: true };
     await this.persistNow();
+    this.ready = true;
     return this.data;
   },
 
@@ -438,7 +439,7 @@ const Store = {
   /* Every collection a view may write to must exist, even in an old saved document. */
   _ensure() {
     ["customers", "leads", "projects", "tasks", "invoices", "expenses", "employees", "inventory", "notes",
-      "purchases", "attendance", "leaves", "appointments", "notifications", "automations", "autoLog", "workflows", "wfRuns", "evlog", "risks", "scenarios", "stories", "members", "procedures", "opsRuns", "objectives", "kpis", "initiatives", "audit", "approvals", "intKeys", "esgPeriods"].forEach((k) => { if (!Array.isArray(this.data[k])) this.data[k] = []; });
+      "purchases", "attendance", "leaves", "appointments", "notifications", "automations", "autoLog", "workflows", "wfRuns", "evlog", "risks", "scenarios", "stories", "members", "procedures", "opsRuns", "objectives", "kpis", "initiatives", "audit", "approvals", "intKeys", "esgPeriods", "markets", "marketPeriods"].forEach((k) => { if (!Array.isArray(this.data[k])) this.data[k] = []; });
     /* A store created before the HR register existed has employees but no attendance.
        Fill the starter register once, from the same generator the first-run seed uses. */
     if (!this.data.stratPlan || typeof this.data.stratPlan !== "object" || Array.isArray(this.data.stratPlan)) this.data.stratPlan = {};
