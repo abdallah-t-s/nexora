@@ -104,7 +104,7 @@ function viewStoryList() {
     : emptyState(L("مفيش قصص لسه", "No stories yet"), L("ابدأ قصة جديدة أو استورد ملف قصة.", "Start a new story or import a story file."), "book");
   return '<div class="page-head"><div><h1>' + esc(L("وضع القصة", "Story Mode")) + '</h1><p class="sub">' + esc(L("قصة مكتوبة ومرسومة من مكونات منفصلة: شخصيات، أماكن، مشاهد وفصول، مربوطة ومتفرعة.", "A story built from separate components: characters, places, scenes and chapters, linked and branching.")) + "</p></div></div>" +
     card(L("قصة جديدة", "New story"), "", '<div class="row" style="gap:10px;flex-wrap:wrap"><input id="st_title" class="input" style="max-width:300px" placeholder="' + esc(L("عنوان القصة", "Story title")) + '"><button class="btn btn-primary" data-act="st-new">' + esc(L("إنشاء", "Create")) + '</button><span class="spacer"></span><label class="btn btn-ghost" style="cursor:pointer">' + esc(L("استيراد ملف قصة", "Import a story file")) + '<input id="st_import" type="file" accept="application/json,.json" style="display:none"></label></div>') +
-    '<div style="margin-top:16px">' + cards + "</div>";
+    '<div style="margin-top:16px">' + (function () { const u = storyAllStoreUse(list), kb = (n) => Math.round(n / 1024) + " KB"; return '<div class="small muted" id="st_liststore" style="margin:4px 0 12px">' + esc(L("المساحة المستخدمة في المتصفح: ", "Browser storage used: ")) + '<bdi dir="ltr">' + kb(u.used) + " / " + kb(u.budget) + " · " + u.pct + "%</bdi>" + (u.band === "full" ? ' · ' + esc(L("وصلت لحد المتصفح", "the browser store is full")) : u.band === "near" ? ' · ' + esc(L("قربت من الحد", "close to the limit")) : "") + "</div>"; })() + cards + "</div>";
 }
 
 /* ---------------------------------- story --------------------------------- */
