@@ -77,7 +77,9 @@ Because the whole story is one object, backup, export, import and versions treat
   clip in the browser, layers them from zero inside each clip's own trim window at its own volume,
   renders one mono track offline and attaches the result as a new audio file named `mix-...`. The mix
   is an ordinary clip afterwards: it can be trimmed, given a volume, used in a scene and exported with
-  the story. Every clip's trim, volume and fade travel with the file when a story is exported and come
+  the story. A mix records the clips it was made from, so when one of them changes the panel says the
+  mix is out of date and the mix button renders it again. Every clip's trim, volume and fade travel
+  with the file when a story is exported and come
   back on import. A clip can carry a fade of up to ten seconds at its start and its
   end, and the mix ramps it; the plain player follows the same ramp while it plays, so a fade is
   heard there too. Two clips minimum; a mix longer than three minutes, or a clip whose window runs past its
@@ -94,8 +96,8 @@ Because the whole story is one object, backup, export, import and versions treat
 
 ## Not built (needs more work or a server)
 
-- A mix is rendered once: changing a source clip's trim or volume
-  afterwards does not change the mixed file, it has to be mixed again. Playback is the browser's own
+- A mix is a file: it does not change when a source clip does, so the panel marks it out of date and
+  the mix button has to render a fresh one. Playback is the browser's own
   player, so sound output cannot be checked by the automatic tests, only that the player, its source
   and the decoded buffer exist. The microphone itself cannot be
   heard by a headless run either: the screen test drives the whole flow with a stand-in recorder that
