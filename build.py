@@ -109,9 +109,21 @@ def bundle_js(files):
     return "\n".join("/* ---- %s ---- */\n%s" % (f, strip_comments(read("js", f))) for f in files)
 
 
+def check_js(path):
+    """A bundle that does not parse ships as a blank screen with an error toast, so the build refuses it."""
+    try:
+        r = subprocess.run(["node", "--check", str(path)], capture_output=True, text=True)
+    except FileNotFoundError:
+        return
+    if r.returncode != 0:
+        raise SystemExit("BUNDLE SYNTAX ERROR in %s\n%s" % (path.name, r.stderr))
+
+
 def write_asset(name, text):
     p = ASSETS / name
     p.write_text(text, encoding="utf-8")
+    if name.endswith(".js"):
+        check_js(p)
     h = hashlib.sha256(text.encode("utf-8")).hexdigest()[:8]
     return p, h
 
