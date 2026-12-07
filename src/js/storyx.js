@@ -372,6 +372,28 @@ function storyTextBytes(st) {
   try { return JSON.stringify(copy).length; } catch (e) { return 0; }
 }
 function storyStoreUse(st) { return storyMediaBytes(st) + storyTextBytes(st); }
+/* ---- mixing: several clips layered from zero into one track. The plan is pure so the refusals can be
+   tested without audio hardware; the screen decodes, renders and attaches the result. ---- */
+var STORY_MIX_MAX_SEC = 180;
+function storyMixName(at) {
+  var d = at ? new Date(at) : new Date();
+  function p(n) { return (n < 10 ? "0" : "") + n; }
+  return "mix-" + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + "-" + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds());
+}
+function storyMixPlan(clips, cap) {
+  var list = clips || [], c = Number(cap) > 0 ? Number(cap) : STORY_MIX_MAX_SEC, tracks = [], longest = 0, i;
+  if (list.length < 2) return { ok: false, reason: "none" };
+  for (i = 0; i < list.length; i++) {
+    var m = list[i], k = storyClip(m), dur = Number(m && m.dur);
+    if (!m || m.kind !== "audio" || isNaN(dur) || dur <= 0) return { ok: false, reason: "media" };
+    var from = k.start > 0 ? k.start : 0, to = k.end > 0 ? k.end : dur;
+    if (to <= from || to > dur + 0.01) return { ok: false, reason: "range" };
+    tracks.push({ index: i, from: from, dur: to - from, gain: k.gain });
+    if (to - from > longest) longest = to - from;
+  }
+  if (longest > c) return { ok: false, reason: "mixlong" };
+  return { ok: true, tracks: tracks, duration: longest, count: tracks.length };
+}
 /* The list screen needs the same measure over every story, before one is opened. */
 function storyAllStoreUse(list, budget) {
   var l = list || [], used = 0, i;
