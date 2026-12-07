@@ -1,5 +1,9 @@
   section("bi-twin");
   /* 21. BI and digital twin */
+  /* the twin maths and the BI numbers ship in the bi and twin bundles, not the core,
+     so open the BI screen first: that fetches the bundle and makes biData() real here */
+  await go("#/bi", 900);
+  ok("BI bundle loads its own maths (biData is defined only after the bundle arrives)", ev("typeof biData") === "function", ev("typeof biData"));
   const bi = JSON.parse(ev("JSON.stringify(biData())"));
   const openAmt = JSON.parse(ev("JSON.stringify(DB.data.invoices.filter(function(i){return i.status!=='paid';}).reduce(function(a,i){return a+Number(i.amount);},0))"));
   ok("BI: aging buckets add up to the unpaid total", Math.round(bi.aging.reduce(function(a,b){return a+b.amount;},0)) === Math.round(openAmt), bi.aging.reduce(function(a,b){return a+b.amount;},0) + " vs " + openAmt);
