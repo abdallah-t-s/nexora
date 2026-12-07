@@ -74,6 +74,14 @@ the ranged rows (`5.4–5.7`, `9.8–9.12, 9.14, 9.16–9.18`), counts each stat
 module is missing, listed twice, or not in the specification at all. `build.py` runs it, so a
 build that leaves the totals stale does not finish.
 
+## 6. Route smoke
+
+`sh tests/smoke.sh` opens every navigation route (56 of them) in both languages, once on an
+empty account and once on the sample, and fails on any page error or `console.error`. It takes
+about fifteen seconds and it is the cheapest way to catch a route that throws only when a list
+is empty or only when it is full. The last line is `SMOKE PASS` or `SMOKE FAIL`, and each run
+prints its route count and error count.
+
 ## Deploy check
 
 After every deploy, compare the live bytes with the local build instead of assuming success:
