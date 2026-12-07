@@ -64,6 +64,7 @@ BUDGET = {
     "assets/app.industry.js": 30_000,
     # module 9.18 ESG and sustainability: the indicator engine and the screen
     "assets/app.esg.js": 26_000,
+    "assets/app.globalbi.js": 20_000,
     "index.html": 45_000,
 }
 # what a phone downloads before the app is interactive
