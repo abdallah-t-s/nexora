@@ -113,6 +113,12 @@ ok("Mix: mixing attaches one new audio file", mixed.length === 3 && mixed[2].kin
 ok("Mix: the mixed file is named as a mix", String(mixed[2] && mixed[2].name).indexOf("mix-") === 0, mixNames());
 ok("Mix: the mixed file is real WAV audio, not an empty stub", ev("storyMediaData(stCur()," + SELMED + "[2]).indexOf('data:audio/wav;base64,UklGR')") === 0 && (mixed[2] || {}).size > 1000, ev("String((" + SELMED + "[2]||{}).size)"));
 ok("Mix: the second click while it ran did not attach another copy", bedMedia().length === 3, mixNames());
+/* a mix falls out of date when the clips it was made from change */
+const mixFreshBefore = /out of date|قديم/.test(D().body.innerText);
+ev("(function(){var s=stCur(),c=storyGet(s,STORY.sel),md=(c.media||[]).filter(function(m){return m.kind==='audio'&&!m.mix;}),i=(c.media||[]).indexOf(md[0]),cur=storyClip(md[0]);return JSON.stringify(storyClipSet(s,c.id,i,{start:cur.start,end:cur.end,gain:0.3,fadeIn:cur.fadeIn,fadeOut:cur.fadeOut}));})()");
+ev("renderPage()"); await wait(350);
+const mixFreshAfter = /out of date|قديم/.test(D().body.innerText);
+ok("Mix: a mix whose source clip changed is marked out of date", !mixFreshBefore && mixFreshAfter, "before=" + mixFreshBefore + " after=" + mixFreshAfter);
 ev("STORY.id='';STORY.sel='';renderPage()"); await wait(400);
 ok("Storage: the story list shows the space all stories use", !!q("#st_liststore") && q("#st_liststore").textContent.indexOf("%") > 0, q("#st_liststore") && q("#st_liststore").textContent);
 ok("Storage: the list number is the one the logic computes", ev("document.querySelector('#st_liststore').textContent.indexOf(String(storyAllStoreUse(stStories()).pct))") > -1, ev("document.querySelector('#st_liststore').textContent"));
