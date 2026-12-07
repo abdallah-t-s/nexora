@@ -146,8 +146,8 @@ systems 10 to 15). `python3 docs/count_coverage.py` derives these numbers from t
 - Limited: 1, with its ceiling written into its own description and on its screen: integrations exchange real .ics and .vcf files but have no live connection to any service.
 - Needs a server: 0. Every module in the specification now has its device-real part built; where a module still has a real server ceiling, it is named inside that module's own description and on its screen.
 
-Separately, the app has 57 entries in `MODULE_STATE`, one per screen or area, and each one
-states its own status on the screen itself: 45 complete and 12 limited. That is a per-screen
+Separately, the app has 56 entries in `MODULE_STATE`, one per screen or area, and each one
+states its own status on the screen itself: 44 complete and 12 limited. That is a per-screen
 count, not the per-module count above.
 
 The honest summary: the business core, the operations-research engine, the local intelligence
