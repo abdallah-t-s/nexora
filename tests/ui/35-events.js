@@ -32,6 +32,8 @@ ok("Events: an endpoint with no https url is refused", ev("(DB.data.evtEps||[]).
 setv("#ev_name", "مستقبل الاختبار"); setv("#ev_url", "https://example.com/hook"); setv("#ev_secret", "s3cret-key-123");
 setv("#ev_mod", "finance");
 click("[data-act='evt-add-ep']"); await wait(400);
+/* the endpoint has to reach the disk before a fresh page load can find it */
+await realSleep(15);
 ok("Events: a complete endpoint is stored", ev("(DB.data.evtEps||[]).length") === evtEpN + 1);
 ok("Events: the endpoint card shows its health", qa(".card .badge").length > 0 && q(".card-title").textContent.indexOf("مستقبل") > -1);
 
@@ -113,6 +115,7 @@ ok("Events: an endpoint can be given a link an outside system opens", evtLink.in
 const evtInN3 = ev("(DB.data.evtIn||[]).length");
 const evtTaskN3 = ev("(DB.data.tasks||[]).length");
 f.src = evtLink;
+await realSleep(20);
 await wait(2500);
 await waitFor(() => ev("typeof DB !== 'undefined' && !!DB && !!DB.data") === true, 60000);
 await waitFor(() => ev("(DB.data.evtIn||[]).length") === evtInN3 + 1, 60000);
@@ -121,11 +124,13 @@ ok("Events: opening the link delivers the event into the page", ev("(DB.data.evt
 ok("Events: the arrived event started the rule and added its task", ev("(DB.data.tasks||[]).length") > evtTaskN3);
 ok("Events: the arrival is on the screen, not only in the store", D().body.textContent.indexOf("حدث وصل من برّه") > -1);
 f.src = evtLink;
+await realSleep(20);
 await wait(2500);
 await waitFor(() => ev("typeof DB !== 'undefined' && !!DB && !!DB.data") === true, 60000);
 ok("Events: the same link a second time does not deliver the event twice", ev("(DB.data.evtIn||[]).length") === evtInN3 + 1, ev("(DB.data.evtIn||[]).length") + " vs " + (evtInN3 + 1));
 const evtSwapped = evtLink.replace(/in=[^&]*/, "in=%7B%22type%22%3A%22finance.invoice.created%22%2C%22id%22%3A%22x%22%2C%22at%22%3A%222026-12-07T00%3A00%3A00Z%22%7D");
 f.src = evtSwapped;
+await realSleep(20);
 await wait(2500);
 await waitFor(() => ev("typeof DB !== 'undefined' && !!DB && !!DB.data") === true, 60000);
 await waitFor(() => ev("(DB.data.evtIn||[]).length") === evtInN3 + 2, 60000);
