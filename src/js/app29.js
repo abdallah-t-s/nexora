@@ -184,15 +184,22 @@ function evCheckLink() {
   try { wantEp = decodeURIComponent(EVTX.queryOf(q).ep || ""); } catch (e) { wantEp = ""; }
   const haveEp = evEps().some(function (x) { return x.id === wantEp; });
   if (!haveEp) {
-    /* wall-clock, not a render counter: the screen redraws many times a second while
-       the store loads, and a counter would burn out before the data arrived. The store
-       says when it has settled, so the wait follows the data rather than a stopwatch;
-       after it settles a short grace lets a database that is a moment behind hand over
-       an endpoint that was written a second ago, and only then is a missing endpoint
-       a real refusal. The long ceiling is the safety net for a store that never settles. */
-    const t0 = UI.evtLinkT0 || (UI.evtLinkT0 = Date.now());
-    const settled = (typeof DB !== "undefined" && DB && DB.ready) === true;
-    if (Date.now() - t0 < (settled ? 3000 : 30000)) { setTimeout(evCheckLink, 200); return; }
+    /* the wait follows the data, not a stopwatch: a link that opens the page has to
+       check against the store the page is still loading, and on a slow device a timer
+       can run out first and refuse a link that is perfectly valid. The store says when
+       it has settled, so the check runs then, and only then is a missing endpoint real. */
+    if (typeof DB !== "undefined" && DB && !DB.ready) {
+      if (!UI.evtLinkWait) {
+        UI.evtLinkWait = 1;
+        if (typeof DB.onReady === "function") DB.onReady(function () { UI.evtLinkWait = 0; evCheckLink(); });
+        else setTimeout(function () { UI.evtLinkWait = 0; evCheckLink(); }, 200);
+      }
+      return;
+    }
+    if (typeof DB === "undefined" || !DB) {
+      if (!UI.evtLinkWait) { UI.evtLinkWait = 1; setTimeout(function () { UI.evtLinkWait = 0; evCheckLink(); }, 200); }
+      return;
+    }
   }
   try { sessionStorage.setItem("nexora.evtDone", q); } catch (e) {}
   UI.evtLinkDone = 1;
