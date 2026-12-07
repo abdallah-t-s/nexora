@@ -340,6 +340,26 @@ function storyTextBytes(st) {
   try { return JSON.stringify(copy).length; } catch (e) { return 0; }
 }
 function storyStoreUse(st) { return storyMediaBytes(st) + storyTextBytes(st); }
+var STORY_MIX_MAX_SEC = 180;
+function storyMixName(at) {
+  var d = at ? new Date(at) : new Date();
+  function p(n) { return (n < 10 ? "0" : "") + n; }
+  return "mix-" + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + "-" + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds());
+}
+function storyMixPlan(clips, cap) {
+  var list = clips || [], c = Number(cap) > 0 ? Number(cap) : STORY_MIX_MAX_SEC, tracks = [], longest = 0, i;
+  if (list.length < 2) return { ok: false, reason: "none" };
+  for (i = 0; i < list.length; i++) {
+    var m = list[i], k = storyClip(m), dur = Number(m && m.dur);
+    if (!m || m.kind !== "audio" || isNaN(dur) || dur <= 0) return { ok: false, reason: "media" };
+    var from = k.start > 0 ? k.start : 0, to = k.end > 0 ? k.end : dur;
+    if (to <= from || to > dur + 0.01) return { ok: false, reason: "range" };
+    tracks.push({ index: i, from: from, dur: to - from, gain: k.gain });
+    if (to - from > longest) longest = to - from;
+  }
+  if (longest > c) return { ok: false, reason: "mixlong" };
+  return { ok: true, tracks: tracks, duration: longest, count: tracks.length };
+}
 function storyAllStoreUse(list, budget) {
   var l = list || [], used = 0, i;
   for (i = 0; i < l.length; i++) used += storyStoreUse(l[i]);
@@ -420,8 +440,57 @@ function stCur() { const l = stStories(); for (let i = 0; i < l.length; i++) if 
 function stSave() { DB.save(); renderPage(); }
 function stCan(act) { const s = stCur(); return !s || storyCan(s, Tenancy.user.id, act); }
 function stTypeName(ty) { const m = { character: ["شخصية", "Character"], background: ["خلفية", "Background"], tool: ["أداة", "Tool"], effect: ["مؤثر", "Effect"], sound: ["صوت", "Sound"], music: ["موسيقى", "Music"], place: ["مكان", "Place"], scene: ["مشهد", "Scene"], chapter: ["فصل", "Chapter"], timeline: ["تايم لاين", "Timeline"], custom: ["مخصص", "Custom"] }; return L(m[ty][0], m[ty][1]); }
-function stReason(r) { const m = { name: ["الاسم مطلوب", "A name is required"], self: ["مينفعش تربط المكون بنفسه", "A component cannot link to itself"], duplicate: ["الربط ده موجود", "That link already exists"], type: ["الدمج بين نفس النوع بس", "Merge works within one type"], same: ["ده نفس المكون", "That is the same component"], range: ["المدى مش صحيح", "Invalid range"], main: ["الفرع الرئيسي مينفعش يتحذف", "The main branch cannot be deleted"], denied: ["مفيش صلاحية", "Not allowed"], missing: ["مش موجود", "Not found"], parent: ["الفرع الأب مش موجود", "Parent branch not found"], role: ["دور مش معروف", "Unknown role"], media: ["الملف مش صورة أو صوت صالح", "Not a valid image or audio file"], long: ["التسجيل أطول من دقيقتين", "A recording is longer than two minutes"], gain: ["الصوت لازم يكون بين 0% و200%", "Volume has to be between 0% and 200%"], size: ["الملف أكبر من الحد المسموح (صورة 600 ك.ب، صوت 1.5 م.ب)", "File is over the limit (image 600 KB, audio 1.5 MB)"], count: ["الحد الأقصى 4 ملفات للمكون", "At most 4 files per component"], total: ["وصلت للحد الأقصى لملفات القصة (12 م.ب)", "The story reached its file limit (12 MB)"] }; return m[r] ? L(m[r][0], m[r][1]) : String(r); }
+function stReason(r) { const m = { name: ["الاسم مطلوب", "A name is required"], self: ["مينفعش تربط المكون بنفسه", "A component cannot link to itself"], duplicate: ["الربط ده موجود", "That link already exists"], type: ["الدمج بين نفس النوع بس", "Merge works within one type"], same: ["ده نفس المكون", "That is the same component"], range: ["المدى مش صحيح", "Invalid range"], main: ["الفرع الرئيسي مينفعش يتحذف", "The main branch cannot be deleted"], denied: ["مفيش صلاحية", "Not allowed"], missing: ["مش موجود", "Not found"], parent: ["الفرع الأب مش موجود", "Parent branch not found"], role: ["دور مش معروف", "Unknown role"], media: ["الملف مش صورة أو صوت صالح", "Not a valid image or audio file"], long: ["التسجيل أطول من دقيقتين", "A recording is longer than two minutes"], gain: ["الصوت لازم يكون بين 0% و200%", "Volume has to be between 0% and 200%"], none: ["محتاج مقطعين صوت على الأقل", "Two audio clips at least"], busy: ["فيه مزيج شغال دلوقتي", "A mix is already running"], mixlong: ["المزيج أطول من 3 دقائق", "The mix is longer than three minutes"], size: ["الملف أكبر من الحد المسموح (صورة 600 ك.ب، صوت 1.5 م.ب)", "File is over the limit (image 600 KB, audio 1.5 MB)"], count: ["الحد الأقصى 4 ملفات للمكون", "At most 4 files per component"], total: ["وصلت للحد الأقصى لملفات القصة (12 م.ب)", "The story reached its file limit (12 MB)"] }; return m[r] ? L(m[r][0], m[r][1]) : String(r); }
 var STORY_REC = { rec: null, chunks: [], t0: 0, timer: null };
+var ST_MIXING = "";
+function stWavEncode(buffer) {
+  const len = buffer.length, rate = buffer.sampleRate;
+  const view = new DataView(new ArrayBuffer(44 + len * 2));
+  const tag = (o, str) => { for (let i = 0; i < str.length; i++) view.setUint8(o + i, str.charCodeAt(i)); };
+  tag(0, "RIFF"); view.setUint32(4, 36 + len * 2, true); tag(8, "WAVE"); tag(12, "fmt ");
+  view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+  view.setUint32(24, rate, true); view.setUint32(28, rate * 2, true); view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+  tag(36, "data"); view.setUint32(40, len * 2, true);
+  const src = buffer.getChannelData(0);
+  for (let i = 0, o = 44; i < len; i++, o += 2) { const v = Math.max(-1, Math.min(1, src[i])); view.setInt16(o, v < 0 ? v * 0x8000 : v * 0x7fff, true); }
+  return new Blob([view.buffer], { type: "audio/wav" });
+}
+function stMixClips(s, c) {
+  if (!s || !c) { toast(stReason("missing"), "err"); return; }
+  if (!storyCan(s, Tenancy.user.id, "write")) { toast(stReason("denied"), "err"); return; }
+  const audio = (c.media || []).filter((m) => m.kind === "audio");
+  if (audio.length < 2) { toast(stReason("none"), "err"); return; }
+  const AC = window.AudioContext || window.webkitAudioContext, OC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  if (!AC || !OC) { toast(L("المتصفح ده مش بيدعم الدمج", "This browser cannot mix audio"), "err"); return; }
+  if (ST_MIXING) { toast(stReason("busy"), "err"); return; }
+  ST_MIXING = c.id; renderPage();
+  const ctx = new AC();
+  (async function () {
+    try {
+      const bufs = [];
+      for (let i = 0; i < audio.length; i++) {
+        const res = await fetch(storyMediaData(s, audio[i]));
+        bufs.push(await ctx.decodeAudioData(await res.arrayBuffer()));
+      }
+      const plan = storyMixPlan(audio.map((m, i) => Object.assign({}, m, { dur: bufs[i].duration })), STORY_MIX_MAX_SEC);
+      if (!plan.ok) { toast(stReason(plan.reason), "err"); return; }
+      const rate = bufs[0].sampleRate || 44100;
+      const off = new OC(1, Math.ceil(plan.duration * rate), rate);
+      plan.tracks.forEach((t) => {
+        const src = off.createBufferSource(), gain = off.createGain();
+        src.buffer = bufs[t.index]; gain.gain.value = t.gain;
+        src.connect(gain); gain.connect(off.destination); src.start(0, t.from, t.dur);
+      });
+      const rendered = await off.startRendering();
+      const data = await readFileDataURL(stWavEncode(rendered));
+      const r = storyAttach(s, c.id, { name: storyMixName(Date.now()), data: data });
+      if (!r.ok) { toast(stReason(r.reason), "err"); return; }
+      DB.save(); toast(L("المزيج اتضاف", "Mix added")); renderPage();
+    } catch (e) {
+      toast(L("الملفات دي مش قابلة للدمج", "These files cannot be mixed"), "err");
+    } finally { try { ctx.close(); } catch (e) {} ST_MIXING = ""; renderPage(); }
+  })();
+}
 function stRecSupported() { return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder); }
 function stRecSec() { return STORY_REC.t0 ? Math.round((Date.now() - STORY_REC.t0) / 1000) : 0; }
 function stRecTick() {
@@ -554,7 +623,7 @@ function stMediaPanel(s, c, w) {
   const st = storyStage(c), list = (c.media || []).map((m, i) => '<div class="row" style="gap:8px;align-items:center;margin:6px 0">' + (m.kind === "image" ? '<img alt="" class="st-media" src="' + storyMediaData(s, m) + '" style="height:48px;border-radius:6px">' : '<audio class="st-media" controls preload="none" src="' + storyMediaData(s, m) + '" data-clip="' + esc(JSON.stringify(storyClip(m))) + '" style="height:36px"></audio>') + '<span class="small muted">' + esc(m.name + " · " + Math.round(m.size / 1024) + " KB") + "</span>" + (w && m.kind === "audio" ? (function () { const cp = storyClip(m); return '<span class="small muted">' + esc(L("من", "From")) + '</span><input class="input" id="st_tr' + i + '" type="number" min="0" step="0.1" value="' + cp.start + '" style="max-width:80px" aria-label="' + esc(L("من ثانية", "From second")) + '" title="' + esc(L("من ثانية", "From second")) + '"><span class="small muted">' + esc(L("لـ", "To")) + '</span><input class="input" id="st_te' + i + '" type="number" min="0" step="0.1" value="' + cp.end + '" style="max-width:80px" aria-label="' + esc(L("لثانية", "To second")) + '" title="' + esc(L("لثانية", "To second")) + '"><input id="st_tg' + i + '" type="range" min="0" max="200" step="10" value="' + Math.round(cp.gain * 100) + '" aria-label="' + esc(L("الصوت %", "Volume %")) + '"><span class="small muted" id="st_tgv' + i + '">' + Math.round(cp.gain * 100) + '%</span>'; })() : "") + (w ? '<button class="btn btn-ghost btn-sm" data-act="st-detach" data-i="' + i + '">×</button>' : "") + "</div>").join("");
   return '<h4 style="margin:16px 0 8px">' + esc(L("صور وصوت ورسم", "Images, audio and drawing")) + '</h4>' + (list || '<p class="small muted">' + esc(L("مفيش ملفات", "No files")) + "</p>") +
     (function () { const u = storyStoreBand(s), kb = (n) => Math.round(n / 1024) + " KB"; return '<div class="small muted" id="st_store" style="margin-top:6px">' + esc(L("المساحة المستخدمة في المتصفح: ", "Browser storage used: ")) + '<bdi dir="ltr">' + kb(u.used) + " / " + kb(u.budget) + " · " + u.pct + "%</bdi>" + (u.band === "full" ? ' · ' + esc(L("وصلت لحد المتصفح", "the browser store is full")) : u.band === "near" ? ' · ' + esc(L("قربت من الحد", "close to the limit")) : "") + "</div>"; })() +
-    (w ? '<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px"><label class="btn btn-ghost btn-sm" style="cursor:pointer">' + esc(L("إضافة صورة أو صوت", "Add image or audio")) + '<input id="se_media" type="file" accept="image/*,audio/*" style="display:none"></label>' + (stRecSupported() ? '<button class="btn btn-ghost btn-sm" data-act="st-rec">' + esc(STORY_REC.rec ? L("وقّف التسجيل", "Stop recording") : L("سجّل صوت", "Record audio")) + '</button><span id="st_rectime" class="small muted"></span>' : '<span class="small muted">' + esc(L("المتصفح ده مش بيدعم التسجيل", "This browser cannot record audio")) + '</span>') + '<span class="small muted">' + esc(L("حتى 4 ملفات، صورة 600 ك.ب وصوت 1.5 م.ب", "Up to 4 files, image 600 KB, audio 1.5 MB")) + "</span></div>" +
+    (w ? '<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px"><label class="btn btn-ghost btn-sm" style="cursor:pointer">' + esc(L("إضافة صورة أو صوت", "Add image or audio")) + '<input id="se_media" type="file" accept="image/*,audio/*" style="display:none"></label>' + (stRecSupported() ? '<button class="btn btn-ghost btn-sm" data-act="st-rec">' + esc(STORY_REC.rec ? L("وقّف التسجيل", "Stop recording") : L("سجّل صوت", "Record audio")) + '</button><span id="st_rectime" class="small muted"></span>' + ((c.media || []).filter((m) => m.kind === "audio").length > 1 ? '<button class="btn btn-ghost btn-sm" data-act="st-mix"' + (ST_MIXING === c.id ? ' disabled' : '') + '>' + esc(ST_MIXING === c.id ? L("بيدمج…", "Mixing…") : L("دمج المقاطع", "Mix clips")) + '</button>' : '') : '<span class="small muted">' + esc(L("المتصفح ده مش بيدعم التسجيل", "This browser cannot record audio")) + '</span>') + '<span class="small muted">' + esc(L("حتى 4 ملفات، صورة 600 ك.ب وصوت 1.5 م.ب", "Up to 4 files, image 600 KB, audio 1.5 MB")) + "</span></div>" +
     '<div style="margin-top:12px">' + stPadCanvases() + stPadLayerHTML() + '<div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center"><select id="st_tool" class="input" style="max-width:130px" aria-label="' + esc(L("الأداة", "Tool")) + '"><option value="free">' + esc(L("حر", "Freehand")) + '</option><option value="line">' + esc(L("خط", "Line")) + '</option><option value="rect">' + esc(L("مستطيل", "Rectangle")) + '</option><option value="ellipse">' + esc(L("بيضاوي", "Ellipse")) + '</option><option value="text">' + esc(L("نص", "Text")) + '</option><option value="fill">' + esc(L("تلوين", "Fill")) + '</option></select><input id="st_ink" type="color" value="#1a1a2e" title="' + esc(L("اللون", "Colour")) + '"><input id="st_brush" type="range" min="1" max="24" value="4" title="' + esc(L("حجم الفرشاة", "Brush size")) + '"><input id="st_text" class="input" style="max-width:150px" placeholder="' + esc(L("نص على الرسمة", "Text on the drawing")) + '" aria-label="' + esc(L("نص على الرسمة", "Text on the drawing")) + '"><button class="btn btn-ghost btn-sm" data-act="st-padundo">' + esc(L("تراجع", "Undo")) + '</button><button class="btn btn-ghost btn-sm" data-act="st-padredo">' + esc(L("إعادة", "Redo")) + '</button><button class="btn btn-ghost btn-sm" data-act="st-padclear">' + esc(L("امسح", "Clear")) + '</button><button class="btn btn-primary btn-sm" data-act="st-padsave">' + esc(L("احفظ الرسمة كصورة", "Save drawing as image")) + "</button></div></div>" +
     '<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center"><span class="small muted">' + esc(L("مكانه على المسرح %", "Stage position %")) + '</span><input id="se_x" class="input" type="number" min="0" max="100" style="max-width:80px" value="' + st.x + '" title="x"><input id="se_y" class="input" type="number" min="0" max="100" style="max-width:80px" value="' + st.y + '" title="y"><input id="se_w" class="input" type="number" min="5" max="100" style="max-width:80px" value="' + st.w + '" title="' + esc(L("العرض", "Width")) + '"><button class="btn btn-ghost btn-sm" data-act="st-stage">' + esc(L("حفظ المكان", "Save position")) + "</button></div>" : "");
 }
@@ -652,6 +721,7 @@ document.addEventListener("click", (e) => {
   if (act === "st-viewbranch") { STORY.branch = id; renderPage(); return; }
   if (act === "st-addbranch") { stDo(storyAddBranch(s, stVal("sb_name"), stVal("sb_parent"), stVal("sb_from")), L("اتضاف فرع", "Branch added")); return; }
   if (act === "st-rmbranch") { if (STORY.branch === id) STORY.branch = "main"; stDo(storyRemoveBranch(s, id)); return; }
+  if (act === "st-mix") { stMixClips(stCur(), storyGet(stCur(), STORY.sel)); return; }
   if (act === "st-rec") { if (STORY_REC.rec) stRecStop(); else stRecStart(); return; }
   if (act === "st-snap") { stDo(storySnapshot(s, stVal("sv_label")), L("اتحفظت نسخة", "Version saved")); return; }
   if (act === "st-restore") { stDo(storyRestore(s, id), L("اترجعت النسخة", "Version restored")); return; }
