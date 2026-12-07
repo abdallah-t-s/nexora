@@ -2689,6 +2689,21 @@ function confirmDialog(title, body, onYes) {
   });
 }
 
+function a11yNames(root) {
+  if (!root || !root.querySelectorAll) return 0;
+  let fixed = 0;
+  root.querySelectorAll("input, select, textarea").forEach((el) => {
+    if (el.type === "hidden" || el.hasAttribute("aria-label") || el.hasAttribute("aria-labelledby") || el.getAttribute("title")) return;
+    let name = (el.getAttribute("placeholder") || "").trim();
+    if (!name && el.id) { const lab = root.querySelector('label[for="' + el.id + '"]'); if (lab) name = (lab.textContent || "").trim(); }
+    if (!name && (el.type === "checkbox" || el.type === "radio")) { const row = el.closest("tr, li, .row, .card"); if (row) name = (row.textContent || "").trim().slice(0, 80); }
+    if (!name) return;
+    el.setAttribute("aria-label", name);
+    fixed++;
+  });
+  return fixed;
+}
+
 function badge(text, kind) { return '<span class="badge ' + (kind || "b-muted") + '">' + esc(text) + "</span>"; }
 function progressBar(pct, warn) {
   const p = Math.max(0, Math.min(100, pct));
@@ -4051,7 +4066,7 @@ function renderBell() {
     "</div>";
 }
 
-const LAZY_BUNDLES = { or: "assets/app.or.js?v=86453c8a", ledger: "assets/app.ledger.js?v=e5276f89", hr: "assets/app.hr.js?v=5f6a7705", calendar: "assets/app.cal.js?v=fe5b55c5", automation: "assets/app.auto.js?v=bac7f2ed", risk: "assets/app.risk.js?v=b1a6388b", intel: "assets/app.intel.js?v=c1ac8a9f", twin: "assets/app.twin.js?v=95208382", continuity: "assets/app.continuity.js?v=ba0c7104", bi: "assets/app.bi.js?v=97865807", personal: "assets/app.personal.js?v=be5385b7", ai: "assets/app.ai.js?v=b34ca340", story: "assets/app.story.js?v=050f3c56", team: "assets/app.team.js?v=341e9ee6", pcal: "assets/app.pcal.js?v=18abe440", docs: "assets/app.docs.js?v=c8b415ee", companies: "assets/app.team.js?v=341e9ee6", search: "assets/app.search.js?v=2a2d69e9", notifications: "assets/app.notifications.js?v=7dc2b1d2", plans: "assets/app.plans.js?v=7994a16d", operations: "assets/app.operations.js?v=1eafcb4a", strategy: "assets/app.strategy.js?v=f923eefc", learning: "assets/app.learning.js?v=df9ab18d", holding: "assets/app.holding.js?v=5a38b74d", workflow: "assets/app.workflow.js?v=6cb37710", mining: "assets/app.mining.js?v=b76df98f", nlp: "assets/app.nlp.js?v=42b4c690", security: "assets/app.security.js?v=9598962b", finance: "assets/app.finance.js?v=a3c0c999", inventory: "assets/app.finance.js?v=a3c0c999", events: "assets/app.events.js?v=946d65d2", collab: "assets/app.collab.js?v=157c0e70", api: "assets/app.api.js?v=6e02754c", planner: "assets/app.planner.js?v=02ac1fd5", contracts: "assets/app.contracts.js?v=83fd57e1", quality: "assets/app.quality.js?v=27f19687", innovation: "assets/app.innovation.js?v=8d2002a6", procurement: "assets/app.procurement.js?v=29fdc49b", aior: "assets/app.aior.js?v=494be1e2", salesagent: "assets/app.sales.js?v=08ef1eea", knowledgeagent: "assets/app.knowledgeagent.js?v=4fda0b48", opsagent: "assets/app.opsagent.js?v=e2d792ce", portal: "assets/app.portal.js?v=15456c9b", integrations: "assets/app.integrations.js?v=bd1978fd", workforce: "assets/app.workforce.js?v=e74f3948", industry: "assets/app.industry.js?v=b26d708e", esg: "assets/app.esg.js?v=3d869caf", globalbi: "assets/app.globalbi.js?v=f989302d", competitive: "assets/app.competitive.js?v=cee703c3", eco: "assets/app.eco.js?v=3c591c55" };
+const LAZY_BUNDLES = { or: "assets/app.or.js?v=86453c8a", ledger: "assets/app.ledger.js?v=e5276f89", hr: "assets/app.hr.js?v=5f6a7705", calendar: "assets/app.cal.js?v=fe5b55c5", automation: "assets/app.auto.js?v=bac7f2ed", risk: "assets/app.risk.js?v=b1a6388b", intel: "assets/app.intel.js?v=c1ac8a9f", twin: "assets/app.twin.js?v=95208382", continuity: "assets/app.continuity.js?v=7df75055", bi: "assets/app.bi.js?v=97865807", personal: "assets/app.personal.js?v=be5385b7", ai: "assets/app.ai.js?v=b34ca340", story: "assets/app.story.js?v=51467b47", team: "assets/app.team.js?v=341e9ee6", pcal: "assets/app.pcal.js?v=18abe440", docs: "assets/app.docs.js?v=c8b415ee", companies: "assets/app.team.js?v=341e9ee6", search: "assets/app.search.js?v=2a2d69e9", notifications: "assets/app.notifications.js?v=7dc2b1d2", plans: "assets/app.plans.js?v=7994a16d", operations: "assets/app.operations.js?v=1eafcb4a", strategy: "assets/app.strategy.js?v=f923eefc", learning: "assets/app.learning.js?v=df9ab18d", holding: "assets/app.holding.js?v=5a38b74d", workflow: "assets/app.workflow.js?v=6cb37710", mining: "assets/app.mining.js?v=91d4ac08", nlp: "assets/app.nlp.js?v=42b4c690", security: "assets/app.security.js?v=9598962b", finance: "assets/app.finance.js?v=a3c0c999", inventory: "assets/app.finance.js?v=a3c0c999", events: "assets/app.events.js?v=946d65d2", collab: "assets/app.collab.js?v=157c0e70", api: "assets/app.api.js?v=6e02754c", planner: "assets/app.planner.js?v=02ac1fd5", contracts: "assets/app.contracts.js?v=83fd57e1", quality: "assets/app.quality.js?v=27f19687", innovation: "assets/app.innovation.js?v=8d2002a6", procurement: "assets/app.procurement.js?v=29fdc49b", aior: "assets/app.aior.js?v=494be1e2", salesagent: "assets/app.sales.js?v=08ef1eea", knowledgeagent: "assets/app.knowledgeagent.js?v=4fda0b48", opsagent: "assets/app.opsagent.js?v=e2d792ce", portal: "assets/app.portal.js?v=15456c9b", integrations: "assets/app.integrations.js?v=bd1978fd", workforce: "assets/app.workforce.js?v=e74f3948", industry: "assets/app.industry.js?v=b26d708e", esg: "assets/app.esg.js?v=3d869caf", globalbi: "assets/app.globalbi.js?v=f989302d", competitive: "assets/app.competitive.js?v=cee703c3", eco: "assets/app.eco.js?v=3c591c55" };
 const LAZY_LOADED = {};
 function bundleReady(name) {
   if (!LAZY_BUNDLES[name] || LAZY_LOADED[name]) return true;
@@ -4166,6 +4181,7 @@ function renderPage(focusId) {
     const head = page.querySelector(".page-head");
     if (head) head.insertAdjacentHTML("afterend", note); else page.insertAdjacentHTML("afterbegin", note);
   }
+  a11yNames(document.body);
   document.querySelectorAll(".nav-item").forEach((a) => { const on = a.dataset.nav === r.name; a.classList.toggle("is-active", on); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
   renderBell();
   const side = document.getElementById("sidebar");
