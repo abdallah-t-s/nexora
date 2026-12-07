@@ -35,7 +35,10 @@ ok("Operations agent: the units figure is the 30 units that actually ran", /\b30
 
 /* the bottleneck stage carries 59% of the time, at 10 minutes a unit against a standard of 3 */
 ok("Operations agent: the bottleneck is named with its share and its gap", /تغليف/.test(oaText) && /59%/.test(oaText) && /\b10\b/.test(oaText), oaText.slice(0, 200));
-ok("Operations agent: the findings carry the days late, not just a label", /5\s*يوم|5\s*days/i.test(oaText), oaText.slice(0, 200));
+/* the number of days is read from the domain logic rather than typed into the test:
+   a fixed date in the fixture would go stale the moment the calendar moved on */
+const oaDays = ev("(function(){try{var f=OAX.findings({procs:DB.data.procedures,runs:DB.data.opsRuns,tasks:DB.data.tasks,projects:DB.data.projects});var x=f.filter(function(y){return y.code==='late_tasks'})[0];return x?x.params.days:-1}catch(e){return -1}})()");
+ok("Operations agent: the findings carry the days late, not just a label", oaDays > 0 && new RegExp("\\b" + oaDays + "\\s*(يوم|days)", "i").test(oaText), oaDays + " / " + oaText.slice(0, 200));
 
 /* a finding becomes a real task */
 const oaTasksBefore = ev("(DB.data.tasks||[]).length");
