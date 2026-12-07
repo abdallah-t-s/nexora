@@ -240,6 +240,7 @@ function renderPage(focusId) {
     const head = page.querySelector(".page-head");
     if (head) head.insertAdjacentHTML("afterend", note); else page.insertAdjacentHTML("afterbegin", note);
   }
+  a11yNames(document.body);
   document.querySelectorAll(".nav-item").forEach((a) => { const on = a.dataset.nav === r.name; a.classList.toggle("is-active", on); if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
   renderBell();
   const side = document.getElementById("sidebar");
