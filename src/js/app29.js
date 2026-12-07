@@ -185,9 +185,14 @@ function evCheckLink() {
   const haveEp = evEps().some(function (x) { return x.id === wantEp; });
   if (!haveEp) {
     /* wall-clock, not a render counter: the screen redraws many times a second while
-       the store loads, and a counter would burn out before the data arrived */
+       the store loads, and a counter would burn out before the data arrived. The store
+       says when it has settled, so the wait follows the data rather than a stopwatch;
+       after it settles a short grace lets a database that is a moment behind hand over
+       an endpoint that was written a second ago, and only then is a missing endpoint
+       a real refusal. The long ceiling is the safety net for a store that never settles. */
     const t0 = UI.evtLinkT0 || (UI.evtLinkT0 = Date.now());
-    if (Date.now() - t0 < 8000) { setTimeout(evCheckLink, 250); return; }
+    const settled = (typeof DB !== "undefined" && DB && DB.ready) === true;
+    if (Date.now() - t0 < (settled ? 3000 : 30000)) { setTimeout(evCheckLink, 200); return; }
   }
   try { sessionStorage.setItem("nexora.evtDone", q); } catch (e) {}
   UI.evtLinkDone = 1;
